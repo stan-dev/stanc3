@@ -27,13 +27,35 @@ let function_body_exn (mir : Middle.Program.Typed.t) name =
   | Some body -> body
   | None -> Fmt.failwith "No body for function %s" name
 
+let statement_map ?(block = `Model) source =
+  let open Middle in
+  let mir = mir_of_string (String.trim source) in
+  let body =
+    match block with
+    | `Model -> Stmt.{meta= Location_span.empty; pattern= SList mir.log_prob}
+    | `Function name -> function_body_exn mir name in
+  Analysis_and_optimization.Dataflow_utils.build_statement_map
+    (fun Stmt.{pattern; _} -> pattern)
+    (fun Stmt.{meta; _} -> meta)
+    body
+
+let describe_line source =
+  let lines = String.split_lines (String.trim source) |> Array.of_list in
+  fun line -> Printf.sprintf "line %d: %s" line (String.trim lines.(line - 1))
+
+let print_related heading = function
+  | [] -> Fmt.pr "  %s: none@." heading
+  | statements ->
+      Fmt.pr "  %s:@." heading;
+      List.iter statements ~f:(Fmt.pr "    %s@.")
+
 let statement_on_line statements ~line_of line =
   let matches =
     Analysis_and_optimization.Dataflow_types.LabelMap.bindings statements
-    |> List.filter_map ~f:(fun (id, (stmt, info)) ->
+    |> List.filter ~f:(fun (_, (stmt, info)) ->
         match stmt with
-        | Middle.Stmt.Pattern.Block _ | SList _ -> None
-        | _ -> if line_of info = line then Some (id, info) else None) in
+        | Middle.Stmt.Pattern.Block _ | SList _ -> false
+        | _ -> line_of info = line) in
   match matches with
   | [statement] -> statement
   | _ ->

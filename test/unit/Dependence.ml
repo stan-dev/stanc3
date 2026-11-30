@@ -1,20 +1,7 @@
 open Std
 open Middle
 open Analysis_and_optimization.Dataflow_types
-open Analysis_and_optimization.Dataflow_utils
 module Access = Analysis_and_optimization.Dependence
-
-let statement_map source =
-  (* Trim the leading newline so the printed line numbers start at the first
-     line of Stan code in each test. *)
-  let mir = Test_utils.mir_of_string (String.trim source) in
-  let bodies =
-    List.filter_map mir.functions_block ~f:(fun definition ->
-        definition.Program.fdbody) in
-  build_statement_map
-    (fun Stmt.{pattern; _} -> pattern)
-    (fun Stmt.{meta; _} -> meta)
-    Stmt.{meta= Location_span.empty; pattern= SList (bodies @ mir.log_prob)}
 
 let pp_index_expr ppf (expr : Expr.Typed.t) =
   match Expr.Helpers.array_literal_elements expr with
@@ -27,27 +14,30 @@ let location_text (location : Access.location) =
     (Access.pp_access_path pp_index_expr)
     location.path
 
-let print_accesses ~statements:kind source =
-  let lines = String.split_lines (String.trim source) |> Array.of_list in
+let print_accesses statement (accesses : Access.accesses) =
   let paths locations =
     match
       List.map locations ~f:location_text |> List.sort ~cmp:String.compare
     with
     | [] -> "none"
     | paths -> String.concat ~sep:", " paths in
-  LabelMap.iter (statement_map source) ~f:(fun ~key:_ ~data:(pattern, loc) ->
-      match (kind, pattern) with
-      | `Assignments, Stmt.Pattern.Assignment _ | `Loop_headers, For _ ->
-          let accesses = Access.collect_accesses pattern in
-          let line = loc.Location_span.begin_loc.line_num in
-          Fmt.pr "line %d: %s@.  reads: %s@.  writes: %s@." line
-            (String.trim lines.(line - 1))
-            (paths accesses.reads) (paths accesses.writes)
+  Fmt.pr "%s@.  reads: %s@.  writes: %s@." statement (paths accesses.reads)
+    (paths accesses.writes)
+
+let print_assignment_accesses source =
+  let describe = Test_utils.describe_line source in
+  LabelMap.iter (Test_utils.statement_map source)
+    ~f:(fun ~key:_ ~data:(stmt, loc) ->
+      match stmt with
+      | Stmt.Pattern.Assignment _ ->
+          print_accesses
+            (describe loc.Location_span.begin_loc.line_num)
+            (Access.collect_accesses stmt)
       | _ -> ())
 
 let%expect_test
     "Access collection: index expressions contribute their own reads" =
-  print_accesses ~statements:`Assignments
+  print_assignment_accesses
     {|
       data {
         array[3] int<lower=1, upper=2> idx;
@@ -66,7 +56,7 @@ let%expect_test
     |}]
 
 let%expect_test "Access collection: tuple fields precede element indices" =
-  print_accesses ~statements:`Assignments
+  print_assignment_accesses
     {|
       data {
         array[1] int<lower=1, upper=4> idx;
@@ -85,7 +75,7 @@ let%expect_test "Access collection: tuple fields precede element indices" =
     |}]
 
 let%expect_test "Access collection: tuple fields have separate paths" =
-  print_accesses ~statements:`Assignments
+  print_assignment_accesses
     {|
       data {
         tuple(real, real) source;
@@ -104,7 +94,7 @@ let%expect_test "Access collection: tuple fields have separate paths" =
 
 let%expect_test
     "Access collection: tuple element reads keep the field and index" =
-  print_accesses ~statements:`Assignments
+  print_assignment_accesses
     {|
       data {
         tuple(vector[4], real) t;
@@ -121,7 +111,7 @@ let%expect_test
     |}]
 
 let%expect_test "Access collection: array elements and nested tuple fields" =
-  print_accesses ~statements:`Assignments
+  print_assignment_accesses
     {|
       data {
         array[2] tuple(tuple(real, vector[3]), real) source;
@@ -139,7 +129,7 @@ let%expect_test "Access collection: array elements and nested tuple fields" =
     |}]
 
 let%expect_test "Access collection: slices retain their bounds" =
-  print_accesses ~statements:`Assignments
+  print_assignment_accesses
     {|
       data {
         vector[4] w;
@@ -157,28 +147,26 @@ let%expect_test "Access collection: slices retain their bounds" =
     |}]
 
 let%expect_test "Access collection: compound assignment reads its destination" =
-  print_accesses ~statements:`Assignments
+  print_assignment_accesses
     {|
-      parameters {
-        vector[4] initial;
-      }
       model {
-        vector[4] v = initial;
+        vector[4] v;
+        v[1] = 1;
         v[1] += 1;
       }
     |};
   [%expect
     {|
-    line 5: vector[4] v = initial;
-      reads: initial
-      writes: v
-    line 6: v[1] += 1;
+    line 3: v[1] = 1;
+      reads: none
+      writes: v[1]
+    line 4: v[1] += 1;
       reads: v[1]
       writes: v[1]
     |}]
 
 let%expect_test "Access collection: nested slices retain the base selection" =
-  print_accesses ~statements:`Assignments
+  print_assignment_accesses
     {|
       data {
         vector[4] w;
@@ -196,7 +184,7 @@ let%expect_test "Access collection: nested slices retain the base selection" =
 
 let%expect_test "Indexing a computed vector or slice also reads the outer index"
     =
-  print_accesses ~statements:`Assignments
+  print_assignment_accesses
     {|data { vector[4] v; int<lower=1, upper=3> i; }
       model {
         real x = reverse(v)[i];
@@ -221,57 +209,42 @@ let check_overlap first_path second_path expected =
       (Access.pp_access_path pp_index_expr)
       second_path expected actual
 
-let check_write_comparison variables ~previous_line ~next_line ~may_overlap
-    ~previous_overwritten source =
-  let statements = statement_map source |> LabelMap.bindings in
-  let written_vars =
-    List.fold_left statements ~init:Set.Poly.empty
-      ~f:(fun names (_, (pattern, _)) ->
-        List.fold_left (Access.collect_accesses pattern).writes ~init:names
-          ~f:(fun collected write ->
-            Set.Poly.add write.Access.variable collected)) in
+let check_write_comparison ?(block = `Model) ~written_vars ~previous_line
+    ~next_line ~may_overlap ~previous_overwritten source =
+  let statements = Test_utils.statement_map ~block source in
+  let describe = Test_utils.describe_line source in
   let write_on_line line =
-    let writes =
-      List.concat_map statements ~f:(fun (_, (pattern, location)) ->
-          match pattern with
-          | Stmt.Pattern.Assignment _
-            when location.Location_span.begin_loc.line_num = line ->
-              List.filter (Access.collect_accesses pattern).writes
-                ~f:(fun write -> List.mem write.Access.variable ~set:variables)
-          | _ -> []) in
-    match writes with
-    | [write] -> write
+    let _, (stmt, _) =
+      Test_utils.statement_on_line statements
+        ~line_of:(fun loc -> loc.Location_span.begin_loc.line_num)
+        line in
+    match (stmt, (Access.collect_accesses stmt).writes) with
+    | Stmt.Pattern.Assignment _, [write] -> write
     | _ ->
-        Fmt.failwith "Expected one write to %s on line %d, found %d in:\n%s"
-          (String.concat ~sep:", " variables)
-          line (List.length writes) (String.trim source) in
+        Fmt.failwith "Expected an assignment with one write on %s"
+          (describe line) in
   if previous_line >= next_line then
-    Fmt.failwith "Expected previous line %d to precede next line %d"
-      previous_line next_line;
-  let previous = write_on_line previous_line in
-  let next_write = write_on_line next_line in
-  let actual_overlap =
-    Access.Location.same_var previous next_write
-    && Access.may_overlap previous.path next_write.path in
-  let actual_overwritten =
-    Access.is_overwritten written_vars previous next_write in
-  let check name expected actual =
-    if expected <> actual then
-      let lines = String.split_lines (String.trim source) |> Array.of_list in
-      Fmt.failwith
-        "%s: expected %b, got %b\n\
-        \  previous (line %d): %s\n\
-        \  next (line %d): %s"
-        name expected actual previous_line
-        (String.trim lines.(previous_line - 1))
-        next_line
-        (String.trim lines.(next_line - 1)) in
-  check "may_overlap" may_overlap actual_overlap;
-  check "previous_overwritten" previous_overwritten actual_overwritten
+    Fmt.failwith "Expected %s to precede %s" (describe previous_line)
+      (describe next_line);
+  let previous = write_on_line previous_line
+  and next = write_on_line next_line in
+  let overlap =
+    Access.Location.same_var previous next
+    && Access.may_overlap previous.path next.path in
+  let overwritten =
+    Access.is_overwritten (Set.Poly.of_list written_vars) previous next in
+  if (overlap, overwritten) <> (may_overlap, previous_overwritten) then
+    Fmt.failwith
+      "previous %s\n\
+       next %s\n\
+       may_overlap: expected %b, got %b\n\
+       previous_overwritten: expected %b, got %b"
+      (describe previous_line) (describe next_line) may_overlap overlap
+      previous_overwritten overwritten
 
 let%test_unit "Overwrite: different literal elements retain the earlier write" =
-  check_write_comparison ["v"] ~previous_line:3 ~next_line:4 ~may_overlap:false
-    ~previous_overwritten:false
+  check_write_comparison ~written_vars:["v"] ~previous_line:3 ~next_line:4
+    ~may_overlap:false ~previous_overwritten:false
     {|
       model {
         vector[4] v;
@@ -281,8 +254,8 @@ let%test_unit "Overwrite: different literal elements retain the earlier write" =
     |}
 
 let%test_unit "Overwrite: the same literal element replaces the earlier write" =
-  check_write_comparison ["v"] ~previous_line:3 ~next_line:4 ~may_overlap:true
-    ~previous_overwritten:true
+  check_write_comparison ~written_vars:["v"] ~previous_line:3 ~next_line:4
+    ~may_overlap:true ~previous_overwritten:true
     {|
       model {
         vector[4] v;
@@ -292,8 +265,8 @@ let%test_unit "Overwrite: the same literal element replaces the earlier write" =
     |}
 
 let%test_unit "Overwrite: the same stable index replaces the earlier write" =
-  check_write_comparison ["v"] ~previous_line:6 ~next_line:7 ~may_overlap:true
-    ~previous_overwritten:true
+  check_write_comparison ~written_vars:["v"] ~previous_line:6 ~next_line:7
+    ~may_overlap:true ~previous_overwritten:true
     {|
       data {
         int<lower=1, upper=4> k;
@@ -305,9 +278,22 @@ let%test_unit "Overwrite: the same stable index replaces the earlier write" =
       }
     |}
 
+let%test_unit "Overwrite: changing the scalar index retains the earlier write" =
+  check_write_comparison ~written_vars:["v"; "k"] ~previous_line:4 ~next_line:6
+    ~may_overlap:true ~previous_overwritten:false
+    {|
+      model {
+        vector[4] v;
+        int k = 1;
+        v[k] = 1;
+        k = 2;
+        v[k] = 2;
+      }
+    |}
+
 let%test_unit "Overwrite: different symbolic indices can alias" =
-  check_write_comparison ["v"] ~previous_line:7 ~next_line:8 ~may_overlap:true
-    ~previous_overwritten:false
+  check_write_comparison ~written_vars:["v"] ~previous_line:7 ~next_line:8
+    ~may_overlap:true ~previous_overwritten:false
     {|
       data {
         int<lower=1, upper=4> k;
@@ -321,8 +307,8 @@ let%test_unit "Overwrite: different symbolic indices can alias" =
     |}
 
 let%test_unit "Overwrite: algebraic equivalence is not yet used" =
-  check_write_comparison ["v"] ~previous_line:6 ~next_line:7 ~may_overlap:true
-    ~previous_overwritten:false
+  check_write_comparison ~written_vars:["v"] ~previous_line:6 ~next_line:7
+    ~may_overlap:true ~previous_overwritten:false
     {|
       data {
         int<lower=1, upper=2> k;
@@ -335,8 +321,8 @@ let%test_unit "Overwrite: algebraic equivalence is not yet used" =
     |}
 
 let%test_unit "Overwrite: stable indirect indices replace the earlier write" =
-  check_write_comparison ["v"] ~previous_line:7 ~next_line:8 ~may_overlap:true
-    ~previous_overwritten:true
+  check_write_comparison ~written_vars:["v"] ~previous_line:7 ~next_line:8
+    ~may_overlap:true ~previous_overwritten:true
     {|
       data {
         int<lower=1, upper=4> k;
@@ -350,8 +336,8 @@ let%test_unit "Overwrite: stable indirect indices replace the earlier write" =
     |}
 
 let%test_unit "Overwrite: changing k in v[idx[k]] retains the earlier write" =
-  check_write_comparison ["v"] ~previous_line:5 ~next_line:7 ~may_overlap:true
-    ~previous_overwritten:false
+  check_write_comparison ~written_vars:["v"; "k"] ~previous_line:5 ~next_line:7
+    ~may_overlap:true ~previous_overwritten:false
     {|
       data { array[2] int<lower=1, upper=4> idx; }
       model {
@@ -364,8 +350,8 @@ let%test_unit "Overwrite: changing k in v[idx[k]] retains the earlier write" =
     |}
 
 let%test_unit "Overwrite: nonlinear indices can alias a symbolic element" =
-  check_write_comparison ["v"] ~previous_line:7 ~next_line:8 ~may_overlap:true
-    ~previous_overwritten:false
+  check_write_comparison ~written_vars:["v"] ~previous_line:7 ~next_line:8
+    ~may_overlap:true ~previous_overwritten:false
     {|
       data {
         int<lower=1, upper=2> k;
@@ -378,22 +364,9 @@ let%test_unit "Overwrite: nonlinear indices can alias a symbolic element" =
       }
     |}
 
-let%test_unit "Overwrite: changing the scalar index retains the earlier write" =
-  check_write_comparison ["v"] ~previous_line:4 ~next_line:6 ~may_overlap:true
-    ~previous_overwritten:false
-    {|
-      model {
-        vector[4] v;
-        int k = 1;
-        v[k] = 1;
-        k = 2;
-        v[k] = 2;
-      }
-    |}
-
 let%test_unit "Overwrite: changing the index array retains the earlier write" =
-  check_write_comparison ["v"] ~previous_line:4 ~next_line:6 ~may_overlap:true
-    ~previous_overwritten:false
+  check_write_comparison ~written_vars:["v"; "idx"] ~previous_line:4
+    ~next_line:6 ~may_overlap:true ~previous_overwritten:false
     {|
       model {
         vector[4] v;
@@ -405,8 +378,8 @@ let%test_unit "Overwrite: changing the index array retains the earlier write" =
     |}
 
 let%test_unit "Overwrite: different tuple fields remain distinct" =
-  check_write_comparison ["t"] ~previous_line:3 ~next_line:4 ~may_overlap:false
-    ~previous_overwritten:false
+  check_write_comparison ~written_vars:["t"] ~previous_line:3 ~next_line:4
+    ~may_overlap:false ~previous_overwritten:false
     {|
       model {
         tuple(real, real) t;
@@ -416,8 +389,8 @@ let%test_unit "Overwrite: different tuple fields remain distinct" =
     |}
 
 let%test_unit "Overwrite: an element write does not replace the whole vector" =
-  check_write_comparison ["v"] ~previous_line:3 ~next_line:4 ~may_overlap:true
-    ~previous_overwritten:false
+  check_write_comparison ~written_vars:["v"] ~previous_line:3 ~next_line:4
+    ~may_overlap:true ~previous_overwritten:false
     {|
       model {
         vector[4] v;
@@ -427,8 +400,8 @@ let%test_unit "Overwrite: an element write does not replace the whole vector" =
     |}
 
 let%test_unit "Overwrite: a whole-vector write replaces an element" =
-  check_write_comparison ["v"] ~previous_line:3 ~next_line:4 ~may_overlap:true
-    ~previous_overwritten:true
+  check_write_comparison ~written_vars:["v"] ~previous_line:3 ~next_line:4
+    ~may_overlap:true ~previous_overwritten:true
     {|
       model {
         vector[4] v;
@@ -438,7 +411,7 @@ let%test_unit "Overwrite: a whole-vector write replaces an element" =
     |}
 
 let%test_unit "Overwrite: different variables remain distinct" =
-  check_write_comparison ["v"; "w"] ~previous_line:4 ~next_line:5
+  check_write_comparison ~written_vars:["v"; "w"] ~previous_line:4 ~next_line:5
     ~may_overlap:false ~previous_overwritten:false
     {|
       model {
@@ -450,7 +423,7 @@ let%test_unit "Overwrite: different variables remain distinct" =
     |}
 
 let%test_unit "Overwrite: whole writes to different variables remain distinct" =
-  check_write_comparison ["v"; "w"] ~previous_line:4 ~next_line:5
+  check_write_comparison ~written_vars:["v"; "w"] ~previous_line:4 ~next_line:5
     ~may_overlap:false ~previous_overwritten:false
     {|
       model {
@@ -462,8 +435,8 @@ let%test_unit "Overwrite: whole writes to different variables remain distinct" =
     |}
 
 let%test_unit "Overwrite: disjoint slices retain the earlier write" =
-  check_write_comparison ["v"] ~previous_line:3 ~next_line:4 ~may_overlap:false
-    ~previous_overwritten:false
+  check_write_comparison ~written_vars:["v"] ~previous_line:3 ~next_line:4
+    ~may_overlap:false ~previous_overwritten:false
     {|
       model {
         vector[4] v;
@@ -472,33 +445,31 @@ let%test_unit "Overwrite: disjoint slices retain the earlier write" =
       }
     |}
 
-let%test_unit
-    "Overwrite: tuple fields in different array elements remain distinct" =
-  check_write_comparison ["t"] ~previous_line:3 ~next_line:4 ~may_overlap:false
-    ~previous_overwritten:false
+let%test_unit "Overwrite: t[1].2 and t[2].2 are disjoint" =
+  check_write_comparison ~written_vars:["t"] ~previous_line:3 ~next_line:4
+    ~may_overlap:false ~previous_overwritten:false
     {|
       model {
         array[2] tuple(real, real) t;
         t[1].2 = 1;
-        t[2].1 = 2;
+        t[2].2 = 2;
       }
     |}
 
-let%test_unit
-    "Overwrite: tuple fields in the same array element remain distinct" =
-  check_write_comparison ["t"] ~previous_line:3 ~next_line:4 ~may_overlap:false
-    ~previous_overwritten:false
+let%test_unit "Overwrite: t[1].2 and t[1].1 are disjoint" =
+  check_write_comparison ~written_vars:["t"] ~previous_line:3 ~next_line:4
+    ~may_overlap:false ~previous_overwritten:false
     {|
       model {
         array[2] tuple(real, real) t;
-        t[1].1 = 1;
-        t[1].2 = 2;
+        t[1].2 = 1;
+        t[1].1 = 2;
       }
     |}
 
 let%test_unit "Overwrite: the same tuple field replaces the earlier write" =
-  check_write_comparison ["t"] ~previous_line:3 ~next_line:4 ~may_overlap:true
-    ~previous_overwritten:true
+  check_write_comparison ~written_vars:["t"] ~previous_line:3 ~next_line:4
+    ~may_overlap:true ~previous_overwritten:true
     {|
       model {
         array[2] tuple(real, real) t;
@@ -509,8 +480,8 @@ let%test_unit "Overwrite: the same tuple field replaces the earlier write" =
 
 let%test_unit "Overwrite: an element does not replace its enclosing tuple field"
     =
-  check_write_comparison ["t"] ~previous_line:3 ~next_line:4 ~may_overlap:true
-    ~previous_overwritten:false
+  check_write_comparison ~written_vars:["t"] ~previous_line:3 ~next_line:4
+    ~may_overlap:true ~previous_overwritten:false
     {|
       model {
         tuple(vector[4], real) t;
@@ -520,8 +491,8 @@ let%test_unit "Overwrite: an element does not replace its enclosing tuple field"
     |}
 
 let%test_unit "Overwrite: a tuple field replaces its contained element" =
-  check_write_comparison ["t"] ~previous_line:3 ~next_line:4 ~may_overlap:true
-    ~previous_overwritten:true
+  check_write_comparison ~written_vars:["t"] ~previous_line:3 ~next_line:4
+    ~may_overlap:true ~previous_overwritten:true
     {|
       model {
         tuple(vector[4], real) t;
@@ -531,8 +502,8 @@ let%test_unit "Overwrite: a tuple field replaces its contained element" =
     |}
 
 let%test_unit "Overwrite: repeated RNG calls can select different elements" =
-  check_write_comparison ["v"] ~previous_line:4 ~next_line:5 ~may_overlap:true
-    ~previous_overwritten:false
+  check_write_comparison ~block:(`Function "f_rng") ~written_vars:["v"]
+    ~previous_line:4 ~next_line:5 ~may_overlap:true ~previous_overwritten:false
     {|
       functions {
         void f_rng(vector theta) {
@@ -545,7 +516,7 @@ let%test_unit "Overwrite: repeated RNG calls can select different elements" =
     |}
 
 let%expect_test "Loop headers write the induction variable" =
-  print_accesses ~statements:`Loop_headers
+  let source =
     {|
         data {
           int N;
@@ -555,7 +526,16 @@ let%expect_test "Loop headers write the induction variable" =
             print(n);
           }
         }
-      |};
+      |}
+  in
+  let _, (header, _) =
+    Test_utils.statement_on_line
+      (Test_utils.statement_map source)
+      ~line_of:(fun loc -> loc.Location_span.begin_loc.line_num)
+      5 in
+  print_accesses
+    (Test_utils.describe_line source 5)
+    (Access.collect_accesses header);
   [%expect
     {|
     line 5: for (n in 1:N) {
@@ -564,7 +544,7 @@ let%expect_test "Loop headers write the induction variable" =
     |}]
 
 let%expect_test "Target-modifying calls retain the target read and write" =
-  print_accesses ~statements:`Assignments
+  print_assignment_accesses
     {|
       functions {
         real f_lp(real a) {
@@ -588,7 +568,8 @@ let%expect_test "Target-modifying calls retain the target read and write" =
 
 let check_read_overlap ~expected source =
   let reads =
-    statement_map source |> LabelMap.bindings
+    Test_utils.statement_map source
+    |> LabelMap.bindings
     |> List.concat_map ~f:(fun (_, (pattern, _)) ->
         (Access.collect_accesses pattern).reads)
     |> List.filter ~f:(fun read -> String.equal read.Access.variable "v") in
@@ -617,29 +598,27 @@ let check_subscripts first second ~expected =
 let check_indices first second ~expected =
   check_subscripts [first] [second] ~expected
 
-let%test_unit "Index overlap: All / All" = check_indices All All ~expected:true
-
-let%test_unit "Index overlap: All / Single" =
+let%test_unit "A whole dimension overlaps itself and every scalar index" =
+  check_indices All All ~expected:true;
   check_indices All (Single (int 2)) ~expected:true;
   check_indices All (Single (int 1)) ~expected:true;
   check_indices All (Single (int 10)) ~expected:true;
   check_indices All (Single k) ~expected:true
 
-let%test_unit "Index overlap: All / Upfrom" =
+let%test_unit "A whole dimension overlaps an open-ended range" =
   check_indices All (Upfrom (int 3)) ~expected:true;
   check_indices All (Upfrom (int 1)) ~expected:true;
   check_indices All (Upfrom (int 10)) ~expected:true;
   check_indices All (Upfrom k) ~expected:true
 
-let%test_unit "Index overlap: All / Between" =
+let%test_unit "A whole dimension overlaps a bounded range that can be nonempty"
+    =
   check_indices All (Between (int 1, int 2)) ~expected:true;
-  check_indices All (Between (int 3, int 2)) ~expected:false;
   check_indices All (Between (int 1, int 10)) ~expected:true;
   check_indices All (Between (int 5, int 5)) ~expected:true;
-  check_indices All (Between (int 10, int 1)) ~expected:false;
   check_indices All (Between (k, j)) ~expected:true
 
-let%test_unit "Index overlap: All / MultiIndex" =
+let%test_unit "A whole dimension overlaps an index array that can be nonempty" =
   check_indices All (MultiIndex (array_expr [int 1; int 3])) ~expected:true;
   check_indices All (MultiIndex (array_expr [int 1])) ~expected:true;
   check_indices All
@@ -648,25 +627,29 @@ let%test_unit "Index overlap: All / MultiIndex" =
   check_indices All (MultiIndex idx) ~expected:true;
   check_indices All (MultiIndex (array_expr [k; j])) ~expected:true
 
-let%test_unit "Index overlap: Single / Single" =
-  let twice_k = binop (int 2) Times k in
-  let sum = binop k Plus (binop (int 1) Times j) in
+let%test_unit "Two literal indices overlap exactly when they are equal" =
   check_indices (Single (int 1)) (Single (int 1)) ~expected:true;
   check_indices (Single (int 1)) (Single (int 2)) ~expected:false;
-  check_indices (Single twice_k) (Single twice_k) ~expected:true;
-  check_indices (Single k) (Single j) ~expected:true;
-  check_indices (Single twice_k)
-    (Single (binop twice_k Plus (int 1)))
-    ~expected:false;
   check_indices (Single (int 10)) (Single (int 10)) ~expected:true;
-  check_indices (Single (int 1)) (Single (int 10)) ~expected:false;
-  check_indices (Single (int 1)) (Single k) ~expected:true;
+  check_indices (Single (int 1)) (Single (int 10)) ~expected:false
+
+let%test_unit "Identical scalar index expressions overlap" =
+  let twice_k = binop (int 2) Times k in
+  let sum = binop k Plus (binop (int 1) Times j) in
+  check_indices (Single twice_k) (Single twice_k) ~expected:true;
   check_indices (Single k) (Single k) ~expected:true;
   check_indices (Single sum) (Single sum) ~expected:true
 
-let%test_unit "Index overlap: integer parity" =
+let%test_unit "An unknown scalar index can match a literal or another variable"
+    =
+  check_indices (Single k) (Single j) ~expected:true;
+  check_indices (Single (int 1)) (Single k) ~expected:true
+
+let%test_unit "Even and odd scalar indices are disjoint" =
   let twice_k = binop (int 2) Times k and twice_j = binop (int 2) Times j in
-  let product = binop k Times j in
+  check_indices (Single twice_k)
+    (Single (binop twice_k Plus (int 1)))
+    ~expected:false;
   check_indices (Single twice_k)
     (Single (binop twice_j Plus (int 1)))
     ~expected:false;
@@ -677,7 +660,11 @@ let%test_unit "Index overlap: integer parity" =
   check_indices
     (Single (unary_op PMinus twice_k))
     (Single (binop twice_j Plus (int 1)))
-    ~expected:false;
+    ~expected:false
+
+let%test_unit "Matching or unknown parity allows scalar indices to overlap" =
+  let twice_k = binop (int 2) Times k and twice_j = binop (int 2) Times j in
+  let product = binop k Times j in
   check_indices
     (Single (binop twice_k Plus (int 1)))
     (Single (binop twice_j Plus (int 3)))
@@ -687,30 +674,35 @@ let%test_unit "Index overlap: integer parity" =
   check_indices (Single product) (Single (int 3)) ~expected:true;
   check_indices (Single (binop k Plus (int 1))) (Single twice_j) ~expected:true
 
-let%test_unit "Index overlap: Single / Upfrom" =
+let%test_unit
+    "An open-ended range includes its lower bound and everything above it" =
   check_indices (Single (int 2)) (Upfrom (int 3)) ~expected:false;
   check_indices (Single (int 4)) (Upfrom (int 3)) ~expected:true;
   check_indices (Single (int 3)) (Upfrom (int 3)) ~expected:true;
   check_indices (Single (int 10)) (Upfrom (int 10)) ~expected:true;
-  check_indices (Single (int 1)) (Upfrom (int 10)) ~expected:false;
+  check_indices (Single (int 1)) (Upfrom (int 10)) ~expected:false
+
+let%test_unit
+    "A scalar and an open-ended range can overlap when either index is unknown"
+    =
   check_indices (Single k) (Upfrom (int 3)) ~expected:true;
   check_indices (Single (int 3)) (Upfrom k) ~expected:true;
   check_indices (Single k) (Upfrom j) ~expected:true
 
-let%test_unit "Index overlap: Single / Between" =
+let%test_unit
+    "A bounded range includes its endpoints and excludes elements outside it" =
   check_indices (Single (int 2)) (Between (int 1, int 2)) ~expected:true;
   check_indices (Single (int 3)) (Between (int 1, int 2)) ~expected:false;
-  check_indices (Single (int 1)) (Between (int 1, k)) ~expected:true;
   check_indices (Single (int 2)) (Between (int 2, int 4)) ~expected:true;
   check_indices (Single (int 4)) (Between (int 2, int 4)) ~expected:true;
   check_indices (Single (int 1)) (Between (int 2, int 4)) ~expected:false;
-  check_indices (Single (int 3)) (Between (int 3, int 3)) ~expected:true;
-  check_indices (Single (int 3)) (Between (int 4, int 3)) ~expected:false;
-  check_indices (Single k) (Between (int 2, int 4)) ~expected:true;
-  check_indices (Single (int 1)) (Between (int 2, k)) ~expected:false;
-  check_indices (Single (int 10)) (Between (k, int 9)) ~expected:false
+  check_indices (Single (int 3)) (Between (int 3, int 3)) ~expected:true
 
-let%test_unit "Index overlap: Single / MultiIndex" =
+let%test_unit "A scalar can fall in a range with an unknown index or bound" =
+  check_indices (Single (int 1)) (Between (int 1, k)) ~expected:true;
+  check_indices (Single k) (Between (int 2, int 4)) ~expected:true
+
+let%test_unit "A scalar overlaps an index array when it matches any element" =
   check_indices
     (Single (int 2))
     (MultiIndex (array_expr [int 1; int 3]))
@@ -718,10 +710,6 @@ let%test_unit "Index overlap: Single / MultiIndex" =
   check_indices
     (Single (int 3))
     (MultiIndex (array_expr [int 1; int 3]))
-    ~expected:true;
-  check_indices
-    (Single (int 2))
-    (MultiIndex (array_expr [int 1; k]))
     ~expected:true;
   check_indices
     (Single (int 1))
@@ -738,13 +726,19 @@ let%test_unit "Index overlap: Single / MultiIndex" =
   check_indices
     (Single (int 10))
     (MultiIndex (array_expr [int 1; int 9]))
-    ~expected:false;
+    ~expected:false
+
+let%test_unit "An unknown scalar or array element can be a match" =
+  check_indices
+    (Single (int 2))
+    (MultiIndex (array_expr [int 1; k]))
+    ~expected:true;
   check_indices (Single k)
     (MultiIndex (array_expr [int 1; int 3]))
     ~expected:true;
   check_indices (Single (int 2)) (MultiIndex idx) ~expected:true
 
-let%test_unit "Index overlap: Upfrom / Upfrom" =
+let%test_unit "Two open-ended ranges can always overlap" =
   check_indices (Upfrom (int 2)) (Upfrom (int 3)) ~expected:true;
   check_indices (Upfrom (int 1)) (Upfrom (int 1)) ~expected:true;
   check_indices (Upfrom (int 3)) (Upfrom (int 3)) ~expected:true;
@@ -752,18 +746,24 @@ let%test_unit "Index overlap: Upfrom / Upfrom" =
   check_indices (Upfrom (int 10)) (Upfrom (int 10)) ~expected:true;
   check_indices (Upfrom k) (Upfrom j) ~expected:true
 
-let%test_unit "Index overlap: Upfrom / Between" =
+let%test_unit
+    "An open-ended range overlaps a bounded range that reaches its lower bound"
+    =
   check_indices (Upfrom (int 3)) (Between (int 1, int 2)) ~expected:false;
   check_indices (Upfrom (int 3)) (Between (int 3, int 4)) ~expected:true;
   check_indices (Upfrom (int 3)) (Between (int 1, int 3)) ~expected:true;
   check_indices (Upfrom (int 3)) (Between (int 4, int 5)) ~expected:true;
-  check_indices (Upfrom (int 10)) (Between (int 10, int 10)) ~expected:true;
-  check_indices (Upfrom (int 3)) (Between (int 4, int 3)) ~expected:false;
-  check_indices (Upfrom (int 3)) (Between (k, int 2)) ~expected:false;
-  check_indices (Upfrom k) (Between (int 1, int 2)) ~expected:true;
-  check_indices (Upfrom (int 3)) (Between (int 1, j)) ~expected:true
+  check_indices (Upfrom (int 10)) (Between (int 10, int 10)) ~expected:true
 
-let%test_unit "Index overlap: Upfrom / MultiIndex" =
+let%test_unit
+    "Unknown bounds can leave the intersection of two ranges undecided" =
+  check_indices (Upfrom k) (Between (int 1, int 2)) ~expected:true;
+  check_indices (Upfrom (int 3)) (Between (int 1, j)) ~expected:true;
+  check_indices (Between (int 1, k)) (Between (j, int 4)) ~expected:true
+
+let%test_unit
+    "An index array overlaps an open-ended range if any element reaches its \
+     lower bound" =
   check_indices
     (Upfrom (int 3))
     (MultiIndex (array_expr [int 1; int 3]))
@@ -783,7 +783,9 @@ let%test_unit "Index overlap: Upfrom / MultiIndex" =
   check_indices
     (Upfrom (int 10))
     (MultiIndex (array_expr [int 1; int 9]))
-    ~expected:false;
+    ~expected:false
+
+let%test_unit "An unknown lower bound or array element can allow overlap" =
   check_indices (Upfrom k)
     (MultiIndex (array_expr [int 1; int 3]))
     ~expected:true;
@@ -793,24 +795,22 @@ let%test_unit "Index overlap: Upfrom / MultiIndex" =
     (MultiIndex (array_expr [int 1; k]))
     ~expected:true
 
-let%test_unit "Index overlap: Between / Between" =
+let%test_unit "Two ranges sharing an endpoint overlap" =
+  check_indices (Between (int 1, int 2)) (Between (int 2, int 4)) ~expected:true;
+  check_indices (Between (int 1, int 3)) (Between (int 3, int 5)) ~expected:true
+
+let%test_unit "Ranges are disjoint when one ends before the other starts" =
   check_indices
     (Between (int 1, int 2))
     (Between (int 3, int 4))
-    ~expected:false;
-  check_indices (Between (int 1, int 2)) (Between (int 2, int 4)) ~expected:true;
-  check_indices (Between (int 1, k)) (Between (j, int 4)) ~expected:true;
-  check_indices (Between (k, int 2)) (Between (int 3, j)) ~expected:false;
-  check_indices
-    (Between (int 3, int 2))
-    (Between (int 1, int 4))
-    ~expected:false;
+    ~expected:false
+
+let%test_unit "Two ranges overlap when one contains the other" =
   check_indices (Between (int 2, int 4)) (Between (int 2, int 4)) ~expected:true;
   check_indices
     (Between (int 1, int 10))
     (Between (int 2, int 3))
     ~expected:true;
-  check_indices (Between (int 1, int 3)) (Between (int 3, int 5)) ~expected:true;
   check_indices
     (Between (int 5, int 5))
     (Between (int 1, int 10))
@@ -818,14 +818,44 @@ let%test_unit "Index overlap: Between / Between" =
   check_indices
     (Between (int 10, int 10))
     (Between (int 10, int 10))
-    ~expected:true;
+    ~expected:true
+
+let%test_unit
+    "A known bound can prove disjointness even if the other bound is unknown" =
+  check_indices (Single (int 1)) (Between (int 2, k)) ~expected:false;
+  check_indices (Single (int 10)) (Between (k, int 9)) ~expected:false;
+  check_indices (Upfrom (int 3)) (Between (k, int 2)) ~expected:false;
+  check_indices (Between (k, int 2)) (Between (int 3, j)) ~expected:false;
+  check_indices (Between (int 5, k)) (Between (j, int 4)) ~expected:false;
+  check_indices
+    (Between (k, int 2))
+    (MultiIndex (array_expr [int 3; int 4]))
+    ~expected:false;
+  check_indices
+    (Between (int 3, j))
+    (MultiIndex (array_expr [int 1; int 2]))
+    ~expected:false
+
+let%test_unit "A reversed range is empty" =
+  check_indices All (Between (int 3, int 2)) ~expected:false;
+  check_indices All (Between (int 10, int 1)) ~expected:false;
+  check_indices (Single (int 3)) (Between (int 4, int 3)) ~expected:false;
+  check_indices (Upfrom (int 3)) (Between (int 4, int 3)) ~expected:false;
+  check_indices
+    (Between (int 3, int 2))
+    (Between (int 1, int 4))
+    ~expected:false;
   check_indices
     (Between (int 3, int 2))
     (Between (int 4, int 3))
     ~expected:false;
-  check_indices (Between (int 5, k)) (Between (j, int 4)) ~expected:false
+  check_indices
+    (Between (int 3, int 2))
+    (MultiIndex (array_expr [int 2; int 3]))
+    ~expected:false
 
-let%test_unit "Index overlap: Between / MultiIndex" =
+let%test_unit
+    "A bounded range overlaps an index array if it contains any element" =
   check_indices
     (Between (int 2, int 2))
     (MultiIndex (array_expr [int 1; int 3]))
@@ -834,7 +864,6 @@ let%test_unit "Index overlap: Between / MultiIndex" =
     (Between (int 2, int 3))
     (MultiIndex (array_expr [int 1; int 3]))
     ~expected:true;
-  check_indices (Between (int 1, int 2)) (MultiIndex idx) ~expected:true;
   check_indices
     (Between (int 2, int 4))
     (MultiIndex (array_expr [int 2; int 4]))
@@ -850,25 +879,17 @@ let%test_unit "Index overlap: Between / MultiIndex" =
   check_indices
     (Between (int 2, int 4))
     (MultiIndex (array_expr [int 4; int 2; int 4]))
-    ~expected:true;
-  check_indices
-    (Between (int 3, int 2))
-    (MultiIndex (array_expr [int 2; int 3]))
-    ~expected:false;
+    ~expected:true
+
+let%test_unit
+    "An unknown index array or array element can intersect a bounded range" =
+  check_indices (Between (int 1, int 2)) (MultiIndex idx) ~expected:true;
   check_indices
     (Between (int 2, int 4))
     (MultiIndex (array_expr [k]))
-    ~expected:true;
-  check_indices
-    (Between (k, int 2))
-    (MultiIndex (array_expr [int 3; int 4]))
-    ~expected:false;
-  check_indices
-    (Between (int 3, j))
-    (MultiIndex (array_expr [int 1; int 2]))
-    ~expected:false
+    ~expected:true
 
-let%test_unit "Index overlap: MultiIndex / MultiIndex" =
+let%test_unit "Two index arrays overlap when they share an element" =
   check_indices
     (MultiIndex (array_expr [int 1; int 3]))
     (MultiIndex (array_expr [int 2; int 4]))
@@ -878,23 +899,8 @@ let%test_unit "Index overlap: MultiIndex / MultiIndex" =
     (MultiIndex (array_expr [int 3; int 4]))
     ~expected:true;
   check_indices
-    (MultiIndex (array_expr [int 1; int 1]))
-    (MultiIndex (array_expr [int 2; int 2]))
-    ~expected:false;
-  check_indices (MultiIndex idx)
-    (MultiIndex (array_expr [int 1; int 3]))
-    ~expected:true;
-  check_indices
     (MultiIndex (array_expr [int 1; int 3]))
     (MultiIndex (array_expr [int 1; int 3]))
-    ~expected:true;
-  check_indices
-    (MultiIndex (array_expr [int 3; int 1]))
-    (MultiIndex (array_expr [int 1; int 3]))
-    ~expected:true;
-  check_indices
-    (MultiIndex (array_expr [int 1; int 1]))
-    (MultiIndex (array_expr [int 1; int 1]))
     ~expected:true;
   check_indices
     (MultiIndex (array_expr [int 1]))
@@ -903,6 +909,25 @@ let%test_unit "Index overlap: MultiIndex / MultiIndex" =
   check_indices
     (MultiIndex (array_expr [int 1]))
     (MultiIndex (array_expr [int 1]))
+    ~expected:true
+
+let%test_unit "Array order and repeated indices do not change overlap" =
+  check_indices
+    (MultiIndex (array_expr [int 1; int 1]))
+    (MultiIndex (array_expr [int 2; int 2]))
+    ~expected:false;
+  check_indices
+    (MultiIndex (array_expr [int 3; int 1]))
+    (MultiIndex (array_expr [int 1; int 3]))
+    ~expected:true;
+  check_indices
+    (MultiIndex (array_expr [int 1; int 1]))
+    (MultiIndex (array_expr [int 1; int 1]))
+    ~expected:true
+
+let%test_unit "An unknown element can belong to both index arrays" =
+  check_indices (MultiIndex idx)
+    (MultiIndex (array_expr [int 1; int 3]))
     ~expected:true;
   check_indices (MultiIndex idx) (MultiIndex idx) ~expected:true;
   check_indices
