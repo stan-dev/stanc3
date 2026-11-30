@@ -26,9 +26,27 @@
 
 (ocamllex lexer)
 
+(rule
+ (alias fmt)
+ (action
+  (progn
+   (with-stdout-to
+    lexer.mll.corrected
+    (run menhirformat --indent-once %{dep:lexer.mll}))
+   (diff? lexer.mll lexer.mll.corrected))))
+
 (menhir
  (modules parser)
  (flags :standard --table --strict --require-aliases))
+
+(rule
+ (alias fmt)
+ (action
+  (progn
+   (with-stdout-to
+    parser.mly.corrected
+    (run menhirformat --indent-once %{dep:parser.mly}))
+   (diff? parser.mly parser.mly.corrected))))
 
 (executable
  (name parser_messages_add_type)
