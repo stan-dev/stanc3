@@ -4,53 +4,6 @@ open Analysis_and_optimization.Dependence_analysis
 open Middle
 open Analysis_and_optimization.Dataflow_types
 
-let check_dependency_graph ~source ~outer_dependencies ~dependencies_by_line =
-  let mir = Test_utils.mir_of_string source in
-  let graph = log_prob_dependency_graph mir in
-  let statements =
-    Analysis_and_optimization.Dataflow_utils.build_statement_map
-      (fun Stmt.{pattern; _} -> pattern)
-      (fun Stmt.{meta; _} -> meta.Location_span.begin_loc.line_num)
-      Stmt.{meta= Location_span.empty; pattern= SList mir.log_prob} in
-  let root, model =
-    match LabelMap.min_binding statements with
-    | root, (Stmt.Pattern.SList [model], _) -> (root, model)
-    | _ -> failwith "Expected a single model block" in
-  (* The outer statement list has no source line. The model block starts on line
-     1 in this fixture, but MIR gives it the location of its first child. *)
-  let source_line id =
-    if id = root then None
-    else if id = model then Some 1
-    else Some (snd (LabelMap.find id statements)) in
-  let actual =
-    LabelMap.bindings graph
-    |> List.map ~f:(fun (id, dependencies) ->
-        (source_line id, List.map (Set.Poly.to_list dependencies) ~f:source_line))
-  in
-  let lines = String.split_lines source |> Array.of_list in
-  let line_number = function None -> "-" | Some n -> Int.to_string n in
-  let print rows =
-    Fmt.pr "%4s  %-32s  %s@." "Line" "Stan source" "Depends on lines";
-    List.iter rows ~f:(fun (line, dependencies) ->
-        let code =
-          match line with
-          | None -> "<outer statement list>"
-          | Some n -> lines.(n - 1) in
-        let refs =
-          match dependencies with
-          | [] -> "none"
-          | ds -> List.map ds ~f:line_number |> String.concat ~sep:", " in
-        Fmt.pr "%4s  %-32s  %s@." (line_number line) code refs) in
-  print actual;
-  let expected =
-    (None, List.map outer_dependencies ~f:Option.some)
-    :: List.map dependencies_by_line ~f:(fun (line, deps) ->
-        (Some line, List.map deps ~f:Option.some)) in
-  if actual <> expected then (
-    print_endline "Expected:";
-    print expected;
-    failwith "Dependency graph differs from the expected graph")
-
 let loop_with_break_and_continue =
   {|model {
   int i;
@@ -82,17 +35,40 @@ let loop_with_break_and_continue =
 
 let%expect_test "Transitive dependencies through a loop with break and continue"
     =
-  check_dependency_graph ~source:loop_with_break_and_continue
-    ~outer_dependencies:[]
-    ~dependencies_by_line:
-      [ (1, []); (2, []); (3, []); (4, [3]); (5, [3; 4]); (6, [3; 4])
-      ; (7, [3; 4]); (8, [3; 4; 10; 12]); (9, [3; 4; 8; 10; 12])
-      ; (10, [3; 4; 8; 12]); (11, [3; 4; 8; 10; 12]); (12, [3; 4; 8; 10])
-      ; (14, [3; 4; 8; 10; 12]); (15, [3; 4; 8; 10; 12; 14])
-      ; (16, [3; 4; 8; 10; 12; 14]); (18, [3; 4; 8; 10; 12; 14; 16])
-      ; (19, [3; 4; 8; 10; 12; 14; 16; 18]); (20, [3; 4; 8; 10; 12; 14; 16; 18])
-      ; (21, [3; 4; 8; 10; 12; 14; 16; 18]); (22, [3; 4; 8; 10; 12; 14; 16; 18])
-      ; (24, [3; 4; 8; 10; 12; 14; 16; 18; 20]) ];
+  let source = loop_with_break_and_continue in
+  let mir = Test_utils.mir_of_string source in
+  let graph = log_prob_dependency_graph mir in
+  let statements =
+    Analysis_and_optimization.Dataflow_utils.build_statement_map
+      (fun Stmt.{pattern; _} -> pattern)
+      (fun Stmt.{meta; _} -> meta.Location_span.begin_loc.line_num)
+      Stmt.{meta= Location_span.empty; pattern= SList mir.log_prob} in
+  let root, model =
+    match LabelMap.min_binding statements with
+    | root, (Stmt.Pattern.SList [model], _) -> (root, model)
+    | _ -> failwith "Expected a single model block" in
+  (* The outer statement list has no source line. The model block starts on line
+     1 in this fixture, but MIR gives it the location of its first child. *)
+  let source_line id =
+    if id = root then None
+    else if id = model then Some 1
+    else Some (snd (LabelMap.find id statements)) in
+  let lines = String.split_lines source |> Array.of_list in
+  let line_number = function None -> "-" | Some line -> Int.to_string line in
+  Fmt.pr "%4s  %-32s  %s@." "Line" "Stan source" "Depends on lines";
+  LabelMap.iter graph ~f:(fun ~key:id ~data:dependencies ->
+      let line = source_line id in
+      let code =
+        match line with
+        | None -> "<outer statement list>"
+        | Some n -> lines.(n - 1) in
+      let refs =
+        match Set.Poly.to_list dependencies with
+        | [] -> "none"
+        | ids ->
+            List.map ids ~f:(fun id -> line_number (source_line id))
+            |> String.concat ~sep:", " in
+      Fmt.pr "%4s  %-32s  %s@." (line_number line) code refs);
   [%expect
     {|
     Line  Stan source                       Depends on lines
@@ -215,58 +191,40 @@ let%expect_test "Uninitialized variables example" =
         k))
     |}]
 
-let source_lines source =
-  String.split_lines source |> List.map ~f:String.trim |> Array.of_list
-
-let check_lines ~what ~expected actual =
-  if actual <> expected then
-    let pp = Fmt.list ~sep:(Fmt.any ", ") Fmt.int in
-    Fmt.failwith "%s: expected lines [%a], got [%a]" what pp expected pp actual
+let line_of info = info.meta.Location_span.begin_loc.line_num
 
 let check_read_writers ~block ~variable ~read_line ~expected_writer_lines source
     =
   let source = String.trim source in
-  let lines = source_lines source in
   let mir = Test_utils.mir_of_string source in
   let statements =
     match block with
     | `Model -> log_prob_build_dep_info_map mir
     | `Function name ->
         build_dep_info_map mir (Test_utils.function_body_exn mir name) in
-  let reads =
-    LabelMap.bindings statements
-    |> List.concat_map ~f:(function
-      | _, (_, info) when info.meta.begin_loc.line_num = read_line ->
-          List.filter_map info.accesses.reads ~f:(fun read ->
-              if
-                String.equal read.Analysis_and_optimization.Dependence.variable
-                  variable
-              then Some (info.reaching_defn_entry, read)
-              else None)
-      | _ -> []) in
-  match reads with
-  | [(definitions, read)] ->
-      Fmt.pr "line %d: %s@.Read: %s%a@.Possible writers of %s:@." read_line
-        lines.(read_line - 1)
-        read.variable
-        (Analysis_and_optimization.Dependence.pp_access_path Expr.Typed.pp)
-        read.path variable;
-      let writer_lines =
-        reaching_defn_lookup definitions read
+  let _, info = Test_utils.statement_on_line statements ~line_of read_line in
+  match
+    List.filter info.accesses.reads ~f:(fun read ->
+        String.equal read.Analysis_and_optimization.Dependence.variable variable)
+  with
+  | [read] ->
+      let writers =
+        reaching_defn_lookup info.reaching_defn_entry read
         |> Set.Poly.to_list
-        |> List.map ~f:(fun id ->
-            (snd (LabelMap.find id statements)).meta.begin_loc.line_num)
+        |> List.map ~f:(fun id -> line_of (snd (LabelMap.find id statements)))
         |> List.sort ~cmp:Int.compare in
-      List.iter writer_lines ~f:(fun line ->
-          Fmt.pr "  line %d: %s@." line lines.(line - 1));
-      check_lines
-        ~what:(Fmt.str "Writers of %s at line %d" variable read_line)
-        ~expected:expected_writer_lines writer_lines
-  | _ ->
-      Fmt.failwith "Expected one read of %s on line %d, found %d in:\n%s"
-        variable read_line (List.length reads) source
+      if writers <> expected_writer_lines then
+        let pp = Fmt.list ~sep:(Fmt.any ", ") Fmt.int in
+        Fmt.failwith
+          "Read of %s on line %d (%s): expected writer lines [%a], got [%a]"
+          variable read_line
+          (String.trim (List.nth (String.split_lines source) (read_line - 1)))
+          pp expected_writer_lines pp writers
+  | reads ->
+      Fmt.failwith "Expected one read of %s on line %d, found %d" variable
+        read_line (List.length reads)
 
-let%expect_test "The for header supplies j to print(j)" =
+let%test_unit "The for header supplies j to print(j)" =
   check_read_writers ~block:`Model ~variable:"j" ~read_line:3
     ~expected_writer_lines:[2]
     {|
@@ -275,16 +233,9 @@ let%expect_test "The for header supplies j to print(j)" =
           print(j);
         }
       }
-    |};
-  [%expect
-    {|
-    line 3: print(j);
-    Read: j
-    Possible writers of j:
-      line 2: for (j in 1:10) {
-    |}]
+    |}
 
-let%expect_test "A continue can carry x = 1 past the later write of x = 2" =
+let%test_unit "A continue can carry x = 1 past the later write of x = 2" =
   check_read_writers ~block:`Model ~variable:"x" ~read_line:4
     ~expected_writer_lines:[2; 5; 7]
     {|
@@ -297,18 +248,9 @@ let%expect_test "A continue can carry x = 1 past the later write of x = 2" =
           x = 2;
         }
       }
-    |};
-  [%expect
-    {|
-    line 4: print(x);
-    Read: x
-    Possible writers of x:
-      line 2: int x = 0;
-      line 5: x = 1;
-      line 7: x = 2;
-    |}]
+    |}
 
-let%expect_test
+let%test_unit
     "Random subscripts: the return can read the initial vector or either \
      element write" =
   check_read_writers ~block:(`Function "pick_rng") ~variable:"v" ~read_line:7
@@ -324,70 +266,27 @@ let%expect_test
         }
       }
       model {}
-    |};
-  [%expect
-    {|
-    line 7: return v[categorical_rng(theta) + 1];
-    Read: v[(categorical_rng(theta) + 1)]
-    Possible writers of v:
-      line 4: v = rep_vector(0, num_elements(theta) + 1);
-      line 5: v[categorical_rng(theta)] = 1;
-      line 6: v[categorical_rng(theta)] = 2;
-    |}]
+    |}
 
-let check_assignment_writers ~at_line ~entry ~exit source =
-  let source = String.trim source in
-  let lines = source_lines source in
-  let statements =
-    log_prob_build_dep_info_map (Test_utils.mir_of_string source) in
-  let assignments =
-    LabelMap.bindings statements
-    |> List.filter_map ~f:(function
-      | _, (Stmt.Pattern.Assignment _, info)
-        when info.meta.begin_loc.line_num = at_line ->
-          Some info
-      | _ -> None) in
-  let check phase expected definitions =
-    let actual =
-      Set.Poly.filter_map definitions ~f:(fun (location, writer) ->
-          Option.map writer ~f:(fun id ->
-              let _, info = LabelMap.find id statements in
-              ( location.Analysis_and_optimization.Dependence.variable
-              , info.meta.begin_loc.line_num )))
-      |> Set.Poly.to_list in
-    let pp =
-      Fmt.list ~sep:(Fmt.any ", ") (fun ppf (variable, line) ->
-          Fmt.pf ppf "%s from line %d" variable line) in
-    Fmt.pr "%s: [%a]@." phase pp actual;
-    if actual <> expected then
-      Fmt.failwith "%s at line %d: expected [%a], got [%a]" phase at_line pp
-        expected pp actual in
-  match assignments with
-  | [info] ->
-      Fmt.pr "line %d: %s@." at_line lines.(at_line - 1);
-      check "entry" entry info.reaching_defn_entry;
-      check "exit" exit info.reaching_defn_exit
-  | _ ->
-      Fmt.failwith "Expected one assignment on line %d, found %d" at_line
-        (List.length assignments)
-
-let%expect_test
-    "Reassigning i replaces its writer and preserves the writer of j" =
-  check_assignment_writers ~at_line:6
-    ~entry:[("i", 4); ("j", 5)]
-    ~exit:[("i", 6); ("j", 5)]
-    {|
-      model {
+let%test_unit "Reassigning i replaces its writer and preserves the writer of j"
+    =
+  let source =
+    {|model {
         int i;
         int j;
         i = 0;
         j = 1;
         i = j;
-      }
-    |};
-  [%expect
-    {|
-    line 6: i = j;
-    entry: [i from line 4, j from line 5]
-    exit: [i from line 6, j from line 5]
-    |}]
+      }|}
+  in
+  let statements =
+    log_prob_build_dep_info_map (Test_utils.mir_of_string source) in
+  let _, assignment = Test_utils.statement_on_line statements ~line_of 6 in
+  let writers definitions =
+    Set.Poly.filter_map definitions ~f:(fun (location, writer) ->
+        Option.map writer ~f:(fun id ->
+            ( location.Analysis_and_optimization.Dependence.variable
+            , line_of (snd (LabelMap.find id statements)) )))
+    |> Set.Poly.to_list in
+  assert (writers assignment.reaching_defn_entry = [("i", 4); ("j", 5)]);
+  assert (writers assignment.reaching_defn_exit = [("i", 6); ("j", 5)])

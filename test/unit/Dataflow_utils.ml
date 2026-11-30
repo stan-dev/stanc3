@@ -676,42 +676,12 @@ let control_statement_map ~block source =
     (fun Stmt.{meta; _} -> meta)
     body
 
-let check_enclosing_loops ~expected_by_line source =
-  let statements = control_statement_map ~block:`Model source in
-  let controls = build_controls statements in
-  let lines = String.split_lines source |> Array.of_list in
-  let line_of id =
-    (snd (LabelMap.find id statements)).Location_span.begin_loc.line_num in
-  let actual =
-    LabelMap.bindings statements
-    |> List.filter_map ~f:(fun (id, (pattern, _)) ->
-        match pattern with
-        | Stmt.Pattern.For _ | While _ | NRFunApp (CompilerInternal FnPrint, _)
-          ->
-            let line = line_of id in
-            let loops =
-              enclosing_loop_ids id pattern (LabelMap.find id controls) in
-            let loop_lines = List.map loops ~f:line_of in
-            Fmt.pr "line %d: %s -> loop lines [%a]@." line
-              (String.trim lines.(line - 1))
-              (Fmt.list ~sep:(Fmt.any ", ") Fmt.int)
-              loop_lines;
-            Some (line, loop_lines)
-        | _ -> None) in
-  if actual <> expected_by_line then
-    let pp_row ppf (line, loops) =
-      Fmt.pf ppf "line %d -> [%a]" line
-        (Fmt.list ~sep:(Fmt.any ", ") Fmt.int)
-        loops in
-    let pp = Fmt.list ~sep:Fmt.cut pp_row in
-    Fmt.failwith "@[<v>Expected loop lines:@,%a@,Got:@,%a@]" pp expected_by_line
-      pp actual
+let source_line loc = loc.Location_span.begin_loc.line_num
 
 let%expect_test
     "enclosing_loop_ids includes the loop header itself and excludes \
      intervening ifs" =
-  check_enclosing_loops
-    ~expected_by_line:[(2, [2]); (4, [2; 4]); (6, [2; 4]); (9, [2]); (11, [])]
+  let source =
     {|model {
         for (i in 1:2) {
           int j = i;
@@ -723,7 +693,24 @@ let%expect_test
           print(i);
         }
         print("done");
-      }|};
+      }|}
+  in
+  let statements = control_statement_map ~block:`Model source in
+  let controls = build_controls statements in
+  let lines = String.split_lines source |> Array.of_list in
+  LabelMap.iter statements ~f:(fun ~key:id ~data:(stmt, loc) ->
+      match stmt with
+      | Stmt.Pattern.For _ | While _ | NRFunApp (CompilerInternal FnPrint, _) ->
+          let line = source_line loc in
+          let loops = enclosing_loop_ids id stmt (LabelMap.find id controls) in
+          let loop_lines =
+            List.map loops ~f:(fun id ->
+                source_line (snd (LabelMap.find id statements))) in
+          Fmt.pr "line %d: %s -> loop lines [%a]@." line
+            (String.trim lines.(line - 1))
+            (Fmt.list ~sep:(Fmt.any ", ") Fmt.int)
+            loop_lines
+      | _ -> ());
   [%expect
     {|
     line 2: for (i in 1:2) { -> loop lines [2]
@@ -733,90 +720,31 @@ let%expect_test
     line 11: print("done"); -> loop lines []
     |}]
 
-let print_controls_for_print_statements source =
-  let statements = control_statement_map ~block:`Model source in
-  let controls = build_controls statements in
-  let line_of id =
-    (snd (LabelMap.find id statements)).Location_span.begin_loc.line_num in
-  let pp_enclosing ppf {id; side} =
-    let kind =
-      match side with
-      | None -> "loop"
-      | Some Then -> "then"
-      | Some Else -> "else" in
-    Fmt.pf ppf "%s on line %d" kind (line_of id) in
-  LabelMap.iter statements ~f:(fun ~key:id ~data:(pattern, _) ->
-      match pattern with
-      | Stmt.Pattern.NRFunApp (CompilerInternal FnPrint, [arg]) ->
-          let {enclosing; jump_ids} = LabelMap.find id controls in
-          Fmt.pr "print(%a): enclosing [%a], jumps on lines [%a]@."
-            Expr.Typed.pp arg
-            (Fmt.list ~sep:(Fmt.any ", ") pp_enclosing)
-            enclosing
-            (Fmt.list ~sep:(Fmt.any ", ") Fmt.int)
-            (List.map (Set.Poly.to_list jump_ids) ~f:line_of)
-      | _ -> ())
-
-let%expect_test
-    "build_controls records enclosing branches and jumps that can skip a print"
-    =
-  print_controls_for_print_statements
-    {|data { int skip; }
-    model {
-      for (i in 1:2) {
-        if (skip)
-          continue;
-        if (i == 1)
-          print("first");
-        else
-          print("second");
-      }
-    }|};
-  [%expect
-    {|
-    print("first"): enclosing [loop on line 3, then on line 6], jumps on lines [5]
-    print("second"): enclosing [loop on line 3, else on line 6], jumps on lines [5]
-    |}]
-
 let check_control_parents ~block ~expected_parents_by_line source =
   let source = String.trim source in
   let lines = String.split_lines source |> Array.of_list in
   let statements = control_statement_map ~block source in
   let controls = build_controls statements in
-  let describe line =
-    Fmt.str "line %d: %s" line (String.trim lines.(line - 1)) in
   List.iter expected_parents_by_line ~f:(fun (line, expected) ->
-      let matches =
-        LabelMap.bindings statements
-        |> List.filter_map ~f:(fun (id, (pattern, loc)) ->
-            match pattern with
-            | Stmt.Pattern.Block _ | SList _ -> None
-            | _ when loc.Location_span.begin_loc.line_num = line -> Some id
-            | _ -> None) in
-      match matches with
-      | [id] ->
-          let actual =
-            control_parent_ids (LabelMap.find id controls)
-            |> Set.Poly.to_list
-            |> List.map ~f:(fun parent ->
-                let _, loc = LabelMap.find parent statements in
-                loc.begin_loc.line_num)
-            |> List.sort ~cmp:Int.compare in
-          if actual <> expected then
-            let show = function
-              | [] -> "none"
-              | parents ->
-                  String.concat ~sep:"\n  " (List.map parents ~f:describe) in
-            Fmt.failwith
-              "Direct control parents of %s\nExpected:\n  %s\nGot:\n  %s"
-              (describe line) (show expected) (show actual)
-      | _ ->
-          Fmt.failwith "Expected one statement on %s, found %d" (describe line)
-            (List.length matches))
+      let id, _ =
+        Test_utils.statement_on_line statements ~line_of:source_line line in
+      let actual =
+        control_parent_ids (LabelMap.find id controls)
+        |> Set.Poly.to_list
+        |> List.map ~f:(fun parent ->
+            let _, loc = LabelMap.find parent statements in
+            loc.begin_loc.line_num)
+        |> List.sort ~cmp:Int.compare in
+      if actual <> expected then
+        let pp = Fmt.list ~sep:(Fmt.any ", ") Fmt.int in
+        Fmt.failwith "Control parents of line %d (%s): expected [%a], got [%a]"
+          line
+          (String.trim lines.(line - 1))
+          pp expected pp actual)
 
 let%test_unit "control_parent_ids: a continue can skip print(i)" =
   check_control_parents ~block:`Model
-    ~expected_parents_by_line:[(7, [3; 5]); (9, [5; 8])]
+    ~expected_parents_by_line:[(7, [3; 5]); (9, [5; 8]); (12, [])]
     {|data { int N; int skip; int show; }
       model {
         for (i in 1:N) {
@@ -828,6 +756,7 @@ let%test_unit "control_parent_ids: a continue can skip print(i)" =
             print(-i);
           }
         }
+        print("after loop");
       }|}
 
 let%test_unit "control_parent_ids: a parameter can cause seen = 1 to be skipped"
@@ -848,12 +777,13 @@ let%test_unit "control_parent_ids: a parameter can cause seen = 1 to be skipped"
 
 let%test_unit "control_parent_ids: either earlier return can skip the print" =
   check_control_parents ~block:(`Function "f")
-    ~expected_parents_by_line:[(9, [4; 7])]
+    ~expected_parents_by_line:[(6, [4]); (10, [4; 8])]
     {|functions {
         int f(int x) {
           if (x < 0) {
             return -1;
           }
+          print("nonnegative");
           if (x > 0) {
             return 1;
           }
@@ -863,158 +793,44 @@ let%test_unit "control_parent_ids: either earlier return can skip the print" =
       }
       model {}|}
 
-let check_control_contexts ~block ~at ~enclosing ~loops ~dependencies source =
-  let statements = control_statement_map ~block source in
-  let controls_by_statement = build_controls statements in
-  let statement_name id =
-    match fst (LabelMap.find id statements) with
-    | Stmt.Pattern.For {loopvar; _} -> "for " ^ loopvar
-    | While (condition, _) -> Fmt.str "while %a" Expr.Typed.pp condition
-    | IfElse (condition, _, _) -> Fmt.str "if %a" Expr.Typed.pp condition
-    | NRFunApp (CompilerInternal FnPrint, args) ->
-        Fmt.str "print(%a)" (Fmt.list ~sep:Fmt.comma Expr.Typed.pp) args
-    | Break -> "break"
-    | Continue -> "continue"
-    | Return (Some result) -> Fmt.str "return %a" Expr.Typed.pp result
-    | Return None -> "return"
-    | _ -> failwith "Expected a control statement or print" in
-  let names ids = List.map ids ~f:statement_name in
-  let rows =
-    LabelMap.bindings statements
-    |> List.filter_map ~f:(fun (id, (pattern, _)) ->
-        match pattern with
-        | Stmt.Pattern.For _ | While _ | NRFunApp (CompilerInternal FnPrint, _)
-          ->
-            let controls = LabelMap.find id controls_by_statement in
-            let enclosing =
-              List.map controls.enclosing ~f:(fun {id; side} ->
-                  statement_name id
-                  ^
-                  match side with
-                  | None -> ""
-                  | Some Then -> " (then)"
-                  | Some Else -> " (else)") in
-            let loops = names (enclosing_loop_ids id pattern controls) in
-            let dependencies =
-              names (Set.Poly.to_list (control_parent_ids controls)) in
-            Some (statement_name id, (enclosing, loops, dependencies))
-        | _ -> None) in
-  let show = String.concat ~sep:"; " in
-  List.iter rows ~f:(fun (stmt, (parents, loops, dependencies)) ->
-      Fmt.pr
-        "%s@.  enclosing: [%s]@.  loops: [%s]@.  control dependencies: [%s]@."
-        stmt (show parents) (show loops) (show dependencies));
-  match List.filter rows ~f:(fun (stmt, _) -> String.equal stmt at) with
-  | [(_, (actual_enclosing, actual_loops, actual_dependencies))] ->
-      let check field expected actual =
-        if actual <> expected then
-          Fmt.failwith "%s at %s: expected [%s], got [%s]" field at
-            (show expected) (show actual) in
-      check "Enclosing statements" enclosing actual_enclosing;
-      check "Loops" loops actual_loops;
-      check "Control dependencies" dependencies actual_dependencies
-  | matches ->
-      Fmt.failwith "Expected one statement named %s, found %d" at
-        (List.length matches)
+let enclosing_and_jump_lines source =
+  let statements = control_statement_map ~block:`Model source in
+  let controls = build_controls statements in
+  let line_of id = source_line (snd (LabelMap.find id statements)) in
+  fun line ->
+    let id, _ =
+      Test_utils.statement_on_line statements ~line_of:source_line line in
+    let actual = LabelMap.find id controls in
+    let parents =
+      List.map actual.enclosing ~f:(fun {id; side} -> (line_of id, side)) in
+    let jump_lines =
+      Set.Poly.to_list actual.jump_ids
+      |> List.map ~f:line_of |> List.sort ~cmp:Int.compare in
+    (parents, jump_lines)
 
-let%expect_test
-    "Controls: nested for and while loops retain outer-to-inner ancestry" =
-  check_control_contexts ~block:`Model ~at:"print(\"inside while\")"
-    ~enclosing:["for n"; "while (remaining > 0)"]
-    ~loops:["for n"; "while (remaining > 0)"]
-    ~dependencies:["while (remaining > 0)"]
-    {|data { int<lower=0> N; }
+let%test_unit "build_controls records a continue before either arm of an if" =
+  let controls_at =
+    enclosing_and_jump_lines
+      {|data { int skip; }
       model {
-        for (n in 1:N) {
-          int remaining = 2;
-          while (remaining > 0) {
-            print("inside while");
-            remaining -= 1;
-          }
-          print("after while");
-        }
-        print("outside loops");
-      }|};
-  [%expect
-    {|
-    for n
-      enclosing: []
-      loops: [for n]
-      control dependencies: []
-    while (remaining > 0)
-      enclosing: [for n]
-      loops: [for n; while (remaining > 0)]
-      control dependencies: [for n]
-    print("inside while")
-      enclosing: [for n; while (remaining > 0)]
-      loops: [for n; while (remaining > 0)]
-      control dependencies: [while (remaining > 0)]
-    print("after while")
-      enclosing: [for n]
-      loops: [for n]
-      control dependencies: [for n]
-    print("outside loops")
-      enclosing: []
-      loops: []
-      control dependencies: []
-    |}]
-
-let%expect_test "Controls: then and else branches stay distinct" =
-  check_control_contexts ~block:`Model ~at:"print(\"else branch\")"
-    ~enclosing:["if choose_then (else)"] ~loops:[]
-    ~dependencies:["if choose_then"]
-    {|data { int choose_then; }
-      model {
-        if (choose_then) print("then branch");
-        else print("else branch");
-        print("after branches");
-      }|};
-  [%expect
-    {|
-    print("then branch")
-      enclosing: [if choose_then (then)]
-      loops: []
-      control dependencies: [if choose_then]
-    print("else branch")
-      enclosing: [if choose_then (else)]
-      loops: []
-      control dependencies: [if choose_then]
-    print("after branches")
-      enclosing: []
-      loops: []
-      control dependencies: []
-    |}]
-
-let%expect_test "Controls: continue controls the rest of the iteration" =
-  check_control_contexts ~block:`Model ~at:"print(\"after continue\")"
-    ~enclosing:["for n"] ~loops:["for n"] ~dependencies:["for n"; "continue"]
-    {|data { int skip; }
-      model {
-        for (n in 1:3) {
-          if (skip) continue;
-          print("after continue");
+        for (i in 1:2) {
+          if (skip)
+            continue;
+          if (i == 1)
+            print("first");
+          else
+            print("second");
         }
         print("after loop");
-      }|};
-  [%expect
-    {|
-    for n
-      enclosing: []
-      loops: [for n]
-      control dependencies: []
-    print("after continue")
-      enclosing: [for n]
-      loops: [for n]
-      control dependencies: [for n; continue]
-    print("after loop")
-      enclosing: []
-      loops: []
-      control dependencies: []
-    |}]
+      }|}
+  in
+  assert (controls_at 7 = ([(3, None); (6, Some Then)], [5]));
+  assert (controls_at 9 = ([(3, None); (6, Some Else)], [5]));
+  assert (controls_at 11 = ([], []))
 
-let%expect_test "Controls: break is a dependency of the loop header" =
-  check_control_contexts ~block:`Model ~at:"for n" ~enclosing:[]
-    ~loops:["for n"] ~dependencies:["break"]
+let%test_unit "Controls: break can prevent the loop header from running again" =
+  check_control_parents ~block:`Model
+    ~expected_parents_by_line:[(3, [4]); (5, [3]); (7, [])]
     {|data { int stop; }
       model {
         for (n in 1:3) {
@@ -1022,75 +838,30 @@ let%expect_test "Controls: break is a dependency of the loop header" =
           print("after break");
         }
         print("after loop");
-      }|};
-  [%expect
-    {|
-    for n
-      enclosing: []
-      loops: [for n]
-      control dependencies: [break]
-    print("after break")
-      enclosing: [for n]
-      loops: [for n]
-      control dependencies: [for n]
-    print("after loop")
-      enclosing: []
-      loops: []
-      control dependencies: []
-    |}]
+      }|}
 
-let%expect_test "Controls: return controls later statements in the function" =
-  check_control_contexts ~block:(`Function "f") ~at:"print(\"after return\")"
-    ~enclosing:[] ~loops:[] ~dependencies:["return 0"]
-    {|functions {
-        int f(int stop) {
-          if (stop) return 0;
-          print("after return");
-          return 1;
-        }
-      } model {}|};
-  [%expect
-    {|
-    print("after return")
-      enclosing: []
-      loops: []
-      control dependencies: [return 0]
-    |}]
-
-let%expect_test
+let%test_unit
     "Controls: an outer continue remains visible inside nested controls" =
-  check_control_contexts ~block:`Model ~at:"print(\"nested then\")"
-    ~enclosing:["for n"; "while (remaining > 0)"; "if choose_then (then)"]
-    ~loops:["for n"; "while (remaining > 0)"]
-    ~dependencies:["continue"; "if choose_then"]
-    {|data { int skip; int choose_then; }
+  let controls_at =
+    enclosing_and_jump_lines
+      {|data { int skip; int choose_then; }
       model {
         for (n in 1:3) {
           if (skip) continue;
           int remaining = 2;
           while (remaining > 0) {
-            if (choose_then) print("nested then");
-            else print("nested else");
+            if (choose_then)
+              print("then");
+            else
+              print("else");
             remaining -= 1;
           }
+          print("after while");
         }
-      }|};
-  [%expect
-    {|
-    for n
-      enclosing: []
-      loops: [for n]
-      control dependencies: []
-    while (remaining > 0)
-      enclosing: [for n]
-      loops: [for n; while (remaining > 0)]
-      control dependencies: [for n; continue]
-    print("nested then")
-      enclosing: [for n; while (remaining > 0); if choose_then (then)]
-      loops: [for n; while (remaining > 0)]
-      control dependencies: [continue; if choose_then]
-    print("nested else")
-      enclosing: [for n; while (remaining > 0); if choose_then (else)]
-      loops: [for n; while (remaining > 0)]
-      control dependencies: [continue; if choose_then]
-    |}]
+      }|}
+  in
+  assert (controls_at 3 = ([], []));
+  assert (controls_at 6 = ([(3, None)], [4]));
+  assert (controls_at 8 = ([(3, None); (6, None); (7, Some Then)], [4]));
+  assert (controls_at 10 = ([(3, None); (6, None); (7, Some Else)], [4]));
+  assert (controls_at 13 = ([(3, None)], [4]))

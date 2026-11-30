@@ -88,11 +88,6 @@ end
 module Helpers = struct
   let int i = {meta= Typed.Meta.empty; pattern= Lit (Int, Int.to_string i)}
 
-  let int_literal_value (expr : 'a t) =
-    match expr.pattern with
-    | Lit (Int, digits) -> Int.of_string_opt digits
-    | _ -> None
-
   let float i =
     { meta= {Typed.Meta.empty with type_= UReal}
     ; pattern= Lit (Real, Float.to_string i) }
@@ -111,6 +106,20 @@ module Helpers = struct
 
   let binop e1 op e2 =
     {meta= Typed.Meta.empty; pattern= FunApp (Operator op, [e1; e2])}
+
+  let int_literal_value (expr : 'a t) =
+    match expr.pattern with
+    | Lit (Int, digits) -> Int.of_string_opt digits
+    | _ -> None
+
+  let%test_unit
+      "int_literal_value accepts only integer literals that fit in an int" =
+    assert (int_literal_value (int 42) = Some 42);
+    assert (int_literal_value (variable "k") = None);
+    assert (int_literal_value (binop (int 2) Plus (int 3)) = None);
+    assert (
+      int_literal_value {meta= (); pattern= Lit (Int, "999999999999999999999")}
+      = None)
 
   let binop_list es op ~default =
     match es with
@@ -160,6 +169,11 @@ module Helpers = struct
     match expr.pattern with
     | FunApp (CompilerInternal FnMakeArray, elements) -> Some elements
     | _ -> None
+
+  let%test_unit "array_literal_elements preserves element order" =
+    let k = variable "k" in
+    assert (array_literal_elements (array_expr [int 3; k]) = Some [int 3; k]);
+    assert (array_literal_elements (variable "idx") = None)
 
   let tuple_expr l =
     let type_ = UnsizedType.UTuple (List.map ~f:Typed.type_of l) in

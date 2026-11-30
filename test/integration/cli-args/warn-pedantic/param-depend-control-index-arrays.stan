@@ -12,7 +12,7 @@ model {
   a ~ std_normal();
 
   literal[{1, 3}] = rep_vector(a, 2);
-  // No warning. The read and write select disjoint sets of elements.
+  // Previously this warned. The write to {1, 3} cannot affect a read of {2, 4}.
   if (sum(literal[{2, 4}]) > 0) print(literal);
 
   symbolic[{1, k}] = rep_vector(a, 2);

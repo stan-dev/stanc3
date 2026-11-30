@@ -33,6 +33,13 @@ let may_update_target = function
   | UserDefined (_, (FnTarget | FnJacobian)) | StanLib (_, FnJacobian) -> true
   | _ -> false
 
+let%test_unit "may_update_target recognizes _lp and Jacobian calls" =
+  assert (may_update_target (UserDefined ("f_lp", FnTarget)));
+  assert (may_update_target (UserDefined ("f_jacobian", FnJacobian)));
+  assert (may_update_target (StanLib ("upper_bound_jacobian", FnJacobian)));
+  assert (not (may_update_target (StanLib ("target", FnTarget))));
+  assert (not (may_update_target (UserDefined ("f", FnPlain))))
+
 let suffix_from_name fname =
   let is_suffix suffix = String.ends_with ~suffix fname in
   if is_suffix "_rng" then FnRng

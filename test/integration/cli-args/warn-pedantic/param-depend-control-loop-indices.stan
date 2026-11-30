@@ -8,12 +8,12 @@ model {
 
   for (n in 1:5) {
     shifted[n + 5] = a;
-    // Warn. The analysis cannot prove the two ranges disjoint from the loop bounds.
+    // This warns before and after the change. The analysis does not use the loop bounds to separate the indices.
     if (shifted[n] > 0) print(shifted[n]);
   }
 
   for (n in 2:5) {
-    // Warn. The previous iteration can supply this element.
+    // This also warned before the change. The previous iteration can supply this element.
     if (previous[n - 1] > 0) print(previous[n - 1]);
     previous[n] = a;
   }

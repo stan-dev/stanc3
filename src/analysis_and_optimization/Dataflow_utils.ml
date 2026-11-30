@@ -108,16 +108,17 @@ let build_cf_graphs ?(flatten_loops = false) ?(blocks_after_body = true)
                   (child_init, after_then_map)
                   else_s in
               (join_cf_states then_state else_state, after_both_map))
-      | _ ->
-          let enclosing_for_children =
-            match stmt with
-            | For _ | While _ -> enclosing @ [{id= label; side= None}]
-            | _ -> enclosing in
+      | For _ | While _ ->
+          let enclosing = enclosing @ [{id= label; side= None}] in
           fst
             (fwd_traverse_statement stmt ~init:(child_init, in_map)
                ~f:(fun state child ->
-                 (build_cf_graph_rec enclosing_for_children state child, ())))
-    in
+                 (build_cf_graph_rec enclosing state child, ())))
+      | _ ->
+          fst
+            (fwd_traverse_statement stmt ~init:(child_init, in_map)
+               ~f:(fun state child ->
+                 (build_cf_graph_rec enclosing state child, ()))) in
     (* If the statement is a loop, we need to include the loop body exits as
        predecessors of the loop *)
     let substmt_state, predecessors =

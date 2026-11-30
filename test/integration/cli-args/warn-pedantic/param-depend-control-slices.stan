@@ -8,7 +8,7 @@ model {
   a ~ std_normal();
 
   ranges[1:2] = rep_vector(a, 2);
-  // No warning. The write ends at element 2.
+  // Previously this warned. The write ends at 2 and the read starts at 3.
   if (sum(ranges[3:4]) > 0) print(ranges);
   // Warn. Both slices include element 2.
   if (sum(ranges[2:3]) > 0) print(ranges);

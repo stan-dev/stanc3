@@ -17,26 +17,63 @@ let pp_access_path pp_expr ppf path =
     | [] -> pp_indices indices in
   pp_steps [] path
 
+let%expect_test
+    "pp_access_path groups consecutive subscripts before a tuple field" =
+  let single i = Subscript (Index.Single (Expr.Helpers.int i)) in
+  Fmt.pr "t%a@."
+    (pp_access_path Expr.Typed.pp)
+    [single 1; single 2; TupleField 3; single 4];
+  [%expect {| t[1, 2].3[4] |}]
+
 module Location = struct
   let same_var (first : location) (second : location) =
     String.equal first.variable second.variable
 end
+
+let%test_unit "same_var compares only the base variable" =
+  let x = {variable= "x"; path= [TupleField 1]} in
+  assert (Location.same_var x {variable= "x"; path= [TupleField 2]});
+  assert (not (Location.same_var x {variable= "y"; path= [TupleField 1]}))
 
 let empty = {reads= []; writes= []}
 
 let add_read (read_location : location) (collected_accesses : accesses) =
   {collected_accesses with reads= read_location :: collected_accesses.reads}
 
+let%test_unit "add_read preserves an existing write" =
+  let x =
+    {variable= "x"; path= [Subscript (Index.Single (Expr.Helpers.int 2))]} in
+  let y = {variable= "y"; path= []} in
+  assert (add_read x {reads= []; writes= [y]} = {reads= [x]; writes= [y]})
+
 let add_write (write_location : location) (collected_accesses : accesses) =
   {collected_accesses with writes= write_location :: collected_accesses.writes}
+
+let%test_unit "add_write preserves an existing read" =
+  let x =
+    {variable= "x"; path= [Subscript (Index.Single (Expr.Helpers.int 2))]} in
+  let y = {variable= "y"; path= []} in
+  assert (add_write x {reads= [y]; writes= []} = {reads= [y]; writes= [x]})
+
+let target = {variable= "target"; path= []}
 
 let add_read_write (updated_location : location) (collected_accesses : accesses)
     =
   collected_accesses |> add_read updated_location |> add_write updated_location
 
+let%test_unit "add_read_write records target on both sides of an update" =
+  assert (add_read_write target empty = {reads= [target]; writes= [target]})
+
 let prepend_subscripts indices path =
   List.fold_right indices ~init:path ~f:(fun index rest ->
       Subscript index :: rest)
+
+let%test_unit "prepend_subscripts places both indices before the field" =
+  let i = Index.Single (Expr.Helpers.int 2)
+  and j = Index.Single (Expr.Helpers.int 3) in
+  assert (
+    prepend_subscripts [i; j] [TupleField 1]
+    = [Subscript i; Subscript j; TupleField 1])
 
 let rec location_of_lvalue ((base, indices) : Expr.Typed.t Stmt.Pattern.lvalue)
     (suffix : access_path) =
@@ -46,44 +83,60 @@ let rec location_of_lvalue ((base, indices) : Expr.Typed.t Stmt.Pattern.lvalue)
   | LTupleProjection (inner, field) ->
       location_of_lvalue inner (TupleField field :: path)
 
-let target = {variable= "target"; path= []}
+let%test_unit "location_of_lvalue keeps the path of t[2].1[3]" =
+  let i = Index.Single (Expr.Helpers.int 2)
+  and j = Index.Single (Expr.Helpers.int 3) in
+  let lhs = Stmt.Pattern.(LTupleProjection ((LVariable "t", [i]), 1), [j]) in
+  assert (
+    location_of_lvalue lhs []
+    = {variable= "t"; path= [Subscript i; TupleField 1; Subscript j]})
 
 let rec collect_expr_accesses (collected_accesses : accesses)
     (expr : Expr.Typed.t) =
-  match expr.pattern with
-  | Var variable -> add_read {variable; path= []} collected_accesses
-  | Indexed _ | TupleProjection _ -> (
-      let rec location_of_expr_opt (expr : Expr.Typed.t) (suffix : access_path)
-          =
-        match expr.pattern with
-        | Var variable -> Some {variable; path= suffix}
-        | Indexed (base, indices) ->
-            if
-              (not (List.is_empty suffix))
-              && not (List.for_all indices ~f:Index.is_single)
-            then
-              None (* Indexing a slice cannot be flattened into a base path. *)
-            else location_of_expr_opt base (prepend_subscripts indices suffix)
-        | TupleProjection (base, field) ->
-            location_of_expr_opt base (TupleField field :: suffix)
-        | FunApp _ | TernaryIf _ | Lit _ | EAnd _ | EOr _ | Promotion _ -> None
-      in
-      match location_of_expr_opt expr [] with
-      | Some read_location ->
-          List.fold_left read_location.path
-            ~init:(add_read read_location collected_accesses)
-            ~f:(fun accesses -> function
+  let rec collect_selection (base : Expr.Typed.t) path =
+    match base.pattern with
+    | Var variable ->
+        List.fold_left path
+          ~init:(add_read {variable; path} collected_accesses)
+          ~f:(fun accesses -> function
             | Subscript index -> Index.fold collect_expr_accesses accesses index
             | TupleField _ -> accesses)
-      | None ->
-          Expr.Pattern.fold collect_expr_accesses collected_accesses
-            expr.pattern)
+    | TupleProjection (base, field) ->
+        collect_selection base (TupleField field :: path)
+    | Indexed (base, indices)
+      when List.is_empty path || List.for_all indices ~f:Index.is_single ->
+        collect_selection base (prepend_subscripts indices path)
+    | _ ->
+        (* A computed base or a subscript into a slice has no single base path.
+           Visiting the operands preserves the base slice and subscript
+           reads. *)
+        Expr.Pattern.fold collect_expr_accesses collected_accesses expr.pattern
+  in
+  match expr.pattern with
+  | Var variable -> add_read {variable; path= []} collected_accesses
+  | Indexed (base, indices) ->
+      collect_selection base (prepend_subscripts indices [])
+  | TupleProjection (base, field) -> collect_selection base [TupleField field]
   | FunApp (StanLib (_, FnTarget), []) -> add_read target collected_accesses
   | FunApp (kind, _) when Fun_kind.may_update_target kind ->
       Expr.Pattern.fold collect_expr_accesses collected_accesses expr.pattern
       |> add_read_write target
   | Lit _ | FunApp _ | TernaryIf _ | EAnd _ | EOr _ | Promotion _ ->
       Expr.Pattern.fold collect_expr_accesses collected_accesses expr.pattern
+
+let%test_unit "collect_expr_accesses reads both a[i] and i" =
+  let index = Index.Single (Expr.Helpers.variable "i") in
+  let a =
+    Expr.{pattern= Var "a"; meta= {Typed.Meta.empty with type_= UArray UInt}}
+  in
+  let read = Expr.Helpers.add_int_index a index in
+  let accesses = collect_expr_accesses empty read in
+  assert (
+    Set.Poly.equal
+      (Set.Poly.of_list accesses.reads)
+      (Set.Poly.of_list
+         [{variable= "a"; path= [Subscript index]}; {variable= "i"; path= []}]));
+  assert (accesses.writes = [])
 
 let collect_accesses (stmt : (Expr.Typed.t, 'substatement) Stmt.Pattern.t) =
   let expression_accesses =
@@ -124,6 +177,14 @@ let rec integer_parity (expr : Expr.Typed.t) =
    |EAnd _ | EOr _ | Promotion _ ->
       None
 
+let%test_unit "integer_parity of 2*k, 2*k+1 and k" =
+  let open Expr.Helpers in
+  let k = variable "k" in
+  let even = binop (int 2) Times k in
+  assert (integer_parity even = Some 0);
+  assert (integer_parity (binop even Plus (int 1)) = Some 1);
+  assert (integer_parity k = None)
+
 let may_equal_int first_expr second_expr =
   if Expr.Helpers.compare_ignore_meta first_expr second_expr = 0 then true
   else
@@ -137,6 +198,14 @@ let may_equal_int first_expr second_expr =
         | Some first_parity, Some second_parity -> first_parity = second_parity
         | Some _, None | None, Some _ | None, None -> true)
 
+let%test_unit "may_equal_int compares literals and parity" =
+  let open Expr.Helpers in
+  let even = binop (int 2) Times (variable "k") in
+  assert (may_equal_int (int 4) (int 4));
+  assert (not (may_equal_int (int 2) (int 4)));
+  assert (not (may_equal_int even (int 3)));
+  assert (may_equal_int even (int 4))
+
 let may_be_less_or_equal first_expr second_expr =
   match
     ( Expr.Helpers.int_literal_value first_expr
@@ -145,6 +214,12 @@ let may_be_less_or_equal first_expr second_expr =
   | Some first_value, Some second_value -> first_value <= second_value
   | Some _, None | None, Some _ | None, None -> true
 
+let%test_unit "may_be_less_or_equal allows equal and unknown bounds" =
+  let open Expr.Helpers in
+  assert (may_be_less_or_equal (int 2) (int 2));
+  assert (not (may_be_less_or_equal (int 3) (int 2)));
+  assert (may_be_less_or_equal (variable "i") (int 2))
+
 let is_definitely_empty_index = function
   | Index.Between (lower, upper) -> not (may_be_less_or_equal lower upper)
   | MultiIndex array_expr -> (
@@ -152,6 +227,17 @@ let is_definitely_empty_index = function
       | Some [] -> true
       | _ -> false)
   | All | Single _ | Upfrom _ -> false
+
+let%test_unit
+    "is_definitely_empty_index recognizes reversed ranges and empty arrays" =
+  let open Expr.Helpers in
+  assert (is_definitely_empty_index (Between (int 3, int 2)));
+  assert (not (is_definitely_empty_index (Between (int 2, int 2))));
+  assert (not (is_definitely_empty_index (Between (variable "i", variable "j"))));
+  let empty_indices =
+    internal_funapp FnMakeArray []
+      {Expr.Typed.Meta.empty with type_= UArray UInt} in
+  assert (is_definitely_empty_index (MultiIndex empty_indices))
 
 let rec may_indices_overlap (first_index : Expr.Typed.t Index.t)
     (second_index : Expr.Typed.t Index.t) : bool =
@@ -214,6 +300,18 @@ and array_may_overlap_index (array_expr : Expr.Typed.t)
       List.exists elements ~f:(fun element ->
           may_indices_overlap (Index.Single element) other_index)
 
+let%test_unit "may_indices_overlap includes a shared endpoint" =
+  let open Expr.Helpers in
+  let range = Index.Between (int 1, int 2) in
+  assert (may_indices_overlap range (Single (int 2)));
+  assert (not (may_indices_overlap range (Single (int 3))))
+
+let%test_unit "array_may_overlap_index checks each element" =
+  let open Expr.Helpers in
+  let indices = array_expr [int 2; int 4] in
+  assert (not (array_may_overlap_index indices (Single (int 3))));
+  assert (array_may_overlap_index indices (Single (int 4)))
+
 let rec may_overlap (first_path : access_path) (second_path : access_path) :
     bool =
   match (first_path, second_path) with
@@ -241,220 +339,13 @@ let rec is_path_overwritten (written_vars : string Set.Poly.t)
       && is_path_overwritten written_vars previous_tail write_tail
   | _ -> false
 
+let%test_unit "a whole field overwrites its element" =
+  let field = [TupleField 1] in
+  let element = [TupleField 1; Subscript (Index.Single (Expr.Helpers.int 2))] in
+  assert (not (is_path_overwritten Set.Poly.empty field element));
+  assert (is_path_overwritten Set.Poly.empty element field)
+
 let is_overwritten (written_vars : string Set.Poly.t) (previous : location)
     (write : location) : bool =
   Location.same_var previous write
   && is_path_overwritten written_vars previous.path write.path
-
-let%test_module "Dependence helpers" =
-  (module struct
-    open Expr.Helpers
-
-    let pp_location ppf {variable; path} =
-      Fmt.pf ppf "%s%a" variable (pp_access_path Expr.Typed.pp) path
-
-    let print_accesses {reads; writes} =
-      let locations = Fmt.list ~sep:(Fmt.any ", ") pp_location in
-      Fmt.pr "reads [%a], writes [%a]@." locations reads locations writes
-
-    let single i = Subscript (Index.Single i)
-    let whole variable = {variable; path= []}
-
-    let%expect_test
-        "pp_access_path groups consecutive subscripts before a tuple field" =
-      let path =
-        [single (int 1); single (int 2); TupleField 3; single (int 4)] in
-      Fmt.pr "t%a@." (pp_access_path Expr.Typed.pp) path;
-      [%expect {| t[1, 2].3[4] |}]
-
-    let%expect_test
-        "Location.same_var compares the base variable of two locations" =
-      let first = {variable= "x"; path= [single (int 1)]} in
-      List.iter ["x"; "y"] ~f:(fun variable ->
-          let second = {variable; path= [single (int 2)]} in
-          Fmt.pr "%a and %a: %b@." pp_location first pp_location second
-            (Location.same_var first second));
-      [%expect {|
-        x[1] and x[2]: true
-        x[1] and y[2]: false |}]
-
-    let%expect_test
-        "add_read records an indexed read alongside an existing write" =
-      let accesses = {reads= []; writes= [whole "y"]} in
-      print_accesses (add_read {variable= "x"; path= [single (int 2)]} accesses);
-      [%expect {| reads [x[2]], writes [y] |}]
-
-    let%expect_test
-        "add_write records an indexed write alongside an existing read" =
-      let accesses = {reads= [whole "y"]; writes= []} in
-      print_accesses
-        (add_write {variable= "x"; path= [single (int 2)]} accesses);
-      [%expect {| reads [y], writes [x[2]] |}]
-
-    let%expect_test "add_read_write records target on both sides of an update" =
-      print_accesses (add_read_write target empty);
-      [%expect {| reads [target], writes [target] |}]
-
-    let%expect_test
-        "prepend_subscripts places both indices before a tuple field" =
-      let path =
-        prepend_subscripts [Index.Single (int 2); Single (int 3)] [TupleField 1]
-      in
-      Fmt.pr "t%a@." (pp_access_path Expr.Typed.pp) path;
-      [%expect {| t[2, 3].1 |}]
-
-    let iter_model_statements source ~f =
-      let open Frontend in
-      let ast = Parse.parse_program (`Code source) |> fst |> Result.get_ok in
-      let typed = Typechecker.check_program ast |> Result.get_ok |> fst in
-      let mir = Ast_to_Mir.trans_prog "" typed in
-      let lines = String.split_lines source |> Array.of_list in
-      Mir_utils.fold_stmts mir.log_prob ~init:() ~take_expr:Fun.const
-        ~take_stmt:(fun () stmt ->
-          let line = stmt.Stmt.meta.begin_loc.line_num in
-          if line > 0 then
-            f stmt.pattern
-              ~source_line:
-                (Fmt.str "line %d: %s" line (String.trim lines.(line - 1))))
-
-    let print_for_each_argument source ~f =
-      iter_model_statements source ~f:(fun stmt ~source_line ->
-          match stmt with
-          | Stmt.Pattern.NRFunApp (CompilerInternal FnPrint, [arg]) ->
-              Fmt.pr "%s -> " source_line;
-              f arg
-          | _ -> ())
-
-    let%expect_test
-        "location_of_lvalue keeps selections on both sides of a tuple field" =
-      iter_model_statements
-        {|model {
-            array[3] tuple(vector[4], real) t;
-            t[2].1[3] = 1;
-          }|}
-        ~f:(fun stmt ~source_line ->
-          match stmt with
-          | Stmt.Pattern.Assignment (lhs, _, _) ->
-              Fmt.pr "%s -> " source_line;
-              Fmt.pr "write to %a@." pp_location (location_of_lvalue lhs [])
-          | _ -> ());
-      [%expect {| line 3: t[2].1[3] = 1; -> write to t[2].1[3] |}]
-
-    let%expect_test
-        "collect_expr_accesses reads an array element and its subscript" =
-      print_for_each_argument
-        {|data { array[3] int a; int i; }
-          model {
-            print(a[i]);
-          }|}
-        ~f:(fun expr -> print_accesses (collect_expr_accesses empty expr));
-      [%expect {| line 3: print(a[i]); -> reads [i, a[i]], writes [] |}]
-
-    let%expect_test
-        "integer_parity recognizes even, odd and undetermined index expressions"
-        =
-      print_for_each_argument
-        {|data { int k; }
-          model {
-            print(2 * k);
-            print(2 * k + 1);
-            print(k);
-          }|}
-        ~f:(fun expr ->
-          let parity =
-            match integer_parity expr with
-            | Some 0 -> "even"
-            | Some 1 -> "odd"
-            | None -> "unknown"
-            | Some n -> Fmt.failwith "Invalid parity %d" n in
-          Fmt.pr "%s@." parity);
-      [%expect
-        {|
-        line 3: print(2 * k); -> even
-        line 4: print(2 * k + 1); -> odd
-        line 5: print(k); -> unknown
-        |}]
-
-    let%expect_test
-        "may_equal_int distinguishes different literals and opposite parity" =
-      let even = binop (int 2) Times (variable "k") in
-      List.iter
-        [(int 4, int 4); (int 2, int 4); (even, int 3); (even, int 4)]
-        ~f:(fun (a, b) ->
-          Fmt.pr "%a may equal %a: %b@." Expr.Typed.pp a Expr.Typed.pp b
-            (may_equal_int a b));
-      [%expect
-        {|
-        4 may equal 4: true
-        2 may equal 4: false
-        (2 * k) may equal 3: false
-        (2 * k) may equal 4: true |}]
-
-    let%expect_test
-        "may_be_less_or_equal handles equal, reversed and unknown bounds" =
-      List.iter
-        [(int 2, int 2); (int 3, int 2); (variable "i", int 2)]
-        ~f:(fun (a, b) ->
-          Fmt.pr "%a <= %a possible: %b@." Expr.Typed.pp a Expr.Typed.pp b
-            (may_be_less_or_equal a b));
-      [%expect
-        {|
-        2 <= 2 possible: true
-        3 <= 2 possible: false
-        i <= 2 possible: true |}]
-
-    let%expect_test
-        "is_definitely_empty_index recognizes empty ranges and index arrays" =
-      let check index =
-        Fmt.pr "%a -> %b@." (Index.pp Expr.Typed.pp) index
-          (is_definitely_empty_index index) in
-      List.iter
-        [ Index.Between (int 3, int 2); Between (int 2, int 2)
-        ; Between (variable "i", variable "j") ]
-        ~f:check;
-      Fmt.pr "empty index array -> %b@."
-        (is_definitely_empty_index (MultiIndex (array_expr [])));
-      [%expect
-        {|
-        3:2 -> true
-        2:2 -> false
-        i:j -> false
-        empty index array -> true |}]
-
-    let%expect_test "may_indices_overlap includes a shared endpoint" =
-      let range = Index.Between (int 1, int 2) in
-      List.iter [2; 3] ~f:(fun i ->
-          Fmt.pr "1:2 overlaps %d: %b@." i
-            (may_indices_overlap range (Single (int i))));
-      [%expect {|
-        1:2 overlaps 2: true
-        1:2 overlaps 3: false |}]
-
-    let%expect_test
-        "array_may_overlap_index checks each element of an index array" =
-      let indices = array_expr [int 2; int 4] in
-      List.iter [3; 4] ~f:(fun i ->
-          Fmt.pr "{2, 4} overlaps %d: %b@." i
-            (array_may_overlap_index indices (Single (int i))));
-      [%expect
-        {|
-        {2, 4} overlaps 3: false
-        {2, 4} overlaps 4: true |}]
-
-    let%expect_test
-        "is_path_overwritten distinguishes a tuple field from one of its \
-         elements" =
-      let field = [TupleField 1] in
-      let element = [TupleField 1; single (int 2)] in
-      List.iter
-        [(field, element); (element, field)]
-        ~f:(fun (previous, write) ->
-          let path = pp_access_path Expr.Typed.pp in
-          Fmt.pr "previous t%a, write t%a: overwritten %b@." path previous path
-            write
-            (is_path_overwritten Set.Poly.empty previous write));
-      [%expect
-        {|
-        previous t.1, write t.1[2]: overwritten false
-        previous t.1[2], write t.1: overwritten true |}]
-  end)

@@ -27,46 +27,27 @@ let location_text (location : Access.location) =
     (Access.pp_access_path pp_index_expr)
     location.path
 
-type statement_accesses =
-  {statement: string; reads: string list; writes: string list}
-
-let check_accesses ~statements:kind ~expected source =
-  let statements = statement_map source in
+let print_accesses ~statements:kind source =
   let lines = String.split_lines (String.trim source) |> Array.of_list in
   let paths locations =
-    List.map locations ~f:location_text |> List.sort ~cmp:String.compare in
-  let actual =
-    LabelMap.bindings statements
-    |> List.filter_map ~f:(fun (_, (pattern, loc)) ->
-        match (kind, pattern) with
-        | `Assignments, Stmt.Pattern.Assignment _ | `Loop_headers, For _ ->
-            let accesses = Access.collect_accesses pattern in
-            let line = loc.Location_span.begin_loc.line_num in
-            Some
-              ( line
-              , { statement= String.trim lines.(line - 1)
-                ; reads= paths accesses.reads
-                ; writes= paths accesses.writes } )
-        | _ -> None) in
-  let show = function [] -> "none" | xs -> String.concat ~sep:", " xs in
-  let pp ppf {statement; reads; writes} =
-    Fmt.pf ppf "%s@,  reads: %s@,  writes: %s" statement (show reads)
-      (show writes) in
-  List.iter actual ~f:(fun (line, row) ->
-      Fmt.pr "@[<v>line %d: %a@]@." line pp row);
-  let actual = List.map actual ~f:snd in
-  if actual <> expected then
-    let pp_rows = Fmt.list ~sep:Fmt.cut pp in
-    Fmt.failwith "@[<v>Expected accesses:@,%a@,Got:@,%a@]" pp_rows expected
-      pp_rows actual
+    match
+      List.map locations ~f:location_text |> List.sort ~cmp:String.compare
+    with
+    | [] -> "none"
+    | paths -> String.concat ~sep:", " paths in
+  LabelMap.iter (statement_map source) ~f:(fun ~key:_ ~data:(pattern, loc) ->
+      match (kind, pattern) with
+      | `Assignments, Stmt.Pattern.Assignment _ | `Loop_headers, For _ ->
+          let accesses = Access.collect_accesses pattern in
+          let line = loc.Location_span.begin_loc.line_num in
+          Fmt.pr "line %d: %s@.  reads: %s@.  writes: %s@." line
+            (String.trim lines.(line - 1))
+            (paths accesses.reads) (paths accesses.writes)
+      | _ -> ())
 
 let%expect_test
     "Access collection: index expressions contribute their own reads" =
-  check_accesses ~statements:`Assignments
-    ~expected:
-      [ { statement= "v[idx[1]] = w[idx[2] * idx[3]];"
-        ; reads= ["idx[1]"; "idx[2]"; "idx[3]"; "w[(idx[2] * idx[3])]"]
-        ; writes= ["v[idx[1]]"] } ]
+  print_accesses ~statements:`Assignments
     {|
       data {
         array[3] int<lower=1, upper=2> idx;
@@ -85,11 +66,7 @@ let%expect_test
     |}]
 
 let%expect_test "Access collection: tuple fields precede element indices" =
-  check_accesses ~statements:`Assignments
-    ~expected:
-      [ { statement= "t.1[idx[1]] = v[2];"
-        ; reads= ["idx[1]"; "v[2]"]
-        ; writes= ["t.1[idx[1]]"] } ]
+  print_accesses ~statements:`Assignments
     {|
       data {
         array[1] int<lower=1, upper=4> idx;
@@ -108,9 +85,7 @@ let%expect_test "Access collection: tuple fields precede element indices" =
     |}]
 
 let%expect_test "Access collection: tuple fields have separate paths" =
-  check_accesses ~statements:`Assignments
-    ~expected:
-      [{statement= "t.1 = source.2;"; reads= ["source.2"]; writes= ["t.1"]}]
+  print_accesses ~statements:`Assignments
     {|
       data {
         tuple(real, real) source;
@@ -129,8 +104,7 @@ let%expect_test "Access collection: tuple fields have separate paths" =
 
 let%expect_test
     "Access collection: tuple element reads keep the field and index" =
-  check_accesses ~statements:`Assignments
-    ~expected:[{statement= "real x = t.1[2];"; reads= ["t.1[2]"]; writes= ["x"]}]
+  print_accesses ~statements:`Assignments
     {|
       data {
         tuple(vector[4], real) t;
@@ -147,11 +121,7 @@ let%expect_test
     |}]
 
 let%expect_test "Access collection: array elements and nested tuple fields" =
-  check_accesses ~statements:`Assignments
-    ~expected:
-      [ { statement= "t[2].1.2[3] = source[1].1.2[2];"
-        ; reads= ["source[1].1.2[2]"]
-        ; writes= ["t[2].1.2[3]"] } ]
+  print_accesses ~statements:`Assignments
     {|
       data {
         array[2] tuple(tuple(real, vector[3]), real) source;
@@ -169,9 +139,7 @@ let%expect_test "Access collection: array elements and nested tuple fields" =
     |}]
 
 let%expect_test "Access collection: slices retain their bounds" =
-  check_accesses ~statements:`Assignments
-    ~expected:
-      [{statement= "v[1:2] = w[2:3];"; reads= ["w[2:3]"]; writes= ["v[1:2]"]}]
+  print_accesses ~statements:`Assignments
     {|
       data {
         vector[4] w;
@@ -189,10 +157,7 @@ let%expect_test "Access collection: slices retain their bounds" =
     |}]
 
 let%expect_test "Access collection: compound assignment reads its destination" =
-  check_accesses ~statements:`Assignments
-    ~expected:
-      [ {statement= "vector[4] v = initial;"; reads= ["initial"]; writes= ["v"]}
-      ; {statement= "v[1] += 1;"; reads= ["v[1]"]; writes= ["v[1]"]} ]
+  print_accesses ~statements:`Assignments
     {|
       parameters {
         vector[4] initial;
@@ -213,9 +178,7 @@ let%expect_test "Access collection: compound assignment reads its destination" =
     |}]
 
 let%expect_test "Access collection: nested slices retain the base selection" =
-  check_accesses ~statements:`Assignments
-    ~expected:
-      [{statement= "real z = w[2:3][1];"; reads= ["w[2:3]"]; writes= ["z"]}]
+  print_accesses ~statements:`Assignments
     {|
       data {
         vector[4] w;
@@ -229,6 +192,24 @@ let%expect_test "Access collection: nested slices retain the base selection" =
     line 5: real z = w[2:3][1];
       reads: w[2:3]
       writes: z
+    |}]
+
+let%expect_test "Indexing a computed vector or slice also reads the outer index"
+    =
+  print_accesses ~statements:`Assignments
+    {|data { vector[4] v; int<lower=1, upper=3> i; }
+      model {
+        real x = reverse(v)[i];
+        real y = v[2:4][i];
+      }|};
+  [%expect
+    {|
+    line 3: real x = reverse(v)[i];
+      reads: i, v
+      writes: x
+    line 4: real y = v[2:4][i];
+      reads: i, v[2:4]
+      writes: y
     |}]
 
 let check_overlap first_path second_path expected =
@@ -564,8 +545,7 @@ let%test_unit "Overwrite: repeated RNG calls can select different elements" =
     |}
 
 let%expect_test "Loop headers write the induction variable" =
-  check_accesses ~statements:`Loop_headers
-    ~expected:[{statement= "for (n in 1:N) {"; reads= ["N"]; writes= ["n"]}]
+  print_accesses ~statements:`Loop_headers
     {|
         data {
           int N;
@@ -584,11 +564,7 @@ let%expect_test "Loop headers write the induction variable" =
     |}]
 
 let%expect_test "Target-modifying calls retain the target read and write" =
-  check_accesses ~statements:`Assignments
-    ~expected:
-      [ { statement= "real b = f_lp(a);"
-        ; reads= ["a"; "target"]
-        ; writes= ["b"; "target"] } ]
+  print_accesses ~statements:`Assignments
     {|
       functions {
         real f_lp(real a) {
@@ -624,298 +600,363 @@ let check_read_overlap ~expected source =
       Fmt.failwith "Expected two reads of v, got %d in:\n%s" (List.length reads)
         (String.trim source)
 
-let index_read_program ~container_type first_index second_index =
-  Fmt.str
-    {|
-        data {
-          int k;
-          int j;
-          array[10] int idx;
-        }
-        model {
-          %s v;
-          print(v[%s]);
-          print(v[%s]);
-        }
-      |}
-    container_type first_index second_index
+open Expr.Helpers
 
-let vector_reads = index_read_program ~container_type:"vector[10]"
-let matrix_reads = index_read_program ~container_type:"matrix[4, 4]"
+let k = variable "k"
+let j = variable "j"
 
-let%test_unit "Index overlap: All / All" =
-  check_read_overlap (vector_reads ":" ":") ~expected:true
+let idx =
+  {(variable "idx") with meta= {Expr.Typed.Meta.empty with type_= UArray UInt}}
+
+let check_subscripts first second ~expected =
+  let path = List.map ~f:(fun index -> Access.Subscript index) in
+  let first = path first and second = path second in
+  check_overlap first second expected;
+  check_overlap second first expected
+
+let check_indices first second ~expected =
+  check_subscripts [first] [second] ~expected
+
+let%test_unit "Index overlap: All / All" = check_indices All All ~expected:true
 
 let%test_unit "Index overlap: All / Single" =
-  check_read_overlap (vector_reads ":" "2") ~expected:true;
-  check_read_overlap (vector_reads ":" "1") ~expected:true;
-  check_read_overlap (vector_reads ":" "10") ~expected:true;
-  check_read_overlap (vector_reads ":" "k") ~expected:true
+  check_indices All (Single (int 2)) ~expected:true;
+  check_indices All (Single (int 1)) ~expected:true;
+  check_indices All (Single (int 10)) ~expected:true;
+  check_indices All (Single k) ~expected:true
 
 let%test_unit "Index overlap: All / Upfrom" =
-  check_read_overlap (vector_reads ":" "3:") ~expected:true;
-  check_read_overlap (vector_reads ":" "1:") ~expected:true;
-  check_read_overlap (vector_reads ":" "10:") ~expected:true;
-  check_read_overlap (vector_reads ":" "k:") ~expected:true
+  check_indices All (Upfrom (int 3)) ~expected:true;
+  check_indices All (Upfrom (int 1)) ~expected:true;
+  check_indices All (Upfrom (int 10)) ~expected:true;
+  check_indices All (Upfrom k) ~expected:true
 
 let%test_unit "Index overlap: All / Between" =
-  check_read_overlap (vector_reads ":" "1:2") ~expected:true;
-  check_read_overlap (vector_reads ":" "3:2") ~expected:false;
-  check_read_overlap (vector_reads ":" "1:10") ~expected:true;
-  check_read_overlap (vector_reads ":" "5:5") ~expected:true;
-  check_read_overlap (vector_reads ":" "10:1") ~expected:false;
-  check_read_overlap (vector_reads ":" "k:j") ~expected:true
+  check_indices All (Between (int 1, int 2)) ~expected:true;
+  check_indices All (Between (int 3, int 2)) ~expected:false;
+  check_indices All (Between (int 1, int 10)) ~expected:true;
+  check_indices All (Between (int 5, int 5)) ~expected:true;
+  check_indices All (Between (int 10, int 1)) ~expected:false;
+  check_indices All (Between (k, j)) ~expected:true
 
 let%test_unit "Index overlap: All / MultiIndex" =
-  check_read_overlap (vector_reads ":" "{1, 3}") ~expected:true;
-  check_read_overlap (vector_reads ":" "{1}") ~expected:true;
-  check_read_overlap (vector_reads ":" "{10, 1, 10}") ~expected:true;
-  check_read_overlap (vector_reads ":" "idx") ~expected:true;
-  check_read_overlap (vector_reads ":" "{k, j}") ~expected:true
-
-let%test_unit "Index overlap: Single / All" =
-  check_read_overlap (vector_reads "2" ":") ~expected:true;
-  check_read_overlap (vector_reads "1" ":") ~expected:true;
-  check_read_overlap (vector_reads "10" ":") ~expected:true;
-  check_read_overlap (vector_reads "k" ":") ~expected:true
+  check_indices All (MultiIndex (array_expr [int 1; int 3])) ~expected:true;
+  check_indices All (MultiIndex (array_expr [int 1])) ~expected:true;
+  check_indices All
+    (MultiIndex (array_expr [int 10; int 1; int 10]))
+    ~expected:true;
+  check_indices All (MultiIndex idx) ~expected:true;
+  check_indices All (MultiIndex (array_expr [k; j])) ~expected:true
 
 let%test_unit "Index overlap: Single / Single" =
-  check_read_overlap (vector_reads "1" "1") ~expected:true;
-  check_read_overlap (vector_reads "1" "2") ~expected:false;
-  check_read_overlap (vector_reads "2 * k" "2 * k") ~expected:true;
-  check_read_overlap (vector_reads "k" "j") ~expected:true;
-  check_read_overlap (vector_reads "2 * k" "2 * k + 1") ~expected:false;
-  check_read_overlap (vector_reads "10" "10") ~expected:true;
-  check_read_overlap (vector_reads "1" "10") ~expected:false;
-  check_read_overlap (vector_reads "1" "k") ~expected:true;
-  check_read_overlap (vector_reads "k" "k") ~expected:true;
-  check_read_overlap (vector_reads "k + 1 * j" "k + 1 * j") ~expected:true
+  let twice_k = binop (int 2) Times k in
+  let sum = binop k Plus (binop (int 1) Times j) in
+  check_indices (Single (int 1)) (Single (int 1)) ~expected:true;
+  check_indices (Single (int 1)) (Single (int 2)) ~expected:false;
+  check_indices (Single twice_k) (Single twice_k) ~expected:true;
+  check_indices (Single k) (Single j) ~expected:true;
+  check_indices (Single twice_k)
+    (Single (binop twice_k Plus (int 1)))
+    ~expected:false;
+  check_indices (Single (int 10)) (Single (int 10)) ~expected:true;
+  check_indices (Single (int 1)) (Single (int 10)) ~expected:false;
+  check_indices (Single (int 1)) (Single k) ~expected:true;
+  check_indices (Single k) (Single k) ~expected:true;
+  check_indices (Single sum) (Single sum) ~expected:true
 
 let%test_unit "Index overlap: integer parity" =
-  check_read_overlap (vector_reads "2 * k" "2 * j + 1") ~expected:false;
-  check_read_overlap (vector_reads "k * 2" "2 * j - 1") ~expected:false;
-  check_read_overlap (vector_reads "-(2 * k)" "2 * j + 1") ~expected:false;
-  check_read_overlap (vector_reads "2 * k + 1" "2 * j + 3") ~expected:true;
-  check_read_overlap (vector_reads "2 * k" "2 * j") ~expected:true;
-  check_read_overlap (vector_reads "k * j" "2") ~expected:true;
-  check_read_overlap (vector_reads "k * j" "3") ~expected:true;
-  check_read_overlap (vector_reads "k + 1" "2 * j") ~expected:true
+  let twice_k = binop (int 2) Times k and twice_j = binop (int 2) Times j in
+  let product = binop k Times j in
+  check_indices (Single twice_k)
+    (Single (binop twice_j Plus (int 1)))
+    ~expected:false;
+  check_indices
+    (Single (binop k Times (int 2)))
+    (Single (binop twice_j Minus (int 1)))
+    ~expected:false;
+  check_indices
+    (Single (unary_op PMinus twice_k))
+    (Single (binop twice_j Plus (int 1)))
+    ~expected:false;
+  check_indices
+    (Single (binop twice_k Plus (int 1)))
+    (Single (binop twice_j Plus (int 3)))
+    ~expected:true;
+  check_indices (Single twice_k) (Single twice_j) ~expected:true;
+  check_indices (Single product) (Single (int 2)) ~expected:true;
+  check_indices (Single product) (Single (int 3)) ~expected:true;
+  check_indices (Single (binop k Plus (int 1))) (Single twice_j) ~expected:true
 
 let%test_unit "Index overlap: Single / Upfrom" =
-  check_read_overlap (vector_reads "2" "3:") ~expected:false;
-  check_read_overlap (vector_reads "4" "3:") ~expected:true;
-  check_read_overlap (vector_reads "3" "3:") ~expected:true;
-  check_read_overlap (vector_reads "10" "10:") ~expected:true;
-  check_read_overlap (vector_reads "1" "10:") ~expected:false;
-  check_read_overlap (vector_reads "k" "3:") ~expected:true;
-  check_read_overlap (vector_reads "3" "k:") ~expected:true;
-  check_read_overlap (vector_reads "k" "j:") ~expected:true
+  check_indices (Single (int 2)) (Upfrom (int 3)) ~expected:false;
+  check_indices (Single (int 4)) (Upfrom (int 3)) ~expected:true;
+  check_indices (Single (int 3)) (Upfrom (int 3)) ~expected:true;
+  check_indices (Single (int 10)) (Upfrom (int 10)) ~expected:true;
+  check_indices (Single (int 1)) (Upfrom (int 10)) ~expected:false;
+  check_indices (Single k) (Upfrom (int 3)) ~expected:true;
+  check_indices (Single (int 3)) (Upfrom k) ~expected:true;
+  check_indices (Single k) (Upfrom j) ~expected:true
 
 let%test_unit "Index overlap: Single / Between" =
-  check_read_overlap (vector_reads "2" "1:2") ~expected:true;
-  check_read_overlap (vector_reads "3" "1:2") ~expected:false;
-  check_read_overlap (vector_reads "1" "1:k") ~expected:true;
-  check_read_overlap (vector_reads "2" "2:4") ~expected:true;
-  check_read_overlap (vector_reads "4" "2:4") ~expected:true;
-  check_read_overlap (vector_reads "1" "2:4") ~expected:false;
-  check_read_overlap (vector_reads "3" "3:3") ~expected:true;
-  check_read_overlap (vector_reads "3" "4:3") ~expected:false;
-  check_read_overlap (vector_reads "k" "2:4") ~expected:true;
-  check_read_overlap (vector_reads "1" "2:k") ~expected:false;
-  check_read_overlap (vector_reads "10" "k:9") ~expected:false
+  check_indices (Single (int 2)) (Between (int 1, int 2)) ~expected:true;
+  check_indices (Single (int 3)) (Between (int 1, int 2)) ~expected:false;
+  check_indices (Single (int 1)) (Between (int 1, k)) ~expected:true;
+  check_indices (Single (int 2)) (Between (int 2, int 4)) ~expected:true;
+  check_indices (Single (int 4)) (Between (int 2, int 4)) ~expected:true;
+  check_indices (Single (int 1)) (Between (int 2, int 4)) ~expected:false;
+  check_indices (Single (int 3)) (Between (int 3, int 3)) ~expected:true;
+  check_indices (Single (int 3)) (Between (int 4, int 3)) ~expected:false;
+  check_indices (Single k) (Between (int 2, int 4)) ~expected:true;
+  check_indices (Single (int 1)) (Between (int 2, k)) ~expected:false;
+  check_indices (Single (int 10)) (Between (k, int 9)) ~expected:false
 
 let%test_unit "Index overlap: Single / MultiIndex" =
-  check_read_overlap (vector_reads "2" "{1, 3}") ~expected:false;
-  check_read_overlap (vector_reads "3" "{1, 3}") ~expected:true;
-  check_read_overlap (vector_reads "2" "{1, k}") ~expected:true;
-  check_read_overlap (vector_reads "1" "{1}") ~expected:true;
-  check_read_overlap (vector_reads "2" "{1}") ~expected:false;
-  check_read_overlap (vector_reads "10" "{10, 1, 10}") ~expected:true;
-  check_read_overlap (vector_reads "10" "{1, 9}") ~expected:false;
-  check_read_overlap (vector_reads "k" "{1, 3}") ~expected:true;
-  check_read_overlap (vector_reads "2" "idx") ~expected:true
-
-let%test_unit "Index overlap: Upfrom / All" =
-  check_read_overlap (vector_reads "3:" ":") ~expected:true;
-  check_read_overlap (vector_reads "1:" ":") ~expected:true;
-  check_read_overlap (vector_reads "10:" ":") ~expected:true;
-  check_read_overlap (vector_reads "k:" ":") ~expected:true
-
-let%test_unit "Index overlap: Upfrom / Single" =
-  check_read_overlap (vector_reads "3:" "2") ~expected:false;
-  check_read_overlap (vector_reads "3:" "4") ~expected:true;
-  check_read_overlap (vector_reads "3:" "3") ~expected:true;
-  check_read_overlap (vector_reads "10:" "10") ~expected:true;
-  check_read_overlap (vector_reads "10:" "1") ~expected:false;
-  check_read_overlap (vector_reads "3:" "k") ~expected:true;
-  check_read_overlap (vector_reads "k:" "3") ~expected:true;
-  check_read_overlap (vector_reads "j:" "k") ~expected:true
+  check_indices
+    (Single (int 2))
+    (MultiIndex (array_expr [int 1; int 3]))
+    ~expected:false;
+  check_indices
+    (Single (int 3))
+    (MultiIndex (array_expr [int 1; int 3]))
+    ~expected:true;
+  check_indices
+    (Single (int 2))
+    (MultiIndex (array_expr [int 1; k]))
+    ~expected:true;
+  check_indices
+    (Single (int 1))
+    (MultiIndex (array_expr [int 1]))
+    ~expected:true;
+  check_indices
+    (Single (int 2))
+    (MultiIndex (array_expr [int 1]))
+    ~expected:false;
+  check_indices
+    (Single (int 10))
+    (MultiIndex (array_expr [int 10; int 1; int 10]))
+    ~expected:true;
+  check_indices
+    (Single (int 10))
+    (MultiIndex (array_expr [int 1; int 9]))
+    ~expected:false;
+  check_indices (Single k)
+    (MultiIndex (array_expr [int 1; int 3]))
+    ~expected:true;
+  check_indices (Single (int 2)) (MultiIndex idx) ~expected:true
 
 let%test_unit "Index overlap: Upfrom / Upfrom" =
-  check_read_overlap (vector_reads "2:" "3:") ~expected:true;
-  check_read_overlap (vector_reads "1:" "1:") ~expected:true;
-  check_read_overlap (vector_reads "3:" "3:") ~expected:true;
-  check_read_overlap (vector_reads "1:" "10:") ~expected:true;
-  check_read_overlap (vector_reads "10:" "10:") ~expected:true;
-  check_read_overlap (vector_reads "k:" "j:") ~expected:true
+  check_indices (Upfrom (int 2)) (Upfrom (int 3)) ~expected:true;
+  check_indices (Upfrom (int 1)) (Upfrom (int 1)) ~expected:true;
+  check_indices (Upfrom (int 3)) (Upfrom (int 3)) ~expected:true;
+  check_indices (Upfrom (int 1)) (Upfrom (int 10)) ~expected:true;
+  check_indices (Upfrom (int 10)) (Upfrom (int 10)) ~expected:true;
+  check_indices (Upfrom k) (Upfrom j) ~expected:true
 
 let%test_unit "Index overlap: Upfrom / Between" =
-  check_read_overlap (vector_reads "3:" "1:2") ~expected:false;
-  check_read_overlap (vector_reads "3:" ":2") ~expected:false;
-  check_read_overlap (vector_reads "3:" "3:4") ~expected:true;
-  check_read_overlap (vector_reads "3:" "1:3") ~expected:true;
-  check_read_overlap (vector_reads "3:" "4:5") ~expected:true;
-  check_read_overlap (vector_reads "10:" "10:10") ~expected:true;
-  check_read_overlap (vector_reads "3:" "4:3") ~expected:false;
-  check_read_overlap (vector_reads "3:" "k:2") ~expected:false;
-  check_read_overlap (vector_reads "k:" "1:2") ~expected:true;
-  check_read_overlap (vector_reads "3:" "1:j") ~expected:true
+  check_indices (Upfrom (int 3)) (Between (int 1, int 2)) ~expected:false;
+  check_indices (Upfrom (int 3)) (Between (int 3, int 4)) ~expected:true;
+  check_indices (Upfrom (int 3)) (Between (int 1, int 3)) ~expected:true;
+  check_indices (Upfrom (int 3)) (Between (int 4, int 5)) ~expected:true;
+  check_indices (Upfrom (int 10)) (Between (int 10, int 10)) ~expected:true;
+  check_indices (Upfrom (int 3)) (Between (int 4, int 3)) ~expected:false;
+  check_indices (Upfrom (int 3)) (Between (k, int 2)) ~expected:false;
+  check_indices (Upfrom k) (Between (int 1, int 2)) ~expected:true;
+  check_indices (Upfrom (int 3)) (Between (int 1, j)) ~expected:true
 
 let%test_unit "Index overlap: Upfrom / MultiIndex" =
-  check_read_overlap (vector_reads "3:" "{1, 3}") ~expected:true;
-  check_read_overlap (vector_reads "3:" "{1, 2}") ~expected:false;
-  check_read_overlap (vector_reads "3:" "{4, 5}") ~expected:true;
-  check_read_overlap (vector_reads "10:" "{10, 1, 10}") ~expected:true;
-  check_read_overlap (vector_reads "10:" "{1, 9}") ~expected:false;
-  check_read_overlap (vector_reads "k:" "{1, 3}") ~expected:true;
-  check_read_overlap (vector_reads "3:" "idx") ~expected:true;
-  check_read_overlap (vector_reads "3:" "{1, k}") ~expected:true
-
-let%test_unit "Index overlap: Between / All" =
-  check_read_overlap (vector_reads "1:2" ":") ~expected:true;
-  check_read_overlap (vector_reads "3:2" ":") ~expected:false;
-  check_read_overlap (vector_reads "1:10" ":") ~expected:true;
-  check_read_overlap (vector_reads "5:5" ":") ~expected:true;
-  check_read_overlap (vector_reads "10:1" ":") ~expected:false;
-  check_read_overlap (vector_reads "k:j" ":") ~expected:true
-
-let%test_unit "Index overlap: Between / Single" =
-  check_read_overlap (vector_reads "1:2" "2") ~expected:true;
-  check_read_overlap (vector_reads "1:2" "3") ~expected:false;
-  check_read_overlap (vector_reads "1:k" "1") ~expected:true;
-  check_read_overlap (vector_reads "2:4" "2") ~expected:true;
-  check_read_overlap (vector_reads "2:4" "4") ~expected:true;
-  check_read_overlap (vector_reads "2:4" "1") ~expected:false;
-  check_read_overlap (vector_reads "3:3" "3") ~expected:true;
-  check_read_overlap (vector_reads "4:3" "3") ~expected:false;
-  check_read_overlap (vector_reads "2:4" "k") ~expected:true;
-  check_read_overlap (vector_reads "2:k" "1") ~expected:false;
-  check_read_overlap (vector_reads "k:9" "10") ~expected:false
-
-let%test_unit "Index overlap: Between / Upfrom" =
-  check_read_overlap (vector_reads "1:2" "3:") ~expected:false;
-  check_read_overlap (vector_reads ":2" "3:") ~expected:false;
-  check_read_overlap (vector_reads "3:4" "3:") ~expected:true;
-  check_read_overlap (vector_reads "1:3" "3:") ~expected:true;
-  check_read_overlap (vector_reads "4:5" "3:") ~expected:true;
-  check_read_overlap (vector_reads "10:10" "10:") ~expected:true;
-  check_read_overlap (vector_reads "4:3" "3:") ~expected:false;
-  check_read_overlap (vector_reads "k:2" "3:") ~expected:false;
-  check_read_overlap (vector_reads "1:2" "k:") ~expected:true;
-  check_read_overlap (vector_reads "1:j" "3:") ~expected:true
+  check_indices
+    (Upfrom (int 3))
+    (MultiIndex (array_expr [int 1; int 3]))
+    ~expected:true;
+  check_indices
+    (Upfrom (int 3))
+    (MultiIndex (array_expr [int 1; int 2]))
+    ~expected:false;
+  check_indices
+    (Upfrom (int 3))
+    (MultiIndex (array_expr [int 4; int 5]))
+    ~expected:true;
+  check_indices
+    (Upfrom (int 10))
+    (MultiIndex (array_expr [int 10; int 1; int 10]))
+    ~expected:true;
+  check_indices
+    (Upfrom (int 10))
+    (MultiIndex (array_expr [int 1; int 9]))
+    ~expected:false;
+  check_indices (Upfrom k)
+    (MultiIndex (array_expr [int 1; int 3]))
+    ~expected:true;
+  check_indices (Upfrom (int 3)) (MultiIndex idx) ~expected:true;
+  check_indices
+    (Upfrom (int 3))
+    (MultiIndex (array_expr [int 1; k]))
+    ~expected:true
 
 let%test_unit "Index overlap: Between / Between" =
-  check_read_overlap (vector_reads "1:2" "3:4") ~expected:false;
-  check_read_overlap (vector_reads "1:2" "2:4") ~expected:true;
-  check_read_overlap (vector_reads "1:k" "j:4") ~expected:true;
-  check_read_overlap (vector_reads "k:2" "3:j") ~expected:false;
-  check_read_overlap (vector_reads "3:2" "1:4") ~expected:false;
-  check_read_overlap (vector_reads "2:4" "2:4") ~expected:true;
-  check_read_overlap (vector_reads "1:10" "2:3") ~expected:true;
-  check_read_overlap (vector_reads "1:3" "3:5") ~expected:true;
-  check_read_overlap (vector_reads "5:5" "1:10") ~expected:true;
-  check_read_overlap (vector_reads "10:10" "10:10") ~expected:true;
-  check_read_overlap (vector_reads "3:2" "4:3") ~expected:false;
-  check_read_overlap (vector_reads "5:k" "j:4") ~expected:false
+  check_indices
+    (Between (int 1, int 2))
+    (Between (int 3, int 4))
+    ~expected:false;
+  check_indices (Between (int 1, int 2)) (Between (int 2, int 4)) ~expected:true;
+  check_indices (Between (int 1, k)) (Between (j, int 4)) ~expected:true;
+  check_indices (Between (k, int 2)) (Between (int 3, j)) ~expected:false;
+  check_indices
+    (Between (int 3, int 2))
+    (Between (int 1, int 4))
+    ~expected:false;
+  check_indices (Between (int 2, int 4)) (Between (int 2, int 4)) ~expected:true;
+  check_indices
+    (Between (int 1, int 10))
+    (Between (int 2, int 3))
+    ~expected:true;
+  check_indices (Between (int 1, int 3)) (Between (int 3, int 5)) ~expected:true;
+  check_indices
+    (Between (int 5, int 5))
+    (Between (int 1, int 10))
+    ~expected:true;
+  check_indices
+    (Between (int 10, int 10))
+    (Between (int 10, int 10))
+    ~expected:true;
+  check_indices
+    (Between (int 3, int 2))
+    (Between (int 4, int 3))
+    ~expected:false;
+  check_indices (Between (int 5, k)) (Between (j, int 4)) ~expected:false
 
 let%test_unit "Index overlap: Between / MultiIndex" =
-  check_read_overlap (vector_reads "2:2" "{1, 3}") ~expected:false;
-  check_read_overlap (vector_reads "2:3" "{1, 3}") ~expected:true;
-  check_read_overlap (vector_reads "1:2" "idx") ~expected:true;
-  check_read_overlap (vector_reads "2:4" "{2, 4}") ~expected:true;
-  check_read_overlap (vector_reads "2:4" "{3}") ~expected:true;
-  check_read_overlap (vector_reads "2:4" "{1, 5}") ~expected:false;
-  check_read_overlap (vector_reads "2:4" "{4, 2, 4}") ~expected:true;
-  check_read_overlap (vector_reads "3:2" "{2, 3}") ~expected:false;
-  check_read_overlap (vector_reads "2:4" "{k}") ~expected:true;
-  check_read_overlap (vector_reads "k:2" "{3, 4}") ~expected:false;
-  check_read_overlap (vector_reads "3:j" "{1, 2}") ~expected:false
-
-let%test_unit "Index overlap: MultiIndex / All" =
-  check_read_overlap (vector_reads "{1, 3}" ":") ~expected:true;
-  check_read_overlap (vector_reads "{1}" ":") ~expected:true;
-  check_read_overlap (vector_reads "{10, 1, 10}" ":") ~expected:true;
-  check_read_overlap (vector_reads "idx" ":") ~expected:true;
-  check_read_overlap (vector_reads "{k, j}" ":") ~expected:true
-
-let%test_unit "Index overlap: MultiIndex / Single" =
-  check_read_overlap (vector_reads "{1, 3}" "2") ~expected:false;
-  check_read_overlap (vector_reads "{1, 3}" "3") ~expected:true;
-  check_read_overlap (vector_reads "{1, k}" "2") ~expected:true;
-  check_read_overlap (vector_reads "{1}" "1") ~expected:true;
-  check_read_overlap (vector_reads "{1}" "2") ~expected:false;
-  check_read_overlap (vector_reads "{10, 1, 10}" "10") ~expected:true;
-  check_read_overlap (vector_reads "{1, 9}" "10") ~expected:false;
-  check_read_overlap (vector_reads "{1, 3}" "k") ~expected:true;
-  check_read_overlap (vector_reads "idx" "2") ~expected:true
-
-let%test_unit "Index overlap: MultiIndex / Upfrom" =
-  check_read_overlap (vector_reads "{1, 3}" "3:") ~expected:true;
-  check_read_overlap (vector_reads "{1, 2}" "3:") ~expected:false;
-  check_read_overlap (vector_reads "{4, 5}" "3:") ~expected:true;
-  check_read_overlap (vector_reads "{10, 1, 10}" "10:") ~expected:true;
-  check_read_overlap (vector_reads "{1, 9}" "10:") ~expected:false;
-  check_read_overlap (vector_reads "{1, 3}" "k:") ~expected:true;
-  check_read_overlap (vector_reads "idx" "3:") ~expected:true;
-  check_read_overlap (vector_reads "{1, k}" "3:") ~expected:true
-
-let%test_unit "Index overlap: MultiIndex / Between" =
-  check_read_overlap (vector_reads "{1, 3}" "2:2") ~expected:false;
-  check_read_overlap (vector_reads "{1, 3}" "2:3") ~expected:true;
-  check_read_overlap (vector_reads "idx" "1:2") ~expected:true;
-  check_read_overlap (vector_reads "{2, 4}" "2:4") ~expected:true;
-  check_read_overlap (vector_reads "{3}" "2:4") ~expected:true;
-  check_read_overlap (vector_reads "{1, 5}" "2:4") ~expected:false;
-  check_read_overlap (vector_reads "{4, 2, 4}" "2:4") ~expected:true;
-  check_read_overlap (vector_reads "{2, 3}" "3:2") ~expected:false;
-  check_read_overlap (vector_reads "{k}" "2:4") ~expected:true;
-  check_read_overlap (vector_reads "{3, 4}" "k:2") ~expected:false;
-  check_read_overlap (vector_reads "{1, 2}" "3:j") ~expected:false
+  check_indices
+    (Between (int 2, int 2))
+    (MultiIndex (array_expr [int 1; int 3]))
+    ~expected:false;
+  check_indices
+    (Between (int 2, int 3))
+    (MultiIndex (array_expr [int 1; int 3]))
+    ~expected:true;
+  check_indices (Between (int 1, int 2)) (MultiIndex idx) ~expected:true;
+  check_indices
+    (Between (int 2, int 4))
+    (MultiIndex (array_expr [int 2; int 4]))
+    ~expected:true;
+  check_indices
+    (Between (int 2, int 4))
+    (MultiIndex (array_expr [int 3]))
+    ~expected:true;
+  check_indices
+    (Between (int 2, int 4))
+    (MultiIndex (array_expr [int 1; int 5]))
+    ~expected:false;
+  check_indices
+    (Between (int 2, int 4))
+    (MultiIndex (array_expr [int 4; int 2; int 4]))
+    ~expected:true;
+  check_indices
+    (Between (int 3, int 2))
+    (MultiIndex (array_expr [int 2; int 3]))
+    ~expected:false;
+  check_indices
+    (Between (int 2, int 4))
+    (MultiIndex (array_expr [k]))
+    ~expected:true;
+  check_indices
+    (Between (k, int 2))
+    (MultiIndex (array_expr [int 3; int 4]))
+    ~expected:false;
+  check_indices
+    (Between (int 3, j))
+    (MultiIndex (array_expr [int 1; int 2]))
+    ~expected:false
 
 let%test_unit "Index overlap: MultiIndex / MultiIndex" =
-  check_read_overlap (vector_reads "{1, 3}" "{2, 4}") ~expected:false;
-  check_read_overlap (vector_reads "{1, 3}" "{3, 4}") ~expected:true;
-  check_read_overlap (vector_reads "{1, 1}" "{2, 2}") ~expected:false;
-  check_read_overlap (vector_reads "idx" "{1, 3}") ~expected:true;
-  check_read_overlap (vector_reads "{1, 3}" "{1, 3}") ~expected:true;
-  check_read_overlap (vector_reads "{3, 1}" "{1, 3}") ~expected:true;
-  check_read_overlap (vector_reads "{1, 1}" "{1, 1}") ~expected:true;
-  check_read_overlap (vector_reads "{1}" "{2}") ~expected:false;
-  check_read_overlap (vector_reads "{1}" "{1}") ~expected:true;
-  check_read_overlap (vector_reads "idx" "idx") ~expected:true;
-  check_read_overlap (vector_reads "{k}" "{j}") ~expected:true;
-  check_read_overlap (vector_reads "{1, k}" "{2, 3}") ~expected:true
+  check_indices
+    (MultiIndex (array_expr [int 1; int 3]))
+    (MultiIndex (array_expr [int 2; int 4]))
+    ~expected:false;
+  check_indices
+    (MultiIndex (array_expr [int 1; int 3]))
+    (MultiIndex (array_expr [int 3; int 4]))
+    ~expected:true;
+  check_indices
+    (MultiIndex (array_expr [int 1; int 1]))
+    (MultiIndex (array_expr [int 2; int 2]))
+    ~expected:false;
+  check_indices (MultiIndex idx)
+    (MultiIndex (array_expr [int 1; int 3]))
+    ~expected:true;
+  check_indices
+    (MultiIndex (array_expr [int 1; int 3]))
+    (MultiIndex (array_expr [int 1; int 3]))
+    ~expected:true;
+  check_indices
+    (MultiIndex (array_expr [int 3; int 1]))
+    (MultiIndex (array_expr [int 1; int 3]))
+    ~expected:true;
+  check_indices
+    (MultiIndex (array_expr [int 1; int 1]))
+    (MultiIndex (array_expr [int 1; int 1]))
+    ~expected:true;
+  check_indices
+    (MultiIndex (array_expr [int 1]))
+    (MultiIndex (array_expr [int 2]))
+    ~expected:false;
+  check_indices
+    (MultiIndex (array_expr [int 1]))
+    (MultiIndex (array_expr [int 1]))
+    ~expected:true;
+  check_indices (MultiIndex idx) (MultiIndex idx) ~expected:true;
+  check_indices
+    (MultiIndex (array_expr [k]))
+    (MultiIndex (array_expr [j]))
+    ~expected:true;
+  check_indices
+    (MultiIndex (array_expr [int 1; k]))
+    (MultiIndex (array_expr [int 2; int 3]))
+    ~expected:true
 
 let%test_unit "Different columns remain disjoint after All" =
-  check_read_overlap (matrix_reads ":, 1" ":, 2") ~expected:false
+  check_subscripts [All; Single (int 1)] [All; Single (int 2)] ~expected:false
 
 let%test_unit "Overlapping row ranges share a column" =
-  check_read_overlap (matrix_reads "1:2, 1" "2:3, 1") ~expected:true
+  check_subscripts
+    [Between (int 1, int 2); Single (int 1)]
+    [Between (int 2, int 3); Single (int 1)]
+    ~expected:true
 
 let%test_unit "Different columns separate unknown row selections" =
-  check_read_overlap (matrix_reads "idx, 1" "k:4, 2") ~expected:false
+  check_subscripts
+    [MultiIndex idx; Single (int 1)]
+    [Between (k, int 4); Single (int 2)]
+    ~expected:false
 
 let%test_unit "Disjoint column ranges separate matching row arrays" =
-  check_read_overlap (matrix_reads "{1, 3}, 1:2" "{1, 3}, 3:4") ~expected:false
+  check_subscripts
+    [MultiIndex (array_expr [int 1; int 3]); Between (int 1, int 2)]
+    [MultiIndex (array_expr [int 1; int 3]); Between (int 3, int 4)]
+    ~expected:false
 
 let%test_unit "A whole column overlaps a whole row at their intersection" =
-  check_read_overlap (matrix_reads ":, 1" "1, :") ~expected:true
+  check_subscripts [All; Single (int 1)] [Single (int 1); All] ~expected:true
 
 let%test_unit "A whole row is disjoint from an element in another row" =
-  check_read_overlap (matrix_reads "1" "2, 1") ~expected:false
+  check_subscripts
+    [Single (int 1)]
+    [Single (int 2); Single (int 1)]
+    ~expected:false
 
 let%test_unit "A whole row overlaps an element in that row" =
-  check_read_overlap (matrix_reads "1" "1, 2") ~expected:true
+  check_subscripts
+    [Single (int 1)]
+    [Single (int 1); Single (int 2)]
+    ~expected:true
+
+let%test_unit "An omitted lower bound starts at one" =
+  check_read_overlap ~expected:false
+    {|model {
+        vector[10] v;
+        print(v[3:]);
+        print(v[:2]);
+      }|}
 
 let%test_unit "Nested slice: position one overlaps original element two" =
   check_read_overlap ~expected:true
@@ -949,120 +990,12 @@ let%test_unit "Nested slice: the retained base slice can overestimate overlap" =
       }
     |}
 
-let check_index_pairs ~first ~second ~expected =
-  List.iter first ~f:(fun a ->
-      List.iter second ~f:(fun b ->
-          check_overlap [Access.Subscript a] [Access.Subscript b] expected;
-          check_overlap [Access.Subscript b] [Access.Subscript a] expected))
-
 let%test_unit "Empty selections never overlap any index form" =
-  let open Expr.Helpers in
-  let int_array_meta = {Expr.Typed.Meta.empty with type_= UArray UInt} in
-  let empty = Index.MultiIndex (internal_funapp FnMakeArray [] int_array_meta) in
-  let idx = Index.MultiIndex {(variable "idx") with meta= int_array_meta} in
-  check_index_pairs
-    ~first:[empty; Between (int 3, int 2)]
-    ~second:
-      [ All; Single (int 2); Upfrom (int 2); Between (int 1, int 3)
-      ; MultiIndex (array_expr [int 2]); idx; empty ]
-    ~expected:false
-
-let for_each_print_argument source ~f =
-  let source = String.trim source in
-  let lines = String.split_lines source |> Array.of_list in
-  LabelMap.iter (statement_map source) ~f:(fun ~key:_ ~data:(pattern, loc) ->
-      match pattern with
-      | Stmt.Pattern.NRFunApp (CompilerInternal FnPrint, [arg]) ->
-          let line = loc.Location_span.begin_loc.line_num in
-          Fmt.pr "line %d: %s -> " line (String.trim lines.(line - 1));
-          f arg
-      | _ -> ())
-
-let%expect_test "int_literal_value returns the integer written in the source" =
-  for_each_print_argument
-    {|data { int k; }
-      model {
-        print(42);
-        print(k);
-        print(2 + 3);
-      }|}
-    ~f:(fun arg ->
-      match Expr.Helpers.int_literal_value arg with
-      | Some i -> Fmt.pr "%d@." i
-      | None -> Fmt.pr "no integer literal@.");
-  [%expect
-    {|
-    line 3: print(42); -> 42
-    line 4: print(k); -> no integer literal
-    line 5: print(2 + 3); -> no integer literal
-    |}]
-
-let%expect_test "array_literal_elements returns the elements in source order" =
-  for_each_print_argument
-    {|data { int k; array[2] int idx; }
-      model {
-        print({3, k});
-        print(idx);
-      }|}
-    ~f:(fun arg ->
-      match Expr.Helpers.array_literal_elements arg with
-      | Some elements ->
-          Fmt.pr "elements [%a]@."
-            (Fmt.list ~sep:(Fmt.any ", ") Expr.Typed.pp)
-            elements
-      | None -> Fmt.pr "no array literal@.");
-  [%expect
-    {|
-    line 3: print({3, k}); -> elements [3, k]
-    line 4: print(idx); -> no array literal
-    |}]
-
-let%expect_test
-    "Index.is_single distinguishes a scalar index from a range or index array" =
-  for_each_print_argument
-    {|data { vector[4] v; array[1] int idx; }
-      model {
-        print(v[2]);
-        print(v[:]);
-        print(v[2:]);
-        print(v[2:2]);
-        print(v[idx]);
-      }|}
-    ~f:(fun arg ->
-      match arg.pattern with
-      | Indexed (_, [index]) ->
-          Fmt.pr "single index: %b@." (Index.is_single index)
-      | _ -> failwith "Expected an indexed expression");
-  [%expect
-    {|
-    line 3: print(v[2]); -> single index: true
-    line 4: print(v[:]); -> single index: false
-    line 5: print(v[2:]); -> single index: false
-    line 6: print(v[2:2]); -> single index: false
-    line 7: print(v[idx]); -> single index: false
-    |}]
-
-let%expect_test
-    "may_update_target distinguishes an _lp call from a target read or a plain \
-     call" =
-  for_each_print_argument
-    {|functions {
-        real f_lp(real x) { target += x; return x; }
-        real f(real x) { return x; }
-      }
-      model {
-        print(f_lp(1.0));
-        print(target());
-        print(f(1.0));
-      }|}
-    ~f:(fun arg ->
-      match arg.pattern with
-      | FunApp (kind, _) ->
-          Fmt.pr "may update target: %b@." (Fun_kind.may_update_target kind)
-      | _ -> failwith "Expected a function call");
-  [%expect
-    {|
-    line 6: print(f_lp(1.0)); -> may update target: true
-    line 7: print(target()); -> may update target: false
-    line 8: print(f(1.0)); -> may update target: false
-    |}]
+  let empty = Index.MultiIndex (internal_funapp FnMakeArray [] idx.meta) in
+  let reversed = Index.Between (int 3, int 2) in
+  List.iter
+    [ Index.All; Single (int 2); Upfrom (int 2); Between (int 1, int 3)
+    ; MultiIndex (array_expr [int 2]); MultiIndex idx; empty; reversed ]
+    ~f:(fun index ->
+      check_indices empty index ~expected:false;
+      check_indices reversed index ~expected:false)

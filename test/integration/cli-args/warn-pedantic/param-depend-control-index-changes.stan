@@ -13,7 +13,7 @@ model {
 
   stable[k] = a;
   stable[k] = 0;
-  // No warning. Both writes select the same element.
+  // Previously this warned. Writing 0 to stable[k] replaces the write of a.
   if (stable[k] > 0) print(stable[k]);
 
   changed[i] = a;

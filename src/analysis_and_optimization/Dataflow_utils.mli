@@ -19,7 +19,7 @@ val build_cf_graphs :
 
 val build_controls :
   ((Expr.Typed.t, label) Stmt.Pattern.t * 'm) LabelMap.t -> controls LabelMap.t
-(** Returns the controls of each label of the statement map. *)
+(** Maps each label in the statement map to the controls for that statement. *)
 
 val control_parent_ids : controls -> label Set.Poly.t
 (** [control_parent_ids controls] returns the labels of the statements that
@@ -33,8 +33,14 @@ val control_parent_ids : controls -> label Set.Poly.t
 
 val enclosing_loop_ids :
   label -> ('e, 's) Stmt.Pattern.t -> controls -> label list
-(** Loop labels from outermost to innermost. For a [for] or [while] header, the
-    last label is the header itself. *)
+(** [enclosing_loop_ids id stmt controls] returns the labels of the [for] and
+    [while] loops enclosing [stmt], outermost first. [stmt] is the pattern at
+    [id] in the statement map. [controls] is the entry at the same [id] in the
+    controls map built from that statement map.
+
+    A loop header includes its own [id] as the last element. A top-level loop
+    therefore returns just its own label, and a top-level [print] returns an
+    empty list. *)
 
 val build_cf_graph :
      ((Expr.Typed.t, label) Stmt.Pattern.t * 'm) LabelMap.t

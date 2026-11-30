@@ -27,6 +27,19 @@ let function_body_exn (mir : Middle.Program.Typed.t) name =
   | Some body -> body
   | None -> Fmt.failwith "No body for function %s" name
 
+let statement_on_line statements ~line_of line =
+  let matches =
+    Analysis_and_optimization.Dataflow_types.LabelMap.bindings statements
+    |> List.filter_map ~f:(fun (id, (stmt, info)) ->
+        match stmt with
+        | Middle.Stmt.Pattern.Block _ | SList _ -> None
+        | _ -> if line_of info = line then Some (id, info) else None) in
+  match matches with
+  | [statement] -> statement
+  | _ ->
+      Fmt.failwith "Expected one statement on line %d, found %d" line
+        (List.length matches)
+
 (** Compile a program to optimized MIR through the same driver path as stanc, so
     [flags] selects the optimizations exactly like the command line does. *)
 let compile_mir code flags =

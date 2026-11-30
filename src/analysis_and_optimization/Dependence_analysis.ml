@@ -37,6 +37,17 @@ let writers_of_reads definitions ~blockers reads =
       if Set.Poly.mem (VVar read.Dependence.variable) blockers then writers
       else Set.Poly.union writers (reaching_defn_lookup definitions read))
 
+let%test_unit "writers_of_reads excludes writes to blocked variables" =
+  let x = Dependence.{variable= "x"; path= []}
+  and y = Dependence.{variable= "y"; path= []} in
+  let definitions = Set.Poly.of_list [(x, Some 2); (y, Some 3)] in
+  let writers blockers =
+    writers_of_reads definitions ~blockers:(Set.Poly.of_list blockers) [x; y]
+    |> Set.Poly.to_list in
+  assert (writers [] = [2; 3]);
+  assert (writers [VVar "x"] = [3]);
+  assert (writers [VVar "x"; VVar "y"] = [])
+
 let node_immediate_dependencies
     (statement_map :
       ((Expr.Typed.t, label) Stmt.Pattern.t * node_dep_info) LabelMap.t)
@@ -248,57 +259,3 @@ let log_prob_dependency_graph (mir : Program.Typed.t) :
     label Set.Poly.t LabelMap.t =
   let dep_info_map = log_prob_build_dep_info_map mir in
   all_node_dependencies dep_info_map
-
-let%test_module "writers_of_reads" =
-  (module struct
-    let print_writers ~blocked source =
-      let open Frontend in
-      let ast = Parse.parse_program (`Code source) |> fst |> Result.get_ok in
-      let typed = Typechecker.check_program ast |> Result.get_ok |> fst in
-      let statements =
-        log_prob_build_dep_info_map (Ast_to_Mir.trans_prog "" typed) in
-      let lines = String.split_lines source |> Array.of_list in
-      let describe line =
-        Fmt.str "line %d: %s" line (String.trim lines.(line - 1)) in
-      LabelMap.iter statements ~f:(fun ~key:_ ~data:(pattern, info) ->
-          match pattern with
-          | Stmt.Pattern.NRFunApp (CompilerInternal FnPrint, _) ->
-              Fmt.pr "%s@." (describe info.meta.begin_loc.line_num);
-              List.iter blocked ~f:(fun variables ->
-                  let blockers =
-                    Set.Poly.of_list (List.map variables ~f:(fun v -> VVar v))
-                  in
-                  let writers =
-                    writers_of_reads info.reaching_defn_entry ~blockers
-                      info.accesses.reads in
-                  Fmt.pr "  blocked [%s]" (String.concat ~sep:", " variables);
-                  if Set.Poly.is_empty writers then Fmt.pr " -> no writers@."
-                  else (
-                    Fmt.pr " -> writers@.";
-                    Set.Poly.iter writers ~f:(fun id ->
-                        let _, writer = LabelMap.find id statements in
-                        Fmt.pr "    %s@."
-                          (describe writer.meta.begin_loc.line_num))))
-          | _ -> ())
-
-    let%expect_test
-        "writers_of_reads excludes blocked variables from the writers of \
-         print(x, y)" =
-      print_writers
-        ~blocked:[[]; ["x"]; ["x"; "y"]]
-        {|model {
-            int x = 3;
-            int y = 5;
-            print(x, y);
-          }|};
-      [%expect
-        {|
-        line 4: print(x, y);
-          blocked [] -> writers
-            line 2: int x = 3;
-            line 3: int y = 5;
-          blocked [x] -> writers
-            line 3: int y = 5;
-          blocked [x, y] -> no writers
-        |}]
-  end)
