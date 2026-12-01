@@ -522,18 +522,13 @@ let%expect_test "Controlflow graph example 4" =
   [%expect {| ((1 ()) (2 ()) (3 ()) (4 (4)) (5 (4)) (6 (4)) (7 ())) |}]
 
 let%expect_test "Predecessor graph example 4" =
-  let exits, preds = build_predecessor_graph example4_statement_map in
-  (* TODO: this is still wrong. The correct answer is
-   * ( (7) ( (1 ()) (2 (1)) (3 (2)) (4 (3 6)) (5 (4)) (6 (5)) (7 ()) ) )
-   * or a very conservative approximation
-   * ( (7) ( (1 ()) (2 (1)) (3 (2)) (4 (3 6 7)) (5 (4)) (6 (5)) (7 (6)) ) )
-   *)
+  let exits, preds =
+    build_predecessor_graph ~flatten_loops:true ~blocks_after_body:false
+      example4_statement_map in
   print_s
     [%sexp ((exits, preds) : label Set.Poly.t * label Set.Poly.t LabelMap.t)];
   [%expect
-    {|
-      ((2) ((1 ()) (2 (3)) (3 (4)) (4 (1 5 6)) (5 (7)) (6 (4)) (7 (6))))
-    |}]
+    {| ((7) ((1 ()) (2 (1)) (3 (2)) (4 (3 6 7)) (5 (4)) (6 (5)) (7 (6)))) |}]
 
 let example5_program =
   let mir =
