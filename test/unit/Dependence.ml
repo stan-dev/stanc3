@@ -14,1013 +14,2661 @@ let location_text (location : Access.location) =
     (Access.pp_access_path pp_index_expr)
     location.path
 
-let print_accesses statement (accesses : Access.accesses) =
-  let paths locations =
-    match
-      List.map locations ~f:location_text |> List.sort ~cmp:String.compare
-    with
-    | [] -> "none"
-    | paths -> String.concat ~sep:", " paths in
-  Fmt.pr "%s@.  reads: %s@.  writes: %s@." statement (paths accesses.reads)
-    (paths accesses.writes)
+let get_statements source =
+  let mir = Test_utils.mir_of_string source in
+  let statement_map = Dataflow_utils.label_statements mir.log_prob in
+  let statements = LabelMap.bindings statement_map in
+  (statement_map, statements)
 
-let print_assignment_accesses source =
-  let describe = Test_utils.describe_line source in
-  LabelMap.iter (Test_utils.statement_map source)
-    ~f:(fun ~key:_ ~data:(stmt, loc) ->
-      match stmt with
-      | Stmt.Pattern.Assignment _ ->
-          print_accesses
-            (describe loc.Location_span.begin_loc.line_num)
-            (Access.collect_accesses stmt)
-      | _ -> ())
+let get_read_write label_num statement_map =
+  let statement, _ = LabelMap.find label_num statement_map in
+  let {Access.reads; writes} = Access.collect_accesses statement in
+  let reads = List.map reads ~f:location_text |> List.sort ~cmp:String.compare in
+  let writes =
+    List.map writes ~f:location_text |> List.sort ~cmp:String.compare in
+  (reads, writes)
 
 let%expect_test
-    "Access collection: index expressions contribute their own reads" =
-  print_assignment_accesses
-    {|
-      data {
-        array[3] int<lower=1, upper=2> idx;
-        vector[4] w;
-      }
-      model {
-        vector[4] v;
-        v[idx[1]] = w[idx[2] * idx[3]];
-      }
-    |};
+    "collect_accesses reads the indices on both sides of an assignment" =
+  let source =
+    {|data {
+  array[3] int<lower=1, upper=2> idx;
+  vector[4] w;
+}
+model {
+  vector[4] v;
+  v[idx[1]] = w[idx[2] * idx[3]];
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
   [%expect
     {|
-    line 7: v[idx[1]] = w[idx[2] * idx[3]];
-      reads: idx[1], idx[2], idx[3], w[(idx[2] * idx[3])]
-      writes: v[idx[1]]
-    |}]
+    data {
+      array[3] int<lower=1, upper=2> idx;
+      vector[4] w;
+    }
+    model {
+      vector[4] v; // label: 3
+      v[idx[1]] = w[idx[2] * idx[3]]; // label: 4
+    }
+    |}];
+  let reads, writes = get_read_write 4 statement_map in
+  assert (reads = ["idx[1]"; "idx[2]"; "idx[3]"; "w[(idx[2] * idx[3])]"]);
+  assert (writes = ["v[idx[1]]"])
 
 let%expect_test "Access collection: tuple fields precede element indices" =
-  print_assignment_accesses
-    {|
-      data {
-        array[1] int<lower=1, upper=4> idx;
-        vector[4] v;
-      }
-      model {
-        tuple(vector[4], real) t;
-        t.1[idx[1]] = v[2];
-      }
-    |};
+  let source =
+    {|data {
+  array[1] int<lower=1, upper=4> idx;
+  vector[4] v;
+}
+model {
+  tuple(vector[4], real) t;
+  t.1[idx[1]] = v[2];
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
   [%expect
     {|
-    line 7: t.1[idx[1]] = v[2];
-      reads: idx[1], v[2]
-      writes: t.1[idx[1]]
-    |}]
+    data {
+      array[1] int<lower=1, upper=4> idx;
+      vector[4] v;
+    }
+    model {
+      tuple(vector[4], real) t; // label: 3
+      t.1[idx[1]] = v[2]; // label: 4
+    }
+    |}];
+  let reads, writes = get_read_write 4 statement_map in
+  assert (reads = ["idx[1]"; "v[2]"]);
+  assert (writes = ["t.1[idx[1]]"])
 
 let%expect_test "Access collection: tuple fields have separate paths" =
-  print_assignment_accesses
-    {|
-      data {
-        tuple(real, real) source;
-      }
-      model {
-        tuple(real, real) t;
-        t.1 = source.2;
-      }
-    |};
+  let source =
+    {|data {
+  tuple(real, real) source;
+}
+model {
+  tuple(real, real) t;
+  t.1 = source.2;
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
   [%expect
     {|
-    line 6: t.1 = source.2;
-      reads: source.2
-      writes: t.1
-    |}]
+    data {
+      tuple(real, real) source;
+    }
+    model {
+      tuple(real, real) t; // label: 3
+      t.1 = source.2; // label: 4
+    }
+    |}];
+  let reads, writes = get_read_write 4 statement_map in
+  assert (reads = ["source.2"]);
+  assert (writes = ["t.1"])
 
 let%expect_test
     "Access collection: tuple element reads keep the field and index" =
-  print_assignment_accesses
-    {|
-      data {
-        tuple(vector[4], real) t;
-      }
-      model {
-        real x = t.1[2];
-      }
-    |};
+  let source =
+    {|data {
+  tuple(vector[4], real) t;
+}
+model {
+  real x = t.1[2];
+}|} in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
   [%expect
     {|
-    line 5: real x = t.1[2];
-      reads: t.1[2]
-      writes: x
-    |}]
+    data {
+      tuple(vector[4], real) t;
+    }
+    model {
+      real x = t.1[2]; // label: 3, 4
+    }
+    |}];
+  let reads, writes = get_read_write 4 statement_map in
+  assert (reads = ["t.1[2]"]);
+  assert (writes = ["x"])
 
 let%expect_test "Access collection: array elements and nested tuple fields" =
-  print_assignment_accesses
-    {|
-      data {
-        array[2] tuple(tuple(real, vector[3]), real) source;
-      }
-      model {
-        array[2] tuple(tuple(real, vector[3]), real) t;
-        t[2].1.2[3] = source[1].1.2[2];
-      }
-    |};
+  let source =
+    {|data {
+  array[2] tuple(tuple(real, vector[3]), real) source;
+}
+model {
+  array[2] tuple(tuple(real, vector[3]), real) t;
+  t[2].1.2[3] = source[1].1.2[2];
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
   [%expect
     {|
-    line 6: t[2].1.2[3] = source[1].1.2[2];
-      reads: source[1].1.2[2]
-      writes: t[2].1.2[3]
-    |}]
+    data {
+      array[2] tuple(tuple(real, vector[3]), real) source;
+    }
+    model {
+      array[2] tuple(tuple(real, vector[3]), real) t; // label: 3
+      t[2].1.2[3] = source[1].1.2[2]; // label: 4
+    }
+    |}];
+  let reads, writes = get_read_write 4 statement_map in
+  assert (reads = ["source[1].1.2[2]"]);
+  assert (writes = ["t[2].1.2[3]"])
 
 let%expect_test "Access collection: slices retain their bounds" =
-  print_assignment_accesses
-    {|
-      data {
-        vector[4] w;
-      }
-      model {
-        vector[4] v;
-        v[1:2] = w[2:3];
-      }
-    |};
+  let source =
+    {|data {
+  vector[4] w;
+}
+model {
+  vector[4] v;
+  v[1:2] = w[2:3];
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
   [%expect
     {|
-    line 6: v[1:2] = w[2:3];
-      reads: w[2:3]
-      writes: v[1:2]
-    |}]
+    data {
+      vector[4] w;
+    }
+    model {
+      vector[4] v; // label: 3
+      v[1:2] = w[2:3]; // label: 4
+    }
+    |}];
+  let reads, writes = get_read_write 4 statement_map in
+  assert (reads = ["w[2:3]"]);
+  assert (writes = ["v[1:2]"])
 
 let%expect_test "Access collection: compound assignment reads its destination" =
-  print_assignment_accesses
-    {|
-      model {
-        vector[4] v;
-        v[1] = 1;
-        v[1] += 1;
-      }
-    |};
+  let source = {|model {
+  vector[4] v;
+  v[1] = 1;
+  v[1] += 1;
+}|} in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
   [%expect
     {|
-    line 3: v[1] = 1;
-      reads: none
-      writes: v[1]
-    line 4: v[1] += 1;
-      reads: v[1]
-      writes: v[1]
-    |}]
+    model {
+      vector[4] v; // label: 3
+      v[1] = 1; // label: 4
+      v[1] += 1; // label: 5
+    }
+    |}];
+  let reads, writes = get_read_write 4 statement_map in
+  assert (reads = []);
+  assert (writes = ["v[1]"]);
+  let reads, writes = get_read_write 5 statement_map in
+  assert (reads = ["v[1]"]);
+  assert (writes = ["v[1]"])
 
 let%expect_test "Access collection: nested slices retain the base selection" =
-  print_assignment_accesses
-    {|
-      data {
-        vector[4] w;
-      }
-      model {
-        real z = w[2:3][1];
-      }
-    |};
+  let source = {|data {
+  vector[4] w;
+}
+model {
+  real z = w[2:3][1];
+}|} in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
   [%expect
     {|
-    line 5: real z = w[2:3][1];
-      reads: w[2:3]
-      writes: z
-    |}]
+    data {
+      vector[4] w;
+    }
+    model {
+      real z = w[2:3][1]; // label: 3, 4
+    }
+    |}];
+  let reads, writes = get_read_write 4 statement_map in
+  assert (reads = ["w[2:3]"]);
+  assert (writes = ["z"])
 
 let%expect_test "Indexing a computed vector or slice also reads the outer index"
     =
-  print_assignment_accesses
-    {|data { vector[4] v; int<lower=1, upper=3> i; }
-      model {
-        real x = reverse(v)[i];
-        real y = v[2:4][i];
-      }|};
+  let source =
+    {|data {
+  vector[4] v;
+  int<lower=1, upper=3> i;
+}
+model {
+  real x = reverse(v)[i];
+  real y = v[2:4][i];
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
   [%expect
     {|
-    line 3: real x = reverse(v)[i];
-      reads: i, v
-      writes: x
-    line 4: real y = v[2:4][i];
-      reads: i, v[2:4]
-      writes: y
-    |}]
+    data {
+      vector[4] v;
+      int<lower=1, upper=3> i;
+    }
+    model {
+      real x = reverse(v)[i]; // label: 3, 4
+      real y = v[2:4][i]; // label: 5, 6
+    }
+    |}];
+  let reads, writes = get_read_write 4 statement_map in
+  assert (reads = ["i"; "v"]);
+  assert (writes = ["x"]);
+  let reads, writes = get_read_write 6 statement_map in
+  assert (reads = ["i"; "v[2:4]"]);
+  assert (writes = ["y"])
 
-let check_overlap first_path second_path expected =
-  let actual = Access.may_overlap first_path second_path in
-  if actual <> expected then
-    Fmt.failwith "Overlap of v%a and v%a: expected %b, got %b"
-      (Access.pp_access_path pp_index_expr)
-      first_path
-      (Access.pp_access_path pp_index_expr)
-      second_path expected actual
+(** Looks up [previous_label] and [next_label] in [statement_map]. Each must
+    write exactly one location. The checks are for the following 1. [same_var]:
+    Whether the writes target the same variable ([]) 2. [may_overlap]: Whether
+    they could touch a common element 3. [previous_overwritten]: Whether the
+    analysis can prove that the later write covers the entire earlier write.
+    [written_vars] contains the variables written in the region being analyzed.
+*)
+let assert_overwritten ?(same_var = true) statement_map written_vars
+    previous_label next_label ~may_overlap ~previous_overwritten =
+  let first, _ = LabelMap.find previous_label statement_map in
+  let second, _ = LabelMap.find next_label statement_map in
+  match
+    ( (Access.collect_accesses first).writes
+    , (Access.collect_accesses second).writes )
+  with
+  | [previous], [next] ->
+      let same_variable = Access.Location.same_var previous next in
+      let overlap =
+        same_variable && Access.may_overlap previous.path next.path in
+      assert (same_variable = same_var);
+      assert (overlap = may_overlap);
+      assert (
+        Access.is_overwritten written_vars previous next = previous_overwritten)
+  | _ -> failwith "Expected each assignment to write one location"
 
-let check_write_comparison ?(block = `Model) ~written_vars ~previous_line
-    ~next_line ~may_overlap ~previous_overwritten source =
-  let statements = Test_utils.statement_map ~block source in
-  let describe = Test_utils.describe_line source in
-  let write_on_line line =
-    let _, (stmt, _) =
-      Test_utils.statement_on_line statements
-        ~line_of:(fun loc -> loc.Location_span.begin_loc.line_num)
-        line in
-    match (stmt, (Access.collect_accesses stmt).writes) with
-    | Stmt.Pattern.Assignment _, [write] -> write
-    | _ ->
-        Fmt.failwith "Expected an assignment with one write on %s"
-          (describe line) in
-  if previous_line >= next_line then
-    Fmt.failwith "Expected %s to precede %s" (describe previous_line)
-      (describe next_line);
-  let previous = write_on_line previous_line
-  and next = write_on_line next_line in
-  let overlap =
-    Access.Location.same_var previous next
-    && Access.may_overlap previous.path next.path in
-  let overwritten =
-    Access.is_overwritten (Set.Poly.of_list written_vars) previous next in
-  if (overlap, overwritten) <> (may_overlap, previous_overwritten) then
-    Fmt.failwith
-      "previous %s\n\
-       next %s\n\
-       may_overlap: expected %b, got %b\n\
-       previous_overwritten: expected %b, got %b"
-      (describe previous_line) (describe next_line) may_overlap overlap
-      previous_overwritten overwritten
-
-let%test_unit "Overwrite: different literal elements retain the earlier write" =
-  check_write_comparison ~written_vars:["v"] ~previous_line:3 ~next_line:4
-    ~may_overlap:false ~previous_overwritten:false
-    {|
-      model {
-        vector[4] v;
-        v[1] = 1;
-        v[2] = 2;
-      }
-    |}
-
-let%test_unit "Overwrite: the same literal element replaces the earlier write" =
-  check_write_comparison ~written_vars:["v"] ~previous_line:3 ~next_line:4
-    ~may_overlap:true ~previous_overwritten:true
-    {|
-      model {
-        vector[4] v;
-        v[1] = 1;
-        v[1] = 2;
-      }
-    |}
-
-let%test_unit "Overwrite: the same stable index replaces the earlier write" =
-  check_write_comparison ~written_vars:["v"] ~previous_line:6 ~next_line:7
-    ~may_overlap:true ~previous_overwritten:true
-    {|
-      data {
-        int<lower=1, upper=4> k;
-      }
-      model {
-        vector[4] v;
-        v[k] = 1;
-        v[k] = 2;
-      }
-    |}
-
-let%test_unit "Overwrite: changing the scalar index retains the earlier write" =
-  check_write_comparison ~written_vars:["v"; "k"] ~previous_line:4 ~next_line:6
-    ~may_overlap:true ~previous_overwritten:false
-    {|
-      model {
-        vector[4] v;
-        int k = 1;
-        v[k] = 1;
-        k = 2;
-        v[k] = 2;
-      }
-    |}
-
-let%test_unit "Overwrite: different symbolic indices can alias" =
-  check_write_comparison ~written_vars:["v"] ~previous_line:7 ~next_line:8
-    ~may_overlap:true ~previous_overwritten:false
-    {|
-      data {
-        int<lower=1, upper=4> k;
-        int<lower=1, upper=4> j;
-      }
-      model {
-        vector[4] v;
-        v[k] = 1;
-        v[j] = 2;
-      }
-    |}
-
-let%test_unit "Overwrite: algebraic equivalence is not yet used" =
-  check_write_comparison ~written_vars:["v"] ~previous_line:6 ~next_line:7
-    ~may_overlap:true ~previous_overwritten:false
-    {|
-      data {
-        int<lower=1, upper=2> k;
-      }
-      model {
-        vector[4] v;
-        v[k + k] = 1;
-        v[2 * k] = 2;
-      }
-    |}
-
-let%test_unit "Overwrite: stable indirect indices replace the earlier write" =
-  check_write_comparison ~written_vars:["v"] ~previous_line:7 ~next_line:8
-    ~may_overlap:true ~previous_overwritten:true
-    {|
-      data {
-        int<lower=1, upper=4> k;
-        array[4] int<lower=1, upper=4> idx;
-      }
-      model {
-        vector[4] v;
-        v[idx[k]] = 1;
-        v[idx[k]] = 2;
-      }
-    |}
-
-let%test_unit "Overwrite: changing k in v[idx[k]] retains the earlier write" =
-  check_write_comparison ~written_vars:["v"; "k"] ~previous_line:5 ~next_line:7
-    ~may_overlap:true ~previous_overwritten:false
-    {|
-      data { array[2] int<lower=1, upper=4> idx; }
-      model {
-        vector[4] v;
-        int k = 1;
-        v[idx[k]] = 1;
-        k = 2;
-        v[idx[k]] = 2;
-      }
-    |}
-
-let%test_unit "Overwrite: nonlinear indices can alias a symbolic element" =
-  check_write_comparison ~written_vars:["v"] ~previous_line:7 ~next_line:8
-    ~may_overlap:true ~previous_overwritten:false
-    {|
-      data {
-        int<lower=1, upper=2> k;
-        int<lower=1, upper=4> j;
-      }
-      model {
-        vector[4] v;
-        v[k * k] = 1;
-        v[j] = 2;
-      }
-    |}
-
-let%test_unit "Overwrite: changing the index array retains the earlier write" =
-  check_write_comparison ~written_vars:["v"; "idx"] ~previous_line:4
-    ~next_line:6 ~may_overlap:true ~previous_overwritten:false
-    {|
-      model {
-        vector[4] v;
-        array[1] int idx = {1};
-        v[idx[1]] = 1;
-        idx[1] = 2;
-        v[idx[1]] = 2;
-      }
-    |}
-
-let%test_unit "Overwrite: different tuple fields remain distinct" =
-  check_write_comparison ~written_vars:["t"] ~previous_line:3 ~next_line:4
-    ~may_overlap:false ~previous_overwritten:false
-    {|
-      model {
-        tuple(real, real) t;
-        t.1 = 1;
-        t.2 = 2;
-      }
-    |}
-
-let%test_unit "Overwrite: an element write does not replace the whole vector" =
-  check_write_comparison ~written_vars:["v"] ~previous_line:3 ~next_line:4
-    ~may_overlap:true ~previous_overwritten:false
-    {|
-      model {
-        vector[4] v;
-        v = rep_vector(1, 4);
-        v[1] = 2;
-      }
-    |}
-
-let%test_unit "Overwrite: a whole-vector write replaces an element" =
-  check_write_comparison ~written_vars:["v"] ~previous_line:3 ~next_line:4
-    ~may_overlap:true ~previous_overwritten:true
-    {|
-      model {
-        vector[4] v;
-        v[1] = 1;
-        v = rep_vector(2, 4);
-      }
-    |}
-
-let%test_unit "Overwrite: different variables remain distinct" =
-  check_write_comparison ~written_vars:["v"; "w"] ~previous_line:4 ~next_line:5
-    ~may_overlap:false ~previous_overwritten:false
-    {|
-      model {
-        vector[4] v;
-        vector[4] w;
-        v[1] = 1;
-        w = rep_vector(2, 4);
-      }
-    |}
-
-let%test_unit "Overwrite: whole writes to different variables remain distinct" =
-  check_write_comparison ~written_vars:["v"; "w"] ~previous_line:4 ~next_line:5
-    ~may_overlap:false ~previous_overwritten:false
-    {|
-      model {
-        vector[4] v;
-        vector[4] w;
-        v = rep_vector(1, 4);
-        w = rep_vector(2, 4);
-      }
-    |}
-
-let%test_unit "Overwrite: disjoint slices retain the earlier write" =
-  check_write_comparison ~written_vars:["v"] ~previous_line:3 ~next_line:4
-    ~may_overlap:false ~previous_overwritten:false
-    {|
-      model {
-        vector[4] v;
-        v[1:2] = rep_vector(1, 2);
-        v[3:4] = rep_vector(2, 2);
-      }
-    |}
-
-let%test_unit "Overwrite: t[1].2 and t[2].2 are disjoint" =
-  check_write_comparison ~written_vars:["t"] ~previous_line:3 ~next_line:4
-    ~may_overlap:false ~previous_overwritten:false
-    {|
-      model {
-        array[2] tuple(real, real) t;
-        t[1].2 = 1;
-        t[2].2 = 2;
-      }
-    |}
-
-let%test_unit "Overwrite: t[1].2 and t[1].1 are disjoint" =
-  check_write_comparison ~written_vars:["t"] ~previous_line:3 ~next_line:4
-    ~may_overlap:false ~previous_overwritten:false
-    {|
-      model {
-        array[2] tuple(real, real) t;
-        t[1].2 = 1;
-        t[1].1 = 2;
-      }
-    |}
-
-let%test_unit "Overwrite: the same tuple field replaces the earlier write" =
-  check_write_comparison ~written_vars:["t"] ~previous_line:3 ~next_line:4
-    ~may_overlap:true ~previous_overwritten:true
-    {|
-      model {
-        array[2] tuple(real, real) t;
-        t[1].2 = 1;
-        t[1].2 = 2;
-      }
-    |}
-
-let%test_unit "Overwrite: an element does not replace its enclosing tuple field"
+let%expect_test "Overwrite: different literal elements retain the earlier write"
     =
-  check_write_comparison ~written_vars:["t"] ~previous_line:3 ~next_line:4
-    ~may_overlap:true ~previous_overwritten:false
+  let source = {|model {
+  vector[4] v;
+  v[1] = 1;
+  v[2] = 2;
+}|} in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
     {|
-      model {
-        tuple(vector[4], real) t;
-        t.1 = rep_vector(1, 4);
-        t.1[2] = 2;
-      }
-    |}
+    model {
+      vector[4] v; // label: 3
+      v[1] = 1; // label: 4
+      v[2] = 2; // label: 5
+    }
+    |}];
+  let written_vars = Set.Poly.singleton "v" in
+  assert_overwritten statement_map written_vars 4 5 ~may_overlap:false
+    ~previous_overwritten:false
 
-let%test_unit "Overwrite: a tuple field replaces its contained element" =
-  check_write_comparison ~written_vars:["t"] ~previous_line:3 ~next_line:4
-    ~may_overlap:true ~previous_overwritten:true
+let%expect_test "Overwrite: the same literal element replaces the earlier write"
+    =
+  let source = {|model {
+  vector[4] v;
+  v[1] = 1;
+  v[1] = 2;
+}|} in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
     {|
-      model {
-        tuple(vector[4], real) t;
-        t.1[2] = 1;
-        t.1 = rep_vector(2, 4);
-      }
-    |}
+    model {
+      vector[4] v; // label: 3
+      v[1] = 1; // label: 4
+      v[1] = 2; // label: 5
+    }
+    |}];
+  let written_vars = Set.Poly.singleton "v" in
+  assert_overwritten statement_map written_vars 4 5 ~may_overlap:true
+    ~previous_overwritten:true
 
-let%test_unit "Overwrite: repeated RNG calls can select different elements" =
-  check_write_comparison ~block:(`Function "f_rng") ~written_vars:["v"]
-    ~previous_line:4 ~next_line:5 ~may_overlap:true ~previous_overwritten:false
+let%expect_test "Overwrite: the same stable index replaces the earlier write" =
+  let source =
+    {|data {
+  int<lower=1, upper=4> k;
+}
+model {
+  vector[4] v;
+  v[k] = 1;
+  v[k] = 2;
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
     {|
-      functions {
-        void f_rng(vector theta) {
-          vector[num_elements(theta)] v;
-          v[categorical_rng(theta)] = 1;
-          v[categorical_rng(theta)] = 2;
-        }
+    data {
+      int<lower=1, upper=4> k;
+    }
+    model {
+      vector[4] v; // label: 3
+      v[k] = 1; // label: 4
+      v[k] = 2; // label: 5
+    }
+    |}];
+  let written_vars = Set.Poly.singleton "v" in
+  assert_overwritten statement_map written_vars 4 5 ~may_overlap:true
+    ~previous_overwritten:true
+
+let%expect_test "Overwrite: changing the scalar index retains the earlier write"
+    =
+  let source =
+    {|model {
+  vector[4] v;
+  int k = 1;
+  v[k] = 1;
+  k = 2;
+  v[k] = 2;
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    model {
+      vector[4] v; // label: 3
+      int k = 1; // label: 4, 5
+      v[k] = 1; // label: 6
+      k = 2; // label: 7
+      v[k] = 2; // label: 8
+    }
+    |}];
+  let written_vars = Set.Poly.of_list ["v"; "k"] in
+  assert_overwritten statement_map written_vars 6 8 ~may_overlap:true
+    ~previous_overwritten:false
+
+let%expect_test "Overwrite: different symbolic indices can alias" =
+  let source =
+    {|data {
+  int<lower=1, upper=4> k;
+  int<lower=1, upper=4> j;
+}
+model {
+  vector[4] v;
+  v[k] = 1;
+  v[j] = 2;
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      int<lower=1, upper=4> k;
+      int<lower=1, upper=4> j;
+    }
+    model {
+      vector[4] v; // label: 3
+      v[k] = 1; // label: 4
+      v[j] = 2; // label: 5
+    }
+    |}];
+  let written_vars = Set.Poly.singleton "v" in
+  assert_overwritten statement_map written_vars 4 5 ~may_overlap:true
+    ~previous_overwritten:false
+
+let%expect_test "Overwrite: algebraic equivalence is not yet used" =
+  let source =
+    {|data {
+  int<lower=1, upper=2> k;
+}
+model {
+  vector[4] v;
+  v[k + k] = 1;
+  v[2 * k] = 2;
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      int<lower=1, upper=2> k;
+    }
+    model {
+      vector[4] v; // label: 3
+      v[k + k] = 1; // label: 4
+      v[2 * k] = 2; // label: 5
+    }
+    |}];
+  let written_vars = Set.Poly.singleton "v" in
+  assert_overwritten statement_map written_vars 4 5 ~may_overlap:true
+    ~previous_overwritten:false
+
+let%expect_test "Overwrite: stable indirect indices replace the earlier write" =
+  let source =
+    {|data {
+  int<lower=1, upper=4> k;
+  array[4] int<lower=1, upper=4> idx;
+}
+model {
+  vector[4] v;
+  v[idx[k]] = 1;
+  v[idx[k]] = 2;
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      int<lower=1, upper=4> k;
+      array[4] int<lower=1, upper=4> idx;
+    }
+    model {
+      vector[4] v; // label: 3
+      v[idx[k]] = 1; // label: 4
+      v[idx[k]] = 2; // label: 5
+    }
+    |}];
+  let written_vars = Set.Poly.singleton "v" in
+  assert_overwritten statement_map written_vars 4 5 ~may_overlap:true
+    ~previous_overwritten:true
+
+let%expect_test "Overwrite: changing k in v[idx[k]] retains the earlier write" =
+  let source =
+    {|data {
+  array[2] int<lower=1, upper=4> idx;
+}
+model {
+  vector[4] v;
+  int k = 1;
+  v[idx[k]] = 1;
+  k = 2;
+  v[idx[k]] = 2;
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      array[2] int<lower=1, upper=4> idx;
+    }
+    model {
+      vector[4] v; // label: 3
+      int k = 1; // label: 4, 5
+      v[idx[k]] = 1; // label: 6
+      k = 2; // label: 7
+      v[idx[k]] = 2; // label: 8
+    }
+    |}];
+  let written_vars = Set.Poly.of_list ["v"; "k"] in
+  assert_overwritten statement_map written_vars 6 8 ~may_overlap:true
+    ~previous_overwritten:false
+
+let%expect_test "Overwrite: nonlinear indices can alias a symbolic element" =
+  let source =
+    {|data {
+  int<lower=1, upper=2> k;
+  int<lower=1, upper=4> j;
+}
+model {
+  vector[4] v;
+  v[k * k] = 1;
+  v[j] = 2;
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      int<lower=1, upper=2> k;
+      int<lower=1, upper=4> j;
+    }
+    model {
+      vector[4] v; // label: 3
+      v[k * k] = 1; // label: 4
+      v[j] = 2; // label: 5
+    }
+    |}];
+  let written_vars = Set.Poly.singleton "v" in
+  assert_overwritten statement_map written_vars 4 5 ~may_overlap:true
+    ~previous_overwritten:false
+
+let%expect_test "Overwrite: changing the index array retains the earlier write"
+    =
+  let source =
+    {|model {
+  vector[4] v;
+  array[1] int idx = {1};
+  v[idx[1]] = 1;
+  idx[1] = 2;
+  v[idx[1]] = 2;
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    model {
+      vector[4] v; // label: 3
+      array[1] int idx = {1}; // label: 4, 5
+      v[idx[1]] = 1; // label: 6
+      idx[1] = 2; // label: 7
+      v[idx[1]] = 2; // label: 8
+    }
+    |}];
+  let written_vars = Set.Poly.of_list ["v"; "idx"] in
+  assert_overwritten statement_map written_vars 6 8 ~may_overlap:true
+    ~previous_overwritten:false
+
+let%expect_test "Overwrite: different tuple fields remain distinct" =
+  let source = {|model {
+  tuple(real, real) t;
+  t.1 = 1;
+  t.2 = 2;
+}|} in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    model {
+      tuple(real, real) t; // label: 3
+      t.1 = 1; // label: 4
+      t.2 = 2; // label: 5
+    }
+    |}];
+  let written_vars = Set.Poly.singleton "t" in
+  assert_overwritten statement_map written_vars 4 5 ~may_overlap:false
+    ~previous_overwritten:false
+
+let%expect_test "Overwrite: an element write does not replace the whole vector"
+    =
+  let source =
+    {|model {
+  vector[4] v;
+  v = rep_vector(1, 4);
+  v[1] = 2;
+}|} in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    model {
+      vector[4] v; // label: 3
+      v = rep_vector(1, 4); // label: 4
+      v[1] = 2; // label: 5
+    }
+    |}];
+  let written_vars = Set.Poly.singleton "v" in
+  assert_overwritten statement_map written_vars 4 5 ~may_overlap:true
+    ~previous_overwritten:false
+
+let%expect_test "Overwrite: a whole-vector write replaces an element" =
+  let source =
+    {|model {
+  vector[4] v;
+  v[1] = 1;
+  v = rep_vector(2, 4);
+}|} in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    model {
+      vector[4] v; // label: 3
+      v[1] = 1; // label: 4
+      v = rep_vector(2, 4); // label: 5
+    }
+    |}];
+  let written_vars = Set.Poly.singleton "v" in
+  assert_overwritten statement_map written_vars 4 5 ~may_overlap:true
+    ~previous_overwritten:true
+
+let%expect_test "Overwrite: different variables remain distinct" =
+  let source =
+    {|model {
+  vector[4] v;
+  vector[4] w;
+  v[1] = 1;
+  w = rep_vector(2, 4);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    model {
+      vector[4] v; // label: 3
+      vector[4] w; // label: 4
+      v[1] = 1; // label: 5
+      w = rep_vector(2, 4); // label: 6
+    }
+    |}];
+  let written_vars = Set.Poly.of_list ["v"; "w"] in
+  assert_overwritten ~same_var:false statement_map written_vars 5 6
+    ~may_overlap:false ~previous_overwritten:false
+
+let%expect_test "Overwrite: whole writes to different variables remain distinct"
+    =
+  let source =
+    {|model {
+  vector[4] v;
+  vector[4] w;
+  v = rep_vector(1, 4);
+  w = rep_vector(2, 4);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    model {
+      vector[4] v; // label: 3
+      vector[4] w; // label: 4
+      v = rep_vector(1, 4); // label: 5
+      w = rep_vector(2, 4); // label: 6
+    }
+    |}];
+  let written_vars = Set.Poly.of_list ["v"; "w"] in
+  assert_overwritten ~same_var:false statement_map written_vars 5 6
+    ~may_overlap:false ~previous_overwritten:false
+
+let%expect_test "Overwrite: disjoint slices retain the earlier write" =
+  let source =
+    {|model {
+  vector[4] v;
+  v[1:2] = rep_vector(1, 2);
+  v[3:4] = rep_vector(2, 2);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    model {
+      vector[4] v; // label: 3
+      v[1:2] = rep_vector(1, 2); // label: 4
+      v[3:4] = rep_vector(2, 2); // label: 5
+    }
+    |}];
+  let written_vars = Set.Poly.singleton "v" in
+  assert_overwritten statement_map written_vars 4 5 ~may_overlap:false
+    ~previous_overwritten:false
+
+let%expect_test "Overwrite: t[1].2 and t[2].2 are disjoint" =
+  let source =
+    {|model {
+  array[2] tuple(real, real) t;
+  t[1].2 = 1;
+  t[2].2 = 2;
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    model {
+      array[2] tuple(real, real) t; // label: 3
+      t[1].2 = 1; // label: 4
+      t[2].2 = 2; // label: 5
+    }
+    |}];
+  let written_vars = Set.Poly.singleton "t" in
+  assert_overwritten statement_map written_vars 4 5 ~may_overlap:false
+    ~previous_overwritten:false
+
+let%expect_test "Overwrite: t[1].2 and t[1].1 are disjoint" =
+  let source =
+    {|model {
+  array[2] tuple(real, real) t;
+  t[1].2 = 1;
+  t[1].1 = 2;
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    model {
+      array[2] tuple(real, real) t; // label: 3
+      t[1].2 = 1; // label: 4
+      t[1].1 = 2; // label: 5
+    }
+    |}];
+  let written_vars = Set.Poly.singleton "t" in
+  assert_overwritten statement_map written_vars 4 5 ~may_overlap:false
+    ~previous_overwritten:false
+
+let%expect_test "Overwrite: the same tuple field replaces the earlier write" =
+  let source =
+    {|model {
+  array[2] tuple(real, real) t;
+  t[1].2 = 1;
+  t[1].2 = 2;
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    model {
+      array[2] tuple(real, real) t; // label: 3
+      t[1].2 = 1; // label: 4
+      t[1].2 = 2; // label: 5
+    }
+    |}];
+  let written_vars = Set.Poly.singleton "t" in
+  assert_overwritten statement_map written_vars 4 5 ~may_overlap:true
+    ~previous_overwritten:true
+
+let%expect_test
+    "Overwrite: an element does not replace its enclosing tuple field" =
+  let source =
+    {|model {
+  tuple(vector[4], real) t;
+  t.1 = rep_vector(1, 4);
+  t.1[2] = 2;
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    model {
+      tuple(vector[4], real) t; // label: 3
+      t.1 = rep_vector(1, 4); // label: 4
+      t.1[2] = 2; // label: 5
+    }
+    |}];
+  let written_vars = Set.Poly.singleton "t" in
+  assert_overwritten statement_map written_vars 4 5 ~may_overlap:true
+    ~previous_overwritten:false
+
+let%expect_test "Overwrite: a tuple field replaces its contained element" =
+  let source =
+    {|model {
+  tuple(vector[4], real) t;
+  t.1[2] = 1;
+  t.1 = rep_vector(2, 4);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    model {
+      tuple(vector[4], real) t; // label: 3
+      t.1[2] = 1; // label: 4
+      t.1 = rep_vector(2, 4); // label: 5
+    }
+    |}];
+  let written_vars = Set.Poly.singleton "t" in
+  assert_overwritten statement_map written_vars 4 5 ~may_overlap:true
+    ~previous_overwritten:true
+
+let%expect_test "Overwrite: repeated RNG calls can select different elements" =
+  let source =
+    {|functions {
+  void f_rng(vector theta) {
+    vector[num_elements(theta)] v;
+    v[categorical_rng(theta)] = 1;
+    v[categorical_rng(theta)] = 2;
+  }
+}
+model {}|}
+  in
+  let mir = Test_utils.mir_of_string source in
+  let body = Test_utils.function_body_exn mir "f_rng" in
+  let statement_map = Dataflow_utils.label_statements [body] in
+  let statements = LabelMap.bindings statement_map in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    functions {
+      void f_rng(vector theta) {
+        vector[num_elements(theta)] v; // label: 3, 4, 5
+        v[categorical_rng(theta)] = 1; // label: 6
+        v[categorical_rng(theta)] = 2; // label: 7
       }
-      model {}
-    |}
+    }
+    model {}
+    |}];
+  let written_vars = Set.Poly.singleton "v" in
+  assert_overwritten statement_map written_vars 6 7 ~may_overlap:true
+    ~previous_overwritten:false
 
 let%expect_test "Loop headers write the induction variable" =
   let source =
-    {|
-        data {
-          int N;
-        }
-        model {
-          for (n in 1:N) {
-            print(n);
-          }
-        }
-      |}
-  in
-  let _, (header, _) =
-    Test_utils.statement_on_line
-      (Test_utils.statement_map source)
-      ~line_of:(fun loc -> loc.Location_span.begin_loc.line_num)
-      5 in
-  print_accesses
-    (Test_utils.describe_line source 5)
-    (Access.collect_accesses header);
+    {|data {
+  int N;
+}
+model {
+  for (n in 1:N) {
+    print(n);
+  }
+}|} in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
   [%expect
     {|
-    line 5: for (n in 1:N) {
-      reads: N
-      writes: n
-    |}]
+    data {
+      int N;
+    }
+    model {
+      for (n in 1:N) { // label: 3
+        print(n); // label: 5
+      }
+    }
+    |}];
+  let reads, writes = get_read_write 3 statement_map in
+  assert (reads = ["N"]);
+  assert (writes = ["n"])
 
 let%expect_test "Target-modifying calls retain the target read and write" =
-  print_assignment_accesses
-    {|
-      functions {
-        real f_lp(real a) {
-          target += a;
-          return a;
-        }
-      }
-      parameters {
-        real a;
-      }
-      model {
-        real b = f_lp(a);
-      }
-    |};
+  let source =
+    {|functions {
+  real f_lp(real a) {
+    target += a;
+    return a;
+  }
+}
+parameters {
+  real a;
+}
+model {
+  real b = f_lp(a);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
   [%expect
     {|
-    line 11: real b = f_lp(a);
-      reads: a, target
-      writes: b, target
-    |}]
+    functions {
+      real f_lp(real a) {
+        target += a;
+        return a;
+      }
+    }
+    parameters {
+      real a; // label: 2
+    }
+    model {
+      real b = f_lp(a); // label: 4, 5
+    }
+    |}];
+  let reads, writes = get_read_write 5 statement_map in
+  assert (reads = ["a"; "target"]);
+  assert (writes = ["b"; "target"])
 
-let check_read_overlap ~expected source =
-  let reads =
-    Test_utils.statement_map source
-    |> LabelMap.bindings
-    |> List.concat_map ~f:(fun (_, (pattern, _)) ->
-        (Access.collect_accesses pattern).reads)
-    |> List.filter ~f:(fun read -> String.equal read.Access.variable "v") in
-  match reads with
-  | [first; second] ->
-      check_overlap first.path second.path expected;
-      check_overlap second.path first.path expected
-  | _ ->
-      Fmt.failwith "Expected two reads of v, got %d in:\n%s" (List.length reads)
-        (String.trim source)
+let read_path_of_v statement_map label =
+  let statement, _ = LabelMap.find label statement_map in
+  match
+    List.filter (Access.collect_accesses statement).reads ~f:(fun read ->
+        String.equal read.Access.variable "v")
+  with
+  | [read] -> read.path
+  | _ -> Fmt.failwith "Expected one read of v at label %d" label
 
-open Expr.Helpers
+let%expect_test "A whole dimension overlaps itself and every scalar index" =
+  let source =
+    {|data {
+  vector[10] v;
+  int k;
+}
+model {
+  print(v[:]);
+  print(v[:]);
+  print(v[2]);
+  print(v[1]);
+  print(v[10]);
+  print(v[k]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      vector[10] v;
+      int k;
+    }
+    model {
+      print(v[:]); // label: 3
+      print(v[:]); // label: 4
+      print(v[2]); // label: 5
+      print(v[1]); // label: 6
+      print(v[10]); // label: 7
+      print(v[k]); // label: 8
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (Access.may_overlap (path 3) (path 4));
+  assert (Access.may_overlap (path 4) (path 3));
+  assert (Access.may_overlap (path 3) (path 5));
+  assert (Access.may_overlap (path 5) (path 3));
+  assert (Access.may_overlap (path 3) (path 6));
+  assert (Access.may_overlap (path 6) (path 3));
+  assert (Access.may_overlap (path 3) (path 7));
+  assert (Access.may_overlap (path 7) (path 3));
+  assert (Access.may_overlap (path 3) (path 8));
+  assert (Access.may_overlap (path 8) (path 3))
 
-let k = variable "k"
-let j = variable "j"
+let%expect_test "A whole dimension overlaps an open-ended range" =
+  let source =
+    {|data {
+  vector[10] v;
+  int k;
+}
+model {
+  print(v[:]);
+  print(v[3:]);
+  print(v[1:]);
+  print(v[10:]);
+  print(v[k:]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      vector[10] v;
+      int k;
+    }
+    model {
+      print(v[:]); // label: 3
+      print(v[3:]); // label: 4
+      print(v[1:]); // label: 5
+      print(v[10:]); // label: 6
+      print(v[k:]); // label: 7
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (Access.may_overlap (path 3) (path 4));
+  assert (Access.may_overlap (path 4) (path 3));
+  assert (Access.may_overlap (path 3) (path 5));
+  assert (Access.may_overlap (path 5) (path 3));
+  assert (Access.may_overlap (path 3) (path 6));
+  assert (Access.may_overlap (path 6) (path 3));
+  assert (Access.may_overlap (path 3) (path 7));
+  assert (Access.may_overlap (path 7) (path 3))
 
-let idx =
-  {(variable "idx") with meta= {Expr.Typed.Meta.empty with type_= UArray UInt}}
+let%expect_test
+    "A whole dimension overlaps a bounded range that can be nonempty" =
+  let source =
+    {|data {
+  vector[10] v;
+  int k;
+  int j;
+}
+model {
+  print(v[:]);
+  print(v[1:2]);
+  print(v[1:10]);
+  print(v[5:5]);
+  print(v[k:j]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      vector[10] v;
+      int k;
+      int j;
+    }
+    model {
+      print(v[:]); // label: 3
+      print(v[1:2]); // label: 4
+      print(v[1:10]); // label: 5
+      print(v[5:5]); // label: 6
+      print(v[k:j]); // label: 7
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (Access.may_overlap (path 3) (path 4));
+  assert (Access.may_overlap (path 4) (path 3));
+  assert (Access.may_overlap (path 3) (path 5));
+  assert (Access.may_overlap (path 5) (path 3));
+  assert (Access.may_overlap (path 3) (path 6));
+  assert (Access.may_overlap (path 6) (path 3));
+  assert (Access.may_overlap (path 3) (path 7));
+  assert (Access.may_overlap (path 7) (path 3))
 
-let check_subscripts first second ~expected =
-  let path = List.map ~f:(fun index -> Access.Subscript index) in
-  let first = path first and second = path second in
-  check_overlap first second expected;
-  check_overlap second first expected
-
-let check_indices first second ~expected =
-  check_subscripts [first] [second] ~expected
-
-let%test_unit "A whole dimension overlaps itself and every scalar index" =
-  check_indices All All ~expected:true;
-  check_indices All (Single (int 2)) ~expected:true;
-  check_indices All (Single (int 1)) ~expected:true;
-  check_indices All (Single (int 10)) ~expected:true;
-  check_indices All (Single k) ~expected:true
-
-let%test_unit "A whole dimension overlaps an open-ended range" =
-  check_indices All (Upfrom (int 3)) ~expected:true;
-  check_indices All (Upfrom (int 1)) ~expected:true;
-  check_indices All (Upfrom (int 10)) ~expected:true;
-  check_indices All (Upfrom k) ~expected:true
-
-let%test_unit "A whole dimension overlaps a bounded range that can be nonempty"
+let%expect_test "A whole dimension overlaps an index array that can be nonempty"
     =
-  check_indices All (Between (int 1, int 2)) ~expected:true;
-  check_indices All (Between (int 1, int 10)) ~expected:true;
-  check_indices All (Between (int 5, int 5)) ~expected:true;
-  check_indices All (Between (k, j)) ~expected:true
+  let source =
+    {|data {
+  vector[10] v;
+  int k;
+  int j;
+  array[3] int idx;
+}
+model {
+  print(v[:]);
+  print(v[{1, 3}]);
+  print(v[{1}]);
+  print(v[{10, 1, 10}]);
+  print(v[idx]);
+  print(v[{k, j}]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      vector[10] v;
+      int k;
+      int j;
+      array[3] int idx;
+    }
+    model {
+      print(v[:]); // label: 3
+      print(v[{1, 3}]); // label: 4
+      print(v[{1}]); // label: 5
+      print(v[{10, 1, 10}]); // label: 6
+      print(v[idx]); // label: 7
+      print(v[{k, j}]); // label: 8
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (Access.may_overlap (path 3) (path 4));
+  assert (Access.may_overlap (path 4) (path 3));
+  assert (Access.may_overlap (path 3) (path 5));
+  assert (Access.may_overlap (path 5) (path 3));
+  assert (Access.may_overlap (path 3) (path 6));
+  assert (Access.may_overlap (path 6) (path 3));
+  assert (Access.may_overlap (path 3) (path 7));
+  assert (Access.may_overlap (path 7) (path 3));
+  assert (Access.may_overlap (path 3) (path 8));
+  assert (Access.may_overlap (path 8) (path 3))
 
-let%test_unit "A whole dimension overlaps an index array that can be nonempty" =
-  check_indices All (MultiIndex (array_expr [int 1; int 3])) ~expected:true;
-  check_indices All (MultiIndex (array_expr [int 1])) ~expected:true;
-  check_indices All
-    (MultiIndex (array_expr [int 10; int 1; int 10]))
-    ~expected:true;
-  check_indices All (MultiIndex idx) ~expected:true;
-  check_indices All (MultiIndex (array_expr [k; j])) ~expected:true
+let%expect_test "Two literal indices overlap exactly when they are equal" =
+  let source =
+    {|data {
+  vector[10] v;
+}
+model {
+  print(v[1]);
+  print(v[1]);
+  print(v[2]);
+  print(v[10]);
+  print(v[10]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      vector[10] v;
+    }
+    model {
+      print(v[1]); // label: 3
+      print(v[1]); // label: 4
+      print(v[2]); // label: 5
+      print(v[10]); // label: 6
+      print(v[10]); // label: 7
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (Access.may_overlap (path 3) (path 4));
+  assert (Access.may_overlap (path 4) (path 3));
+  assert (not (Access.may_overlap (path 3) (path 5)));
+  assert (not (Access.may_overlap (path 5) (path 3)));
+  assert (Access.may_overlap (path 6) (path 7));
+  assert (Access.may_overlap (path 7) (path 6));
+  assert (not (Access.may_overlap (path 3) (path 6)));
+  assert (not (Access.may_overlap (path 6) (path 3)))
 
-let%test_unit "Two literal indices overlap exactly when they are equal" =
-  check_indices (Single (int 1)) (Single (int 1)) ~expected:true;
-  check_indices (Single (int 1)) (Single (int 2)) ~expected:false;
-  check_indices (Single (int 10)) (Single (int 10)) ~expected:true;
-  check_indices (Single (int 1)) (Single (int 10)) ~expected:false
+let%expect_test "Identical scalar index expressions overlap" =
+  let source =
+    {|data {
+  vector[10] v;
+  int k;
+  int j;
+}
+model {
+  print(v[2 * k]);
+  print(v[2 * k]);
+  print(v[k]);
+  print(v[k]);
+  print(v[k + 1 * j]);
+  print(v[k + 1 * j]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      vector[10] v;
+      int k;
+      int j;
+    }
+    model {
+      print(v[2 * k]); // label: 3
+      print(v[2 * k]); // label: 4
+      print(v[k]); // label: 5
+      print(v[k]); // label: 6
+      print(v[k + 1 * j]); // label: 7
+      print(v[k + 1 * j]); // label: 8
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (Access.may_overlap (path 3) (path 4));
+  assert (Access.may_overlap (path 4) (path 3));
+  assert (Access.may_overlap (path 5) (path 6));
+  assert (Access.may_overlap (path 6) (path 5));
+  assert (Access.may_overlap (path 7) (path 8));
+  assert (Access.may_overlap (path 8) (path 7))
 
-let%test_unit "Identical scalar index expressions overlap" =
-  let twice_k = binop (int 2) Times k in
-  let sum = binop k Plus (binop (int 1) Times j) in
-  check_indices (Single twice_k) (Single twice_k) ~expected:true;
-  check_indices (Single k) (Single k) ~expected:true;
-  check_indices (Single sum) (Single sum) ~expected:true
+let%expect_test
+    "An unknown scalar index can match a literal or another variable" =
+  let source =
+    {|data {
+  vector[10] v;
+  int k;
+  int j;
+}
+model {
+  print(v[k]);
+  print(v[j]);
+  print(v[1]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      vector[10] v;
+      int k;
+      int j;
+    }
+    model {
+      print(v[k]); // label: 3
+      print(v[j]); // label: 4
+      print(v[1]); // label: 5
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (Access.may_overlap (path 3) (path 4));
+  assert (Access.may_overlap (path 4) (path 3));
+  assert (Access.may_overlap (path 5) (path 3));
+  assert (Access.may_overlap (path 3) (path 5))
 
-let%test_unit "An unknown scalar index can match a literal or another variable"
-    =
-  check_indices (Single k) (Single j) ~expected:true;
-  check_indices (Single (int 1)) (Single k) ~expected:true
+let%expect_test "Even and odd scalar indices are disjoint" =
+  let source =
+    {|data {
+  vector[10] v;
+  int k;
+  int j;
+}
+model {
+  print(v[2 * k]);
+  print(v[2 * k + 1]);
+  print(v[2 * j + 1]);
+  print(v[k * 2]);
+  print(v[2 * j - 1]);
+  print(v[-(2 * k)]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      vector[10] v;
+      int k;
+      int j;
+    }
+    model {
+      print(v[2 * k]); // label: 3
+      print(v[2 * k + 1]); // label: 4
+      print(v[2 * j + 1]); // label: 5
+      print(v[k * 2]); // label: 6
+      print(v[2 * j - 1]); // label: 7
+      print(v[-(2 * k)]); // label: 8
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (not (Access.may_overlap (path 3) (path 4)));
+  assert (not (Access.may_overlap (path 4) (path 3)));
+  assert (not (Access.may_overlap (path 3) (path 5)));
+  assert (not (Access.may_overlap (path 5) (path 3)));
+  assert (not (Access.may_overlap (path 6) (path 7)));
+  assert (not (Access.may_overlap (path 7) (path 6)));
+  assert (not (Access.may_overlap (path 8) (path 5)));
+  assert (not (Access.may_overlap (path 5) (path 8)))
 
-let%test_unit "Even and odd scalar indices are disjoint" =
-  let twice_k = binop (int 2) Times k and twice_j = binop (int 2) Times j in
-  check_indices (Single twice_k)
-    (Single (binop twice_k Plus (int 1)))
-    ~expected:false;
-  check_indices (Single twice_k)
-    (Single (binop twice_j Plus (int 1)))
-    ~expected:false;
-  check_indices
-    (Single (binop k Times (int 2)))
-    (Single (binop twice_j Minus (int 1)))
-    ~expected:false;
-  check_indices
-    (Single (unary_op PMinus twice_k))
-    (Single (binop twice_j Plus (int 1)))
-    ~expected:false
+let%expect_test "Matching or unknown parity allows scalar indices to overlap" =
+  let source =
+    {|data {
+  vector[10] v;
+  int k;
+  int j;
+}
+model {
+  print(v[2 * k + 1]);
+  print(v[2 * j + 3]);
+  print(v[2 * k]);
+  print(v[2 * j]);
+  print(v[k * j]);
+  print(v[2]);
+  print(v[3]);
+  print(v[k + 1]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      vector[10] v;
+      int k;
+      int j;
+    }
+    model {
+      print(v[2 * k + 1]); // label: 3
+      print(v[2 * j + 3]); // label: 4
+      print(v[2 * k]); // label: 5
+      print(v[2 * j]); // label: 6
+      print(v[k * j]); // label: 7
+      print(v[2]); // label: 8
+      print(v[3]); // label: 9
+      print(v[k + 1]); // label: 10
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (Access.may_overlap (path 3) (path 4));
+  assert (Access.may_overlap (path 4) (path 3));
+  assert (Access.may_overlap (path 5) (path 6));
+  assert (Access.may_overlap (path 6) (path 5));
+  assert (Access.may_overlap (path 7) (path 8));
+  assert (Access.may_overlap (path 8) (path 7));
+  assert (Access.may_overlap (path 7) (path 9));
+  assert (Access.may_overlap (path 9) (path 7));
+  assert (Access.may_overlap (path 10) (path 6));
+  assert (Access.may_overlap (path 6) (path 10))
 
-let%test_unit "Matching or unknown parity allows scalar indices to overlap" =
-  let twice_k = binop (int 2) Times k and twice_j = binop (int 2) Times j in
-  let product = binop k Times j in
-  check_indices
-    (Single (binop twice_k Plus (int 1)))
-    (Single (binop twice_j Plus (int 3)))
-    ~expected:true;
-  check_indices (Single twice_k) (Single twice_j) ~expected:true;
-  check_indices (Single product) (Single (int 2)) ~expected:true;
-  check_indices (Single product) (Single (int 3)) ~expected:true;
-  check_indices (Single (binop k Plus (int 1))) (Single twice_j) ~expected:true
-
-let%test_unit
+let%expect_test
     "An open-ended range includes its lower bound and everything above it" =
-  check_indices (Single (int 2)) (Upfrom (int 3)) ~expected:false;
-  check_indices (Single (int 4)) (Upfrom (int 3)) ~expected:true;
-  check_indices (Single (int 3)) (Upfrom (int 3)) ~expected:true;
-  check_indices (Single (int 10)) (Upfrom (int 10)) ~expected:true;
-  check_indices (Single (int 1)) (Upfrom (int 10)) ~expected:false
+  let source =
+    {|data {
+  vector[10] v;
+}
+model {
+  print(v[2]);
+  print(v[3:]);
+  print(v[4]);
+  print(v[3]);
+  print(v[10]);
+  print(v[10:]);
+  print(v[1]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      vector[10] v;
+    }
+    model {
+      print(v[2]); // label: 3
+      print(v[3:]); // label: 4
+      print(v[4]); // label: 5
+      print(v[3]); // label: 6
+      print(v[10]); // label: 7
+      print(v[10:]); // label: 8
+      print(v[1]); // label: 9
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (not (Access.may_overlap (path 3) (path 4)));
+  assert (not (Access.may_overlap (path 4) (path 3)));
+  assert (Access.may_overlap (path 5) (path 4));
+  assert (Access.may_overlap (path 4) (path 5));
+  assert (Access.may_overlap (path 6) (path 4));
+  assert (Access.may_overlap (path 4) (path 6));
+  assert (Access.may_overlap (path 7) (path 8));
+  assert (Access.may_overlap (path 8) (path 7));
+  assert (not (Access.may_overlap (path 9) (path 8)));
+  assert (not (Access.may_overlap (path 8) (path 9)))
 
-let%test_unit
+let%expect_test
     "A scalar and an open-ended range can overlap when either index is unknown"
     =
-  check_indices (Single k) (Upfrom (int 3)) ~expected:true;
-  check_indices (Single (int 3)) (Upfrom k) ~expected:true;
-  check_indices (Single k) (Upfrom j) ~expected:true
+  let source =
+    {|data {
+  vector[10] v;
+  int k;
+  int j;
+}
+model {
+  print(v[k]);
+  print(v[3:]);
+  print(v[3]);
+  print(v[k:]);
+  print(v[j:]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      vector[10] v;
+      int k;
+      int j;
+    }
+    model {
+      print(v[k]); // label: 3
+      print(v[3:]); // label: 4
+      print(v[3]); // label: 5
+      print(v[k:]); // label: 6
+      print(v[j:]); // label: 7
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (Access.may_overlap (path 3) (path 4));
+  assert (Access.may_overlap (path 4) (path 3));
+  assert (Access.may_overlap (path 5) (path 6));
+  assert (Access.may_overlap (path 6) (path 5));
+  assert (Access.may_overlap (path 3) (path 7));
+  assert (Access.may_overlap (path 7) (path 3))
 
-let%test_unit
+let%expect_test
     "A bounded range includes its endpoints and excludes elements outside it" =
-  check_indices (Single (int 2)) (Between (int 1, int 2)) ~expected:true;
-  check_indices (Single (int 3)) (Between (int 1, int 2)) ~expected:false;
-  check_indices (Single (int 2)) (Between (int 2, int 4)) ~expected:true;
-  check_indices (Single (int 4)) (Between (int 2, int 4)) ~expected:true;
-  check_indices (Single (int 1)) (Between (int 2, int 4)) ~expected:false;
-  check_indices (Single (int 3)) (Between (int 3, int 3)) ~expected:true
+  let source =
+    {|data {
+  vector[10] v;
+}
+model {
+  print(v[2]);
+  print(v[1:2]);
+  print(v[3]);
+  print(v[2:4]);
+  print(v[4]);
+  print(v[1]);
+  print(v[3:3]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      vector[10] v;
+    }
+    model {
+      print(v[2]); // label: 3
+      print(v[1:2]); // label: 4
+      print(v[3]); // label: 5
+      print(v[2:4]); // label: 6
+      print(v[4]); // label: 7
+      print(v[1]); // label: 8
+      print(v[3:3]); // label: 9
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (Access.may_overlap (path 3) (path 4));
+  assert (Access.may_overlap (path 4) (path 3));
+  assert (not (Access.may_overlap (path 5) (path 4)));
+  assert (not (Access.may_overlap (path 4) (path 5)));
+  assert (Access.may_overlap (path 3) (path 6));
+  assert (Access.may_overlap (path 6) (path 3));
+  assert (Access.may_overlap (path 7) (path 6));
+  assert (Access.may_overlap (path 6) (path 7));
+  assert (not (Access.may_overlap (path 8) (path 6)));
+  assert (not (Access.may_overlap (path 6) (path 8)));
+  assert (Access.may_overlap (path 5) (path 9));
+  assert (Access.may_overlap (path 9) (path 5))
 
-let%test_unit "A scalar can fall in a range with an unknown index or bound" =
-  check_indices (Single (int 1)) (Between (int 1, k)) ~expected:true;
-  check_indices (Single k) (Between (int 2, int 4)) ~expected:true
+let%expect_test "A scalar can fall in a range with an unknown index or bound" =
+  let source =
+    {|data {
+  vector[10] v;
+  int k;
+}
+model {
+  print(v[1]);
+  print(v[1:k]);
+  print(v[k]);
+  print(v[2:4]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      vector[10] v;
+      int k;
+    }
+    model {
+      print(v[1]); // label: 3
+      print(v[1:k]); // label: 4
+      print(v[k]); // label: 5
+      print(v[2:4]); // label: 6
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (Access.may_overlap (path 3) (path 4));
+  assert (Access.may_overlap (path 4) (path 3));
+  assert (Access.may_overlap (path 5) (path 6));
+  assert (Access.may_overlap (path 6) (path 5))
 
-let%test_unit "A scalar overlaps an index array when it matches any element" =
-  check_indices
-    (Single (int 2))
-    (MultiIndex (array_expr [int 1; int 3]))
-    ~expected:false;
-  check_indices
-    (Single (int 3))
-    (MultiIndex (array_expr [int 1; int 3]))
-    ~expected:true;
-  check_indices
-    (Single (int 1))
-    (MultiIndex (array_expr [int 1]))
-    ~expected:true;
-  check_indices
-    (Single (int 2))
-    (MultiIndex (array_expr [int 1]))
-    ~expected:false;
-  check_indices
-    (Single (int 10))
-    (MultiIndex (array_expr [int 10; int 1; int 10]))
-    ~expected:true;
-  check_indices
-    (Single (int 10))
-    (MultiIndex (array_expr [int 1; int 9]))
-    ~expected:false
+let%expect_test "A scalar overlaps an index array when it matches any element" =
+  let source =
+    {|data {
+  vector[10] v;
+}
+model {
+  print(v[2]);
+  print(v[{1, 3}]);
+  print(v[3]);
+  print(v[1]);
+  print(v[{1}]);
+  print(v[10]);
+  print(v[{10, 1, 10}]);
+  print(v[{1, 9}]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      vector[10] v;
+    }
+    model {
+      print(v[2]); // label: 3
+      print(v[{1, 3}]); // label: 4
+      print(v[3]); // label: 5
+      print(v[1]); // label: 6
+      print(v[{1}]); // label: 7
+      print(v[10]); // label: 8
+      print(v[{10, 1, 10}]); // label: 9
+      print(v[{1, 9}]); // label: 10
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (not (Access.may_overlap (path 3) (path 4)));
+  assert (not (Access.may_overlap (path 4) (path 3)));
+  assert (Access.may_overlap (path 5) (path 4));
+  assert (Access.may_overlap (path 4) (path 5));
+  assert (Access.may_overlap (path 6) (path 7));
+  assert (Access.may_overlap (path 7) (path 6));
+  assert (not (Access.may_overlap (path 3) (path 7)));
+  assert (not (Access.may_overlap (path 7) (path 3)));
+  assert (Access.may_overlap (path 8) (path 9));
+  assert (Access.may_overlap (path 9) (path 8));
+  assert (not (Access.may_overlap (path 8) (path 10)));
+  assert (not (Access.may_overlap (path 10) (path 8)))
 
-let%test_unit "An unknown scalar or array element can be a match" =
-  check_indices
-    (Single (int 2))
-    (MultiIndex (array_expr [int 1; k]))
-    ~expected:true;
-  check_indices (Single k)
-    (MultiIndex (array_expr [int 1; int 3]))
-    ~expected:true;
-  check_indices (Single (int 2)) (MultiIndex idx) ~expected:true
+let%expect_test "An unknown scalar or array element can be a match" =
+  let source =
+    {|data {
+  vector[10] v;
+  int k;
+  array[3] int idx;
+}
+model {
+  print(v[2]);
+  print(v[{1, k}]);
+  print(v[k]);
+  print(v[{1, 3}]);
+  print(v[idx]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      vector[10] v;
+      int k;
+      array[3] int idx;
+    }
+    model {
+      print(v[2]); // label: 3
+      print(v[{1, k}]); // label: 4
+      print(v[k]); // label: 5
+      print(v[{1, 3}]); // label: 6
+      print(v[idx]); // label: 7
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (Access.may_overlap (path 3) (path 4));
+  assert (Access.may_overlap (path 4) (path 3));
+  assert (Access.may_overlap (path 5) (path 6));
+  assert (Access.may_overlap (path 6) (path 5));
+  assert (Access.may_overlap (path 3) (path 7));
+  assert (Access.may_overlap (path 7) (path 3))
 
-let%test_unit "Two open-ended ranges can always overlap" =
-  check_indices (Upfrom (int 2)) (Upfrom (int 3)) ~expected:true;
-  check_indices (Upfrom (int 1)) (Upfrom (int 1)) ~expected:true;
-  check_indices (Upfrom (int 3)) (Upfrom (int 3)) ~expected:true;
-  check_indices (Upfrom (int 1)) (Upfrom (int 10)) ~expected:true;
-  check_indices (Upfrom (int 10)) (Upfrom (int 10)) ~expected:true;
-  check_indices (Upfrom k) (Upfrom j) ~expected:true
+let%expect_test "Two open-ended ranges can always overlap" =
+  let source =
+    {|data {
+  vector[10] v;
+  int k;
+  int j;
+}
+model {
+  print(v[2:]);
+  print(v[3:]);
+  print(v[1:]);
+  print(v[1:]);
+  print(v[3:]);
+  print(v[10:]);
+  print(v[10:]);
+  print(v[k:]);
+  print(v[j:]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      vector[10] v;
+      int k;
+      int j;
+    }
+    model {
+      print(v[2:]); // label: 3
+      print(v[3:]); // label: 4
+      print(v[1:]); // label: 5
+      print(v[1:]); // label: 6
+      print(v[3:]); // label: 7
+      print(v[10:]); // label: 8
+      print(v[10:]); // label: 9
+      print(v[k:]); // label: 10
+      print(v[j:]); // label: 11
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (Access.may_overlap (path 3) (path 4));
+  assert (Access.may_overlap (path 4) (path 3));
+  assert (Access.may_overlap (path 5) (path 6));
+  assert (Access.may_overlap (path 6) (path 5));
+  assert (Access.may_overlap (path 4) (path 7));
+  assert (Access.may_overlap (path 7) (path 4));
+  assert (Access.may_overlap (path 5) (path 8));
+  assert (Access.may_overlap (path 8) (path 5));
+  assert (Access.may_overlap (path 8) (path 9));
+  assert (Access.may_overlap (path 9) (path 8));
+  assert (Access.may_overlap (path 10) (path 11));
+  assert (Access.may_overlap (path 11) (path 10))
 
-let%test_unit
+let%expect_test
     "An open-ended range overlaps a bounded range that reaches its lower bound"
     =
-  check_indices (Upfrom (int 3)) (Between (int 1, int 2)) ~expected:false;
-  check_indices (Upfrom (int 3)) (Between (int 3, int 4)) ~expected:true;
-  check_indices (Upfrom (int 3)) (Between (int 1, int 3)) ~expected:true;
-  check_indices (Upfrom (int 3)) (Between (int 4, int 5)) ~expected:true;
-  check_indices (Upfrom (int 10)) (Between (int 10, int 10)) ~expected:true
+  let source =
+    {|data {
+  vector[10] v;
+}
+model {
+  print(v[3:]);
+  print(v[1:2]);
+  print(v[3:4]);
+  print(v[1:3]);
+  print(v[4:5]);
+  print(v[10:]);
+  print(v[10:10]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      vector[10] v;
+    }
+    model {
+      print(v[3:]); // label: 3
+      print(v[1:2]); // label: 4
+      print(v[3:4]); // label: 5
+      print(v[1:3]); // label: 6
+      print(v[4:5]); // label: 7
+      print(v[10:]); // label: 8
+      print(v[10:10]); // label: 9
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (not (Access.may_overlap (path 3) (path 4)));
+  assert (not (Access.may_overlap (path 4) (path 3)));
+  assert (Access.may_overlap (path 3) (path 5));
+  assert (Access.may_overlap (path 5) (path 3));
+  assert (Access.may_overlap (path 3) (path 6));
+  assert (Access.may_overlap (path 6) (path 3));
+  assert (Access.may_overlap (path 3) (path 7));
+  assert (Access.may_overlap (path 7) (path 3));
+  assert (Access.may_overlap (path 8) (path 9));
+  assert (Access.may_overlap (path 9) (path 8))
 
-let%test_unit
+let%expect_test
     "Unknown bounds can leave the intersection of two ranges undecided" =
-  check_indices (Upfrom k) (Between (int 1, int 2)) ~expected:true;
-  check_indices (Upfrom (int 3)) (Between (int 1, j)) ~expected:true;
-  check_indices (Between (int 1, k)) (Between (j, int 4)) ~expected:true
+  let source =
+    {|data {
+  vector[10] v;
+  int k;
+  int j;
+}
+model {
+  print(v[k:]);
+  print(v[1:2]);
+  print(v[3:]);
+  print(v[1:j]);
+  print(v[1:k]);
+  print(v[j:4]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      vector[10] v;
+      int k;
+      int j;
+    }
+    model {
+      print(v[k:]); // label: 3
+      print(v[1:2]); // label: 4
+      print(v[3:]); // label: 5
+      print(v[1:j]); // label: 6
+      print(v[1:k]); // label: 7
+      print(v[j:4]); // label: 8
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (Access.may_overlap (path 3) (path 4));
+  assert (Access.may_overlap (path 4) (path 3));
+  assert (Access.may_overlap (path 5) (path 6));
+  assert (Access.may_overlap (path 6) (path 5));
+  assert (Access.may_overlap (path 7) (path 8));
+  assert (Access.may_overlap (path 8) (path 7))
 
-let%test_unit
+let%expect_test
     "An index array overlaps an open-ended range if any element reaches its \
      lower bound" =
-  check_indices
-    (Upfrom (int 3))
-    (MultiIndex (array_expr [int 1; int 3]))
-    ~expected:true;
-  check_indices
-    (Upfrom (int 3))
-    (MultiIndex (array_expr [int 1; int 2]))
-    ~expected:false;
-  check_indices
-    (Upfrom (int 3))
-    (MultiIndex (array_expr [int 4; int 5]))
-    ~expected:true;
-  check_indices
-    (Upfrom (int 10))
-    (MultiIndex (array_expr [int 10; int 1; int 10]))
-    ~expected:true;
-  check_indices
-    (Upfrom (int 10))
-    (MultiIndex (array_expr [int 1; int 9]))
-    ~expected:false
+  let source =
+    {|data {
+  vector[10] v;
+}
+model {
+  print(v[3:]);
+  print(v[{1, 3}]);
+  print(v[{1, 2}]);
+  print(v[{4, 5}]);
+  print(v[10:]);
+  print(v[{10, 1, 10}]);
+  print(v[{1, 9}]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      vector[10] v;
+    }
+    model {
+      print(v[3:]); // label: 3
+      print(v[{1, 3}]); // label: 4
+      print(v[{1, 2}]); // label: 5
+      print(v[{4, 5}]); // label: 6
+      print(v[10:]); // label: 7
+      print(v[{10, 1, 10}]); // label: 8
+      print(v[{1, 9}]); // label: 9
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (Access.may_overlap (path 3) (path 4));
+  assert (Access.may_overlap (path 4) (path 3));
+  assert (not (Access.may_overlap (path 3) (path 5)));
+  assert (not (Access.may_overlap (path 5) (path 3)));
+  assert (Access.may_overlap (path 3) (path 6));
+  assert (Access.may_overlap (path 6) (path 3));
+  assert (Access.may_overlap (path 7) (path 8));
+  assert (Access.may_overlap (path 8) (path 7));
+  assert (not (Access.may_overlap (path 7) (path 9)));
+  assert (not (Access.may_overlap (path 9) (path 7)))
 
-let%test_unit "An unknown lower bound or array element can allow overlap" =
-  check_indices (Upfrom k)
-    (MultiIndex (array_expr [int 1; int 3]))
-    ~expected:true;
-  check_indices (Upfrom (int 3)) (MultiIndex idx) ~expected:true;
-  check_indices
-    (Upfrom (int 3))
-    (MultiIndex (array_expr [int 1; k]))
-    ~expected:true
+let%expect_test "An unknown lower bound or array element can allow overlap" =
+  let source =
+    {|data {
+  vector[10] v;
+  int k;
+  array[3] int idx;
+}
+model {
+  print(v[k:]);
+  print(v[{1, 3}]);
+  print(v[3:]);
+  print(v[idx]);
+  print(v[{1, k}]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      vector[10] v;
+      int k;
+      array[3] int idx;
+    }
+    model {
+      print(v[k:]); // label: 3
+      print(v[{1, 3}]); // label: 4
+      print(v[3:]); // label: 5
+      print(v[idx]); // label: 6
+      print(v[{1, k}]); // label: 7
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (Access.may_overlap (path 3) (path 4));
+  assert (Access.may_overlap (path 4) (path 3));
+  assert (Access.may_overlap (path 5) (path 6));
+  assert (Access.may_overlap (path 6) (path 5));
+  assert (Access.may_overlap (path 5) (path 7));
+  assert (Access.may_overlap (path 7) (path 5))
 
-let%test_unit "Two ranges sharing an endpoint overlap" =
-  check_indices (Between (int 1, int 2)) (Between (int 2, int 4)) ~expected:true;
-  check_indices (Between (int 1, int 3)) (Between (int 3, int 5)) ~expected:true
+let%expect_test "Two ranges sharing an endpoint overlap" =
+  let source =
+    {|data {
+  vector[10] v;
+}
+model {
+  print(v[1:2]);
+  print(v[2:4]);
+  print(v[1:3]);
+  print(v[3:5]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      vector[10] v;
+    }
+    model {
+      print(v[1:2]); // label: 3
+      print(v[2:4]); // label: 4
+      print(v[1:3]); // label: 5
+      print(v[3:5]); // label: 6
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (Access.may_overlap (path 3) (path 4));
+  assert (Access.may_overlap (path 4) (path 3));
+  assert (Access.may_overlap (path 5) (path 6));
+  assert (Access.may_overlap (path 6) (path 5))
 
-let%test_unit "Ranges are disjoint when one ends before the other starts" =
-  check_indices
-    (Between (int 1, int 2))
-    (Between (int 3, int 4))
-    ~expected:false
+let%expect_test "Ranges are disjoint when one ends before the other starts" =
+  let source =
+    {|data {
+  vector[10] v;
+}
+model {
+  print(v[1:2]);
+  print(v[3:4]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      vector[10] v;
+    }
+    model {
+      print(v[1:2]); // label: 3
+      print(v[3:4]); // label: 4
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (not (Access.may_overlap (path 3) (path 4)));
+  assert (not (Access.may_overlap (path 4) (path 3)))
 
-let%test_unit "Two ranges overlap when one contains the other" =
-  check_indices (Between (int 2, int 4)) (Between (int 2, int 4)) ~expected:true;
-  check_indices
-    (Between (int 1, int 10))
-    (Between (int 2, int 3))
-    ~expected:true;
-  check_indices
-    (Between (int 5, int 5))
-    (Between (int 1, int 10))
-    ~expected:true;
-  check_indices
-    (Between (int 10, int 10))
-    (Between (int 10, int 10))
-    ~expected:true
+let%expect_test "Two ranges overlap when one contains the other" =
+  let source =
+    {|data {
+  vector[10] v;
+}
+model {
+  print(v[2:4]);
+  print(v[2:4]);
+  print(v[1:10]);
+  print(v[2:3]);
+  print(v[5:5]);
+  print(v[10:10]);
+  print(v[10:10]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      vector[10] v;
+    }
+    model {
+      print(v[2:4]); // label: 3
+      print(v[2:4]); // label: 4
+      print(v[1:10]); // label: 5
+      print(v[2:3]); // label: 6
+      print(v[5:5]); // label: 7
+      print(v[10:10]); // label: 8
+      print(v[10:10]); // label: 9
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (Access.may_overlap (path 3) (path 4));
+  assert (Access.may_overlap (path 4) (path 3));
+  assert (Access.may_overlap (path 5) (path 6));
+  assert (Access.may_overlap (path 6) (path 5));
+  assert (Access.may_overlap (path 7) (path 5));
+  assert (Access.may_overlap (path 5) (path 7));
+  assert (Access.may_overlap (path 8) (path 9));
+  assert (Access.may_overlap (path 9) (path 8))
 
-let%test_unit
+let%expect_test
     "A known bound can prove disjointness even if the other bound is unknown" =
-  check_indices (Single (int 1)) (Between (int 2, k)) ~expected:false;
-  check_indices (Single (int 10)) (Between (k, int 9)) ~expected:false;
-  check_indices (Upfrom (int 3)) (Between (k, int 2)) ~expected:false;
-  check_indices (Between (k, int 2)) (Between (int 3, j)) ~expected:false;
-  check_indices (Between (int 5, k)) (Between (j, int 4)) ~expected:false;
-  check_indices
-    (Between (k, int 2))
-    (MultiIndex (array_expr [int 3; int 4]))
-    ~expected:false;
-  check_indices
-    (Between (int 3, j))
-    (MultiIndex (array_expr [int 1; int 2]))
-    ~expected:false
+  let source =
+    {|data {
+  vector[10] v;
+  int k;
+  int j;
+}
+model {
+  print(v[1]);
+  print(v[2:k]);
+  print(v[10]);
+  print(v[k:9]);
+  print(v[3:]);
+  print(v[k:2]);
+  print(v[3:j]);
+  print(v[5:k]);
+  print(v[j:4]);
+  print(v[{3, 4}]);
+  print(v[{1, 2}]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      vector[10] v;
+      int k;
+      int j;
+    }
+    model {
+      print(v[1]); // label: 3
+      print(v[2:k]); // label: 4
+      print(v[10]); // label: 5
+      print(v[k:9]); // label: 6
+      print(v[3:]); // label: 7
+      print(v[k:2]); // label: 8
+      print(v[3:j]); // label: 9
+      print(v[5:k]); // label: 10
+      print(v[j:4]); // label: 11
+      print(v[{3, 4}]); // label: 12
+      print(v[{1, 2}]); // label: 13
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (not (Access.may_overlap (path 3) (path 4)));
+  assert (not (Access.may_overlap (path 4) (path 3)));
+  assert (not (Access.may_overlap (path 5) (path 6)));
+  assert (not (Access.may_overlap (path 6) (path 5)));
+  assert (not (Access.may_overlap (path 7) (path 8)));
+  assert (not (Access.may_overlap (path 8) (path 7)));
+  assert (not (Access.may_overlap (path 8) (path 9)));
+  assert (not (Access.may_overlap (path 9) (path 8)));
+  assert (not (Access.may_overlap (path 10) (path 11)));
+  assert (not (Access.may_overlap (path 11) (path 10)));
+  assert (not (Access.may_overlap (path 8) (path 12)));
+  assert (not (Access.may_overlap (path 12) (path 8)));
+  assert (not (Access.may_overlap (path 9) (path 13)));
+  assert (not (Access.may_overlap (path 13) (path 9)))
 
-let%test_unit "A reversed range is empty" =
-  check_indices All (Between (int 3, int 2)) ~expected:false;
-  check_indices All (Between (int 10, int 1)) ~expected:false;
-  check_indices (Single (int 3)) (Between (int 4, int 3)) ~expected:false;
-  check_indices (Upfrom (int 3)) (Between (int 4, int 3)) ~expected:false;
-  check_indices
-    (Between (int 3, int 2))
-    (Between (int 1, int 4))
-    ~expected:false;
-  check_indices
-    (Between (int 3, int 2))
-    (Between (int 4, int 3))
-    ~expected:false;
-  check_indices
-    (Between (int 3, int 2))
-    (MultiIndex (array_expr [int 2; int 3]))
-    ~expected:false
+let%expect_test "A reversed range is empty" =
+  let source =
+    {|data {
+  vector[10] v;
+}
+model {
+  print(v[:]);
+  print(v[3:2]);
+  print(v[10:1]);
+  print(v[3]);
+  print(v[4:3]);
+  print(v[3:]);
+  print(v[1:4]);
+  print(v[{2, 3}]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      vector[10] v;
+    }
+    model {
+      print(v[:]); // label: 3
+      print(v[3:2]); // label: 4
+      print(v[10:1]); // label: 5
+      print(v[3]); // label: 6
+      print(v[4:3]); // label: 7
+      print(v[3:]); // label: 8
+      print(v[1:4]); // label: 9
+      print(v[{2, 3}]); // label: 10
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (not (Access.may_overlap (path 3) (path 4)));
+  assert (not (Access.may_overlap (path 4) (path 3)));
+  assert (not (Access.may_overlap (path 3) (path 5)));
+  assert (not (Access.may_overlap (path 5) (path 3)));
+  assert (not (Access.may_overlap (path 6) (path 7)));
+  assert (not (Access.may_overlap (path 7) (path 6)));
+  assert (not (Access.may_overlap (path 8) (path 7)));
+  assert (not (Access.may_overlap (path 7) (path 8)));
+  assert (not (Access.may_overlap (path 4) (path 9)));
+  assert (not (Access.may_overlap (path 9) (path 4)));
+  assert (not (Access.may_overlap (path 4) (path 7)));
+  assert (not (Access.may_overlap (path 7) (path 4)));
+  assert (not (Access.may_overlap (path 4) (path 10)));
+  assert (not (Access.may_overlap (path 10) (path 4)))
 
-let%test_unit
+let%expect_test
     "A bounded range overlaps an index array if it contains any element" =
-  check_indices
-    (Between (int 2, int 2))
-    (MultiIndex (array_expr [int 1; int 3]))
-    ~expected:false;
-  check_indices
-    (Between (int 2, int 3))
-    (MultiIndex (array_expr [int 1; int 3]))
-    ~expected:true;
-  check_indices
-    (Between (int 2, int 4))
-    (MultiIndex (array_expr [int 2; int 4]))
-    ~expected:true;
-  check_indices
-    (Between (int 2, int 4))
-    (MultiIndex (array_expr [int 3]))
-    ~expected:true;
-  check_indices
-    (Between (int 2, int 4))
-    (MultiIndex (array_expr [int 1; int 5]))
-    ~expected:false;
-  check_indices
-    (Between (int 2, int 4))
-    (MultiIndex (array_expr [int 4; int 2; int 4]))
-    ~expected:true
+  let source =
+    {|data {
+  vector[10] v;
+}
+model {
+  print(v[2:2]);
+  print(v[{1, 3}]);
+  print(v[2:3]);
+  print(v[2:4]);
+  print(v[{2, 4}]);
+  print(v[{3}]);
+  print(v[{1, 5}]);
+  print(v[{4, 2, 4}]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      vector[10] v;
+    }
+    model {
+      print(v[2:2]); // label: 3
+      print(v[{1, 3}]); // label: 4
+      print(v[2:3]); // label: 5
+      print(v[2:4]); // label: 6
+      print(v[{2, 4}]); // label: 7
+      print(v[{3}]); // label: 8
+      print(v[{1, 5}]); // label: 9
+      print(v[{4, 2, 4}]); // label: 10
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (not (Access.may_overlap (path 3) (path 4)));
+  assert (not (Access.may_overlap (path 4) (path 3)));
+  assert (Access.may_overlap (path 5) (path 4));
+  assert (Access.may_overlap (path 4) (path 5));
+  assert (Access.may_overlap (path 6) (path 7));
+  assert (Access.may_overlap (path 7) (path 6));
+  assert (Access.may_overlap (path 6) (path 8));
+  assert (Access.may_overlap (path 8) (path 6));
+  assert (not (Access.may_overlap (path 6) (path 9)));
+  assert (not (Access.may_overlap (path 9) (path 6)));
+  assert (Access.may_overlap (path 6) (path 10));
+  assert (Access.may_overlap (path 10) (path 6))
 
-let%test_unit
+let%expect_test
     "An unknown index array or array element can intersect a bounded range" =
-  check_indices (Between (int 1, int 2)) (MultiIndex idx) ~expected:true;
-  check_indices
-    (Between (int 2, int 4))
-    (MultiIndex (array_expr [k]))
-    ~expected:true
-
-let%test_unit "Two index arrays overlap when they share an element" =
-  check_indices
-    (MultiIndex (array_expr [int 1; int 3]))
-    (MultiIndex (array_expr [int 2; int 4]))
-    ~expected:false;
-  check_indices
-    (MultiIndex (array_expr [int 1; int 3]))
-    (MultiIndex (array_expr [int 3; int 4]))
-    ~expected:true;
-  check_indices
-    (MultiIndex (array_expr [int 1; int 3]))
-    (MultiIndex (array_expr [int 1; int 3]))
-    ~expected:true;
-  check_indices
-    (MultiIndex (array_expr [int 1]))
-    (MultiIndex (array_expr [int 2]))
-    ~expected:false;
-  check_indices
-    (MultiIndex (array_expr [int 1]))
-    (MultiIndex (array_expr [int 1]))
-    ~expected:true
-
-let%test_unit "Array order and repeated indices do not change overlap" =
-  check_indices
-    (MultiIndex (array_expr [int 1; int 1]))
-    (MultiIndex (array_expr [int 2; int 2]))
-    ~expected:false;
-  check_indices
-    (MultiIndex (array_expr [int 3; int 1]))
-    (MultiIndex (array_expr [int 1; int 3]))
-    ~expected:true;
-  check_indices
-    (MultiIndex (array_expr [int 1; int 1]))
-    (MultiIndex (array_expr [int 1; int 1]))
-    ~expected:true
-
-let%test_unit "An unknown element can belong to both index arrays" =
-  check_indices (MultiIndex idx)
-    (MultiIndex (array_expr [int 1; int 3]))
-    ~expected:true;
-  check_indices (MultiIndex idx) (MultiIndex idx) ~expected:true;
-  check_indices
-    (MultiIndex (array_expr [k]))
-    (MultiIndex (array_expr [j]))
-    ~expected:true;
-  check_indices
-    (MultiIndex (array_expr [int 1; k]))
-    (MultiIndex (array_expr [int 2; int 3]))
-    ~expected:true
-
-let%test_unit "Different columns remain disjoint after All" =
-  check_subscripts [All; Single (int 1)] [All; Single (int 2)] ~expected:false
-
-let%test_unit "Overlapping row ranges share a column" =
-  check_subscripts
-    [Between (int 1, int 2); Single (int 1)]
-    [Between (int 2, int 3); Single (int 1)]
-    ~expected:true
-
-let%test_unit "Different columns separate unknown row selections" =
-  check_subscripts
-    [MultiIndex idx; Single (int 1)]
-    [Between (k, int 4); Single (int 2)]
-    ~expected:false
-
-let%test_unit "Disjoint column ranges separate matching row arrays" =
-  check_subscripts
-    [MultiIndex (array_expr [int 1; int 3]); Between (int 1, int 2)]
-    [MultiIndex (array_expr [int 1; int 3]); Between (int 3, int 4)]
-    ~expected:false
-
-let%test_unit "A whole column overlaps a whole row at their intersection" =
-  check_subscripts [All; Single (int 1)] [Single (int 1); All] ~expected:true
-
-let%test_unit "A whole row is disjoint from an element in another row" =
-  check_subscripts
-    [Single (int 1)]
-    [Single (int 2); Single (int 1)]
-    ~expected:false
-
-let%test_unit "A whole row overlaps an element in that row" =
-  check_subscripts
-    [Single (int 1)]
-    [Single (int 1); Single (int 2)]
-    ~expected:true
-
-let%test_unit "An omitted lower bound starts at one" =
-  check_read_overlap ~expected:false
-    {|model {
-        vector[10] v;
-        print(v[3:]);
-        print(v[:2]);
-      }|}
-
-let%test_unit "Nested slice: position one overlaps original element two" =
-  check_read_overlap ~expected:true
+  let source =
+    {|data {
+  vector[10] v;
+  int k;
+  array[3] int idx;
+}
+model {
+  print(v[1:2]);
+  print(v[idx]);
+  print(v[2:4]);
+  print(v[{k}]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
     {|
-      model {
-        vector[4] v;
-        print(v[2:4][1]);
-        print(v[2]);
-      }
-    |}
+    data {
+      vector[10] v;
+      int k;
+      array[3] int idx;
+    }
+    model {
+      print(v[1:2]); // label: 3
+      print(v[idx]); // label: 4
+      print(v[2:4]); // label: 5
+      print(v[{k}]); // label: 6
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (Access.may_overlap (path 3) (path 4));
+  assert (Access.may_overlap (path 4) (path 3));
+  assert (Access.may_overlap (path 5) (path 6));
+  assert (Access.may_overlap (path 6) (path 5))
 
-let%test_unit "Nested slice: an element outside the base slice is disjoint" =
-  check_read_overlap ~expected:false
+let%expect_test "Two index arrays overlap when they share an element" =
+  let source =
+    {|data {
+  vector[10] v;
+}
+model {
+  print(v[{1, 3}]);
+  print(v[{2, 4}]);
+  print(v[{3, 4}]);
+  print(v[{1, 3}]);
+  print(v[{1}]);
+  print(v[{2}]);
+  print(v[{1}]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
     {|
-      model {
-        vector[4] v;
-        print(v[2:4][1]);
-        print(v[1]);
-      }
-    |}
+    data {
+      vector[10] v;
+    }
+    model {
+      print(v[{1, 3}]); // label: 3
+      print(v[{2, 4}]); // label: 4
+      print(v[{3, 4}]); // label: 5
+      print(v[{1, 3}]); // label: 6
+      print(v[{1}]); // label: 7
+      print(v[{2}]); // label: 8
+      print(v[{1}]); // label: 9
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (not (Access.may_overlap (path 3) (path 4)));
+  assert (not (Access.may_overlap (path 4) (path 3)));
+  assert (Access.may_overlap (path 3) (path 5));
+  assert (Access.may_overlap (path 5) (path 3));
+  assert (Access.may_overlap (path 3) (path 6));
+  assert (Access.may_overlap (path 6) (path 3));
+  assert (not (Access.may_overlap (path 7) (path 8)));
+  assert (not (Access.may_overlap (path 8) (path 7)));
+  assert (Access.may_overlap (path 7) (path 9));
+  assert (Access.may_overlap (path 9) (path 7))
 
-let%test_unit "Nested slice: the retained base slice can overestimate overlap" =
-  (* The first element of v[2:4] is v[2]. We record the whole slice as a read,
-     so v[3] also shows up as a possible overlap. *)
-  check_read_overlap ~expected:true
+let%expect_test "Array order and repeated indices do not change overlap" =
+  let source =
+    {|data {
+  vector[10] v;
+}
+model {
+  print(v[{1, 1}]);
+  print(v[{2, 2}]);
+  print(v[{3, 1}]);
+  print(v[{1, 3}]);
+  print(v[{1, 1}]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
     {|
-      model {
-        vector[4] v;
-        print(v[2:4][1]);
-        print(v[3]);
-      }
-    |}
+    data {
+      vector[10] v;
+    }
+    model {
+      print(v[{1, 1}]); // label: 3
+      print(v[{2, 2}]); // label: 4
+      print(v[{3, 1}]); // label: 5
+      print(v[{1, 3}]); // label: 6
+      print(v[{1, 1}]); // label: 7
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (not (Access.may_overlap (path 3) (path 4)));
+  assert (not (Access.may_overlap (path 4) (path 3)));
+  assert (Access.may_overlap (path 5) (path 6));
+  assert (Access.may_overlap (path 6) (path 5));
+  assert (Access.may_overlap (path 3) (path 7));
+  assert (Access.may_overlap (path 7) (path 3))
 
-let%test_unit "Empty selections never overlap any index form" =
-  let empty = Index.MultiIndex (internal_funapp FnMakeArray [] idx.meta) in
-  let reversed = Index.Between (int 3, int 2) in
-  List.iter
-    [ Index.All; Single (int 2); Upfrom (int 2); Between (int 1, int 3)
-    ; MultiIndex (array_expr [int 2]); MultiIndex idx; empty; reversed ]
-    ~f:(fun index ->
-      check_indices empty index ~expected:false;
-      check_indices reversed index ~expected:false)
+let%expect_test "An unknown element can belong to both index arrays" =
+  let source =
+    {|data {
+  vector[10] v;
+  int k;
+  int j;
+  array[3] int idx;
+}
+model {
+  print(v[idx]);
+  print(v[{1, 3}]);
+  print(v[idx]);
+  print(v[{k}]);
+  print(v[{j}]);
+  print(v[{1, k}]);
+  print(v[{2, 3}]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      vector[10] v;
+      int k;
+      int j;
+      array[3] int idx;
+    }
+    model {
+      print(v[idx]); // label: 3
+      print(v[{1, 3}]); // label: 4
+      print(v[idx]); // label: 5
+      print(v[{k}]); // label: 6
+      print(v[{j}]); // label: 7
+      print(v[{1, k}]); // label: 8
+      print(v[{2, 3}]); // label: 9
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (Access.may_overlap (path 3) (path 4));
+  assert (Access.may_overlap (path 4) (path 3));
+  assert (Access.may_overlap (path 3) (path 5));
+  assert (Access.may_overlap (path 5) (path 3));
+  assert (Access.may_overlap (path 6) (path 7));
+  assert (Access.may_overlap (path 7) (path 6));
+  assert (Access.may_overlap (path 8) (path 9));
+  assert (Access.may_overlap (path 9) (path 8))
+
+let%expect_test "Different columns remain disjoint after All" =
+  let source =
+    {|data {
+  matrix[10, 10] v;
+}
+model {
+  print(v[:, 1]);
+  print(v[:, 2]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      matrix[10, 10] v;
+    }
+    model {
+      print(v[:, 1]); // label: 3
+      print(v[:, 2]); // label: 4
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (not (Access.may_overlap (path 3) (path 4)));
+  assert (not (Access.may_overlap (path 4) (path 3)))
+
+let%expect_test "Overlapping row ranges share a column" =
+  let source =
+    {|data {
+  matrix[10, 10] v;
+}
+model {
+  print(v[1:2, 1]);
+  print(v[2:3, 1]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      matrix[10, 10] v;
+    }
+    model {
+      print(v[1:2, 1]); // label: 3
+      print(v[2:3, 1]); // label: 4
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (Access.may_overlap (path 3) (path 4));
+  assert (Access.may_overlap (path 4) (path 3))
+
+let%expect_test "Different columns separate unknown row selections" =
+  let source =
+    {|data {
+  matrix[10, 10] v;
+  int k;
+  array[3] int idx;
+}
+model {
+  print(v[idx, 1]);
+  print(v[k:4, 2]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      matrix[10, 10] v;
+      int k;
+      array[3] int idx;
+    }
+    model {
+      print(v[idx, 1]); // label: 3
+      print(v[k:4, 2]); // label: 4
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (not (Access.may_overlap (path 3) (path 4)));
+  assert (not (Access.may_overlap (path 4) (path 3)))
+
+let%expect_test "Disjoint column ranges separate matching row arrays" =
+  let source =
+    {|data {
+  matrix[10, 10] v;
+}
+model {
+  print(v[{1, 3}, 1:2]);
+  print(v[{1, 3}, 3:4]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      matrix[10, 10] v;
+    }
+    model {
+      print(v[{1, 3}, 1:2]); // label: 3
+      print(v[{1, 3}, 3:4]); // label: 4
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (not (Access.may_overlap (path 3) (path 4)));
+  assert (not (Access.may_overlap (path 4) (path 3)))
+
+let%expect_test "A whole column overlaps a whole row at their intersection" =
+  let source =
+    {|data {
+  matrix[10, 10] v;
+}
+model {
+  print(v[:, 1]);
+  print(v[1, :]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      matrix[10, 10] v;
+    }
+    model {
+      print(v[:, 1]); // label: 3
+      print(v[1, :]); // label: 4
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (Access.may_overlap (path 3) (path 4));
+  assert (Access.may_overlap (path 4) (path 3))
+
+let%expect_test "A whole row is disjoint from an element in another row" =
+  let source =
+    {|data {
+  matrix[10, 10] v;
+}
+model {
+  print(v[1]);
+  print(v[2, 1]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      matrix[10, 10] v;
+    }
+    model {
+      print(v[1]); // label: 3
+      print(v[2, 1]); // label: 4
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (not (Access.may_overlap (path 3) (path 4)));
+  assert (not (Access.may_overlap (path 4) (path 3)))
+
+let%expect_test "A whole row overlaps an element in that row" =
+  let source =
+    {|data {
+  matrix[10, 10] v;
+}
+model {
+  print(v[1]);
+  print(v[1, 2]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      matrix[10, 10] v;
+    }
+    model {
+      print(v[1]); // label: 3
+      print(v[1, 2]); // label: 4
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (Access.may_overlap (path 3) (path 4));
+  assert (Access.may_overlap (path 4) (path 3))
+
+let%expect_test "An omitted lower bound starts at one" =
+  let source = {|model {
+  vector[10] v;
+  print(v[3:]);
+  print(v[:2]);
+}|} in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    model {
+      vector[10] v; // label: 3
+      print(v[3:]); // label: 4
+      print(v[:2]); // label: 5
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (not (Access.may_overlap (path 4) (path 5)));
+  assert (not (Access.may_overlap (path 5) (path 4)))
+
+let%expect_test "Nested slice: position one overlaps original element two" =
+  let source = {|model {
+  vector[4] v;
+  print(v[2:4][1]);
+  print(v[2]);
+}|} in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    model {
+      vector[4] v; // label: 3
+      print(v[2:4][1]); // label: 4
+      print(v[2]); // label: 5
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (Access.may_overlap (path 4) (path 5));
+  assert (Access.may_overlap (path 5) (path 4))
+
+let%expect_test "Nested slice: an element outside the base slice is disjoint" =
+  let source = {|model {
+  vector[4] v;
+  print(v[2:4][1]);
+  print(v[1]);
+}|} in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    model {
+      vector[4] v; // label: 3
+      print(v[2:4][1]); // label: 4
+      print(v[1]); // label: 5
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  assert (not (Access.may_overlap (path 4) (path 5)));
+  assert (not (Access.may_overlap (path 5) (path 4)))
+
+let%expect_test "Nested slice: the retained base slice can overestimate overlap"
+    =
+  let source = {|model {
+  vector[4] v;
+  print(v[2:4][1]);
+  print(v[3]);
+}|} in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    model {
+      vector[4] v; // label: 3
+      print(v[2:4][1]); // label: 4
+      print(v[3]); // label: 5
+    }
+    |}];
+  (* The analysis keeps the whole slice v[2:4] when reading v[2:4][1]. *)
+  let path = read_path_of_v statement_map in
+  assert (Access.may_overlap (path 4) (path 5));
+  assert (Access.may_overlap (path 5) (path 4))
+
+let%expect_test "Empty selections never overlap any index form" =
+  let source =
+    {|data {
+  vector[10] v;
+  array[3] int idx;
+}
+model {
+  print(v[:]);
+  print(v[2]);
+  print(v[2:]);
+  print(v[1:3]);
+  print(v[{2}]);
+  print(v[idx]);
+  print(v[3:2]);
+}|}
+  in
+  let statement_map, statements = get_statements source in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels statements);
+  [%expect
+    {|
+    data {
+      vector[10] v;
+      array[3] int idx;
+    }
+    model {
+      print(v[:]); // label: 3
+      print(v[2]); // label: 4
+      print(v[2:]); // label: 5
+      print(v[1:3]); // label: 6
+      print(v[{2}]); // label: 7
+      print(v[idx]); // label: 8
+      print(v[3:2]); // label: 9
+    }
+    |}];
+  let path = read_path_of_v statement_map in
+  (* Stan requires at least one element in an array literal. *)
+  let empty_array =
+    Expr.Helpers.internal_funapp FnMakeArray []
+      {Expr.Typed.Meta.empty with type_= UArray UInt} in
+  let empty = [Access.Subscript (Index.MultiIndex empty_array)] in
+  let reversed = path 9 in
+  let selections =
+    [path 3; path 4; path 5; path 6; path 7; path 8; empty; reversed] in
+  List.iter selections ~f:(fun selection ->
+      assert (not (Access.may_overlap empty selection));
+      assert (not (Access.may_overlap selection empty));
+      assert (not (Access.may_overlap reversed selection));
+      assert (not (Access.may_overlap selection reversed)))
