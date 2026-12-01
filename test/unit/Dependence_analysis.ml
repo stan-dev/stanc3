@@ -189,196 +189,227 @@ let%expect_test "Uninitialized variables example" =
         k))
     |}]
 
-let line_of info = info.meta.Location_span.begin_loc.line_num
+module Access = Analysis_and_optimization.Dependence
 
-let inner_model_block (mir : Program.Typed.t) =
-  let blocks =
-    match mir.log_prob with
-    | [{pattern= Block statements; _}] ->
-        List.filter statements ~f:(function
-          | Stmt.{pattern= Block _; _} -> true
-          | _ -> false)
-    | _ -> [] in
-  match blocks with
-  | [block] -> block
-  | _ -> failwith "Expected one nested block in the model"
+(** Checks that the statement at [read_label] reads only the whole [variable]
+    and that [writer_label] is the only statement whose write can supply its
+    value there. Checking the read first ties the writer assertion to the
+    variable used by the labeled Stan statement. *)
+let assert_reaching_writer statements ~read_label ~variable
+    ~(writer_labels : int list) =
+  let _, node = LabelMap.find read_label statements in
+  let var = Access.{variable; path= []} in
+  assert (node.accesses.reads = [var]);
+  let writers = reaching_defn_lookup node.reaching_defn_entry var in
+  assert (Set.Poly.to_list writers = writer_labels)
 
-let print_read_writers ?(block = `Model) ~variable ~read_line source =
-  let source = String.trim source in
-  let mir = Test_utils.mir_of_string source in
-  let statements =
-    match block with
-    | `Model -> log_prob_build_dep_info_map mir
-    | `Inner_model_block -> build_dep_info_map mir (inner_model_block mir)
-    | `Function name ->
-        build_dep_info_map mir (Test_utils.function_body_exn mir name) in
-  let _, (_, info) =
-    Test_utils.statement_on_line statements ~line_of read_line in
-  let describe = Test_utils.describe_line source in
-  let reads =
-    List.filter info.accesses.reads ~f:(fun read ->
-        String.equal read.Analysis_and_optimization.Dependence.variable variable)
-  in
-  match reads with
-  | [read] ->
-      Fmt.pr "%s@." (describe read_line);
-      reaching_defn_lookup info.reaching_defn_entry read
-      |> Set.Poly.to_list
-      |> List.map ~f:(fun id -> line_of (snd (LabelMap.find id statements)))
-      |> List.sort ~cmp:Int.compare |> List.map ~f:describe
-      |> Test_utils.print_related ("possible writers of " ^ variable)
-  | _ ->
-      Fmt.failwith "Expected one read of %s on %s, found %d" variable
-        (describe read_line) (List.length reads)
+let print_dep_labels source statements =
+  let lines =
+    LabelMap.map statements ~f:(fun (stmt, info) ->
+        (stmt, info.meta.Location_span.begin_loc.line_num)) in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels (LabelMap.bindings lines))
 
 let%expect_test "The for header supplies j to print(j)" =
-  print_read_writers ~variable:"j" ~read_line:3
-    {|
-      model {
-        for (j in 1:10) {
-          print(j);
-        }
-      }
-    |};
+  let source = {|model {
+  for (j in 1:10) {
+    print(j);
+  }
+}|} in
+  let mir = Test_utils.mir_of_string source in
+  let statements = log_prob_build_dep_info_map mir in
+  print_dep_labels source statements;
   [%expect
     {|
-    line 3: print(j);
-      possible writers of j:
-        line 2: for (j in 1:10) {
-    |}]
+    model {
+      for (j in 1:10) { // label: 3
+        print(j); // label: 5
+      }
+    }
+    |}];
+  assert_reaching_writer statements ~read_label:5 ~variable:"j"
+    ~writer_labels:[3]
 
 let%expect_test "A continue can carry x = 1 past the later write of x = 2" =
-  print_read_writers ~variable:"x" ~read_line:4
-    {|
-      model {
-        int x = 0;
-        for (j in 1:3) {
-          print(x);
-          x = 1;
-          if (j == 1) continue;
-          x = 2;
-        }
-      }
-    |};
+  let source =
+    {|model {
+  int x = 0;
+  for (j in 1:3) {
+    print(x);
+    x = 1;
+    if (j == 1) {
+      continue;
+    }
+    x = 2;
+  }
+}|}
+  in
+  let mir = Test_utils.mir_of_string source in
+  let statements = log_prob_build_dep_info_map mir in
+  print_dep_labels source statements;
   [%expect
     {|
-    line 4: print(x);
-      possible writers of x:
-        line 2: int x = 0;
-        line 5: x = 1;
-        line 7: x = 2;
-    |}]
+    model {
+      int x = 0; // label: 3, 4
+      for (j in 1:3) { // label: 5
+        print(x); // label: 7
+        x = 1; // label: 8
+        if (j == 1) { // label: 9
+          continue; // label: 11
+        }
+        x = 2; // label: 12
+      }
+    }
+    |}];
+  let _, print_x = LabelMap.find 7 statements in
+  let x = Access.{variable= "x"; path= []} in
+  assert (print_x.accesses.reads = [x]);
+  let writers = reaching_defn_lookup print_x.reaching_defn_entry x in
+  assert (Set.Poly.to_list writers = [4; 8; 12])
 
 let%expect_test
     "Random subscripts: the return can read the initial vector or either \
      element write" =
-  print_read_writers ~block:(`Function "pick_rng") ~variable:"v" ~read_line:7
-    {|
-      functions {
-        real pick_rng(vector theta) {
-          vector[num_elements(theta) + 1] v;
-          v = rep_vector(0, num_elements(theta) + 1);
-          v[categorical_rng(theta)] = 1;
-          v[categorical_rng(theta)] = 2;
-          return v[categorical_rng(theta) + 1];
-        }
-      }
-      model {}
-    |};
+  let source =
+    {|functions {
+  real pick_rng(vector theta) {
+    vector[num_elements(theta) + 1] v;
+    v = rep_vector(0, num_elements(theta) + 1);
+    v[categorical_rng(theta)] = 1;
+    v[categorical_rng(theta)] = 2;
+    return v[categorical_rng(theta) + 1];
+  }
+}
+model {}|}
+  in
+  let mir = Test_utils.mir_of_string source in
+  let body = Test_utils.function_body_exn mir "pick_rng" in
+  let statements = build_dep_info_map mir body in
+  print_dep_labels source statements;
   [%expect
     {|
-    line 7: return v[categorical_rng(theta) + 1];
-      possible writers of v:
-        line 4: v = rep_vector(0, num_elements(theta) + 1);
-        line 5: v[categorical_rng(theta)] = 1;
-        line 6: v[categorical_rng(theta)] = 2;
-    |}]
+    functions {
+      real pick_rng(vector theta) {
+        vector[num_elements(theta) + 1] v; // label: 2, 3, 4
+        v = rep_vector(0, num_elements(theta) + 1); // label: 5
+        v[categorical_rng(theta)] = 1; // label: 6
+        v[categorical_rng(theta)] = 2; // label: 7
+        return v[categorical_rng(theta) + 1]; // label: 8
+      }
+    }
+    model {}
+    |}];
+  let _, return_stmt = LabelMap.find 8 statements in
+  match
+    List.filter return_stmt.accesses.reads ~f:(fun read ->
+        String.equal read.Access.variable "v")
+  with
+  | [({path= [Subscript (Single _)]; _} as read)] ->
+      let writers = reaching_defn_lookup return_stmt.reaching_defn_entry read in
+      assert (Set.Poly.to_list writers = [5; 6; 7])
+  | _ -> failwith "Expected the return to read a single element of v"
+
+let inner_model_block (mir : Program.Typed.t) =
+  match mir.log_prob with
+  | [{pattern= Block statements; _}] ->
+      List.find statements ~f:(fun stmt ->
+          match stmt.Stmt.pattern with Block _ -> true | _ -> false)
+  | _ -> failwith "Expected a model containing a nested block"
 
 (* Declaring k counts as a write, so both tests declare it outside the block
    passed to the analysis. *)
 let%expect_test "A second write to v[k] replaces the first when k stays fixed" =
-  print_read_writers ~block:`Inner_model_block ~variable:"v" ~read_line:7
-    {|
-      model {
-        int k = 1;
-        {
-          array[2] int v = {0, 0};
-          v[k] = 1;
-          v[k] = 2;
-          print(v);
-        }
-      }
-    |};
+  let source =
+    {|model {
+  int k = 1;
+  {
+    array[2] int v = {0, 0};
+    v[k] = 1;
+    v[k] = 2;
+    print(v);
+  }
+}|}
+  in
+  let mir = Test_utils.mir_of_string source in
+  let statements = build_dep_info_map mir (inner_model_block mir) in
+  print_dep_labels source statements;
   [%expect
     {|
-    line 7: print(v);
-      possible writers of v:
-        line 4: array[2] int v = {0, 0};
-        line 6: v[k] = 2;
-    |}]
+    model {
+      int k = 1;
+      {
+        array[2] int v = {0, 0}; // label: 2, 3
+        v[k] = 1; // label: 4
+        v[k] = 2; // label: 5
+        print(v); // label: 6
+      }
+    }
+    |}];
+  assert_reaching_writer statements ~read_label:6 ~variable:"v"
+    ~writer_labels:[3; 5]
 
 let%expect_test
     "Reassigning the index keeps both element writes as possible writers" =
-  print_read_writers ~block:`Inner_model_block ~variable:"v" ~read_line:8
-    {|
-      model {
-        int k = 1;
-        {
-          array[2] int v = {0, 0};
-          v[k] = 1;
-          k = 2;
-          v[k] = 2;
-          print(v);
-        }
-      }
-    |};
+  let source =
+    {|model {
+  int k = 1;
+  {
+    array[2] int v = {0, 0};
+    v[k] = 1;
+    k = 2;
+    v[k] = 2;
+    print(v);
+  }
+}|}
+  in
+  let mir = Test_utils.mir_of_string source in
+  let statements = build_dep_info_map mir (inner_model_block mir) in
+  print_dep_labels source statements;
   [%expect
     {|
-    line 8: print(v);
-      possible writers of v:
-        line 4: array[2] int v = {0, 0};
-        line 5: v[k] = 1;
-        line 7: v[k] = 2;
-    |}]
-
-let print_writers_at_assignment ~line source =
-  let source = String.trim source in
-  let statements =
-    log_prob_build_dep_info_map (Test_utils.mir_of_string source) in
-  let _, (_, assignment) =
-    Test_utils.statement_on_line statements ~line_of line in
-  let describe = Test_utils.describe_line source in
-  let print_writers heading definitions =
-    Set.Poly.to_list definitions
-    |> List.filter_map ~f:(fun (location, writer) ->
-        Option.map writer ~f:(fun id ->
-            Fmt.str "%s from %s"
-              location.Analysis_and_optimization.Dependence.variable
-              (describe (line_of (snd (LabelMap.find id statements))))))
-    |> Test_utils.print_related heading in
-  Fmt.pr "%s@." (describe line);
-  print_writers "writers at entry" assignment.reaching_defn_entry;
-  print_writers "writers at exit" assignment.reaching_defn_exit
+    model {
+      int k = 1;
+      {
+        array[2] int v = {0, 0}; // label: 2, 3
+        v[k] = 1; // label: 4
+        k = 2; // label: 5
+        v[k] = 2; // label: 6
+        print(v); // label: 7
+      }
+    }
+    |}];
+  assert_reaching_writer statements ~read_label:7 ~variable:"v"
+    ~writer_labels:[3; 4; 6]
 
 let%expect_test
     "Reassigning i replaces its writer and preserves the writer of j" =
-  print_writers_at_assignment ~line:6
-    {|
-      model {
-        int i;
-        int j;
-        i = 0;
-        j = 1;
-        i = j;
-      }
-    |};
+  let source = {|model {
+  int i;
+  int j;
+  i = 0;
+  j = 1;
+  i = j;
+}|} in
+  let mir = Test_utils.mir_of_string source in
+  let statements = log_prob_build_dep_info_map mir in
+  print_dep_labels source statements;
   [%expect
     {|
-    line 6: i = j;
-      writers at entry:
-        i from line 4: i = 0;
-        j from line 5: j = 1;
-      writers at exit:
-        i from line 6: i = j;
-        j from line 5: j = 1;
-    |}]
+    model {
+      int i; // label: 3
+      int j; // label: 4
+      i = 0; // label: 5
+      j = 1; // label: 6
+      i = j; // label: 7
+    }
+    |}];
+  assert_reaching_writer statements ~read_label:7 ~variable:"j"
+    ~writer_labels:[6];
+  let _, assignment = LabelMap.find 7 statements in
+  let i = Access.{variable= "i"; path= []} in
+  let j = Access.{variable= "j"; path= []} in
+  let before = Set.Poly.to_list assignment.reaching_defn_entry in
+  let after = Set.Poly.to_list assignment.reaching_defn_exit in
+  assert (before = [(i, Some 5); (j, Some 6)]);
+  assert (after = [(i, Some 7); (j, Some 6)])
