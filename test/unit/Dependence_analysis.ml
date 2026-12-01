@@ -80,20 +80,20 @@ let%expect_test "Transitive dependencies through a loop with break and continue"
        5    {                               3, 4
        6      print(i);                     3, 4
        7    } else {                        3, 4
-       8      for (j in 1:10)               3, 4, 10, 12
-       9      {                             3, 4, 8, 10, 12
-      10        if (j > 9)                  3, 4, 8, 12
-      11        {                           3, 4, 8, 10, 12
+       8      for (j in 1:10)               3, 4, 10
+       9      {                             3, 4, 8, 10
+      10        if (j > 9)                  3, 4, 8
+      11        {                           3, 4, 8, 10
       12          break;                    3, 4, 8, 10
-      14        if (j > 8 && i < -1)        3, 4, 8, 10, 12
-      15        {                           3, 4, 8, 10, 12, 14
-      16          continue;                 3, 4, 8, 10, 12, 14
-      18        if (j > 5)                  3, 4, 8, 10, 12, 14, 16
-      19        {                           3, 4, 8, 10, 12, 14, 16, 18
-      20          continue;                 3, 4, 8, 10, 12, 14, 16, 18
-      21        } else {                    3, 4, 8, 10, 12, 14, 16, 18
-      22          print("Badger", i + j);   3, 4, 8, 10, 12, 14, 16, 18
-      24        print("Fin");               3, 4, 8, 10, 12, 14, 16, 18, 20
+      14        if (j > 8 && i < -1)        3, 4, 8, 10
+      15        {                           3, 4, 8, 10, 14
+      16          continue;                 3, 4, 8, 10, 14
+      18        if (j > 5)                  3, 4, 8, 10, 14
+      19        {                           3, 4, 8, 10, 14, 18
+      20          continue;                 3, 4, 8, 10, 14, 18
+      21        } else {                    3, 4, 8, 10, 14, 18
+      22          print("Badger", i + j);   3, 4, 8, 10, 14, 18
+      24        print("Fin");               3, 4, 8, 10, 14, 18
     |}]
 
 let example1_program = Test_utils.mir_of_string loop_with_break_and_continue
@@ -105,9 +105,7 @@ let%expect_test "Variable dependency example" =
       (Set.Poly.singleton (VVar "j"))
       17 in
   print_s [%sexp (deps : label Set.Poly.t)];
-  [%expect {|
-      (4 5 9 11 13 14 16)
-    |}]
+  [%expect {| (4 5 9 11 14) |}]
 
 let uninitialized_var_example =
   Test_utils.mir_of_string

@@ -21,15 +21,13 @@ val build_controls :
   ((Expr.Typed.t, label) Stmt.Pattern.t * 'm) LabelMap.t -> controls LabelMap.t
 (** Maps each label in the statement map to the controls for that statement. *)
 
-val control_parent_ids : controls -> label Set.Poly.t
-(** [control_parent_ids controls] returns the labels of the statements that
-    directly control whether a given statement runs. It takes the [break],
-    [continue], and [return] labels recorded in [controls.jump_ids] and adds the
-    label of the nearest enclosing [if], [for], or [while], if there is one.
+val get_control_dependencies : controls LabelMap.t -> label -> label Set.Poly.t
+(** [get_control_dependencies (build_controls statement_map) id] returns the
+    labels of all conditional and loop headers that directly or indirectly
+    control whether statement [id] executes.
 
-    For example, in [for (i in 1:N) { if (skip) continue; print(i); }], the
-    result for [print(i)] contains the labels of the [for] and the [continue].
-    The loop starts the iteration, and the [continue] can skip the print. *)
+    In [for (i in 1:N) { if (skip) continue; seen = 1; }], both the [continue]
+    and the assignment depend on the [if] and the [for]. *)
 
 val enclosing_loop_ids :
   label -> ('e, 's) Stmt.Pattern.t -> controls -> label list
@@ -45,11 +43,7 @@ val enclosing_loop_ids :
 val build_cf_graph :
      ((Expr.Typed.t, label) Stmt.Pattern.t * 'm) LabelMap.t
   -> label Set.Poly.t LabelMap.t
-(** Building the controlflow graph requires a traversal with state that includes
-    continues, breaks, returns and the controlflow graph accumulator. The
-    traversal should be a branching traversal with set unions rather than a
-    forward traversal because continue and return statements shouldn't affect
-    other branches of execution. *)
+(** Maps each statement label to its [get_control_dependencies] result. *)
 
 val build_predecessor_graph :
      ?flatten_loops:bool

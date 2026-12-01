@@ -216,6 +216,7 @@ let build_dep_info_map (mir : Program.Typed.t) (stmt : Stmt.Located.t) :
       (fun Stmt.{meta; _} -> meta)
       stmt in
   let exits, preds, controls_by_statement = build_cf_graphs statement_map in
+  let control_dependencies = get_control_dependencies controls_by_statement in
   let accesses_by_statement =
     LabelMap.map statement_map ~f:(fun (pattern, _) ->
         Dependence.collect_accesses pattern) in
@@ -242,7 +243,7 @@ let build_dep_info_map (mir : Program.Typed.t) (stmt : Stmt.Located.t) :
       let statement_controls = LabelMap.find label controls_by_statement in
       ( stmt
       , { predecessors= LabelMap.find label preds
-        ; parents= control_parent_ids statement_controls
+        ; parents= control_dependencies label
         ; reaching_defn_entry= definitions.entry
         ; reaching_defn_exit= definitions.exit
         ; accesses= LabelMap.find label accesses_by_statement

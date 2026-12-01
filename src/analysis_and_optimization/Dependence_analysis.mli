@@ -34,9 +34,8 @@ val node_immediate_dependencies :
   -> ?blockers:vexpr Set.Poly.t
   -> label
   -> label Set.Poly.t
-(** Given dependency information for each node, find the 'immediate'
-    dependencies of a node, where 'immediate' means the first-degree control
-    flow parents and the reachable definitions of RHS variables. *)
+(** Returns the conditional and loop headers that control the statement, and the
+    reaching definitions of the variables it reads. *)
 
 val node_dependencies :
      ((Expr.Typed.t, label) Stmt.Pattern.t * node_dep_info) LabelMap.t

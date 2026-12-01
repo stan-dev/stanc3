@@ -71,13 +71,17 @@ let is_ctrl_flow pattern =
   | For _ -> true
   | _ -> false
 
+(* [build_statement_map] numbers MIR statements starting at 1. *)
+let exit_label = 0
+
 (** Simultaneously builds the controlflow parent graph, the predecessor graph
     and the exit set of a statement. It's advantageous to build them together
     because they both rely on some of the same Break, Continue and Return
     bookkeeping. *)
 let build_cf_graphs ?(flatten_loops = false) ?(blocks_after_body = true)
     statement_map =
-  let rec build_cf_graph_rec (enclosing : enclosing_control list)
+  let rec build_cf_graph_rec (enclosing : enclosing_control list) ~next
+      ~break_to ~continue_to
       ((in_state, in_map) : cf_state * cf_edges LabelMap.t) (label : label) :
       cf_state * cf_edges LabelMap.t =
     let stmt, _ = LabelMap.find label statement_map in
@@ -88,37 +92,50 @@ let build_cf_graphs ?(flatten_loops = false) ?(blocks_after_body = true)
       | _ -> Set.Poly.singleton label in
     (* The accumulated state after traversing substatements *)
     let child_init = {in_state with exits= substmt_preds} in
-    let substmt_state_unlooped, substmt_map =
+    let successors, (substmt_state_unlooped, substmt_map) =
       match stmt with
       | IfElse (_, then_s, else_s_opt) ->
-          let then_state, after_then_map =
+          let visit side =
             build_cf_graph_rec
-              (enclosing @ [{id= label; side= Some Then}])
-              (child_init, in_map) then_s in
-          Option.value_map else_s_opt
-            ~default:(join_cf_states then_state child_init, after_then_map)
-            ~f:(fun else_s ->
-              (* The control-flow state starts from the same point on both
-                 branches. The graph map is only an accumulator of uniquely
-                 labelled nodes, so carry it through the branches instead of
-                 persistently unioning two maps that share the whole prefix. *)
-              let else_state, after_both_map =
-                build_cf_graph_rec
-                  (enclosing @ [{id= label; side= Some Else}])
-                  (child_init, after_then_map)
-                  else_s in
-              (join_cf_states then_state else_state, after_both_map))
-      | For _ | While _ ->
+              (enclosing @ [{id= label; side= Some side}])
+              ~next ~break_to ~continue_to in
+          let then_state, after_then_map =
+            visit Then (child_init, in_map) then_s in
+          ( Branch (then_s, Option.value else_s_opt ~default:next)
+          , Option.value_map else_s_opt
+              ~default:(join_cf_states then_state child_init, after_then_map)
+              ~f:(fun else_s ->
+                (* The control-flow state starts from the same point on both
+                   branches. The graph map is only an accumulator of uniquely
+                   labelled nodes, so carry it through the branches instead of
+                   persistently unioning two maps that share the whole
+                   prefix. *)
+                let else_state, after_both_map =
+                  visit Else (child_init, after_then_map) else_s in
+                (join_cf_states then_state else_state, after_both_map)) )
+      | For {body; _} | While (_, body) ->
           let enclosing = enclosing @ [{id= label; side= None}] in
-          fst
-            (fwd_traverse_statement stmt ~init:(child_init, in_map)
-               ~f:(fun state child ->
-                 (build_cf_graph_rec enclosing state child, ())))
-      | _ ->
-          fst
-            (fwd_traverse_statement stmt ~init:(child_init, in_map)
-               ~f:(fun state child ->
-                 (build_cf_graph_rec enclosing state child, ()))) in
+          ( Branch (body, next)
+          , build_cf_graph_rec enclosing ~next:label ~break_to:next
+              ~continue_to:label (child_init, in_map) body )
+      | Block children | Profile (_, children) | SList children ->
+          let next_child children =
+            Option.value (List.hd children) ~default:next in
+          let rec visit_children state = function
+            | [] -> state
+            | child :: rest ->
+                let state =
+                  build_cf_graph_rec enclosing ~next:(next_child rest) ~break_to
+                    ~continue_to state child in
+                visit_children state rest in
+          ( Goto (next_child children)
+          , visit_children (child_init, in_map) children )
+      | Break -> (Goto break_to, (child_init, in_map))
+      | Continue -> (Goto continue_to, (child_init, in_map))
+      | Return _ | NRFunApp (CompilerInternal (FnReject | FnFatalError), _) ->
+          (Goto exit_label, (child_init, in_map))
+      | Assignment _ | TargetPE _ | JacobianPE _ | NRFunApp _ | Decl _ | Skip ->
+          (Goto next, (child_init, in_map)) in
     (* If the statement is a loop, we need to include the loop body exits as
        predecessors of the loop *)
     let substmt_state, predecessors =
@@ -198,9 +215,11 @@ let build_cf_graphs ?(flatten_loops = false) ?(blocks_after_body = true)
       ; returns= returns_out
       ; exits= substmt_state.exits }
     , LabelMap.add substmt_map ~key:label
-        ~data:{controls= {enclosing; jump_ids}; predecessors} ) in
+        ~data:{controls= {enclosing; jump_ids; successors}; predecessors} )
+  in
   let state, edges =
-    build_cf_graph_rec []
+    build_cf_graph_rec [] ~next:exit_label ~break_to:exit_label
+      ~continue_to:exit_label
       ( { breaks= Set.Poly.empty
         ; continues= Set.Poly.empty
         ; returns= Set.Poly.empty
@@ -210,11 +229,6 @@ let build_cf_graphs ?(flatten_loops = false) ?(blocks_after_body = true)
   ( state.exits
   , LabelMap.map edges ~f:(fun e -> e.predecessors)
   , LabelMap.map edges ~f:(fun e -> e.controls) )
-
-let control_parent_ids ({enclosing; jump_ids} : controls) : label Set.Poly.t =
-  match List.hd (List.rev enclosing) with
-  | Some {id; _} -> Set.Poly.add id jump_ids
-  | None -> jump_ids
 
 let enclosing_loop_ids (statement_id : label)
     (statement_pattern : ('e, 's) Stmt.Pattern.t)
@@ -228,9 +242,65 @@ let build_controls statement_map =
   let _, _, controls = build_cf_graphs statement_map in
   controls
 
+let get_control_dependencies controls =
+  let size = LabelMap.cardinal controls + 1 in
+  let predecessors = Array.make size [] in
+  let reachable = Array.make size false in
+  let rec visit id =
+    if id <> exit_label && not reachable.(id) then (
+      reachable.(id) <- true;
+      let edge target =
+        predecessors.(target) <- id :: predecessors.(target);
+        visit target in
+      match (LabelMap.find id controls).successors with
+      | Goto target -> edge target
+      | Branch (yes, no) ->
+          edge yes;
+          edge no) in
+  visit 1;
+  (* A statement postdominates a label if every path from that label to exit
+     passes through the statement. At a branch, intersect the sets for its two
+     successors. An unknown set places no restriction until a path to exit has
+     been found. *)
+  let postdom = Array.make size None in
+  postdom.(exit_label) <- Some (Set.Poly.singleton exit_label);
+  let pending = Queue.create () in
+  let enqueue id = Queue.add id pending in
+  List.iter predecessors.(exit_label) ~f:enqueue;
+  while not (Queue.is_empty pending) do
+    let id = Queue.take pending in
+    let successors_postdom =
+      match (LabelMap.find id controls).successors with
+      | Goto target -> postdom.(target)
+      | Branch (yes, no) ->
+          Option.blend Set.Poly.inter postdom.(yes) postdom.(no) in
+    let updated = Option.map successors_postdom ~f:(Set.Poly.add id) in
+    if not (Option.equal Set.Poly.equal updated postdom.(id)) then (
+      postdom.(id) <- updated;
+      List.iter predecessors.(id) ~f:enqueue)
+  done;
+  (* A branch directly controls the statements that postdominate exactly one of
+     its two successors. *)
+  let direct = Array.make size Set.Poly.empty in
+  LabelMap.iter controls ~f:(fun ~key:id ~data:control ->
+      match control.successors with
+      | Branch (yes, no) when reachable.(id) ->
+          let yes = Option.get postdom.(yes) and no = Option.get postdom.(no) in
+          let add_branch label =
+            direct.(label) <- Set.Poly.add id direct.(label) in
+          Set.Poly.iter (Set.Poly.diff yes no) ~f:add_branch;
+          Set.Poly.iter (Set.Poly.diff no yes) ~f:add_branch
+      | _ -> ());
+  let rec collect id seen =
+    if Set.Poly.mem id seen then seen
+    else Set.Poly.fold direct.(id) ~init:(Set.Poly.add id seen) ~f:collect in
+  fun id -> Set.Poly.fold direct.(id) ~init:Set.Poly.empty ~f:collect
+
 (** See interface file *)
 let build_cf_graph statement_map =
-  build_controls statement_map |> LabelMap.map ~f:control_parent_ids
+  let controls = build_controls statement_map in
+  let dependencies = get_control_dependencies controls in
+  LabelMap.mapi controls ~f:(fun id _ -> dependencies id)
 
 (** See interface file *)
 let build_predecessor_graph ?(flatten_loops = false) ?(blocks_after_body = true)
