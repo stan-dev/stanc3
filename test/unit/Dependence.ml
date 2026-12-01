@@ -1213,6 +1213,7 @@ model {
   assert (not (Access.may_overlap (path 5) (path 3)));
   assert (Access.may_overlap (path 6) (path 7));
   assert (Access.may_overlap (path 7) (path 6));
+  assert (not (Access.may_overlap (path 5) (path 6)));
   assert (not (Access.may_overlap (path 3) (path 6)));
   assert (not (Access.may_overlap (path 6) (path 3)))
 

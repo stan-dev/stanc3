@@ -98,126 +98,54 @@ let collect_accesses (stmt : (Expr.Typed.t, 'substatement) Stmt.Pattern.t) =
     | _ -> [] in
   {reads; writes}
 
-(* v[2 * i] and v[2 * j + 1] cannot select the same element. The first index is
-   always even (Some 0) and the second always odd (Some 1). Working modulo 2
-   lets us check this without overflowing on intermediate sums or products. None
-   means we couldn't determine whether the index is even or odd. *)
-let rec integer_parity (expr : Expr.Typed.t) =
-  match expr.pattern with
-  | Lit (Int, _) ->
-      Option.map (Expr.Helpers.int_literal_value expr) ~f:(fun value ->
-          abs (value mod 2))
-  | FunApp (Operator (PPlus | PMinus), [operand]) -> integer_parity operand
-  | FunApp (Operator (Plus | Minus), [left; right]) -> (
-      match (integer_parity left, integer_parity right) with
-      | Some left_parity, Some right_parity ->
-          Some ((left_parity + right_parity) mod 2)
-      | None, _ | _, None -> None)
-  | FunApp (Operator Times, [left; right]) -> (
-      match (integer_parity left, integer_parity right) with
-      | Some 0, _ | _, Some 0 -> Some 0
-      | Some left_parity, Some right_parity -> Some (left_parity * right_parity)
-      | None, _ | _, None -> None)
-  | Var _ | Indexed _ | TupleProjection _ | FunApp _ | TernaryIf _ | Lit _
-   |EAnd _ | EOr _ | Promotion _ ->
-      None
-
-let%test_unit "integer_parity of 2*k, 2*k+1 and k" =
-  let open Expr.Helpers in
-  let k = variable "k" in
-  let even = binop (int 2) Times k in
-  assert (integer_parity even = Some 0);
-  assert (integer_parity (binop even Plus (int 1)) = Some 1);
-  assert (integer_parity k = None)
-
-let may_equal_int first_expr second_expr =
-  match
-    ( Expr.Helpers.int_literal_value first_expr
-    , Expr.Helpers.int_literal_value second_expr )
-  with
-  | Some first_value, Some second_value -> first_value = second_value
-  | _ -> (
-      match (integer_parity first_expr, integer_parity second_expr) with
-      | Some first_parity, Some second_parity -> first_parity = second_parity
-      | _ -> true)
-
-let%test_unit "may_equal_int compares literals and parity" =
-  let open Expr.Helpers in
-  let even = binop (int 2) Times (variable "k") in
-  assert (may_equal_int (int 4) (int 4));
-  assert (not (may_equal_int (int 2) (int 4)));
-  assert (not (may_equal_int even (int 3)));
-  assert (may_equal_int even (int 4))
-
-let may_be_less_or_equal first_expr second_expr =
-  match
-    ( Expr.Helpers.int_literal_value first_expr
-    , Expr.Helpers.int_literal_value second_expr )
-  with
-  | Some first_value, Some second_value -> first_value <= second_value
-  | Some _, None | None, Some _ | None, None -> true
-
-let%test_unit "may_be_less_or_equal allows equal and unknown bounds" =
-  let open Expr.Helpers in
-  assert (may_be_less_or_equal (int 2) (int 2));
-  assert (not (may_be_less_or_equal (int 3) (int 2)));
-  assert (may_be_less_or_equal (variable "i") (int 2))
-
-let is_definitely_empty_index = function
-  | Index.Between (lower, upper) -> not (may_be_less_or_equal lower upper)
-  | MultiIndex array_expr -> (
-      match Expr.Helpers.array_literal_elements array_expr with
-      | Some [] -> true
-      | _ -> false)
-  | All | Single _ | Upfrom _ -> false
-
-let%test_unit
-    "is_definitely_empty_index recognizes reversed ranges and empty arrays" =
-  let open Expr.Helpers in
-  assert (is_definitely_empty_index (Between (int 3, int 2)));
-  assert (not (is_definitely_empty_index (Between (int 2, int 2))));
-  assert (not (is_definitely_empty_index (Between (variable "i", variable "j"))));
-  let empty_indices =
-    internal_funapp FnMakeArray []
-      {Expr.Typed.Meta.empty with type_= UArray UInt} in
-  assert (is_definitely_empty_index (MultiIndex empty_indices))
-
 let rec may_indices_overlap (first_index : Expr.Typed.t Index.t)
     (second_index : Expr.Typed.t Index.t) : bool =
-  if
-    is_definitely_empty_index first_index
-    || is_definitely_empty_index second_index
-  then false
-  else
-    match (first_index, second_index) with
-    | All, _ | _, All -> true
-    | MultiIndex array, other | other, MultiIndex array ->
-        array_may_overlap_index array other
-    | Single first, Single second -> may_equal_int first second
-    | Single value, Upfrom lower | Upfrom lower, Single value ->
-        may_be_less_or_equal lower value
-    | Single value, Between (lower, upper)
-     |Between (lower, upper), Single value ->
-        may_be_less_or_equal lower value && may_be_less_or_equal value upper
-    | Upfrom _, Upfrom _ ->
-        (* Both nonempty ranges include the last element. *)
-        true
-    | Upfrom lower, Between (_, upper) | Between (_, upper), Upfrom lower ->
-        may_be_less_or_equal lower upper
-    | Between (first_lower, first_upper), Between (second_lower, second_upper)
-      ->
-        may_be_less_or_equal first_lower second_upper
-        && may_be_less_or_equal second_lower first_upper
-
-and array_may_overlap_index (array_expr : Expr.Typed.t)
-    (other_index : Expr.Typed.t Index.t) =
-  match Expr.Helpers.array_literal_elements array_expr with
-  | None ->
-      (* For v[idx] we don't know which elements idx selects until runtime. *)
-      true
-  | Some elements ->
-      List.exists elements ~f:(fun element ->
-          may_indices_overlap (Index.Single element) other_index)
+  let open Expr.Helpers in
+  match (first_index, second_index) with
+  | Single first, Single second -> (
+      match (int_literal_value first, int_literal_value second) with
+      | Some i, Some j -> i = j
+      | _ -> (
+          let rec parity (expr : Expr.Typed.t) =
+            match expr.pattern with
+            | Lit (Int, _) ->
+                Option.map (int_literal_value expr) ~f:(fun n -> abs (n mod 2))
+            | FunApp (Operator (PPlus | PMinus), [x]) -> parity x
+            | FunApp (Operator (Plus | Minus), [x; y]) -> (
+                match (parity x, parity y) with
+                | Some i, Some j -> Some ((i + j) mod 2)
+                | _ -> None)
+            | FunApp (Operator Times, [x; y]) -> (
+                match (parity x, parity y) with
+                | Some 0, _ | _, Some 0 -> Some 0
+                | Some 1, Some 1 -> Some 1
+                | _ -> None)
+            | _ -> None in
+          match (parity first, parity second) with
+          | Some i, Some j -> i = j
+          | _ -> true))
+  | MultiIndex array, other | other, MultiIndex array -> (
+      match array_literal_elements array with
+      | Some elements ->
+          List.exists elements ~f:(fun e ->
+              may_indices_overlap (Single e) other)
+      | None ->
+          (* An unknown index array can select any element. *)
+          may_indices_overlap All other)
+  | _ -> (
+      let bounds = function
+        | Index.Between (lo, hi) -> (int_literal_value lo, int_literal_value hi)
+        | Upfrom lo -> (int_literal_value lo, None)
+        | Single x ->
+            let value = int_literal_value x in
+            (value, value)
+        | All | MultiIndex _ -> (None, None) in
+      let lo1, hi1 = bounds first_index and lo2, hi2 = bounds second_index in
+      (* The intersection runs from the largest known lower bound to the
+         smallest known upper bound. *)
+      match (Option.blend Int.max lo1 lo2, Option.blend Int.min hi1 hi2) with
+      | Some lo, Some hi -> lo <= hi
+      | _ -> true)
 
 let%test_unit "may_indices_overlap includes a shared endpoint" =
   let open Expr.Helpers in
@@ -225,11 +153,11 @@ let%test_unit "may_indices_overlap includes a shared endpoint" =
   assert (may_indices_overlap range (Single (int 2)));
   assert (not (may_indices_overlap range (Single (int 3))))
 
-let%test_unit "array_may_overlap_index checks each element" =
+let%test_unit "indices {2, 4} overlap 4 and exclude 3" =
   let open Expr.Helpers in
-  let indices = array_expr [int 2; int 4] in
-  assert (not (array_may_overlap_index indices (Single (int 3))));
-  assert (array_may_overlap_index indices (Single (int 4)))
+  let indices = Index.MultiIndex (array_expr [int 2; int 4]) in
+  assert (not (may_indices_overlap indices (Single (int 3))));
+  assert (may_indices_overlap indices (Single (int 4)))
 
 let rec may_overlap (first_path : access_path) (second_path : access_path) :
     bool =
