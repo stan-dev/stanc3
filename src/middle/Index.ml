@@ -10,15 +10,6 @@ type 'a t =
   | MultiIndex of 'a
 [@@deriving sexp_of, map, compare, fold]
 
-let is_single = function Single _ -> true | _ -> false
-
-let%test_unit "is_single recognizes only a scalar subscript" =
-  assert (is_single (Single 2));
-  assert (not (is_single All));
-  assert (not (is_single (Upfrom 2)));
-  assert (not (is_single (Between (2, 2))));
-  assert (not (is_single (MultiIndex [2])))
-
 let pp pp_e ppf = function
   | All -> Fmt.char ppf ':'
   | Single index | MultiIndex index -> pp_e ppf index

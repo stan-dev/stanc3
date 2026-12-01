@@ -6,25 +6,6 @@ type access_path = access_step list
 type location = {variable: string; path: access_path}
 type accesses = {reads: location list; writes: location list}
 
-let pp_access_path pp_expr ppf path =
-  let pp_indices reversed = Index.pp_indices pp_expr ppf (List.rev reversed) in
-  let rec pp_steps indices = function
-    | Subscript index :: rest -> pp_steps (index :: indices) rest
-    | TupleField field :: rest ->
-        pp_indices indices;
-        Fmt.pf ppf ".%d" field;
-        pp_steps [] rest
-    | [] -> pp_indices indices in
-  pp_steps [] path
-
-let%expect_test
-    "pp_access_path groups consecutive subscripts before a tuple field" =
-  let single i = Subscript (Index.Single (Expr.Helpers.int i)) in
-  Fmt.pr "t%a@."
-    (pp_access_path Expr.Typed.pp)
-    [single 1; single 2; TupleField 3; single 4];
-  [%expect {| t[1, 2].3[4] |}]
-
 module Location = struct
   let same_var (first : location) (second : location) =
     String.equal first.variable second.variable
@@ -34,35 +15,6 @@ let%test_unit "same_var compares only the base variable" =
   let x = {variable= "x"; path= [TupleField 1]} in
   assert (Location.same_var x {variable= "x"; path= [TupleField 2]});
   assert (not (Location.same_var x {variable= "y"; path= [TupleField 1]}))
-
-let empty = {reads= []; writes= []}
-
-let add_read (read_location : location) (collected_accesses : accesses) =
-  {collected_accesses with reads= read_location :: collected_accesses.reads}
-
-let%test_unit "add_read preserves an existing write" =
-  let x =
-    {variable= "x"; path= [Subscript (Index.Single (Expr.Helpers.int 2))]} in
-  let y = {variable= "y"; path= []} in
-  assert (add_read x {reads= []; writes= [y]} = {reads= [x]; writes= [y]})
-
-let add_write (write_location : location) (collected_accesses : accesses) =
-  {collected_accesses with writes= write_location :: collected_accesses.writes}
-
-let%test_unit "add_write preserves an existing read" =
-  let x =
-    {variable= "x"; path= [Subscript (Index.Single (Expr.Helpers.int 2))]} in
-  let y = {variable= "y"; path= []} in
-  assert (add_write x {reads= [y]; writes= []} = {reads= [y]; writes= [x]})
-
-let target = {variable= "target"; path= []}
-
-let add_read_write (updated_location : location) (collected_accesses : accesses)
-    =
-  collected_accesses |> add_read updated_location |> add_write updated_location
-
-let%test_unit "add_read_write records target on both sides of an update" =
-  assert (add_read_write target empty = {reads= [target]; writes= [target]})
 
 let prepend_subscripts indices path =
   List.fold_right indices ~init:path ~f:(fun index rest ->
@@ -91,67 +43,60 @@ let%test_unit "location_of_lvalue keeps the path of t[2].1[3]" =
     location_of_lvalue lhs []
     = {variable= "t"; path= [Subscript i; TupleField 1; Subscript j]})
 
-let rec collect_expr_accesses (collected_accesses : accesses)
-    (expr : Expr.Typed.t) =
+let rec collect_expr_reads reads (expr : Expr.Typed.t) =
   let rec collect_selection (base : Expr.Typed.t) path =
     match base.pattern with
     | Var variable ->
-        List.fold_left path
-          ~init:(add_read {variable; path} collected_accesses)
-          ~f:(fun accesses -> function
-            | Subscript index -> Index.fold collect_expr_accesses accesses index
-            | TupleField _ -> accesses)
+        List.fold_left path ~init:({variable; path} :: reads)
+          ~f:(fun reads -> function
+          | Subscript index -> Index.fold collect_expr_reads reads index
+          | TupleField _ -> reads)
     | TupleProjection (base, field) ->
         collect_selection base (TupleField field :: path)
     | Indexed (base, indices)
-      when List.is_empty path || List.for_all indices ~f:Index.is_single ->
+      when List.is_empty path
+           || not (List.exists indices ~f:Partial_evaluator.is_multi_index) ->
         collect_selection base (prepend_subscripts indices path)
     | _ ->
         (* A computed base or a subscript into a slice has no single base path.
            Visiting the operands preserves the base slice and subscript
            reads. *)
-        Expr.Pattern.fold collect_expr_accesses collected_accesses expr.pattern
-  in
+        Expr.Pattern.fold collect_expr_reads reads expr.pattern in
   match expr.pattern with
-  | Var variable -> add_read {variable; path= []} collected_accesses
+  | Var variable -> {variable; path= []} :: reads
   | Indexed (base, indices) ->
       collect_selection base (prepend_subscripts indices [])
   | TupleProjection (base, field) -> collect_selection base [TupleField field]
-  | FunApp (StanLib (_, FnTarget), []) -> add_read target collected_accesses
-  | FunApp (kind, _) when Fun_kind.may_update_target kind ->
-      Expr.Pattern.fold collect_expr_accesses collected_accesses expr.pattern
-      |> add_read_write target
   | Lit _ | FunApp _ | TernaryIf _ | EAnd _ | EOr _ | Promotion _ ->
-      Expr.Pattern.fold collect_expr_accesses collected_accesses expr.pattern
+      Expr.Pattern.fold collect_expr_reads reads expr.pattern
 
-let%test_unit "collect_expr_accesses reads both a[i] and i" =
+let%test_unit "collect_expr_reads reads both a[i] and i" =
   let index = Index.Single (Expr.Helpers.variable "i") in
   let a =
     Expr.{pattern= Var "a"; meta= {Typed.Meta.empty with type_= UArray UInt}}
   in
   let read = Expr.Helpers.add_int_index a index in
-  let accesses = collect_expr_accesses empty read in
+  let reads = collect_expr_reads [] read in
   assert (
-    Set.Poly.equal
-      (Set.Poly.of_list accesses.reads)
+    Set.Poly.equal (Set.Poly.of_list reads)
       (Set.Poly.of_list
-         [{variable= "a"; path= [Subscript index]}; {variable= "i"; path= []}]));
-  assert (accesses.writes = [])
+         [{variable= "a"; path= [Subscript index]}; {variable= "i"; path= []}]))
 
 let collect_accesses (stmt : (Expr.Typed.t, 'substatement) Stmt.Pattern.t) =
-  let expression_accesses =
-    Stmt.Pattern.fold collect_expr_accesses Fun.const empty stmt in
-  match stmt with
-  | Assignment (lhs, _, _) ->
-      add_write (location_of_lvalue lhs []) expression_accesses
-  | Decl {decl_id; _} ->
-      add_write {variable= decl_id; path= []} expression_accesses
-  | For {loopvar; _} ->
-      add_write {variable= loopvar; path= []} expression_accesses
-  | TargetPE _ | JacobianPE _ -> add_read_write target expression_accesses
-  | NRFunApp (kind, _) when Fun_kind.may_update_target kind ->
-      add_read_write target expression_accesses
-  | _ -> expression_accesses
+  let reads = Stmt.Pattern.fold collect_expr_reads Fun.const [] stmt in
+  let writes =
+    match stmt with
+    | Assignment (lhs, _, _) -> [location_of_lvalue lhs []]
+    | Decl {decl_id; _} -> [{variable= decl_id; path= []}]
+    | For {loopvar; _} -> [{variable= loopvar; path= []}]
+    | TargetPE _ | JacobianPE _
+     |NRFunApp
+        ( ( UserDefined (_, (FnTarget | FnJacobian))
+          | StanLib (_, (FnTarget | FnJacobian)) )
+        , _ ) ->
+        [{variable= "target"; path= []}]
+    | _ -> [] in
+  {reads; writes}
 
 (* v[2 * i] and v[2 * j + 1] cannot select the same element. The first index is
    always even (Some 0) and the second always odd (Some 1). Working modulo 2
@@ -186,17 +131,15 @@ let%test_unit "integer_parity of 2*k, 2*k+1 and k" =
   assert (integer_parity k = None)
 
 let may_equal_int first_expr second_expr =
-  if Expr.Helpers.compare_ignore_meta first_expr second_expr = 0 then true
-  else
-    match
-      ( Expr.Helpers.int_literal_value first_expr
-      , Expr.Helpers.int_literal_value second_expr )
-    with
-    | Some first_value, Some second_value -> first_value = second_value
-    | Some _, None | None, Some _ | None, None -> (
-        match (integer_parity first_expr, integer_parity second_expr) with
-        | Some first_parity, Some second_parity -> first_parity = second_parity
-        | Some _, None | None, Some _ | None, None -> true)
+  match
+    ( Expr.Helpers.int_literal_value first_expr
+    , Expr.Helpers.int_literal_value second_expr )
+  with
+  | Some first_value, Some second_value -> first_value = second_value
+  | _ -> (
+      match (integer_parity first_expr, integer_parity second_expr) with
+      | Some first_parity, Some second_parity -> first_parity = second_parity
+      | _ -> true)
 
 let%test_unit "may_equal_int compares literals and parity" =
   let open Expr.Helpers in
@@ -246,49 +189,25 @@ let rec may_indices_overlap (first_index : Expr.Typed.t Index.t)
     || is_definitely_empty_index second_index
   then false
   else
-    match first_index with
-    | All -> true
-    | Single first_value -> (
-        match second_index with
-        | All -> true
-        | Single second_value -> may_equal_int first_value second_value
-        | Upfrom lower -> may_be_less_or_equal lower first_value
-        | Between (lower, upper) ->
-            may_be_less_or_equal lower first_value
-            && may_be_less_or_equal first_value upper
-        | MultiIndex second_array ->
-            array_may_overlap_index second_array first_index)
-    | Upfrom first_lower -> (
-        match second_index with
-        | All -> true
-        | Single second_value -> may_be_less_or_equal first_lower second_value
-        | Upfrom _ ->
-            (* If v[i:] and v[j:] are both nonempty, both include the last
-               element of v. *)
-            true
-        | Between (_, second_upper) ->
-            may_be_less_or_equal first_lower second_upper
-        | MultiIndex second_array ->
-            array_may_overlap_index second_array first_index)
-    | Between (first_lower, first_upper) -> (
-        match second_index with
-        | All -> true
-        | Single second_value ->
-            may_be_less_or_equal first_lower second_value
-            && may_be_less_or_equal second_value first_upper
-        | Upfrom second_lower -> may_be_less_or_equal second_lower first_upper
-        | Between (second_lower, second_upper) ->
-            may_be_less_or_equal second_lower first_upper
-            && may_be_less_or_equal first_lower second_upper
-        | MultiIndex second_array ->
-            array_may_overlap_index second_array first_index)
-    | MultiIndex first_array -> (
-        match second_index with
-        | All -> true
-        | Single _ -> array_may_overlap_index first_array second_index
-        | Upfrom _ -> array_may_overlap_index first_array second_index
-        | Between (_, _) -> array_may_overlap_index first_array second_index
-        | MultiIndex _ -> array_may_overlap_index first_array second_index)
+    match (first_index, second_index) with
+    | All, _ | _, All -> true
+    | MultiIndex array, other | other, MultiIndex array ->
+        array_may_overlap_index array other
+    | Single first, Single second -> may_equal_int first second
+    | Single value, Upfrom lower | Upfrom lower, Single value ->
+        may_be_less_or_equal lower value
+    | Single value, Between (lower, upper)
+     |Between (lower, upper), Single value ->
+        may_be_less_or_equal lower value && may_be_less_or_equal value upper
+    | Upfrom _, Upfrom _ ->
+        (* Both nonempty ranges include the last element. *)
+        true
+    | Upfrom lower, Between (_, upper) | Between (_, upper), Upfrom lower ->
+        may_be_less_or_equal lower upper
+    | Between (first_lower, first_upper), Between (second_lower, second_upper)
+      ->
+        may_be_less_or_equal first_lower second_upper
+        && may_be_less_or_equal second_lower first_upper
 
 and array_may_overlap_index (array_expr : Expr.Typed.t)
     (other_index : Expr.Typed.t Index.t) =

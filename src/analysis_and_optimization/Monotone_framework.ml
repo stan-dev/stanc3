@@ -473,30 +473,22 @@ let declared_vars_stmt (s : (Expr.Typed.t, 'a) Stmt.Pattern.t) =
 let assigned_or_declared_vars_stmt (s : (Expr.Typed.t, 'a) Stmt.Pattern.t) =
   Set.Poly.union (assigned_vars_stmt s) (declared_vars_stmt s)
 
-(** The transfer function for indexed reaching definitions. *)
+(** The transfer function for a reaching definitions analysis *)
 let reaching_definitions_transfer
     (accesses_by_statement : Dependence.accesses LabelMap.t) written_vars =
-  let generated_definitions =
-    LabelMap.mapi accesses_by_statement
-      ~f:(fun statement_id statement_accesses ->
-        statement_accesses.Dependence.writes
-        |> List.map ~f:(fun write_location ->
-            (write_location, Some statement_id))
-        |> Set.Poly.of_list) in
   (module struct
     type labels = int
     type properties = (Dependence.location * labels option) Set.Poly.t
 
-    let transfer_function statement_id incoming_definitions =
-      let writes =
-        (LabelMap.find statement_id accesses_by_statement).Dependence.writes
-      in
-      let is_overwritten (previous_write, _) =
-        List.exists writes ~f:(fun write ->
-            Dependence.is_overwritten written_vars previous_write write) in
-      incoming_definitions
-      |> Set.Poly.filter ~f:(fun definition -> not (is_overwritten definition))
-      |> Set.Poly.union (LabelMap.find statement_id generated_definitions)
+    let transfer_function l p =
+      let writes = (LabelMap.find l accesses_by_statement).Dependence.writes in
+      let gen =
+        Set.Poly.of_list (List.map writes ~f:(fun loc -> (loc, Some l))) in
+      let kill =
+        Set.Poly.filter p ~f:(fun (previous, _) ->
+            List.exists writes
+              ~f:(Dependence.is_overwritten written_vars previous)) in
+      transfer_gen_kill p gen kill
   end : TRANSFER_FUNCTION
     with type labels = int
      and type properties = (Dependence.location * int option) Set.Poly.t)
@@ -919,10 +911,10 @@ let reaching_definitions_mfp (mir : Program.Typed.t)
       type vals = Dependence.location
 
       let initial =
-        Set.Poly.of_list
-          (List.map
-             (List.map mir.input_vars ~f:fst3 @ List.map mir.output_vars ~f:fst3)
-             ~f:(fun variable -> Dependence.{variable; path= []}))
+        let location (variable, _, _) = Dependence.{variable; path= []} in
+        Set.Poly.union_list
+          [ Set.Poly.of_list (List.map ~f:location mir.input_vars)
+          ; Set.Poly.of_list (List.map ~f:location mir.output_vars) ]
     end : INITIALTYPE
       with type vals = Dependence.location) in
   let labels =

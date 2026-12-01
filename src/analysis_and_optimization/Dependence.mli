@@ -11,8 +11,6 @@ type access_path = access_step list
 type location = {variable: string; path: access_path}
 type accesses = {reads: location list; writes: location list}
 
-val pp_access_path : Expr.Typed.t Fmt.t -> access_path Fmt.t
-
 module Location : sig
   val same_var : location -> location -> bool
   (** Compare the base variable names of two locations. *)

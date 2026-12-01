@@ -105,7 +105,9 @@ let%expect_test "Variable dependency example" =
       (Set.Poly.singleton (VVar "j"))
       17 in
   print_s [%sexp (deps : label Set.Poly.t)];
-  [%expect {| (4 5 9 11 13 14 16) |}]
+  [%expect {|
+      (4 5 9 11 13 14 16)
+    |}]
 
 let uninitialized_var_example =
   Test_utils.mir_of_string
@@ -191,10 +193,8 @@ let%expect_test "Uninitialized variables example" =
 
 module Access = Analysis_and_optimization.Dependence
 
-(** Checks that the statement at [read_label] reads only the whole [variable]
-    and that [writer_label] is the only statement whose write can supply its
-    value there. Checking the read first ties the writer assertion to the
-    variable used by the labeled Stan statement. *)
+(** Checks that the statement reads the whole [variable] and that exactly the
+    statements in [writer_labels] can supply its value. *)
 let assert_reaching_writer statements ~read_label ~variable
     ~(writer_labels : int list) =
   let _, node = LabelMap.find read_label statements in
@@ -210,6 +210,32 @@ let print_dep_labels source statements =
   List.iteri
     (String.split_lines source)
     ~f:(Dataflow_utils.print_labels (LabelMap.bindings lines))
+
+let%expect_test "Whole and indexed reads of input data depend on model entry" =
+  let source =
+    {|data {
+  vector[2] v;
+}
+model {
+  print(v);
+  print(v[1]);
+}|} in
+  let mir = Test_utils.mir_of_string source in
+  let statements = log_prob_build_dep_info_map mir in
+  print_dep_labels source statements;
+  [%expect
+    {|
+    data {
+      vector[2] v;
+    }
+    model {
+      print(v); // label: 3
+      print(v[1]); // label: 4
+    }
+    |}];
+  (* Label 1 is the outer statement list where inputs are available. *)
+  assert (Set.Poly.to_list (node_immediate_dependencies statements 3) = [1]);
+  assert (Set.Poly.to_list (node_immediate_dependencies statements 4) = [1])
 
 let%expect_test "The for header supplies j to print(j)" =
   let source = {|model {
@@ -310,77 +336,64 @@ model {}|}
       assert (Set.Poly.to_list writers = [5; 6; 7])
   | _ -> failwith "Expected the return to read a single element of v"
 
-let inner_model_block (mir : Program.Typed.t) =
-  match mir.log_prob with
-  | [{pattern= Block statements; _}] ->
-      List.find statements ~f:(fun stmt ->
-          match stmt.Stmt.pattern with Block _ -> true | _ -> false)
-  | _ -> failwith "Expected a model containing a nested block"
-
-(* Declaring k counts as a write, so both tests declare it outside the block
-   passed to the analysis. *)
 let%expect_test "A second write to v[k] replaces the first when k stays fixed" =
   let source =
-    {|model {
-  int k = 1;
-  {
-    array[2] int v = {0, 0};
-    v[k] = 1;
-    v[k] = 2;
-    print(v);
-  }
+    {|data {
+  int<lower=1, upper=2> k;
+}
+model {
+  array[2] int v = {0, 0};
+  v[k] = 1;
+  v[k] = 2;
+  print(v);
 }|}
   in
   let mir = Test_utils.mir_of_string source in
-  let statements = build_dep_info_map mir (inner_model_block mir) in
+  let statements = log_prob_build_dep_info_map mir in
   print_dep_labels source statements;
   [%expect
     {|
+    data {
+      int<lower=1, upper=2> k;
+    }
     model {
-      int k = 1;
-      {
-        array[2] int v = {0, 0}; // label: 2, 3
-        v[k] = 1; // label: 4
-        v[k] = 2; // label: 5
-        print(v); // label: 6
-      }
+      array[2] int v = {0, 0}; // label: 3, 4
+      v[k] = 1; // label: 5
+      v[k] = 2; // label: 6
+      print(v); // label: 7
     }
     |}];
-  assert_reaching_writer statements ~read_label:6 ~variable:"v"
-    ~writer_labels:[3; 5]
+  assert_reaching_writer statements ~read_label:7 ~variable:"v"
+    ~writer_labels:[4; 6]
 
 let%expect_test
     "Reassigning the index keeps both element writes as possible writers" =
   let source =
     {|model {
   int k = 1;
-  {
-    array[2] int v = {0, 0};
-    v[k] = 1;
-    k = 2;
-    v[k] = 2;
-    print(v);
-  }
+  array[2] int v = {0, 0};
+  v[k] = 1;
+  k = 2;
+  v[k] = 2;
+  print(v);
 }|}
   in
   let mir = Test_utils.mir_of_string source in
-  let statements = build_dep_info_map mir (inner_model_block mir) in
+  let statements = log_prob_build_dep_info_map mir in
   print_dep_labels source statements;
   [%expect
     {|
     model {
-      int k = 1;
-      {
-        array[2] int v = {0, 0}; // label: 2, 3
-        v[k] = 1; // label: 4
-        k = 2; // label: 5
-        v[k] = 2; // label: 6
-        print(v); // label: 7
-      }
+      int k = 1; // label: 3, 4
+      array[2] int v = {0, 0}; // label: 5, 6
+      v[k] = 1; // label: 7
+      k = 2; // label: 8
+      v[k] = 2; // label: 9
+      print(v); // label: 10
     }
     |}];
-  assert_reaching_writer statements ~read_label:7 ~variable:"v"
-    ~writer_labels:[3; 4; 6]
+  assert_reaching_writer statements ~read_label:10 ~variable:"v"
+    ~writer_labels:[6; 7; 9]
 
 let%expect_test
     "Reassigning i replaces its writer and preserves the writer of j" =
@@ -411,5 +424,5 @@ let%expect_test
   let j = Access.{variable= "j"; path= []} in
   let before = Set.Poly.to_list assignment.reaching_defn_entry in
   let after = Set.Poly.to_list assignment.reaching_defn_exit in
-  assert (before = [(i, Some 5); (j, Some 6)]);
-  assert (after = [(i, Some 7); (j, Some 6)])
+  assert (before = [(i, 5); (j, 6)]);
+  assert (after = [(i, 7); (j, 6)])

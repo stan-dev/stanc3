@@ -10,26 +10,23 @@ open Monotone_framework
 (* Dependency analysis & interface *)
 (***********************************)
 
-type reaching_definition = Dependence.location * label option
+type reaching_defn = Dependence.location * label
 
 type node_dep_info =
   { predecessors: label Set.Poly.t
   ; parents: label Set.Poly.t
-  ; reaching_defn_entry: reaching_definition Set.Poly.t
-  ; reaching_defn_exit: reaching_definition Set.Poly.t
+  ; reaching_defn_entry: reaching_defn Set.Poly.t
+  ; reaching_defn_exit: reaching_defn Set.Poly.t
   ; accesses: Dependence.accesses
   ; meta: Location_span.t }
 
-let reaching_defn_lookup (definitions : reaching_definition Set.Poly.t)
+let reaching_defn_lookup (rds : reaching_defn Set.Poly.t)
     (read : Dependence.location) : label Set.Poly.t =
-  Set.Poly.fold definitions ~init:Set.Poly.empty
-    ~f:(fun ((write : Dependence.location), writer_id) writer_labels ->
-      match writer_id with
-      | Some statement_id
-        when Dependence.Location.same_var write read
-             && Dependence.may_overlap write.path read.path ->
-          Set.Poly.add statement_id writer_labels
-      | _ -> writer_labels)
+  Set.Poly.map
+    (Set.Poly.filter rds ~f:(fun (write, _) ->
+         Dependence.Location.same_var write read
+         && Dependence.may_overlap write.path read.path))
+    ~f:snd
 
 let writers_of_reads definitions ~blockers reads =
   List.fold_left reads ~init:Set.Poly.empty ~f:(fun writers read ->
@@ -39,7 +36,7 @@ let writers_of_reads definitions ~blockers reads =
 let%test_unit "writers_of_reads excludes writes to blocked variables" =
   let x = Dependence.{variable= "x"; path= []}
   and y = Dependence.{variable= "y"; path= []} in
-  let definitions = Set.Poly.of_list [(x, Some 2); (y, Some 3)] in
+  let definitions = Set.Poly.of_list [(x, 2); (y, 3)] in
   let writers blockers =
     writers_of_reads definitions ~blockers:(Set.Poly.of_list blockers) [x; y]
     |> Set.Poly.to_list in
@@ -53,10 +50,10 @@ let node_immediate_dependencies
     ?(blockers : vexpr Set.Poly.t = Set.Poly.empty) (label : label) :
     label Set.Poly.t =
   let _, info = LabelMap.find label statement_map in
-  let writers =
+  let rhs_deps =
     writers_of_reads info.reaching_defn_entry ~blockers info.accesses.reads
   in
-  Set.Poly.union info.parents writers
+  Set.Poly.union info.parents rhs_deps
 
 (* This is doing an explicit graph traversal with edges defined by
    node_immediate_dependencies. *)
@@ -91,10 +88,11 @@ let node_vars_dependencies
         match matching_reads with
         | [] -> Dependence.{variable; path= []} :: selected_reads
         | _ -> matching_reads @ selected_reads) in
-  let writers = writers_of_reads info.reaching_defn_entry ~blockers reads in
-  Set.Poly.union info.parents writers
-  |> Set.Poly.fold ~init:Set.Poly.empty
-       ~f:(node_dependencies_rec statement_map ~blockers)
+  let var_deps = writers_of_reads info.reaching_defn_entry ~blockers reads in
+  Set.Poly.fold
+    (Set.Poly.union info.parents var_deps)
+    ~init:Set.Poly.empty
+    ~f:(node_dependencies_rec statement_map ~blockers)
 
 (* The strategy here is to write an update function on the whole dependency
    graph in terms of node_immediate_dependencies, and then to find a
@@ -121,6 +119,17 @@ let all_node_dependencies
     let m' = step_map m in
     if map_equal m m' then m else step_until_fixed m' in
   step_until_fixed immediate_map
+
+let mir_reaching_definitions mir flowgraph accesses_by_statement written_vars =
+  let rd_map =
+    reaching_definitions_mfp mir flowgraph accesses_by_statement written_vars
+  in
+  let root, _ = LabelMap.min_binding accesses_by_statement in
+  let to_rd_set set =
+    Set.Poly.map set ~f:(fun (location, label_opt) ->
+        (location, Option.value label_opt ~default:root)) in
+  LabelMap.map rd_map ~f:(fun {entry; exit} ->
+      {entry= to_rd_set entry; exit= to_rd_set exit})
 
 let all_labels
     (module Flowgraph : Monotone_framework_sigs.FLOWGRAPH
@@ -233,16 +242,16 @@ let build_dep_info_map (mir : Program.Typed.t) (stmt : Stmt.Located.t) :
     end : FLOWGRAPH
       with type labels = int) in
   let rd_map =
-    reaching_definitions_mfp mir
+    mir_reaching_definitions mir
       (Monotone_framework.reverse inverse_flowgraph)
       accesses_by_statement written_vars in
   LabelMap.mapi statement_map ~f:(fun label (stmt, meta) ->
-      let definitions = LabelMap.find label rd_map in
+      let rds = LabelMap.find label rd_map in
       ( stmt
       , { predecessors= LabelMap.find label preds
         ; parents= LabelMap.find label parents
-        ; reaching_defn_entry= definitions.entry
-        ; reaching_defn_exit= definitions.exit
+        ; reaching_defn_entry= rds.entry
+        ; reaching_defn_exit= rds.exit
         ; accesses= LabelMap.find label accesses_by_statement
         ; meta } ))
 

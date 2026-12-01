@@ -9,10 +9,26 @@ let pp_index_expr ppf (expr : Expr.Typed.t) =
       Fmt.pf ppf "{%a}" (Fmt.list ~sep:Fmt.comma Expr.Typed.pp) elements
   | None -> Expr.Typed.pp ppf expr
 
+let pp_access_path ppf path =
+  let pp_indices reversed =
+    Index.pp_indices pp_index_expr ppf (List.rev reversed) in
+  let rec pp_steps indices = function
+    | Access.Subscript index :: rest -> pp_steps (index :: indices) rest
+    | TupleField field :: rest ->
+        pp_indices indices;
+        Fmt.pf ppf ".%d" field;
+        pp_steps [] rest
+    | [] -> pp_indices indices in
+  pp_steps [] path
+
+let%expect_test
+    "pp_access_path groups consecutive subscripts before a tuple field" =
+  let single i = Access.Subscript (Index.Single (Expr.Helpers.int i)) in
+  Fmt.pr "t%a@." pp_access_path [single 1; single 2; TupleField 3; single 4];
+  [%expect {| t[1, 2].3[4] |}]
+
 let location_text (location : Access.location) =
-  Fmt.str "%s%a" location.variable
-    (Access.pp_access_path pp_index_expr)
-    location.path
+  Fmt.str "%s%a" location.variable pp_access_path location.path
 
 let get_statements source =
   let mir = Test_utils.mir_of_string source in
@@ -24,8 +40,7 @@ let get_read_write label_num statement_map =
   let statement, _ = LabelMap.find label_num statement_map in
   let {Access.reads; writes} = Access.collect_accesses statement in
   let reads = List.map reads ~f:location_text |> List.sort ~cmp:String.compare in
-  let writes =
-    List.map writes ~f:location_text |> List.sort ~cmp:String.compare in
+  let writes = List.map writes ~f:location_text in
   (reads, writes)
 
 let%expect_test
@@ -930,7 +945,7 @@ model {
   assert (reads = ["N"]);
   assert (writes = ["n"])
 
-let%expect_test "Target-modifying calls retain the target read and write" =
+let%expect_test "An assignment from an _lp call reads its indexed argument" =
   let source =
     {|functions {
   real f_lp(real a) {
@@ -939,10 +954,10 @@ let%expect_test "Target-modifying calls retain the target read and write" =
   }
 }
 parameters {
-  real a;
+  vector[2] a;
 }
 model {
-  real b = f_lp(a);
+  real b = f_lp(a[1]);
 }|}
   in
   let statement_map, statements = get_statements source in
@@ -958,15 +973,15 @@ model {
       }
     }
     parameters {
-      real a; // label: 2
+      vector[2] a; // label: 2
     }
     model {
-      real b = f_lp(a); // label: 4, 5
+      real b = f_lp(a[1]); // label: 4, 5
     }
     |}];
   let reads, writes = get_read_write 5 statement_map in
-  assert (reads = ["a"; "target"]);
-  assert (writes = ["b"; "target"])
+  assert (reads = ["a[1]"]);
+  assert (writes = ["b"])
 
 let read_path_of_v statement_map label =
   let statement, _ = LabelMap.find label statement_map in

@@ -12,9 +12,9 @@ open Dataflow_types
       be using the same labeling scheme.
     - No probabilistic dependency, I'll do that elsewhere **)
 
-(** A location and the statement that may have written it. [None] denotes the
-    initial definition at entry to the analysis. *)
-type reaching_definition = Dependence.location * label option
+(** A location and the label of a possible writer. Values already available at
+    entry use the root statement's label. *)
+type reaching_defn = Dependence.location * label
 
 (** Sufficient information about each node to build the dependency graph.
 
@@ -23,8 +23,8 @@ type reaching_definition = Dependence.location * label option
 type node_dep_info =
   { predecessors: label Set.Poly.t
   ; parents: label Set.Poly.t
-  ; reaching_defn_entry: reaching_definition Set.Poly.t
-  ; reaching_defn_exit: reaching_definition Set.Poly.t
+  ; reaching_defn_entry: reaching_defn Set.Poly.t
+  ; reaching_defn_exit: reaching_defn Set.Poly.t
   ; accesses: Dependence.accesses
   ; meta: Location_span.t }
 
@@ -82,7 +82,7 @@ val log_prob_dependency_graph : Program.Typed.t -> label Set.Poly.t LabelMap.t
     labels correspond to the labels built by statement_map. *)
 
 val reaching_defn_lookup :
-  reaching_definition Set.Poly.t -> Dependence.location -> label Set.Poly.t
+  reaching_defn Set.Poly.t -> Dependence.location -> label Set.Poly.t
 
 val mir_uninitialized_variables :
   Program.Typed.t -> (Location_span.t * string) Set.Poly.t

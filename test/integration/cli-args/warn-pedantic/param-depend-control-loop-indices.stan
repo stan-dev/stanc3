@@ -8,13 +8,17 @@ model {
 
   for (n in 1:5) {
     shifted[n + 5] = a;
-    // This warns before and after the change. The analysis does not use the loop bounds to separate the indices.
-    if (shifted[n] > 0) print(shifted[n]);
+    // Writes to 6:10 cannot reach reads of 1:5. stanc warns because it does not use loop bounds.
+    if (shifted[n] > 0) {
+      print(shifted[n]);
+    }
   }
 
   for (n in 2:5) {
-    // This also warned before the change. The previous iteration can supply this element.
-    if (previous[n - 1] > 0) print(previous[n - 1]);
+    // Warn. The previous iteration can supply this element.
+    if (previous[n - 1] > 0) {
+      print(previous[n - 1]);
+    }
     previous[n] = a;
   }
 }
