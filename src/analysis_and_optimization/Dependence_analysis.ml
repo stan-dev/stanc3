@@ -18,7 +18,6 @@ type node_dep_info =
   ; reaching_defn_entry: reaching_definition Set.Poly.t
   ; reaching_defn_exit: reaching_definition Set.Poly.t
   ; accesses: Dependence.accesses
-  ; loop_ids: label list
   ; meta: Location_span.t }
 
 let reaching_defn_lookup (definitions : reaching_definition Set.Poly.t)
@@ -215,8 +214,7 @@ let build_dep_info_map (mir : Program.Typed.t) (stmt : Stmt.Located.t) :
       (fun Stmt.{pattern; _} -> pattern)
       (fun Stmt.{meta; _} -> meta)
       stmt in
-  let exits, preds, controls_by_statement = build_cf_graphs statement_map in
-  let control_dependencies = get_control_dependencies controls_by_statement in
+  let exits, preds, parents = build_cf_graphs statement_map in
   let accesses_by_statement =
     LabelMap.map statement_map ~f:(fun (pattern, _) ->
         Dependence.collect_accesses pattern) in
@@ -240,14 +238,12 @@ let build_dep_info_map (mir : Program.Typed.t) (stmt : Stmt.Located.t) :
       accesses_by_statement written_vars in
   LabelMap.mapi statement_map ~f:(fun label (stmt, meta) ->
       let definitions = LabelMap.find label rd_map in
-      let statement_controls = LabelMap.find label controls_by_statement in
       ( stmt
       , { predecessors= LabelMap.find label preds
-        ; parents= control_dependencies label
+        ; parents= LabelMap.find label parents
         ; reaching_defn_entry= definitions.entry
         ; reaching_defn_exit= definitions.exit
         ; accesses= LabelMap.find label accesses_by_statement
-        ; loop_ids= enclosing_loop_ids label stmt statement_controls
         ; meta } ))
 
 let log_prob_build_dep_info_map (mir : Program.Typed.t) :

@@ -26,7 +26,6 @@ type node_dep_info =
   ; reaching_defn_entry: reaching_definition Set.Poly.t
   ; reaching_defn_exit: reaching_definition Set.Poly.t
   ; accesses: Dependence.accesses
-  ; loop_ids: label list
   ; meta: Location_span.t }
 
 val node_immediate_dependencies :
@@ -34,8 +33,9 @@ val node_immediate_dependencies :
   -> ?blockers:vexpr Set.Poly.t
   -> label
   -> label Set.Poly.t
-(** Returns the conditional and loop headers that control the statement, and the
-    reaching definitions of the variables it reads. *)
+(** Combines the statement's control-flow parents from
+    [Dataflow_utils.build_cf_graphs] with the labels of writes that may supply
+    the locations it reads. *)
 
 val node_dependencies :
      ((Expr.Typed.t, label) Stmt.Pattern.t * node_dep_info) LabelMap.t

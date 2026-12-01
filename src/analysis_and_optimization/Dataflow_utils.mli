@@ -6,44 +6,28 @@ val build_cf_graphs :
      ?flatten_loops:bool
   -> ?blocks_after_body:bool
   -> ((Expr.Typed.t, label) Stmt.Pattern.t * 'm) LabelMap.t
-  -> label Set.Poly.t * label Set.Poly.t LabelMap.t * controls LabelMap.t
-(** Simultaneously builds control information, the predecessor graph and the
-    exit set of a statement. It's advantageous to build them together because
-    they both rely on some of the same Break, Continue and Return bookkeeping.
+  -> label Set.Poly.t
+     * label Set.Poly.t LabelMap.t
+     * label Set.Poly.t LabelMap.t
+(** Simultaneously builds the controlflow parent graph, the predecessor graph
+    and the exit set of a statement. It's advantageous to build them together
+    because they both rely on some of the same Break, Continue and Return
+    bookkeeping.
 
     Takes a statement map and returns the triple: (exit set, predecessor graph,
-    control information) where
+    controlflow parent graph) where
     - (exit set, predecessor graph) is the return value of
       build_predecessor_graph
-    - (control information) is the return value of build_controls *)
-
-val build_controls :
-  ((Expr.Typed.t, label) Stmt.Pattern.t * 'm) LabelMap.t -> controls LabelMap.t
-(** Maps each label in the statement map to the controls for that statement. *)
-
-val get_control_dependencies : controls LabelMap.t -> label -> label Set.Poly.t
-(** [get_control_dependencies (build_controls statement_map) id] returns the
-    labels of all conditional and loop headers that directly or indirectly
-    control whether statement [id] executes.
-
-    In [for (i in 1:N) { if (skip) continue; seen = 1; }], both the [continue]
-    and the assignment depend on the [if] and the [for]. *)
-
-val enclosing_loop_ids :
-  label -> ('e, 's) Stmt.Pattern.t -> controls -> label list
-(** [enclosing_loop_ids id stmt controls] returns the labels of the [for] and
-    [while] loops enclosing [stmt], outermost first. [stmt] is the pattern at
-    [id] in the statement map. [controls] is the entry at the same [id] in the
-    controls map built from that statement map.
-
-    A loop header includes its own [id] as the last element. A top-level loop
-    therefore returns just its own label, and a top-level [print] returns an
-    empty list. *)
+    - (controlflow parent graph) is the return value of build_cf_graph *)
 
 val build_cf_graph :
      ((Expr.Typed.t, label) Stmt.Pattern.t * 'm) LabelMap.t
   -> label Set.Poly.t LabelMap.t
-(** Maps each statement label to its [get_control_dependencies] result. *)
+(** Building the controlflow graph requires a traversal with state that includes
+    continues, breaks, returns and the controlflow graph accumulator. The
+    traversal should be a branching traversal with set unions rather than a
+    forward traversal because continue and return statements shouldn't affect
+    other branches of execution. *)
 
 val build_predecessor_graph :
      ?flatten_loops:bool
