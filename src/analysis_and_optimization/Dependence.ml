@@ -76,25 +76,79 @@ let collect_accesses (stmt : (Expr.Typed.t, 'substatement) Stmt.Pattern.t) =
 
 type parity = Even | Odd | Unknown
 
-let rec may_indices_overlap (first_index : Expr.Typed.t Index.t)
-    (second_index : Expr.Typed.t Index.t) : bool =
+let rec may_indices_overlap ?(immutable = false)
+    (first_index : Expr.Typed.t Index.t) (second_index : Expr.Typed.t Index.t) :
+    bool =
   let open Expr.Helpers in
-  let may_be_less_or_equal x y =
-    match (int_literal_value x, int_literal_value y) with
-    | Some i, Some j -> i <= j
-    | None, _ | _, None -> true in
-  match (first_index, second_index) with
-  | Single {pattern= Lit (Int, x); _}, Single {pattern= Lit (Int, y); _} -> (
-      match (Int.of_string_opt x, Int.of_string_opt y) with
-      | Some i, Some j -> i = j
-      | _ -> true)
+  let may_be_less_or_equal ~immutable (x : Expr.Typed.t) (y : Expr.Typed.t) :
+      bool =
+    match (x.pattern, y.pattern) with
+    | Expr.Pattern.Lit (Int, i), Lit (Int, j) ->
+        Int.of_string i <= Int.of_string j
+    (* n <= (i % d) *)
+    | Lit (Int, n), FunApp (Operator Modulo, [_; {pattern= Lit (Int, d); _}]) ->
+        let divisor = Int.of_string d in
+        divisor <= 0 || Int.of_string n < divisor
+    (* n <= ((i % d) + 1) *)
+    | ( Lit (Int, n)
+      , FunApp
+          ( Operator Plus
+          , [ { pattern=
+                  FunApp (Operator Modulo, [_; {pattern= Lit (Int, d); _}])
+              ; _ }; {pattern= Lit (Int, "1"); _} ] ) ) ->
+        let divisor = Int.of_string d in
+        divisor <= 0 || Int.of_string n <= divisor
+    | _ ->
+        if not immutable then true
+        else
+          let x_base, x_offset =
+            match x.pattern with
+            | FunApp (Operator Plus, [base; {pattern= Lit (Int, n); _}])
+             |FunApp (Operator Plus, [{pattern= Lit (Int, n); _}; base]) ->
+                (base, Int64.of_string n)
+            | FunApp (Operator Minus, [base; {pattern= Lit (Int, n); _}]) ->
+                (base, Int64.neg (Int64.of_string n))
+            | _ -> (x, 0L) in
+          let y_base, y_offset =
+            match y.pattern with
+            | FunApp (Operator Plus, [base; {pattern= Lit (Int, n); _}])
+             |FunApp (Operator Plus, [{pattern= Lit (Int, n); _}; base]) ->
+                (base, Int64.of_string n)
+            | FunApp (Operator Minus, [base; {pattern= Lit (Int, n); _}]) ->
+                (base, Int64.neg (Int64.of_string n))
+            | _ -> (y, 0L) in
+          x_offset <= y_offset
+          || compare_ignore_meta x_base y_base <> 0
+          || Mir_utils.cannot_duplicate_expr x_base in
+  (* v[i:i] selects v[i]. Two RNG calls in the bounds can yield different
+     values. *)
+  let collapse_singleton_range (index : Expr.Typed.t Index.t) :
+      Expr.Typed.t Index.t =
+    match index with
+    | Between (lo, hi) ->
+        if
+          compare_ignore_meta lo hi = 0
+          && not (Mir_utils.cannot_duplicate_expr lo)
+        then Single lo
+        else index
+    | All | Single _ | Upfrom _ | MultiIndex _ -> index in
+  match
+    (collapse_singleton_range first_index, collapse_singleton_range second_index)
+  with
+  | All, All
+   |All, Single _
+   |All, Upfrom _
+   |Single _, All
+   |Upfrom _, All
+   |Upfrom _, Upfrom _ ->
+      true
+  | Single {pattern= Lit (Int, x); _}, Single {pattern= Lit (Int, y); _} ->
+      Int.of_string x = Int.of_string y
   | Single first, Single second -> (
-      let rec infer_even_or_odd (expr : Expr.Typed.t) =
+      let rec infer_even_or_odd (expr : Expr.Typed.t) : parity =
         match expr.pattern with
-        | Lit (Int, digits) -> (
-            match Int.of_string_opt digits with
-            | Some n -> if n mod 2 = 0 then Even else Odd
-            | None -> Unknown)
+        | Lit (Int, digits) ->
+            if Int.of_string digits mod 2 = 0 then Even else Odd
         | FunApp (Operator (PPlus | PMinus), [x]) -> infer_even_or_odd x
         | FunApp (Operator (Plus | Minus), [x; y]) -> (
             match (infer_even_or_odd x, infer_even_or_odd y) with
@@ -107,53 +161,62 @@ let rec may_indices_overlap (first_index : Expr.Typed.t Index.t)
             | Odd, Odd -> Odd
             | _ -> Unknown)
         | _ -> Unknown in
+      may_be_less_or_equal ~immutable first second
+      && may_be_less_or_equal ~immutable second first
+      &&
       match (infer_even_or_odd first, infer_even_or_odd second) with
       | Even, Odd | Odd, Even -> false
-      | _ -> true)
+      | Even, Even | Odd, Odd -> true
+      | Unknown, _ | _, Unknown ->
+          if not immutable then true
+          else
+            (* x % 2 has the parity of x. Adding or subtracting an odd literal
+               flips it, as in (i % 2) + 1 versus i. *)
+            let rec parity_term (expr : Expr.Typed.t) : Expr.Typed.t * bool =
+              match expr.pattern with
+              | FunApp (Operator Modulo, [x; {pattern= Lit (Int, "2"); _}]) ->
+                  parity_term x
+              | FunApp (Operator (Plus | Minus), [x; {pattern= Lit (Int, n); _}])
+               |FunApp (Operator Plus, [{pattern= Lit (Int, n); _}; x]) ->
+                  let base, flipped = parity_term x in
+                  if Int.of_string n mod 2 = 0 then (base, flipped)
+                  else (base, not flipped)
+              | _ -> (expr, false) in
+            let x, x_flipped = parity_term first
+            and y, y_flipped = parity_term second in
+            x_flipped = y_flipped
+            || compare_ignore_meta x y <> 0
+            || Mir_utils.cannot_duplicate_expr x)
+  (* v[3] and v[2:] *)
+  | Single i, Upfrom lo | Upfrom lo, Single i ->
+      may_be_less_or_equal ~immutable lo i
+  (* v[3] and v[2:4] *)
+  | Single i, Between (lo, hi) | Between (lo, hi), Single i ->
+      may_be_less_or_equal ~immutable:true lo hi
+      && may_be_less_or_equal ~immutable lo i
+      && may_be_less_or_equal ~immutable i hi
   | MultiIndex array, other | other, MultiIndex array -> (
       match array_literal_elements array with
       | Some elements ->
           List.exists elements ~f:(fun e ->
-              may_indices_overlap (Single e) other)
+              may_indices_overlap ~immutable (Single e) other)
       | None ->
           (* An unknown index array can select any element. *)
-          may_indices_overlap All other)
-  | All, All
-   |All, Single _
-   |All, Upfrom _
-   |Single _, All
-   |Upfrom _, All
-   |Upfrom _, Upfrom _ ->
-      true
+          may_indices_overlap ~immutable All other)
   (* v[:] and v[2:4] *)
-  | All, Between (lo, hi) | Between (lo, hi), All -> may_be_less_or_equal lo hi
-  (* v[3] and v[2:] *)
-  | Single i, Upfrom lo | Upfrom lo, Single i -> may_be_less_or_equal lo i
-  (* v[3] and v[2:4] *)
-  | Single i, Between (lo, hi) | Between (lo, hi), Single i ->
-      may_be_less_or_equal lo hi && may_be_less_or_equal lo i
-      && may_be_less_or_equal i hi
+  | All, Between (lo, hi) | Between (lo, hi), All ->
+      (* Both bounds of this one slice see the same variable values. *)
+      may_be_less_or_equal ~immutable:true lo hi
   (* v[4:] and v[2:4] *)
   | Upfrom start, Between (lo, hi) | Between (lo, hi), Upfrom start ->
-      may_be_less_or_equal lo hi && may_be_less_or_equal start hi
+      may_be_less_or_equal ~immutable:true lo hi
+      && may_be_less_or_equal ~immutable start hi
   (* v[2:4] and v[4:6] *)
   | Between (lo1, hi1), Between (lo2, hi2) ->
-      may_be_less_or_equal lo1 hi1
-      && may_be_less_or_equal lo2 hi2
-      && may_be_less_or_equal lo1 hi2
-      && may_be_less_or_equal lo2 hi1
-
-let%test_unit "may_indices_overlap includes a shared endpoint" =
-  let open Expr.Helpers in
-  let range = Index.Between (int 1, int 2) in
-  assert (may_indices_overlap range (Single (int 2)));
-  assert (not (may_indices_overlap range (Single (int 3))))
-
-let%test_unit "indices {2, 4} overlap 4 and exclude 3" =
-  let open Expr.Helpers in
-  let indices = Index.MultiIndex (array_expr [int 2; int 4]) in
-  assert (not (may_indices_overlap indices (Single (int 3))));
-  assert (may_indices_overlap indices (Single (int 4)))
+      may_be_less_or_equal ~immutable:true lo1 hi1
+      && may_be_less_or_equal ~immutable:true lo2 hi2
+      && may_be_less_or_equal ~immutable lo1 hi2
+      && may_be_less_or_equal ~immutable lo2 hi1
 
 let rec may_overlap (first_path : access_step list)
     (second_path : access_step list) : bool =

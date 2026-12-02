@@ -13,6 +13,13 @@ end
 val collect_accesses : (Expr.Typed.t, 'substatement) Stmt.Pattern.t -> accesses
 (** Includes reads in index expressions; reads and writes are unordered. *)
 
+val may_indices_overlap :
+  ?immutable:bool -> Expr.Typed.t Index.t -> Expr.Typed.t Index.t -> bool
+(** Whether two indices could select a common element in one dimension. Pass
+    [~immutable:true] when the variables used by the indices have the same
+    values at both accesses. By default they may change between accesses. Each
+    RNG call can give a different result in either mode. *)
+
 val may_overlap : access_step list -> access_step list -> bool
 (** [may_overlap p q] checks whether two reads or writes to the same variable
     could select a common element. For example, [v[1:2]] and [v[2:3]] share
