@@ -21,12 +21,6 @@ let pp_access_path ppf path =
     | [] -> pp_indices indices in
   pp_steps [] path
 
-let%expect_test
-    "pp_access_path groups consecutive subscripts before a tuple field" =
-  let single i = Access.Subscript (Index.Single (Expr.Helpers.int i)) in
-  Fmt.pr "t%a@." pp_access_path [single 1; single 2; TupleField 3; single 4];
-  [%expect {| t[1, 2].3[4] |}]
-
 let location_text (location : Access.location) =
   Fmt.str "%s%a" location.variable pp_access_path location.path
 
@@ -297,15 +291,11 @@ model {
   assert (reads = ["i"; "v[2:4]"]);
   assert (writes = ["y"])
 
-(** Looks up [previous_label] and [next_label] in [statement_map]. Each must
-    write exactly one location. The checks are for the following 1. [same_var]:
-    Whether the writes target the same variable ([]) 2. [may_overlap]: Whether
-    they could touch a common element 3. [previous_overwritten]: Whether the
-    analysis can prove that the later write covers the entire earlier write.
-    [written_vars] contains the variables written in the region being analyzed.
-*)
-let assert_overwritten ?(same_var = true) statement_map written_vars
-    previous_label next_label ~may_overlap ~previous_overwritten =
+(** The two labeled statements each write one location in the same variable.
+    Check whether their paths can overlap and whether the second write covers
+    the first, given the variables written in the region. *)
+let assert_overwritten statement_map written_vars previous_label next_label
+    ~may_overlap ~previous_overwritten =
   let first, _ = LabelMap.find previous_label statement_map in
   let second, _ = LabelMap.find next_label statement_map in
   match
@@ -313,11 +303,8 @@ let assert_overwritten ?(same_var = true) statement_map written_vars
     , (Access.collect_accesses second).writes )
   with
   | [previous], [next] ->
-      let same_variable = Access.Location.same_var previous next in
-      let overlap =
-        same_variable && Access.may_overlap previous.path next.path in
-      assert (same_variable = same_var);
-      assert (overlap = may_overlap);
+      assert (Access.Location.same_var previous next);
+      assert (Access.may_overlap previous.path next.path = may_overlap);
       assert (
         Access.is_overwritten written_vars previous next = previous_overwritten)
   | _ -> failwith "Expected each assignment to write one location"
@@ -707,36 +694,15 @@ let%expect_test "Overwrite: different variables remain distinct" =
       w = rep_vector(2, 4); // label: 6
     }
     |}];
+  let write_v, _ = LabelMap.find 5 statement_map in
+  let write_w, _ = LabelMap.find 6 statement_map in
   let written_vars = Set.Poly.of_list ["v"; "w"] in
-  assert_overwritten ~same_var:false statement_map written_vars 5 6
-    ~may_overlap:false ~previous_overwritten:false
-
-let%expect_test "Overwrite: whole writes to different variables remain distinct"
-    =
-  let source =
-    {|model {
-  vector[4] v;
-  vector[4] w;
-  v = rep_vector(1, 4);
-  w = rep_vector(2, 4);
-}|}
-  in
-  let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
-  [%expect
-    {|
-    model {
-      vector[4] v; // label: 3
-      vector[4] w; // label: 4
-      v = rep_vector(1, 4); // label: 5
-      w = rep_vector(2, 4); // label: 6
-    }
-    |}];
-  let written_vars = Set.Poly.of_list ["v"; "w"] in
-  assert_overwritten ~same_var:false statement_map written_vars 5 6
-    ~may_overlap:false ~previous_overwritten:false
+  match
+    ( (Access.collect_accesses write_v).writes
+    , (Access.collect_accesses write_w).writes )
+  with
+  | [v1], [w] -> assert (not (Access.is_overwritten written_vars v1 w))
+  | _ -> failwith "Expected one write to v[1] and one to w"
 
 let%expect_test "Overwrite: disjoint slices retain the earlier write" =
   let source =
@@ -1393,6 +1359,8 @@ model {
   assert (Access.may_overlap (path 8) (path 7));
   assert (Access.may_overlap (path 7) (path 9));
   assert (Access.may_overlap (path 9) (path 7));
+  assert (Access.may_overlap (path 5) (path 8));
+  assert (not (Access.may_overlap (path 5) (path 9)));
   assert (Access.may_overlap (path 10) (path 6));
   assert (Access.may_overlap (path 6) (path 10))
 

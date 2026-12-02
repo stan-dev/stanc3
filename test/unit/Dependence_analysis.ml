@@ -237,6 +237,33 @@ model {
   assert (Set.Poly.to_list (node_immediate_dependencies statements 3) = [1]);
   assert (Set.Poly.to_list (node_immediate_dependencies statements 4) = [1])
 
+let%expect_test "Reading v[1] + v[2] depends on both writes and excludes v[3]" =
+  let source =
+    {|model {
+  vector[3] v;
+  v[1] = 1;
+  v[2] = 2;
+  v[3] = 3;
+  print(v[1] + v[2]);
+}|}
+  in
+  let mir = Test_utils.mir_of_string source in
+  let statements = log_prob_build_dep_info_map mir in
+  print_dep_labels source statements;
+  [%expect
+    {|
+    model {
+      vector[3] v; // label: 3
+      v[1] = 1; // label: 4
+      v[2] = 2; // label: 5
+      v[3] = 3; // label: 6
+      print(v[1] + v[2]); // label: 7
+    }
+    |}];
+  let deps =
+    node_vars_dependencies statements (Set.Poly.singleton (VVar "v")) 7 in
+  assert (Set.Poly.to_list deps = [3; 4; 5])
+
 let%expect_test "The for header supplies j to print(j)" =
   let source = {|model {
   for (j in 1:10) {
