@@ -9,7 +9,7 @@ let pp_index_expr ppf (expr : Expr.Typed.t) =
       Fmt.pf ppf "{%a}" (Fmt.list ~sep:Fmt.comma Expr.Typed.pp) elements
   | None -> Expr.Typed.pp ppf expr
 
-let pp_access_path ppf path =
+let pp_access_step_list ppf path =
   let pp_indices reversed =
     Index.pp_indices pp_index_expr ppf (List.rev reversed) in
   let rec pp_steps indices = function
@@ -22,7 +22,7 @@ let pp_access_path ppf path =
   pp_steps [] path
 
 let location_text (location : Access.location) =
-  Fmt.str "%s%a" location.variable pp_access_path location.path
+  Fmt.str "%s%a" location.variable pp_access_step_list location.path
 
 let get_statements source =
   let mir = Test_utils.mir_of_string source in

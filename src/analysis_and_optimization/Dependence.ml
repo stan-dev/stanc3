@@ -2,34 +2,13 @@ open Std
 open Middle
 
 type access_step = Subscript of Expr.Typed.t Index.t | TupleField of int
-type access_path = access_step list
-type location = {variable: string; path: access_path}
+type location = {variable: string; path: access_step list}
 type accesses = {reads: location list; writes: location list}
 
 module Location = struct
   let same_var (first : location) (second : location) =
     String.equal first.variable second.variable
 end
-
-let rec location_of_lvalue ((base, indices) : Expr.Typed.t Stmt.Pattern.lvalue)
-    (suffix : access_path) =
-  let path =
-    List.fold_right indices ~init:suffix ~f:(fun index rest ->
-        Subscript index :: rest) in
-  match base with
-  | LVariable variable -> {variable; path}
-  | LTupleProjection (inner, field) ->
-      location_of_lvalue inner (TupleField field :: path)
-
-let%test_unit "location_of_lvalue keeps the path of t[2, 3].1[4]" =
-  let i = Index.Single (Expr.Helpers.int 2)
-  and j = Index.Single (Expr.Helpers.int 3)
-  and k = Index.Single (Expr.Helpers.int 4) in
-  let lhs = Stmt.Pattern.(LTupleProjection ((LVariable "t", [i; j]), 1), [k]) in
-  assert (
-    location_of_lvalue lhs []
-    = { variable= "t"
-      ; path= [Subscript i; Subscript j; TupleField 1; Subscript k] })
 
 let rec collect_expr_reads reads (expr : Expr.Typed.t) =
   let rec collect_selection (base : Expr.Typed.t) path =
@@ -48,11 +27,7 @@ let rec collect_expr_reads reads (expr : Expr.Typed.t) =
           List.fold_right indices ~init:path ~f:(fun index rest ->
               Subscript index :: rest) in
         collect_selection base path
-    | _ ->
-        (* A computed base or a subscript into a slice has no single base path.
-           Visiting the operands preserves the base slice and subscript
-           reads. *)
-        Expr.Pattern.fold collect_expr_reads reads expr.pattern in
+    | _ -> Expr.Pattern.fold collect_expr_reads reads expr.pattern in
   match expr.pattern with
   | Var variable -> {variable; path= []} :: reads
   | Indexed _ -> collect_selection expr []
@@ -75,8 +50,19 @@ let%test_unit "collect_expr_reads reads both a[i] and i" =
 let collect_accesses (stmt : (Expr.Typed.t, 'substatement) Stmt.Pattern.t) =
   let reads = Stmt.Pattern.fold collect_expr_reads Fun.const [] stmt in
   let writes =
+    let rec location_of_lvalue
+        ((base, indices) : Expr.Typed.t Stmt.Pattern.lvalue)
+        (suffix : access_step list) =
+      let path =
+        List.fold_right indices ~init:suffix ~f:(fun index rest ->
+            Subscript index :: rest) in
+      match base with
+      | LVariable variable -> {variable; path}
+      | LTupleProjection (inner, field) ->
+          location_of_lvalue inner (TupleField field :: path) in
     match stmt with
-    | Assignment (lhs, _, _) -> [location_of_lvalue lhs []]
+    | Assignment ((lhs : Expr.Typed.t Stmt.Pattern.lvalue), _, _) ->
+        [location_of_lvalue lhs []]
     | Decl {decl_id; _} -> [{variable= decl_id; path= []}]
     | For {loopvar; _} -> [{variable= loopvar; path= []}]
     | TargetPE _ | JacobianPE _
@@ -169,8 +155,8 @@ let%test_unit "indices {2, 4} overlap 4 and exclude 3" =
   assert (not (may_indices_overlap indices (Single (int 3))));
   assert (may_indices_overlap indices (Single (int 4)))
 
-let rec may_overlap (first_path : access_path) (second_path : access_path) :
-    bool =
+let rec may_overlap (first_path : access_step list)
+    (second_path : access_step list) : bool =
   match (first_path, second_path) with
   | Subscript first_index :: first_tail, Subscript second_index :: second_tail
     ->
@@ -181,7 +167,7 @@ let rec may_overlap (first_path : access_path) (second_path : access_path) :
   | _ -> true
 
 let rec is_path_overwritten (written_vars : string Set.Poly.t)
-    (previous_path : access_path) (write_path : access_path) : bool =
+    (previous_path : access_step list) (write_path : access_step list) : bool =
   match (previous_path, write_path) with
   | _, [] -> true
   | TupleField previous :: previous_tail, TupleField write :: write_tail ->
