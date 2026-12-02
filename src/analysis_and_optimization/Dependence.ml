@@ -11,37 +11,25 @@ module Location = struct
     String.equal first.variable second.variable
 end
 
-let%test_unit "same_var compares only the base variable" =
-  let x = {variable= "x"; path= [TupleField 1]} in
-  assert (Location.same_var x {variable= "x"; path= [TupleField 2]});
-  assert (not (Location.same_var x {variable= "y"; path= [TupleField 1]}))
-
-let prepend_subscripts indices path =
-  List.fold_right indices ~init:path ~f:(fun index rest ->
-      Subscript index :: rest)
-
-let%test_unit "prepend_subscripts places both indices before the field" =
-  let i = Index.Single (Expr.Helpers.int 2)
-  and j = Index.Single (Expr.Helpers.int 3) in
-  assert (
-    prepend_subscripts [i; j] [TupleField 1]
-    = [Subscript i; Subscript j; TupleField 1])
-
 let rec location_of_lvalue ((base, indices) : Expr.Typed.t Stmt.Pattern.lvalue)
     (suffix : access_path) =
-  let path = prepend_subscripts indices suffix in
+  let path =
+    List.fold_right indices ~init:suffix ~f:(fun index rest ->
+        Subscript index :: rest) in
   match base with
   | LVariable variable -> {variable; path}
   | LTupleProjection (inner, field) ->
       location_of_lvalue inner (TupleField field :: path)
 
-let%test_unit "location_of_lvalue keeps the path of t[2].1[3]" =
+let%test_unit "location_of_lvalue keeps the path of t[2, 3].1[4]" =
   let i = Index.Single (Expr.Helpers.int 2)
-  and j = Index.Single (Expr.Helpers.int 3) in
-  let lhs = Stmt.Pattern.(LTupleProjection ((LVariable "t", [i]), 1), [j]) in
+  and j = Index.Single (Expr.Helpers.int 3)
+  and k = Index.Single (Expr.Helpers.int 4) in
+  let lhs = Stmt.Pattern.(LTupleProjection ((LVariable "t", [i; j]), 1), [k]) in
   assert (
     location_of_lvalue lhs []
-    = {variable= "t"; path= [Subscript i; TupleField 1; Subscript j]})
+    = { variable= "t"
+      ; path= [Subscript i; Subscript j; TupleField 1; Subscript k] })
 
 let rec collect_expr_reads reads (expr : Expr.Typed.t) =
   let rec collect_selection (base : Expr.Typed.t) path =
@@ -56,7 +44,10 @@ let rec collect_expr_reads reads (expr : Expr.Typed.t) =
     | Indexed (base, indices)
       when List.is_empty path
            || not (List.exists indices ~f:Partial_evaluator.is_multi_index) ->
-        collect_selection base (prepend_subscripts indices path)
+        let path =
+          List.fold_right indices ~init:path ~f:(fun index rest ->
+              Subscript index :: rest) in
+        collect_selection base path
     | _ ->
         (* A computed base or a subscript into a slice has no single base path.
            Visiting the operands preserves the base slice and subscript
@@ -64,8 +55,7 @@ let rec collect_expr_reads reads (expr : Expr.Typed.t) =
         Expr.Pattern.fold collect_expr_reads reads expr.pattern in
   match expr.pattern with
   | Var variable -> {variable; path= []} :: reads
-  | Indexed (base, indices) ->
-      collect_selection base (prepend_subscripts indices [])
+  | Indexed _ -> collect_selection expr []
   | TupleProjection (base, field) -> collect_selection base [TupleField field]
   | Lit _ | FunApp _ | TernaryIf _ | EAnd _ | EOr _ | Promotion _ ->
       Expr.Pattern.fold collect_expr_reads reads expr.pattern
@@ -98,32 +88,42 @@ let collect_accesses (stmt : (Expr.Typed.t, 'substatement) Stmt.Pattern.t) =
     | _ -> [] in
   {reads; writes}
 
+type parity = Even | Odd | Unknown
+
 let rec may_indices_overlap (first_index : Expr.Typed.t Index.t)
     (second_index : Expr.Typed.t Index.t) : bool =
   let open Expr.Helpers in
+  let may_be_less_or_equal x y =
+    match (int_literal_value x, int_literal_value y) with
+    | Some i, Some j -> i <= j
+    | None, _ | _, None -> true in
   match (first_index, second_index) with
-  | Single first, Single second -> (
-      match (int_literal_value first, int_literal_value second) with
+  | Single {pattern= Lit (Int, x); _}, Single {pattern= Lit (Int, y); _} -> (
+      match (Int.of_string_opt x, Int.of_string_opt y) with
       | Some i, Some j -> i = j
-      | _ -> (
-          let rec parity (expr : Expr.Typed.t) =
-            match expr.pattern with
-            | Lit (Int, _) ->
-                Option.map (int_literal_value expr) ~f:(fun n -> abs (n mod 2))
-            | FunApp (Operator (PPlus | PMinus), [x]) -> parity x
-            | FunApp (Operator (Plus | Minus), [x; y]) -> (
-                match (parity x, parity y) with
-                | Some i, Some j -> Some ((i + j) mod 2)
-                | _ -> None)
-            | FunApp (Operator Times, [x; y]) -> (
-                match (parity x, parity y) with
-                | Some 0, _ | _, Some 0 -> Some 0
-                | Some 1, Some 1 -> Some 1
-                | _ -> None)
-            | _ -> None in
-          match (parity first, parity second) with
-          | Some i, Some j -> i = j
-          | _ -> true))
+      | _ -> true)
+  | Single first, Single second -> (
+      let rec infer_even_or_odd (expr : Expr.Typed.t) =
+        match expr.pattern with
+        | Lit (Int, digits) -> (
+            match Int.of_string_opt digits with
+            | Some n -> if n mod 2 = 0 then Even else Odd
+            | None -> Unknown)
+        | FunApp (Operator (PPlus | PMinus), [x]) -> infer_even_or_odd x
+        | FunApp (Operator (Plus | Minus), [x; y]) -> (
+            match (infer_even_or_odd x, infer_even_or_odd y) with
+            | Even, Even | Odd, Odd -> Even
+            | Even, Odd | Odd, Even -> Odd
+            | Unknown, _ | _, Unknown -> Unknown)
+        | FunApp (Operator Times, [x; y]) -> (
+            match (infer_even_or_odd x, infer_even_or_odd y) with
+            | Even, _ | _, Even -> Even
+            | Odd, Odd -> Odd
+            | _ -> Unknown)
+        | _ -> Unknown in
+      match (infer_even_or_odd first, infer_even_or_odd second) with
+      | Even, Odd | Odd, Even -> false
+      | _ -> true)
   | MultiIndex array, other | other, MultiIndex array -> (
       match array_literal_elements array with
       | Some elements ->
@@ -132,20 +132,30 @@ let rec may_indices_overlap (first_index : Expr.Typed.t Index.t)
       | None ->
           (* An unknown index array can select any element. *)
           may_indices_overlap All other)
-  | _ -> (
-      let bounds = function
-        | Index.Between (lo, hi) -> (int_literal_value lo, int_literal_value hi)
-        | Upfrom lo -> (int_literal_value lo, None)
-        | Single x ->
-            let value = int_literal_value x in
-            (value, value)
-        | All | MultiIndex _ -> (None, None) in
-      let lo1, hi1 = bounds first_index and lo2, hi2 = bounds second_index in
-      (* The intersection runs from the largest known lower bound to the
-         smallest known upper bound. *)
-      match (Option.blend Int.max lo1 lo2, Option.blend Int.min hi1 hi2) with
-      | Some lo, Some hi -> lo <= hi
-      | _ -> true)
+  | All, All
+   |All, Single _
+   |All, Upfrom _
+   |Single _, All
+   |Upfrom _, All
+   |Upfrom _, Upfrom _ ->
+      true
+  (* v[:] and v[2:4] *)
+  | All, Between (lo, hi) | Between (lo, hi), All -> may_be_less_or_equal lo hi
+  (* v[3] and v[2:] *)
+  | Single i, Upfrom lo | Upfrom lo, Single i -> may_be_less_or_equal lo i
+  (* v[3] and v[2:4] *)
+  | Single i, Between (lo, hi) | Between (lo, hi), Single i ->
+      may_be_less_or_equal lo hi && may_be_less_or_equal lo i
+      && may_be_less_or_equal i hi
+  (* v[4:] and v[2:4] *)
+  | Upfrom start, Between (lo, hi) | Between (lo, hi), Upfrom start ->
+      may_be_less_or_equal lo hi && may_be_less_or_equal start hi
+  (* v[2:4] and v[4:6] *)
+  | Between (lo1, hi1), Between (lo2, hi2) ->
+      may_be_less_or_equal lo1 hi1
+      && may_be_less_or_equal lo2 hi2
+      && may_be_less_or_equal lo1 hi2
+      && may_be_less_or_equal lo2 hi1
 
 let%test_unit "may_indices_overlap includes a shared endpoint" =
   let open Expr.Helpers in

@@ -1046,8 +1046,7 @@ model {
   assert (Access.may_overlap (path 3) (path 7));
   assert (Access.may_overlap (path 7) (path 3))
 
-let%expect_test
-    "A whole dimension overlaps a bounded range that can be nonempty" =
+let%expect_test "v[:] overlaps the nonempty range v[2:4]" =
   let source =
     {|data {
   vector[10] v;
@@ -1056,7 +1055,7 @@ let%expect_test
 }
 model {
   print(v[:]);
-  print(v[1:2]);
+  print(v[2:4]);
   print(v[1:10]);
   print(v[5:5]);
   print(v[k:j]);
@@ -1075,7 +1074,7 @@ model {
     }
     model {
       print(v[:]); // label: 3
-      print(v[1:2]); // label: 4
+      print(v[2:4]); // label: 4
       print(v[1:10]); // label: 5
       print(v[5:5]); // label: 6
       print(v[k:j]); // label: 7
@@ -1278,6 +1277,8 @@ model {
   print(v[k * 2]);
   print(v[2 * j - 1]);
   print(v[-(2 * k)]);
+  print(v[(2 * k + 1) * (2 * j + 1)]);
+  print(v[(2 * k + 1) + (2 * j + 1)]);
 }|}
   in
   let statement_map, statements = get_statements source in
@@ -1298,6 +1299,8 @@ model {
       print(v[k * 2]); // label: 6
       print(v[2 * j - 1]); // label: 7
       print(v[-(2 * k)]); // label: 8
+      print(v[(2 * k + 1) * (2 * j + 1)]); // label: 9
+      print(v[(2 * k + 1) + (2 * j + 1)]); // label: 10
     }
     |}];
   let path = read_path_of_v statement_map in
@@ -1308,7 +1311,9 @@ model {
   assert (not (Access.may_overlap (path 6) (path 7)));
   assert (not (Access.may_overlap (path 7) (path 6)));
   assert (not (Access.may_overlap (path 8) (path 5)));
-  assert (not (Access.may_overlap (path 5) (path 8)))
+  assert (not (Access.may_overlap (path 5) (path 8)));
+  assert (not (Access.may_overlap (path 3) (path 9)));
+  assert (not (Access.may_overlap (path 5) (path 10)))
 
 let%expect_test "Matching or unknown parity allows scalar indices to overlap" =
   let source =
@@ -1364,20 +1369,18 @@ model {
   assert (Access.may_overlap (path 10) (path 6));
   assert (Access.may_overlap (path 6) (path 10))
 
-let%expect_test
-    "An open-ended range includes its lower bound and everything above it" =
+let%expect_test "v[3] overlaps v[2:] because 3 is above its lower bound" =
   let source =
     {|data {
   vector[10] v;
 }
 model {
-  print(v[2]);
-  print(v[3:]);
-  print(v[4]);
+  print(v[1]);
+  print(v[2:]);
   print(v[3]);
+  print(v[2]);
   print(v[10]);
   print(v[10:]);
-  print(v[1]);
 }|}
   in
   let statement_map, statements = get_statements source in
@@ -1390,13 +1393,12 @@ model {
       vector[10] v;
     }
     model {
-      print(v[2]); // label: 3
-      print(v[3:]); // label: 4
-      print(v[4]); // label: 5
-      print(v[3]); // label: 6
+      print(v[1]); // label: 3
+      print(v[2:]); // label: 4
+      print(v[3]); // label: 5
+      print(v[2]); // label: 6
       print(v[10]); // label: 7
       print(v[10:]); // label: 8
-      print(v[1]); // label: 9
     }
     |}];
   let path = read_path_of_v statement_map in
@@ -1408,8 +1410,8 @@ model {
   assert (Access.may_overlap (path 4) (path 6));
   assert (Access.may_overlap (path 7) (path 8));
   assert (Access.may_overlap (path 8) (path 7));
-  assert (not (Access.may_overlap (path 9) (path 8)));
-  assert (not (Access.may_overlap (path 8) (path 9)))
+  assert (not (Access.may_overlap (path 3) (path 8)));
+  assert (not (Access.may_overlap (path 8) (path 3)))
 
 let%expect_test
     "A scalar and an open-ended range can overlap when either index is unknown"
@@ -1455,8 +1457,7 @@ model {
   assert (Access.may_overlap (path 3) (path 7));
   assert (Access.may_overlap (path 7) (path 3))
 
-let%expect_test
-    "A bounded range includes its endpoints and excludes elements outside it" =
+let%expect_test "v[3] overlaps v[2:4] because 3 is inside the range" =
   let source =
     {|data {
   vector[10] v;
@@ -1491,6 +1492,8 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
+  assert (Access.may_overlap (path 5) (path 6));
+  assert (Access.may_overlap (path 6) (path 5));
   assert (Access.may_overlap (path 3) (path 4));
   assert (Access.may_overlap (path 4) (path 3));
   assert (not (Access.may_overlap (path 5) (path 4)));
@@ -1688,19 +1691,17 @@ model {
   assert (Access.may_overlap (path 10) (path 11));
   assert (Access.may_overlap (path 11) (path 10))
 
-let%expect_test
-    "An open-ended range overlaps a bounded range that reaches its lower bound"
-    =
+let%expect_test "v[4:] and v[2:4] overlap at 4" =
   let source =
     {|data {
   vector[10] v;
 }
 model {
-  print(v[3:]);
-  print(v[1:2]);
-  print(v[3:4]);
-  print(v[1:3]);
+  print(v[4:]);
+  print(v[2:3]);
   print(v[4:5]);
+  print(v[2:4]);
+  print(v[5:6]);
   print(v[10:]);
   print(v[10:10]);
 }|}
@@ -1715,11 +1716,11 @@ model {
       vector[10] v;
     }
     model {
-      print(v[3:]); // label: 3
-      print(v[1:2]); // label: 4
-      print(v[3:4]); // label: 5
-      print(v[1:3]); // label: 6
-      print(v[4:5]); // label: 7
+      print(v[4:]); // label: 3
+      print(v[2:3]); // label: 4
+      print(v[4:5]); // label: 5
+      print(v[2:4]); // label: 6
+      print(v[5:6]); // label: 7
       print(v[10:]); // label: 8
       print(v[10:10]); // label: 9
     }
@@ -1871,14 +1872,14 @@ model {
   assert (Access.may_overlap (path 5) (path 7));
   assert (Access.may_overlap (path 7) (path 5))
 
-let%expect_test "Two ranges sharing an endpoint overlap" =
+let%expect_test "v[2:4] and v[4:6] overlap at 4" =
   let source =
     {|data {
   vector[10] v;
 }
 model {
-  print(v[1:2]);
   print(v[2:4]);
+  print(v[4:6]);
   print(v[1:3]);
   print(v[3:5]);
 }|}
@@ -1893,8 +1894,8 @@ model {
       vector[10] v;
     }
     model {
-      print(v[1:2]); // label: 3
-      print(v[2:4]); // label: 4
+      print(v[2:4]); // label: 3
+      print(v[4:6]); // label: 4
       print(v[1:3]); // label: 5
       print(v[3:5]); // label: 6
     }
