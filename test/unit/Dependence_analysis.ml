@@ -49,12 +49,14 @@ let%expect_test "Transitive dependencies through a loop with break and continue"
     | _ -> failwith "Expected a single model block" in
   (* The outer statement list has no source line. The model block starts on line
      1 in this fixture, but MIR gives it the location of its first child. *)
-  let source_line id =
+  let source_line id : int option =
     if id = root then None
     else if id = model then Some 1
     else Some (snd (LabelMap.find id statements)) in
   let lines = String.split_lines source |> Array.of_list in
-  let line_number = function None -> "-" | Some line -> Int.to_string line in
+  let line_number : int option -> string = function
+    | None -> "-"
+    | Some line -> Int.to_string line in
   Fmt.pr "%4s  %-32s  %s@." "Line" "Stan source" "Depends on lines";
   LabelMap.iter graph ~f:(fun ~key:id ~data:dependencies ->
       let line = source_line id in
@@ -196,14 +198,14 @@ module Access = Analysis_and_optimization.Dependence
 (** Checks that the statement reads the whole [variable] and that exactly the
     statements in [writer_labels] can supply its value. *)
 let assert_reaching_writer statements ~read_label ~variable
-    ~(writer_labels : int list) =
+    ~(writer_labels : int list) : unit =
   let _, node = LabelMap.find read_label statements in
   let var = Access.{variable; path= []} in
   assert (node.accesses.reads = [var]);
   let writers = reaching_defn_lookup node.reaching_defn_entry var in
   assert (Set.Poly.to_list writers = writer_labels)
 
-let print_dep_labels source statements =
+let print_dep_labels source statements : unit =
   let lines =
     LabelMap.map statements ~f:(fun (stmt, info) ->
         (stmt, info.meta.Location_span.begin_loc.line_num)) in

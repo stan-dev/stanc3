@@ -3,16 +3,17 @@ open Middle
 open Analysis_and_optimization.Dataflow_types
 module Access = Analysis_and_optimization.Dependence
 
-let pp_index_expr ppf (expr : Expr.Typed.t) =
+let pp_index_expr ppf (expr : Expr.Typed.t) : unit =
   match Expr.Helpers.array_literal_elements expr with
   | Some elements ->
       Fmt.pf ppf "{%a}" (Fmt.list ~sep:Fmt.comma Expr.Typed.pp) elements
   | None -> Expr.Typed.pp ppf expr
 
-let pp_access_step_list ppf path =
-  let pp_indices reversed =
+let pp_access_step_list ppf path : unit =
+  let pp_indices reversed : unit =
     Index.pp_indices pp_index_expr ppf (List.rev reversed) in
-  let rec pp_steps indices = function
+  let rec pp_steps indices steps : unit =
+    match steps with
     | Access.Subscript index :: rest -> pp_steps (index :: indices) rest
     | TupleField field :: rest ->
         pp_indices indices;
@@ -21,16 +22,19 @@ let pp_access_step_list ppf path =
     | [] -> pp_indices indices in
   pp_steps [] path
 
-let location_text (location : Access.location) =
+let location_text (location : Access.location) : string =
   Fmt.str "%s%a" location.variable pp_access_step_list location.path
 
-let get_statements source =
+type statement_with_line = (Expr.Typed.t, label) Stmt.Pattern.t * int
+
+let get_statements source :
+    statement_with_line LabelMap.t * (label * statement_with_line) list =
   let mir = Test_utils.mir_of_string source in
   let statement_map = Dataflow_utils.label_statements mir.log_prob in
   let statements = LabelMap.bindings statement_map in
   (statement_map, statements)
 
-let get_read_write label_num statement_map =
+let get_read_write label_num statement_map : string list * string list =
   let statement, _ = LabelMap.find label_num statement_map in
   let {Access.reads; writes} = Access.collect_accesses statement in
   let reads = List.map reads ~f:location_text |> List.sort ~cmp:String.compare in
@@ -295,7 +299,7 @@ model {
     Check whether their paths can overlap and whether the second write covers
     the first, given the variables written in the region. *)
 let assert_overwritten statement_map written_vars previous_label next_label
-    ~may_overlap ~previous_overwritten =
+    ~may_overlap ~previous_overwritten : unit =
   let first, _ = LabelMap.find previous_label statement_map in
   let second, _ = LabelMap.find next_label statement_map in
   match
@@ -949,7 +953,7 @@ model {
   assert (reads = ["a[1]"]);
   assert (writes = ["b"])
 
-let read_path_of_v statement_map label =
+let read_path_of_v statement_map label : Access.access_step list =
   let statement, _ = LabelMap.find label statement_map in
   match
     List.filter (Access.collect_accesses statement).reads ~f:(fun read ->

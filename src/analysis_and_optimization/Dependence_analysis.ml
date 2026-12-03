@@ -28,7 +28,7 @@ let reaching_defn_lookup (rds : reaching_defn Set.Poly.t)
          && Dependence.may_overlap write.path read.path))
     ~f:snd
 
-let writers_of_reads definitions ~blockers reads =
+let writers_of_reads definitions ~blockers reads : label Set.Poly.t =
   List.fold_left reads ~init:Set.Poly.empty ~f:(fun writers read ->
       if Set.Poly.mem (VVar read.Dependence.variable) blockers then writers
       else Set.Poly.union writers (reaching_defn_lookup definitions read))
@@ -37,7 +37,7 @@ let%test_unit "writers_of_reads excludes writes to blocked variables" =
   let x = Dependence.{variable= "x"; path= []}
   and y = Dependence.{variable= "y"; path= []} in
   let definitions = Set.Poly.of_list [(x, 2); (y, 3)] in
-  let writers blockers =
+  let writers blockers : label list =
     writers_of_reads definitions ~blockers:(Set.Poly.of_list blockers) [x; y]
     |> Set.Poly.to_list in
   assert (writers [] = [2; 3]);
@@ -120,7 +120,8 @@ let all_node_dependencies
     if map_equal m m' then m else step_until_fixed m' in
   step_until_fixed immediate_map
 
-let mir_reaching_definitions mir flowgraph accesses_by_statement written_vars =
+let mir_reaching_definitions mir flowgraph accesses_by_statement written_vars :
+    reaching_defn Set.Poly.t entry_exit LabelMap.t =
   let rd_map =
     reaching_definitions_mfp mir flowgraph accesses_by_statement written_vars
   in

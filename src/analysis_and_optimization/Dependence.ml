@@ -6,12 +6,13 @@ type location = {variable: string; path: access_step list}
 type accesses = {reads: location list; writes: location list}
 
 module Location = struct
-  let same_var (first : location) (second : location) =
+  let same_var (first : location) (second : location) : bool =
     String.equal first.variable second.variable
 end
 
-let rec collect_expr_reads reads (expr : Expr.Typed.t) =
-  let rec collect_selection (base : Expr.Typed.t) path =
+let rec collect_expr_reads reads (expr : Expr.Typed.t) : location list =
+  let rec collect_selection (base : Expr.Typed.t) (path : access_step list) :
+      location list =
     match base.pattern with
     | Var variable ->
         List.fold_left path ~init:({variable; path} :: reads)
@@ -47,12 +48,13 @@ let%test_unit "collect_expr_reads reads both a[i] and i" =
       (Set.Poly.of_list
          [{variable= "a"; path= [Subscript index]}; {variable= "i"; path= []}]))
 
-let collect_accesses (stmt : (Expr.Typed.t, 'substatement) Stmt.Pattern.t) =
+let collect_accesses (stmt : (Expr.Typed.t, 'substatement) Stmt.Pattern.t) :
+    accesses =
   let reads = Stmt.Pattern.fold collect_expr_reads Fun.const [] stmt in
   let writes =
     let rec location_of_lvalue
         ((base, indices) : Expr.Typed.t Stmt.Pattern.lvalue)
-        (suffix : access_step list) =
+        (suffix : access_step list) : location =
       let path =
         List.fold_right indices ~init:suffix ~f:(fun index rest ->
             Subscript index :: rest) in

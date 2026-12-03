@@ -107,20 +107,6 @@ module Helpers = struct
   let binop e1 op e2 =
     {meta= Typed.Meta.empty; pattern= FunApp (Operator op, [e1; e2])}
 
-  let int_literal_value (expr : 'a t) =
-    match expr.pattern with
-    | Lit (Int, digits) -> Int.of_string_opt digits
-    | _ -> None
-
-  let%test_unit
-      "int_literal_value accepts only integer literals that fit in an int" =
-    assert (int_literal_value (int 42) = Some 42);
-    assert (int_literal_value (variable "k") = None);
-    assert (int_literal_value (binop (int 2) Plus (int 3)) = None);
-    assert (
-      int_literal_value {meta= (); pattern= Lit (Int, "999999999999999999999")}
-      = None)
-
   let binop_list es op ~default =
     match es with
     | [] -> default
@@ -165,7 +151,7 @@ module Helpers = struct
     { meta= {Typed.Meta.empty with type_= UArray type_}
     ; pattern= FunApp (CompilerInternal FnMakeArray, l) }
 
-  let array_literal_elements (expr : 'a t) =
+  let array_literal_elements (expr : 'a t) : 'a t list option =
     match expr.pattern with
     | FunApp (CompilerInternal FnMakeArray, elements) -> Some elements
     | _ -> None

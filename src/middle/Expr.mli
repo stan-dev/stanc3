@@ -50,11 +50,6 @@ end
 
 module Helpers : sig
   val int : int -> Typed.t
-
-  val int_literal_value : 'a t -> int option
-  (** The value of a MIR integer literal, if it fits in an OCaml [int]. Returns
-      [None] for other expressions. *)
-
   val float : float -> Typed.t
   val complex : float * float -> Typed.t
   val str : string -> Typed.t

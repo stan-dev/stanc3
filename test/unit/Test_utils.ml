@@ -19,7 +19,8 @@ let typed_ast_of_string_exn code =
 
 let mir_of_string s = typed_ast_of_string_exn s |> Ast_to_Mir.trans_prog ""
 
-let function_body_exn (mir : Middle.Program.Typed.t) name =
+let function_body_exn (mir : Middle.Program.Typed.t) name :
+    Middle.Stmt.Located.t =
   match
     List.find_map mir.functions_block ~f:(fun f ->
         if String.equal f.Middle.Program.fdname name then f.fdbody else None)

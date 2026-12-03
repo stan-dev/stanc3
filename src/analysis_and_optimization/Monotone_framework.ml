@@ -911,7 +911,8 @@ let reaching_definitions_mfp (mir : Program.Typed.t)
       type vals = Dependence.location
 
       let initial =
-        let location (variable, _, _) = Dependence.{variable; path= []} in
+        let location (variable, _, _) : Dependence.location =
+          {variable; path= []} in
         Set.Poly.union_list
           [ Set.Poly.of_list (List.map ~f:location mir.input_vars)
           ; Set.Poly.of_list (List.map ~f:location mir.output_vars) ]
