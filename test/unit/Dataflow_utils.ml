@@ -664,3 +664,21 @@ let%expect_test "Predecessor graph example 5" =
     {|
       ((2) ((1 ()) (2 (3)) (3 (8)) (4 (1 5)) (5 (7)) (6 (4)) (7 (6)) (8 (4 6))))
     |}]
+
+let print_labels statements i line : unit =
+  let labels =
+    List.filter_map statements ~f:(fun (label, (stmt, line_num)) ->
+        match stmt with
+        | Stmt.Pattern.Block _ | SList _ -> None
+        | _ -> Option.some_if (line_num = i + 1) (Int.to_string label)) in
+  match labels with
+  | [] -> print_endline line
+  | _ -> Fmt.pr "%s // label: %s@." line (String.concat ~sep:", " labels)
+
+let label_statements statements :
+    (('a Expr.t, label) Stmt.Pattern.t * int) LabelMap.t =
+  let block = Stmt.{pattern= Block statements; meta= Location_span.empty} in
+  build_statement_map
+    (fun s -> s.Stmt.pattern)
+    (fun s -> s.Stmt.meta.Location_span.begin_loc.line_num)
+    block

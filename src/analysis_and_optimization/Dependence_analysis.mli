@@ -10,11 +10,11 @@ open Dataflow_types
       dependencies at all, since it can't use reaching deps, and prog_dependency
       graph only builds the graph for log_prob, but the user isn't guaranteed to
       be using the same labeling scheme.
-    - Currently, dependencies on global or uninitialized data are written as
-      depending on node '0'. This should probably be option or some type that
-      indicates global dependence.
-    - Indexed variables are currently handled as monoliths
     - No probabilistic dependency, I'll do that elsewhere **)
+
+(** A location and the label of a possible writer. Values already available at
+    entry use the root statement's label. *)
+type reaching_defn = Dependence.location * label
 
 (** Sufficient information about each node to build the dependency graph.
 
@@ -25,6 +25,7 @@ type node_dep_info =
   ; parents: label Set.Poly.t
   ; reaching_defn_entry: reaching_defn Set.Poly.t
   ; reaching_defn_exit: reaching_defn Set.Poly.t
+  ; accesses: Dependence.accesses
   ; meta: Location_span.t }
 
 val node_immediate_dependencies :
@@ -32,9 +33,9 @@ val node_immediate_dependencies :
   -> ?blockers:vexpr Set.Poly.t
   -> label
   -> label Set.Poly.t
-(** Given dependency information for each node, find the 'immediate'
-    dependencies of a node, where 'immediate' means the first-degree control
-    flow parents and the reachable definitions of RHS variables. *)
+(** Combines the statement's control-flow parents from
+    [Dataflow_utils.build_cf_graphs] with the labels of writes that may supply
+    the locations it reads. *)
 
 val node_dependencies :
      ((Expr.Typed.t, label) Stmt.Pattern.t * node_dep_info) LabelMap.t
@@ -80,7 +81,8 @@ val log_prob_dependency_graph : Program.Typed.t -> label Set.Poly.t LabelMap.t
 (** Build the dependency graph for the log_prob section of a program, where
     labels correspond to the labels built by statement_map. *)
 
-val reaching_defn_lookup : reaching_defn Set.Poly.t -> vexpr -> label Set.Poly.t
+val reaching_defn_lookup :
+  reaching_defn Set.Poly.t -> Dependence.location -> label Set.Poly.t
 
 val mir_uninitialized_variables :
   Program.Typed.t -> (Location_span.t * string) Set.Poly.t

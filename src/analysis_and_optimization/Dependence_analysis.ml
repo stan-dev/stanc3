@@ -10,29 +10,49 @@ open Monotone_framework
 (* Dependency analysis & interface *)
 (***********************************)
 
+type reaching_defn = Dependence.location * label
+
 type node_dep_info =
   { predecessors: label Set.Poly.t
   ; parents: label Set.Poly.t
   ; reaching_defn_entry: reaching_defn Set.Poly.t
   ; reaching_defn_exit: reaching_defn Set.Poly.t
+  ; accesses: Dependence.accesses
   ; meta: Location_span.t }
 
-(** Find all of the reaching definitions of a variable in an RD set *)
-let reaching_defn_lookup (rds : reaching_defn Set.Poly.t) (var : vexpr) :
-    label Set.Poly.t =
-  Set.Poly.map (Set.Poly.filter rds ~f:(fun (var', _) -> var' = var)) ~f:snd
+let reaching_defn_lookup (rds : reaching_defn Set.Poly.t)
+    (read : Dependence.location) : label Set.Poly.t =
+  Set.Poly.map
+    (Set.Poly.filter rds ~f:(fun (write, _) ->
+         Dependence.Location.same_var write read
+         && Dependence.may_overlap write.path read.path))
+    ~f:snd
+
+let writers_of_reads definitions ~blockers reads : label Set.Poly.t =
+  List.fold_left reads ~init:Set.Poly.empty ~f:(fun writers read ->
+      if Set.Poly.mem (VVar read.Dependence.variable) blockers then writers
+      else Set.Poly.union writers (reaching_defn_lookup definitions read))
+
+let%test_unit "writers_of_reads excludes writes to blocked variables" =
+  let x = Dependence.{variable= "x"; path= []}
+  and y = Dependence.{variable= "y"; path= []} in
+  let definitions = Set.Poly.of_list [(x, 2); (y, 3)] in
+  let writers blockers : label list =
+    writers_of_reads definitions ~blockers:(Set.Poly.of_list blockers) [x; y]
+    |> Set.Poly.to_list in
+  assert (writers [] = [2; 3]);
+  assert (writers [VVar "x"] = [3]);
+  assert (writers [VVar "x"; VVar "y"] = [])
 
 let node_immediate_dependencies
     (statement_map :
       ((Expr.Typed.t, label) Stmt.Pattern.t * node_dep_info) LabelMap.t)
     ?(blockers : vexpr Set.Poly.t = Set.Poly.empty) (label : label) :
     label Set.Poly.t =
-  let stmt, info = LabelMap.find label statement_map in
-  let rhs_set = Set.Poly.map (stmt_rhs_var_set stmt) ~f:fst in
+  let _, info = LabelMap.find label statement_map in
   let rhs_deps =
-    Set.Poly.union_map
-      (Set.Poly.diff rhs_set blockers)
-      ~f:(reaching_defn_lookup info.reaching_defn_entry) in
+    writers_of_reads info.reaching_defn_entry ~blockers info.accesses.reads
+  in
   Set.Poly.union info.parents rhs_deps
 
 (* This is doing an explicit graph traversal with edges defined by
@@ -60,10 +80,15 @@ let node_vars_dependencies
     ?(blockers : vexpr Set.Poly.t = Set.Poly.empty) (vars : vexpr Set.Poly.t)
     (label : label) : label Set.Poly.t =
   let _, info = LabelMap.find label statement_map in
-  let var_deps =
-    Set.Poly.union_map
-      (Set.Poly.diff vars blockers)
-      ~f:(reaching_defn_lookup info.reaching_defn_entry) in
+  let reads =
+    Set.Poly.fold vars ~init:[] ~f:(fun (VVar variable) selected_reads ->
+        let matching_reads =
+          List.filter info.accesses.reads ~f:(fun read ->
+              String.equal read.Dependence.variable variable) in
+        match matching_reads with
+        | [] -> Dependence.{variable; path= []} :: selected_reads
+        | _ -> matching_reads @ selected_reads) in
+  let var_deps = writers_of_reads info.reaching_defn_entry ~blockers reads in
   Set.Poly.fold
     (Set.Poly.union info.parents var_deps)
     ~init:Set.Poly.empty
@@ -95,16 +120,15 @@ let all_node_dependencies
     if map_equal m m' then m else step_until_fixed m' in
   step_until_fixed immediate_map
 
-let mir_reaching_definitions (mir : Program.Typed.t) (stmt : Stmt.Located.t) :
+let mir_reaching_definitions mir flowgraph accesses_by_statement written_vars :
     reaching_defn Set.Poly.t entry_exit LabelMap.t =
-  let flowgraph, flowgraph_to_mir =
-    Monotone_framework.forward_flowgraph_of_stmt stmt in
-  let (module Flowgraph) = flowgraph in
   let rd_map =
-    reaching_definitions_mfp mir (module Flowgraph) flowgraph_to_mir in
+    reaching_definitions_mfp mir flowgraph accesses_by_statement written_vars
+  in
+  let root, _ = LabelMap.min_binding accesses_by_statement in
   let to_rd_set set =
-    Set.Poly.map set ~f:(fun (s, label_opt) ->
-        (VVar s, Option.value label_opt ~default:1)) in
+    Set.Poly.map set ~f:(fun (location, label_opt) ->
+        (location, Option.value label_opt ~default:root)) in
   LabelMap.map rd_map ~f:(fun {entry; exit} ->
       {entry= to_rd_set entry; exit= to_rd_set exit})
 
@@ -200,8 +224,28 @@ let build_dep_info_map (mir : Program.Typed.t) (stmt : Stmt.Located.t) :
       (fun Stmt.{pattern; _} -> pattern)
       (fun Stmt.{meta; _} -> meta)
       stmt in
-  let _, preds, parents = build_cf_graphs statement_map in
-  let rd_map = mir_reaching_definitions mir stmt in
+  let exits, preds, parents = build_cf_graphs statement_map in
+  let accesses_by_statement =
+    LabelMap.map statement_map ~f:(fun (pattern, _) ->
+        Dependence.collect_accesses pattern) in
+  let written_vars =
+    LabelMap.fold accesses_by_statement ~init:Set.Poly.empty
+      ~f:(fun ~key:_ ~data:statement_accesses collected_variables ->
+        List.fold_left statement_accesses.Dependence.writes
+          ~init:collected_variables ~f:(fun variables write_location ->
+            Set.Poly.add write_location.Dependence.variable variables)) in
+  let inverse_flowgraph =
+    (module struct
+      type labels = int
+
+      let initials = exits
+      let successors = preds
+    end : FLOWGRAPH
+      with type labels = int) in
+  let rd_map =
+    mir_reaching_definitions mir
+      (Monotone_framework.reverse inverse_flowgraph)
+      accesses_by_statement written_vars in
   LabelMap.mapi statement_map ~f:(fun label (stmt, meta) ->
       let rds = LabelMap.find label rd_map in
       ( stmt
@@ -209,6 +253,7 @@ let build_dep_info_map (mir : Program.Typed.t) (stmt : Stmt.Located.t) :
         ; parents= LabelMap.find label parents
         ; reaching_defn_entry= rds.entry
         ; reaching_defn_exit= rds.exit
+        ; accesses= LabelMap.find label accesses_by_statement
         ; meta } ))
 
 let log_prob_build_dep_info_map (mir : Program.Typed.t) :

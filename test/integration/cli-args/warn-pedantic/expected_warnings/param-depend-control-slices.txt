@@ -1,0 +1,4 @@
+/* $ stanc --warn-pedantic ../param-depend-control-slices.stan : [exit 0] */
+../param-depend-control-slices.stan:16:3: warning: A control flow statement depends on parameter(s): a.
+../param-depend-control-slices.stan:22:3: warning: A control flow statement depends on parameter(s): a.
+../param-depend-control-slices.stan:29:3: warning: A control flow statement depends on parameter(s): a.

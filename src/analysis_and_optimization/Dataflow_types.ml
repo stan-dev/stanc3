@@ -13,10 +13,6 @@ type label = int [@@deriving sexp_of]
     able to represent indexed variables, but we don't support that yet. *)
 type vexpr = VVar of string [@@deriving sexp_of]
 
-(** A 'reaching definition' (or reaching_defn or RD) statement (v, l) says that
-    the variable v could have been affected at the label l. *)
-type reaching_defn = vexpr * label [@@deriving sexp_of]
-
 (** The most recently nested control flow (block start, if/then, or loop)
 
     This isn't included in the traversal_state because it only flows downward

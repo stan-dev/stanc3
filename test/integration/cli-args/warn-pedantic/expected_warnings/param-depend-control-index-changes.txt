@@ -1,0 +1,3 @@
+/* $ stanc --warn-pedantic ../param-depend-control-index-changes.stan : [exit 0] */
+../param-depend-control-index-changes.stan:25:3: warning: A control flow statement depends on parameter(s): a.
+../param-depend-control-index-changes.stan:34:3: warning: A control flow statement depends on parameter(s): a.

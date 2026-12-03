@@ -151,6 +151,16 @@ module Helpers = struct
     { meta= {Typed.Meta.empty with type_= UArray type_}
     ; pattern= FunApp (CompilerInternal FnMakeArray, l) }
 
+  let array_literal_elements (expr : 'a t) : 'a t list option =
+    match expr.pattern with
+    | FunApp (CompilerInternal FnMakeArray, elements) -> Some elements
+    | _ -> None
+
+  let%test_unit "array_literal_elements preserves element order" =
+    let k = variable "k" in
+    assert (array_literal_elements (array_expr [int 3; k]) = Some [int 3; k]);
+    assert (array_literal_elements (variable "idx") = None)
+
   let tuple_expr l =
     let type_ = UnsizedType.UTuple (List.map ~f:Typed.type_of l) in
     { meta=

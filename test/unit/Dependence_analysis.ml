@@ -4,99 +4,101 @@ open Analysis_and_optimization.Dependence_analysis
 open Middle
 open Analysis_and_optimization.Dataflow_types
 
-let example1_program =
-  Test_utils.mir_of_string
-    {|
-        model
-        {                                // 1
-          int i                          // 2: 3
-              = 0;                       //    4
-          if (i < 0)                     // 5
-          {                              // 6
-            print(i);                    // 7
-          } else
-          {                              // 8
-            for (j in 1:10)              // 9
-            {                            // 10
-              if (j > 9)                 // 11
-              {                          // 12
-                break;                   // 13
-              }
-              if (j > 8 && i < -1)       // 14
-              {                          // 15
-                continue;                // 16
-              }
-              if (j > 5)                 // 17
-              {                          // 18
-                continue;                // 19
-              } else
-              {                          // 20
-                print("Badger", i + j);  // 21
-              }
-              print("Fin");              // 22
-            }
-          }
-        }
-      |}
+let loop_with_break_and_continue =
+  {|model {
+  int i;
+  i = 0;
+  if (i < 0)
+  {
+    print(i);
+  } else {
+    for (j in 1:10)
+    {
+      if (j > 9)
+      {
+        break;
+      }
+      if (j > 8 && i < -1)
+      {
+        continue;
+      }
+      if (j > 5)
+      {
+        continue;
+      } else {
+        print("Badger", i + j);
+      }
+      print("Fin");
+    }
+  }
+}|}
 
-let%expect_test "Dependency graph example" =
-  let deps = log_prob_dependency_graph example1_program in
-  print_s [%sexp (deps : label Set.Poly.t LabelMap.t)];
+let%expect_test "Transitive dependencies through a loop with break and continue"
+    =
+  let source = loop_with_break_and_continue in
+  let mir = Test_utils.mir_of_string source in
+  let graph = log_prob_dependency_graph mir in
+  let statements =
+    Analysis_and_optimization.Dataflow_utils.build_statement_map
+      (fun Stmt.{pattern; _} -> pattern)
+      (fun Stmt.{meta; _} -> meta.Location_span.begin_loc.line_num)
+      Stmt.{meta= Location_span.empty; pattern= SList mir.log_prob} in
+  let root, model =
+    match LabelMap.min_binding statements with
+    | root, (Stmt.Pattern.SList [model], _) -> (root, model)
+    | _ -> failwith "Expected a single model block" in
+  (* The outer statement list has no source line. The model block starts on line
+     1 in this fixture, but MIR gives it the location of its first child. *)
+  let source_line id : int option =
+    if id = root then None
+    else if id = model then Some 1
+    else Some (snd (LabelMap.find id statements)) in
+  let lines = String.split_lines source |> Array.of_list in
+  let line_number : int option -> string = function
+    | None -> "-"
+    | Some line -> Int.to_string line in
+  Fmt.pr "%4s  %-32s  %s@." "Line" "Stan source" "Depends on lines";
+  LabelMap.iter graph ~f:(fun ~key:id ~data:dependencies ->
+      let line = source_line id in
+      let code =
+        match line with
+        | None -> "<outer statement list>"
+        | Some n -> lines.(n - 1) in
+      let refs =
+        match Set.Poly.to_list dependencies with
+        | [] -> "none"
+        | ids ->
+            List.map ids ~f:(fun id -> line_number (source_line id))
+            |> String.concat ~sep:", " in
+      Fmt.pr "%4s  %-32s  %s@." (line_number line) code refs);
   [%expect
     {|
-      ((1 ()) (2 ()) (3 ()) (4 ()) (5 (4)) (6 (4 5)) (7 (4 5)) (8 (4 5))
-       (9 (4 5 11 13)) (10 (4 5 9 11 13)) (11 (4 5 9 13)) (12 (4 5 9 11 13))
-       (13 (4 5 9 11)) (14 (4 5 9 11 13)) (15 (4 5 9 11 13 14))
-       (16 (4 5 9 11 13 14)) (17 (4 5 9 11 13 14 16)) (18 (4 5 9 11 13 14 16 17))
-       (19 (4 5 9 11 13 14 16 17)) (20 (4 5 9 11 13 14 16 17))
-       (21 (4 5 9 11 13 14 16 17)) (22 (4 5 9 11 13 14 16 17 19)))
+    Line  Stan source                       Depends on lines
+       -  <outer statement list>            none
+       1  model {                           none
+       2    int i;                          none
+       3    i = 0;                          none
+       4    if (i < 0)                      3
+       5    {                               3, 4
+       6      print(i);                     3, 4
+       7    } else {                        3, 4
+       8      for (j in 1:10)               3, 4, 10, 12
+       9      {                             3, 4, 8, 10, 12
+      10        if (j > 9)                  3, 4, 8, 12
+      11        {                           3, 4, 8, 10, 12
+      12          break;                    3, 4, 8, 10
+      14        if (j > 8 && i < -1)        3, 4, 8, 10, 12
+      15        {                           3, 4, 8, 10, 12, 14
+      16          continue;                 3, 4, 8, 10, 12, 14
+      18        if (j > 5)                  3, 4, 8, 10, 12, 14, 16
+      19        {                           3, 4, 8, 10, 12, 14, 16, 18
+      20          continue;                 3, 4, 8, 10, 12, 14, 16, 18
+      21        } else {                    3, 4, 8, 10, 12, 14, 16, 18
+      22          print("Badger", i + j);   3, 4, 8, 10, 12, 14, 16, 18
+      24        print("Fin");               3, 4, 8, 10, 12, 14, 16, 18, 20
     |}]
 
-let%expect_test "Reaching defns example" =
-  let deps =
-    LabelMap.map (log_prob_build_dep_info_map example1_program)
-      ~f:(fun (_, x) ->
-        ( reaching_defn_lookup x.reaching_defn_entry (VVar "j")
-        , reaching_defn_lookup x.reaching_defn_exit (VVar "j") )) in
-  print_s [%sexp (deps : (label Set.Poly.t * label Set.Poly.t) LabelMap.t)];
-  [%expect
-    {|
-      ((1 (() ())) (2 ((9) (9))) (3 (() ())) (4 (() ())) (5 (() ())) (6 (() ()))
-       (7 (() ())) (8 ((9) (9))) (9 ((9) (9))) (10 ((9) (9))) (11 ((9) (9)))
-       (12 ((9) (9))) (13 ((9) (9))) (14 ((9) (9))) (15 ((9) (9))) (16 ((9) (9)))
-       (17 ((9) (9))) (18 ((9) (9))) (19 ((9) (9))) (20 ((9) (9))) (21 ((9) (9)))
-       (22 ((9) (9))))
-    |}]
-
-let%expect_test "Reaching defns example" =
-  let deps =
-    LabelMap.map (log_prob_build_dep_info_map example1_program)
-      ~f:(fun (_, x) -> (x.reaching_defn_entry, x.reaching_defn_exit)) in
-  print_s
-    [%sexp
-      (deps : (reaching_defn Set.Poly.t * reaching_defn Set.Poly.t) LabelMap.t)];
-  [%expect
-    {|
-      ((1 (() ())) (2 ((((VVar i) 4) ((VVar j) 9)) (((VVar i) 4) ((VVar j) 9))))
-       (3 (() (((VVar i) 3)))) (4 ((((VVar i) 3)) (((VVar i) 4))))
-       (5 ((((VVar i) 4)) (((VVar i) 4)))) (6 ((((VVar i) 4)) (((VVar i) 4))))
-       (7 ((((VVar i) 4)) (((VVar i) 4))))
-       (8 ((((VVar i) 4) ((VVar j) 9)) (((VVar i) 4) ((VVar j) 9))))
-       (9 ((((VVar i) 4) ((VVar j) 9)) (((VVar i) 4) ((VVar j) 9))))
-       (10 ((((VVar i) 4) ((VVar j) 9)) (((VVar i) 4) ((VVar j) 9))))
-       (11 ((((VVar i) 4) ((VVar j) 9)) (((VVar i) 4) ((VVar j) 9))))
-       (12 ((((VVar i) 4) ((VVar j) 9)) (((VVar i) 4) ((VVar j) 9))))
-       (13 ((((VVar i) 4) ((VVar j) 9)) (((VVar i) 4) ((VVar j) 9))))
-       (14 ((((VVar i) 4) ((VVar j) 9)) (((VVar i) 4) ((VVar j) 9))))
-       (15 ((((VVar i) 4) ((VVar j) 9)) (((VVar i) 4) ((VVar j) 9))))
-       (16 ((((VVar i) 4) ((VVar j) 9)) (((VVar i) 4) ((VVar j) 9))))
-       (17 ((((VVar i) 4) ((VVar j) 9)) (((VVar i) 4) ((VVar j) 9))))
-       (18 ((((VVar i) 4) ((VVar j) 9)) (((VVar i) 4) ((VVar j) 9))))
-       (19 ((((VVar i) 4) ((VVar j) 9)) (((VVar i) 4) ((VVar j) 9))))
-       (20 ((((VVar i) 4) ((VVar j) 9)) (((VVar i) 4) ((VVar j) 9))))
-       (21 ((((VVar i) 4) ((VVar j) 9)) (((VVar i) 4) ((VVar j) 9))))
-       (22 ((((VVar i) 4) ((VVar j) 9)) (((VVar i) 4) ((VVar j) 9)))))
-    |}]
+let example1_program = Test_utils.mir_of_string loop_with_break_and_continue
 
 let%expect_test "Variable dependency example" =
   let deps =
@@ -190,3 +192,266 @@ let%expect_test "Uninitialized variables example" =
            (included_from ()))))
         k))
     |}]
+
+module Access = Analysis_and_optimization.Dependence
+
+(** Checks that the statement reads the whole [variable] and that exactly the
+    statements in [writer_labels] can supply its value. *)
+let assert_reaching_writer statements ~read_label ~variable
+    ~(writer_labels : int list) : unit =
+  let _, node = LabelMap.find read_label statements in
+  let var = Access.{variable; path= []} in
+  assert (node.accesses.reads = [var]);
+  let writers = reaching_defn_lookup node.reaching_defn_entry var in
+  assert (Set.Poly.to_list writers = writer_labels)
+
+let print_dep_labels source statements : unit =
+  let lines =
+    LabelMap.map statements ~f:(fun (stmt, info) ->
+        (stmt, info.meta.Location_span.begin_loc.line_num)) in
+  List.iteri
+    (String.split_lines source)
+    ~f:(Dataflow_utils.print_labels (LabelMap.bindings lines))
+
+let%expect_test "Whole and indexed reads of input data depend on model entry" =
+  let source =
+    {|data {
+  vector[2] v;
+}
+model {
+  print(v);
+  print(v[1]);
+}|} in
+  let mir = Test_utils.mir_of_string source in
+  let statements = log_prob_build_dep_info_map mir in
+  print_dep_labels source statements;
+  [%expect
+    {|
+    data {
+      vector[2] v;
+    }
+    model {
+      print(v); // label: 3
+      print(v[1]); // label: 4
+    }
+    |}];
+  (* Label 1 is the outer statement list where inputs are available. *)
+  assert (Set.Poly.to_list (node_immediate_dependencies statements 3) = [1]);
+  assert (Set.Poly.to_list (node_immediate_dependencies statements 4) = [1])
+
+let%expect_test "Reading v[1] + v[2] depends on both writes and excludes v[3]" =
+  let source =
+    {|model {
+  vector[3] v;
+  v[1] = 1;
+  v[2] = 2;
+  v[3] = 3;
+  print(v[1] + v[2]);
+}|}
+  in
+  let mir = Test_utils.mir_of_string source in
+  let statements = log_prob_build_dep_info_map mir in
+  print_dep_labels source statements;
+  [%expect
+    {|
+    model {
+      vector[3] v; // label: 3
+      v[1] = 1; // label: 4
+      v[2] = 2; // label: 5
+      v[3] = 3; // label: 6
+      print(v[1] + v[2]); // label: 7
+    }
+    |}];
+  let deps =
+    node_vars_dependencies statements (Set.Poly.singleton (VVar "v")) 7 in
+  assert (Set.Poly.to_list deps = [3; 4; 5])
+
+let%expect_test "The for header supplies j to print(j)" =
+  let source = {|model {
+  for (j in 1:10) {
+    print(j);
+  }
+}|} in
+  let mir = Test_utils.mir_of_string source in
+  let statements = log_prob_build_dep_info_map mir in
+  print_dep_labels source statements;
+  [%expect
+    {|
+    model {
+      for (j in 1:10) { // label: 3
+        print(j); // label: 5
+      }
+    }
+    |}];
+  assert_reaching_writer statements ~read_label:5 ~variable:"j"
+    ~writer_labels:[3]
+
+let%expect_test "A continue can carry x = 1 past the later write of x = 2" =
+  let source =
+    {|model {
+  int x = 0;
+  for (j in 1:3) {
+    print(x);
+    x = 1;
+    if (j == 1) {
+      continue;
+    }
+    x = 2;
+  }
+}|}
+  in
+  let mir = Test_utils.mir_of_string source in
+  let statements = log_prob_build_dep_info_map mir in
+  print_dep_labels source statements;
+  [%expect
+    {|
+    model {
+      int x = 0; // label: 3, 4
+      for (j in 1:3) { // label: 5
+        print(x); // label: 7
+        x = 1; // label: 8
+        if (j == 1) { // label: 9
+          continue; // label: 11
+        }
+        x = 2; // label: 12
+      }
+    }
+    |}];
+  let _, print_x = LabelMap.find 7 statements in
+  let x = Access.{variable= "x"; path= []} in
+  assert (print_x.accesses.reads = [x]);
+  let writers = reaching_defn_lookup print_x.reaching_defn_entry x in
+  assert (Set.Poly.to_list writers = [4; 8; 12])
+
+let%expect_test
+    "Random subscripts: the return can read the initial vector or either \
+     element write" =
+  let source =
+    {|functions {
+  real pick_rng(vector theta) {
+    vector[num_elements(theta) + 1] v;
+    v = rep_vector(0, num_elements(theta) + 1);
+    v[categorical_rng(theta)] = 1;
+    v[categorical_rng(theta)] = 2;
+    return v[categorical_rng(theta) + 1];
+  }
+}
+model {}|}
+  in
+  let mir = Test_utils.mir_of_string source in
+  let body = Test_utils.function_body_exn mir "pick_rng" in
+  let statements = build_dep_info_map mir body in
+  print_dep_labels source statements;
+  [%expect
+    {|
+    functions {
+      real pick_rng(vector theta) {
+        vector[num_elements(theta) + 1] v; // label: 2, 3, 4
+        v = rep_vector(0, num_elements(theta) + 1); // label: 5
+        v[categorical_rng(theta)] = 1; // label: 6
+        v[categorical_rng(theta)] = 2; // label: 7
+        return v[categorical_rng(theta) + 1]; // label: 8
+      }
+    }
+    model {}
+    |}];
+  let _, return_stmt = LabelMap.find 8 statements in
+  match
+    List.filter return_stmt.accesses.reads ~f:(fun read ->
+        String.equal read.Access.variable "v")
+  with
+  | [({path= [Subscript (Single _)]; _} as read)] ->
+      let writers = reaching_defn_lookup return_stmt.reaching_defn_entry read in
+      assert (Set.Poly.to_list writers = [5; 6; 7])
+  | _ -> failwith "Expected the return to read a single element of v"
+
+let%expect_test "A second write to v[k] replaces the first when k stays fixed" =
+  let source =
+    {|data {
+  int<lower=1, upper=2> k;
+}
+model {
+  array[2] int v = {0, 0};
+  v[k] = 1;
+  v[k] = 2;
+  print(v);
+}|}
+  in
+  let mir = Test_utils.mir_of_string source in
+  let statements = log_prob_build_dep_info_map mir in
+  print_dep_labels source statements;
+  [%expect
+    {|
+    data {
+      int<lower=1, upper=2> k;
+    }
+    model {
+      array[2] int v = {0, 0}; // label: 3, 4
+      v[k] = 1; // label: 5
+      v[k] = 2; // label: 6
+      print(v); // label: 7
+    }
+    |}];
+  assert_reaching_writer statements ~read_label:7 ~variable:"v"
+    ~writer_labels:[4; 6]
+
+let%expect_test
+    "Reassigning the index keeps both element writes as possible writers" =
+  let source =
+    {|model {
+  int k = 1;
+  array[2] int v = {0, 0};
+  v[k] = 1;
+  k = 2;
+  v[k] = 2;
+  print(v);
+}|}
+  in
+  let mir = Test_utils.mir_of_string source in
+  let statements = log_prob_build_dep_info_map mir in
+  print_dep_labels source statements;
+  [%expect
+    {|
+    model {
+      int k = 1; // label: 3, 4
+      array[2] int v = {0, 0}; // label: 5, 6
+      v[k] = 1; // label: 7
+      k = 2; // label: 8
+      v[k] = 2; // label: 9
+      print(v); // label: 10
+    }
+    |}];
+  assert_reaching_writer statements ~read_label:10 ~variable:"v"
+    ~writer_labels:[6; 7; 9]
+
+let%expect_test
+    "Reassigning i replaces its writer and preserves the writer of j" =
+  let source = {|model {
+  int i;
+  int j;
+  i = 0;
+  j = 1;
+  i = j;
+}|} in
+  let mir = Test_utils.mir_of_string source in
+  let statements = log_prob_build_dep_info_map mir in
+  print_dep_labels source statements;
+  [%expect
+    {|
+    model {
+      int i; // label: 3
+      int j; // label: 4
+      i = 0; // label: 5
+      j = 1; // label: 6
+      i = j; // label: 7
+    }
+    |}];
+  assert_reaching_writer statements ~read_label:7 ~variable:"j"
+    ~writer_labels:[6];
+  let _, assignment = LabelMap.find 7 statements in
+  let i = Access.{variable= "i"; path= []} in
+  let j = Access.{variable= "j"; path= []} in
+  let before = Set.Poly.to_list assignment.reaching_defn_entry in
+  let after = Set.Poly.to_list assignment.reaching_defn_exit in
+  assert (before = [(i, 5); (j, 6)]);
+  assert (after = [(i, 7); (j, 6)])
