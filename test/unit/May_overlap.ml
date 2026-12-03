@@ -65,7 +65,7 @@ let all_indices = all :: (single_lst @ upfrom_lst @ between_lst @ multi_lst)
 
 (* Every index on the left should be provably disjoint from every index on the
    right. Read each row in both directions. Unlisted pairs may overlap. *)
-let expected_disjoint =
+let expected_disjoint ~immutable =
   let between lows highs =
     List.concat_map
       (fun lo -> List.map (fun hi -> Index.Between (lo, hi)) highs)
@@ -76,38 +76,40 @@ let expected_disjoint =
     singles xs @ List.map (fun x -> Index.Upfrom x) xs @ between xs base_idxs
   in
   let singletons xs = singles xs @ List.map (fun x -> Index.Between (x, x)) xs in
-  [ (all_indices, [multi_empty])
-    (* These cover v[*] and empty rhs i.e. v[(i + 1):i] *)
-  ; (all_indices, between [two; three; six; seven] [one; i_mod_2])
-  ; (all_indices, between [three; six; seven] [two; i_mod_2_plus_one])
-  ; (all_indices, between [six; seven] [three])
-  ; (all_indices, between [seven] [six])
-  ; (all_indices, between [i; i_plus_one] [i_minus_one])
-  ; (all_indices, [Index.Between (i_plus_one, i)])
-  ; (all_indices, between [odd_i] [even_i])
-  ; (all_indices, between [odd_j] [even_j])
-  ; (all_indices, between [i_mod_2_plus_one] [i_mod_2])
-    (* Known gaps: v[1] and v[2], v[i % 2] and v[2]*)
-  ; (upper_bounds [one; i_mod_2], lower_bounds [two; three; six; seven])
-  ; (upper_bounds [two; i_mod_2_plus_one], lower_bounds [three; six; seven])
-  ; (upper_bounds [three], lower_bounds [six; seven])
-  ; (upper_bounds [six], lower_bounds [seven])
-    (* As in v[i] versus v[(i + 1)], these rows assume the same value of the
-       variable at both accesses. *)
-  ; (upper_bounds [i_minus_one], lower_bounds [i; i_plus_one])
-  ; (upper_bounds [i], lower_bounds [i_plus_one])
-  ; (upper_bounds [even_i], lower_bounds [odd_i])
-  ; (upper_bounds [even_j], lower_bounds [odd_j])
-  ; (upper_bounds [i_mod_2], lower_bounds [i_mod_2_plus_one])
-    (* Single elements of opposite parity, including singleton between. *)
-  ; ( singletons [two; six; even_i; even_j]
-    , singletons [one; three; seven; odd_i; odd_j] )
-    (* The remainder has the same parity as i for a fixed i. *)
-  ; (singletons [i; i_mod_2], singletons [i_mod_2_plus_one])
-  ; (singletons [i_minus_one; i_plus_one], singletons [i_mod_2])
-  ; ([Single i], [Single i_plus_one]); ([Single i], [Single i_minus_one]) ]
+  let always_disjoint =
+    [ (all_indices, [multi_empty])
+      (* These cover v[*] and empty rhs i.e. v[(i + 1):i] *)
+    ; (all_indices, between [two; three; six; seven] [one; i_mod_2])
+    ; (all_indices, between [three; six; seven] [two; i_mod_2_plus_one])
+    ; (all_indices, between [six; seven] [three])
+    ; (all_indices, between [seven] [six])
+    ; (all_indices, between [i; i_plus_one] [i_minus_one])
+    ; (all_indices, [Index.Between (i_plus_one, i)])
+    ; (all_indices, between [odd_i] [even_i])
+    ; (all_indices, between [odd_j] [even_j])
+    ; (all_indices, between [i_mod_2_plus_one] [i_mod_2])
+      (* Known gaps: v[1] and v[2], v[i % 2] and v[2]*)
+    ; (upper_bounds [one; i_mod_2], lower_bounds [two; three; six; seven])
+    ; (upper_bounds [two; i_mod_2_plus_one], lower_bounds [three; six; seven])
+    ; (upper_bounds [three], lower_bounds [six; seven])
+    ; (upper_bounds [six], lower_bounds [seven])
+      (* Single elements of opposite parity, including singleton between. *)
+    ; ( singletons [two; six; even_i; even_j]
+      , singletons [one; three; seven; odd_i; odd_j] ) ] in
+  let disjoint_when_fixed =
+    [ (upper_bounds [i_minus_one], lower_bounds [i; i_plus_one])
+    ; (upper_bounds [i], lower_bounds [i_plus_one])
+    ; (upper_bounds [even_i], lower_bounds [odd_i])
+    ; (upper_bounds [even_j], lower_bounds [odd_j])
+    ; (upper_bounds [i_mod_2], lower_bounds [i_mod_2_plus_one])
+      (* The remainder has the same parity as i for a fixed i. *)
+    ; (singletons [i; i_mod_2], singletons [i_mod_2_plus_one])
+    ; (singletons [i_minus_one; i_plus_one], singletons [i_mod_2])
+    ; ([Single i], [Single i_plus_one]); ([Single i], [Single i_minus_one]) ]
+  in
+  if immutable then always_disjoint @ disjoint_when_fixed else always_disjoint
 
-let listed_disjoint =
+let listed_disjoint ~immutable =
   let pairs = Hashtbl.create 4096 in
   List.iter
     (fun (left, right) ->
@@ -119,7 +121,7 @@ let listed_disjoint =
               Hashtbl.replace pairs (b, a) ())
             right)
         left)
-    expected_disjoint;
+    (expected_disjoint ~immutable);
   Hashtbl.mem pairs
 
 (* v[{a, b}] is disjoint from another selection when both v[a] and v[b] are
@@ -139,11 +141,11 @@ let pp_index ppf (index : Expr.Typed.t Index.t) : unit =
       Fmt.pf ppf "v[{%a}]" (Fmt.list ~sep:(Fmt.any ", ") Expr.Typed.pp) es
   | _ -> Fmt.pf ppf "v[%a]" (Index.pp Expr.Typed.pp) index
 
-let test_overlap_combos idx_lst jdx_lst : bool =
+let check_overlap_combos ~immutable ~listed_disjoint idx_lst jdx_lst : bool =
   let same_family = idx_lst = jdx_lst in
   let missed = ref (0, []) and unlisted = ref (0, []) in
   let check idx jdx expected =
-    let actual = may_indices_overlap ~immutable:true idx jdx in
+    let actual = may_indices_overlap ~immutable idx jdx in
     if actual <> expected then
       let failures = if actual then missed else unlisted in
       let count, examples = !failures in
@@ -180,8 +182,21 @@ let test_overlap_combos idx_lst jdx_lst : bool =
     report ~expected:may_overlap ~actual:disjoint !unlisted
     @ report ~expected:disjoint ~actual:may_overlap !missed in
   if failures <> [] then
-    Fmt.epr "may_indices_overlap@.%s@." (String.concat "\n" failures);
+    Fmt.epr "may_indices_overlap ~immutable:%b@.%s@." immutable
+      (String.concat "\n" failures);
   failures = []
+
+let test_overlap_combos =
+  let fixed_pairs = listed_disjoint ~immutable:true
+  and mutable_pairs = listed_disjoint ~immutable:false in
+  fun left right ->
+    let fixed_ok =
+      check_overlap_combos ~immutable:true ~listed_disjoint:fixed_pairs left
+        right in
+    let mutable_ok =
+      check_overlap_combos ~immutable:false ~listed_disjoint:mutable_pairs left
+        right in
+    fixed_ok && mutable_ok
 
 let%test "All, All" = test_overlap_combos [all] [all]
 let%test "All, Single" = test_overlap_combos [all] single_lst
@@ -201,12 +216,26 @@ let%test "MultiIndex, MultiIndex" = test_overlap_combos multi_lst multi_lst
 
 let%test_unit "Single, Single: v[i] and v[i + 1] are disjoint when i is fixed" =
   assert (may_indices_overlap (Single i) (Single i_plus_one));
+  assert (may_indices_overlap ~immutable:false (Single i) (Single i_plus_one));
   assert (
     not (may_indices_overlap ~immutable:true (Single i) (Single i_plus_one)))
 
-let%test_unit "All, Between: v[(i + 1):i] is empty even in the default mode" =
-  assert (not (may_indices_overlap All (Between (i_plus_one, i))));
-  assert (may_indices_overlap All (Between (i, i_plus_one)))
+let%test_unit
+    "Single, Single: v[i] and v[(i % 2) + 1] have opposite parity when i is \
+     fixed" =
+  assert (
+    may_indices_overlap ~immutable:false (Single i) (Single i_mod_2_plus_one));
+  assert (
+    not
+      (may_indices_overlap ~immutable:true (Single i) (Single i_mod_2_plus_one)))
+
+let%test_unit "All, Between: v[(i + 1):i] is empty in both modes" =
+  let reversed = Index.Between (i_plus_one, i)
+  and forward = Index.Between (i, i_plus_one) in
+  assert (not (may_indices_overlap ~immutable:false All reversed));
+  assert (not (may_indices_overlap ~immutable:true All reversed));
+  assert (may_indices_overlap ~immutable:false All forward);
+  assert (may_indices_overlap ~immutable:true All forward)
 
 let%test_unit
     "Single, Single: immutable indices still allow independent RNG draws" =
@@ -214,6 +243,9 @@ let%test_unit
     Expr.
       { pattern= FunApp (StanLib ("categorical_rng", FnRng), [vector [0.5; 0.5]])
       ; meta= Typed.Meta.empty } in
+  assert (
+    may_indices_overlap ~immutable:false (Single draw)
+      (Single (binop draw Plus one)));
   assert (
     may_indices_overlap ~immutable:true (Single draw)
       (Single (binop draw Plus one)))
