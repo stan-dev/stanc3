@@ -166,8 +166,8 @@ class inline_nested_ternary_model final : public model_base_crtp<inline_nested_t
     // suppress unused var warning
     (void) function__;
     try {
-      int lcm5__;
-      double lcm4__;
+      int lcm6__;
+      double lcm5__;
       int lcm1__;
       if (stan::math::logical_negation(
             (stan::math::primitive_value(emit_transformed_parameters__) ||
@@ -178,20 +178,27 @@ class inline_nested_ternary_model final : public model_base_crtp<inline_nested_t
         return ;
       }
       double r = std::numeric_limits<double>::quiet_NaN();
+      int inline_ternary_test4__;
       lcm1__ = stan::math::logical_gt(a, 0);
-      int inline_ternary_test1__ = lcm1__;
-      lcm4__ = (inline_ternary_test1__ ? (inline_ternary_test4__ ? 1.0 : 2.0) : 3.0);
-      r = lcm4__;
+      current_statement__ = 1;
+      if (lcm1__) {
+        inline_ternary_test4__ = stan::math::logical_gt(a, 1);
+      }
+      lcm5__ = (lcm1__ ? (inline_ternary_test4__ ? 1.0 : 2.0) : 3.0);
+      r = lcm5__;
       int b = std::numeric_limits<int>::min();
+      int inline_eand_test8__;
       current_statement__ = 2;
-      int inline_eand_test5__ = lcm1__;
-      lcm5__ = (stan::math::primitive_value(inline_eand_test5__) &&
+      if (lcm1__) {
+        inline_eand_test8__ = stan::math::logical_gt(a, 1);
+      }
+      lcm6__ = (stan::math::primitive_value(lcm1__) &&
         stan::math::primitive_value(
           (stan::math::primitive_value(inline_eand_test8__) &&
           stan::math::primitive_value(stan::math::logical_lt(a, 10)))));
-      b = lcm5__;
-      out__.write(lcm4__);
+      b = lcm6__;
       out__.write(lcm5__);
+      out__.write(lcm6__);
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
     }

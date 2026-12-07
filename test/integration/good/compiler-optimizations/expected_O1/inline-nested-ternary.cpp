@@ -175,13 +175,25 @@ class inline_nested_ternary_model final : public model_base_crtp<inline_nested_t
         return ;
       }
       double r = std::numeric_limits<double>::quiet_NaN();
+      int inline_ternary_test1__;
+      int inline_ternary_test4__;
       current_statement__ = 1;
-      int inline_ternary_test1__ = stan::math::logical_gt(a, 0);
+      inline_ternary_test1__ = stan::math::logical_gt(a, 0);
+      current_statement__ = 1;
+      if (inline_ternary_test1__) {
+        inline_ternary_test4__ = stan::math::logical_gt(a, 1);
+      }
       current_statement__ = 1;
       r = (inline_ternary_test1__ ? (inline_ternary_test4__ ? 1.0 : 2.0) : 3.0);
       int b = std::numeric_limits<int>::min();
+      int inline_eand_test5__;
+      int inline_eand_test8__;
       current_statement__ = 2;
-      int inline_eand_test5__ = stan::math::logical_gt(a, 0);
+      inline_eand_test5__ = stan::math::logical_gt(a, 0);
+      current_statement__ = 2;
+      if (inline_eand_test5__) {
+        inline_eand_test8__ = stan::math::logical_gt(a, 1);
+      }
       current_statement__ = 2;
       b = (stan::math::primitive_value(inline_eand_test5__) &&
         stan::math::primitive_value(
