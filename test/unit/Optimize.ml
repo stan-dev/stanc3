@@ -187,18 +187,10 @@ let%expect_test "inline functions" =
     log_prob {
       {
         data matrix[0, 0]
-          inline_f_y_arg2__ = FnToRef__(FnMakeRowVec__(FnMakeRowVec__(promote(
-                                                                      3, real,
-                                                                      data),
-                                                                      promote(
-                                                                      2, real,
-                                                                      data)),
-                                                       FnMakeRowVec__(promote(
-                                                                      4, real,
-                                                                      data),
-                                                                      promote(
-                                                                      6, real,
-                                                                      data))));
+          inline_f_y_arg2__ = FnMakeRowVec__(FnMakeRowVec__(promote(3, real, data),
+                                                            promote(2, real, data)),
+                                             FnMakeRowVec__(promote(4, real, data),
+                                                            promote(6, real, data)));
         {
           FnPrint__(3);
           FnPrint__(inline_f_y_arg2__);
@@ -351,50 +343,43 @@ let%expect_test "list collapsing" =
               (initialize
                (Assign
                 ((pattern
-                  (FunApp (CompilerInternal FnToRef)
+                  (FunApp (CompilerInternal FnMakeRowVec)
                    (((pattern
                       (FunApp (CompilerInternal FnMakeRowVec)
                        (((pattern
-                          (FunApp (CompilerInternal FnMakeRowVec)
-                           (((pattern
-                              (Promotion
-                               ((pattern (Lit Int 3))
-                                (meta
-                                 ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
-                               UReal DataOnly))
-                             (meta
-                              ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
-                            ((pattern
-                              (Promotion
-                               ((pattern (Lit Int 2))
-                                (meta
-                                 ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
-                               UReal DataOnly))
-                             (meta
-                              ((type_ UReal) (loc <opaque>) (adlevel DataOnly)))))))
-                         (meta
-                          ((type_ URowVector) (loc <opaque>) (adlevel DataOnly))))
+                          (Promotion
+                           ((pattern (Lit Int 3))
+                            (meta
+                             ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
+                           UReal DataOnly))
+                         (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
                         ((pattern
-                          (FunApp (CompilerInternal FnMakeRowVec)
-                           (((pattern
-                              (Promotion
-                               ((pattern (Lit Int 4))
-                                (meta
-                                 ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
-                               UReal DataOnly))
-                             (meta
-                              ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
-                            ((pattern
-                              (Promotion
-                               ((pattern (Lit Int 6))
-                                (meta
-                                 ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
-                               UReal DataOnly))
-                             (meta
-                              ((type_ UReal) (loc <opaque>) (adlevel DataOnly)))))))
-                         (meta
-                          ((type_ URowVector) (loc <opaque>) (adlevel DataOnly)))))))
-                     (meta ((type_ UMatrix) (loc <opaque>) (adlevel DataOnly)))))))
+                          (Promotion
+                           ((pattern (Lit Int 2))
+                            (meta
+                             ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
+                           UReal DataOnly))
+                         (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly)))))))
+                     (meta
+                      ((type_ URowVector) (loc <opaque>) (adlevel DataOnly))))
+                    ((pattern
+                      (FunApp (CompilerInternal FnMakeRowVec)
+                       (((pattern
+                          (Promotion
+                           ((pattern (Lit Int 4))
+                            (meta
+                             ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
+                           UReal DataOnly))
+                         (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
+                        ((pattern
+                          (Promotion
+                           ((pattern (Lit Int 6))
+                            (meta
+                             ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
+                           UReal DataOnly))
+                         (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly)))))))
+                     (meta
+                      ((type_ URowVector) (loc <opaque>) (adlevel DataOnly)))))))
                  (meta ((type_ UMatrix) (loc <opaque>) (adlevel DataOnly))))))
               (decl_annotations ())))
             (meta <opaque>))

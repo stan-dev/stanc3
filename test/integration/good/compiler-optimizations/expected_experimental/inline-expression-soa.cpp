@@ -95,22 +95,22 @@ class inline_expression_soa_model final : public model_base_crtp<inline_expressi
     // suppress unused var warning
     (void) function__;
     try {
-      Eigen::Matrix<local_scalar_t__,-1,-1> lcm8__;
+      Eigen::Matrix<local_scalar_t__,-1,-1> lcm9__;
       current_statement__ = 1;
       auto p =
         in__.template read<Eigen::Matrix<local_scalar_t__,-1,-1>>(10, 10);
       {
         current_statement__ = 2;
-        decltype(auto) inline_foo_i_arg5__ =
-          stan::math::to_ref(stan::math::add(p, p));
+        Eigen::Matrix<local_scalar_t__,-1,-1> inline_foo_i_arg5__ =
+          stan::math::add(p, p);
         {
-          stan::model::assign(lcm8__,
+          stan::model::assign(lcm9__,
             stan::math::multiply(inline_foo_i_arg5__, inline_foo_i_arg5__),
-            "assigning variable lcm8__");
+            "assigning variable lcm9__");
         }
         current_statement__ = 2;
         lp_accum__.add(stan::math::std_normal_lpdf<propto__>(
-                         stan::math::to_vector(lcm8__)));
+                         stan::math::to_vector(lcm9__)));
       }
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
@@ -142,23 +142,23 @@ class inline_expression_soa_model final : public model_base_crtp<inline_expressi
     // suppress unused var warning
     (void) function__;
     try {
-      stan::math::var_value<Eigen::Matrix<double,-1,-1>> lcm5__;
+      stan::math::var_value<Eigen::Matrix<double,-1,-1>> lcm6__;
       current_statement__ = 1;
       auto p =
         in__.template read<
           stan::math::var_value<Eigen::Matrix<double,-1,-1>>>(10, 10);
       {
         current_statement__ = 2;
-        decltype(auto) inline_foo_i_arg2__ =
-          stan::math::to_ref(stan::math::add(p, p));
+        stan::math::var_value<Eigen::Matrix<double,-1,-1>>
+          inline_foo_i_arg2__ = stan::math::add(p, p);
         {
-          stan::model::assign(lcm5__,
+          stan::model::assign(lcm6__,
             stan::math::multiply(inline_foo_i_arg2__, inline_foo_i_arg2__),
-            "assigning variable lcm5__");
+            "assigning variable lcm6__");
         }
         current_statement__ = 2;
         lp_accum__.add(stan::math::std_normal_lpdf<propto__>(
-                         stan::math::to_vector(lcm5__)));
+                         stan::math::to_vector(lcm6__)));
       }
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);

@@ -419,10 +419,11 @@ and inline_function_arguments fname propto adt fim args es =
         (* nontrivial values get bound to a variable to avoid re-evaluation *)
         let temp = gen_inline_var (fname ^ "_" ^ name) "arg" in
         let e =
-          if UnsizedType.is_container e.meta.type_ then
-            (* Avoid copies *)
-            Expr.Helpers.internal_funapp FnToRef [e] e.meta
-          else e in
+          match e.pattern with
+          | Indexed _ when UnsizedType.is_container e.meta.type_ ->
+              (* Avoid copies out of indexed expressions *)
+              Expr.Helpers.internal_funapp FnToRef [e] e.meta
+          | _ -> e in
         ( decls
         , stmts (* NB: Breaking the usual pattern on purpose *)
           @ [ Stmt.Pattern.Decl

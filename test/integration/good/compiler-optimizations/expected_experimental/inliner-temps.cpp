@@ -347,8 +347,8 @@ class inliner_temps_model final : public model_base_crtp<inliner_temps_model> {
           std::numeric_limits<double>::quiet_NaN());
       Eigen::Matrix<double,-1,-1> inline_sign_fix_return4__;
       current_statement__ = 2;
-      decltype(auto) inline_sign_fix_a_arg5__ =
-        stan::math::to_ref(stan::math::multiply(L, U));
+      Eigen::Matrix<double,-1,-1> inline_sign_fix_a_arg5__ =
+        stan::math::multiply(L, U);
       {
         lcm8__ = stan::math::rows(inline_sign_fix_a_arg5__);
         current_statement__ = 3;
@@ -413,10 +413,9 @@ class inliner_temps_model final : public model_base_crtp<inliner_temps_model> {
         *(pstream__) << std::endl;
       }
       current_statement__ = 13;
-      decltype(auto) inline_id_x_arg14__ =
-        stan::math::to_ref(
-          (Eigen::Matrix<double,-1,1>(3) << static_cast<double>(1), 1.5,
-                                           static_cast<double>(2)).finished());
+      Eigen::Matrix<double,-1,1> inline_id_x_arg14__ =
+        (Eigen::Matrix<double,-1,1>(3) << static_cast<double>(1), 1.5,
+                                         static_cast<double>(2)).finished();
       current_statement__ = 13;
       if (pstream__) {
         stan::math::stan_print(pstream__, inline_id_x_arg14__);
