@@ -297,6 +297,7 @@ let stmt_rhs stmt =
   | IfElse (rhs, _, _)
    |While (rhs, _)
    |Assignment (_, _, rhs)
+   |Decl {initialize= Assign rhs; _}
    |TargetPE rhs
    |JacobianPE rhs
    |Return (Some rhs) ->
