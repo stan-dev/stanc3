@@ -754,7 +754,8 @@ let%expect_test "inline function in while loop" =
         }
       }
       model {
-        while (g(3)) print("body");
+        int i = 0, n = 0;
+        while (g(i) < 30 && n < 100) {print("body"); i += 1; n+=1; }
       }
       |}
   in
@@ -781,16 +782,32 @@ let%expect_test "inline function in while loop" =
 
     log_prob {
       {
+        int i;
+        i = 0;
+        int n;
+        n = 0;
         int inline_g_return1__;
         {
           FnPrint__("g");
-          inline_g_return1__ = (3 + 24);
+          inline_g_return1__ = (i + 24);
         }
-        while(inline_g_return1__) {
-          FnPrint__("body");
+        data int inline_eand_test3__ = (inline_g_return1__ < 30);
+        if(inline_eand_test3__) {
+
+        }
+        while(inline_eand_test3__ && (n < 100)) {
+          {
+            FnPrint__("body");
+            i = (i + 1);
+            n = (n + 1);
+          }
           {
             FnPrint__("g");
-            inline_g_return1__ = (3 + 24);
+            inline_g_return1__ = (i + 24);
+          }
+          data int inline_eand_test3__ = (inline_g_return1__ < 30);
+          if(inline_eand_test3__) {
+
           }
         }
       }
