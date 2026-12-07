@@ -314,10 +314,11 @@ let rec inline_function_expression propto adt fim (Expr.{pattern; _} as e) =
                   Option.map ~f:unsafe_unsized_to_sized_type rt
                   |> Option.map ~f:(fun s -> Type.Sized s)
                   |> Option.get in
+                let decl_adtype =
+                  UnsizedType.fill_adtype_for_type adt
+                    (Type.to_unsized decl_type) in
                 ( [ Stmt.Pattern.Decl
-                      { decl_adtype=
-                          UnsizedType.fill_adtype_for_type adt
-                            (Type.to_unsized decl_type)
+                      { decl_adtype
                       ; decl_id= inline_return_name
                       ; decl_type
                       ; initialize= Uninit
@@ -332,7 +333,7 @@ let rec inline_function_expression propto adt fim (Expr.{pattern; _} as e) =
                   ; meta=
                       Expr.Typed.Meta.
                         { type_= Type.to_unsized decl_type
-                        ; adlevel= adt
+                        ; adlevel= decl_adtype
                         ; loc= Location_span.empty } } ) in
               let d_list = d_list @ d_list2 in
               let s_list = s_list @ s_list2 in
