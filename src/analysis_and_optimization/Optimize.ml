@@ -281,7 +281,7 @@ let rec demote_stmt (s : Stmt.Located.t) =
           let ad = data ut in
           if Expr.Typed.adlevel_of inner = ad && Expr.Typed.type_of inner = ut
           then inner.pattern
-          else Expr.Pattern.Promotion (inner, ut, data ut)
+          else Expr.Pattern.Promotion (inner, ut, ad)
       | pattern -> pattern in
     {Expr.pattern; meta= {e.meta with adlevel= data e.meta.type_}} in
   let pattern =
