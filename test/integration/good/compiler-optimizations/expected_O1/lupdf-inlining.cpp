@@ -167,39 +167,36 @@ class lupdf_inlining_model final : public model_base_crtp<lupdf_inlining_model> 
       current_statement__ = 1;
       auto mu = in__.template read<local_scalar_t__>();
       local_scalar_t__ tp = DUMMY_VAR__;
-      local_scalar_t__ inline_foo_lpdf_return23__;
+      local_scalar_t__ inline_foo_lpdf_return17__;
       {
         current_statement__ = 5;
-        inline_foo_lpdf_return23__ = stan::math::normal_lpdf<false>(mu, 1.0,
+        inline_foo_lpdf_return17__ = stan::math::normal_lpdf<false>(mu, 1.0,
                                        static_cast<double>(1));
       }
       current_statement__ = 2;
-      tp = inline_foo_lpdf_return23__;
+      tp = inline_foo_lpdf_return17__;
       {
-        local_scalar_t__ inline_baz_lpdf_return25__;
+        local_scalar_t__ inline_baz_lpdf_return19__;
         {
-          local_scalar_t__ inline_baz_lpdf_inline_foo_lpdf_return7__26__;
+          local_scalar_t__ inline_foo_lpdf_return20__;
           {
             current_statement__ = 5;
-            inline_baz_lpdf_inline_foo_lpdf_return7__26__ = stan::math::normal_lpdf<
-                                                              propto__>(mu,
-                                                              0.5,
-                                                              static_cast<
-                                                                double>(1));
+            inline_foo_lpdf_return20__ = stan::math::normal_lpdf<propto__>(
+                                           mu, 0.5, static_cast<double>(1));
           }
           current_statement__ = 6;
-          inline_baz_lpdf_return25__ = inline_baz_lpdf_inline_foo_lpdf_return7__26__;
+          inline_baz_lpdf_return19__ = inline_foo_lpdf_return20__;
         }
         current_statement__ = 8;
-        lp_accum__.add(inline_baz_lpdf_return25__);
-        local_scalar_t__ inline_bar_lpmf_return28__;
+        lp_accum__.add(inline_baz_lpdf_return19__);
+        local_scalar_t__ inline_bar_lpmf_return23__;
         {
           current_statement__ = 7;
-          inline_bar_lpmf_return28__ = stan::math::poisson_lpmf<propto__>(n,
+          inline_bar_lpmf_return23__ = stan::math::poisson_lpmf<propto__>(n,
                                          mu);
         }
         current_statement__ = 9;
-        lp_accum__.add(inline_bar_lpmf_return28__);
+        lp_accum__.add(inline_bar_lpmf_return23__);
       }
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
@@ -234,39 +231,36 @@ class lupdf_inlining_model final : public model_base_crtp<lupdf_inlining_model> 
       current_statement__ = 1;
       auto mu = in__.template read<local_scalar_t__>();
       local_scalar_t__ tp = DUMMY_VAR__;
-      local_scalar_t__ inline_foo_lpdf_return16__;
+      local_scalar_t__ inline_foo_lpdf_return9__;
       {
         current_statement__ = 5;
-        inline_foo_lpdf_return16__ = stan::math::normal_lpdf<false>(mu, 1.0,
-                                       static_cast<double>(1));
+        inline_foo_lpdf_return9__ = stan::math::normal_lpdf<false>(mu, 1.0,
+                                      static_cast<double>(1));
       }
       current_statement__ = 2;
-      tp = inline_foo_lpdf_return16__;
+      tp = inline_foo_lpdf_return9__;
       {
-        local_scalar_t__ inline_baz_lpdf_return18__;
+        local_scalar_t__ inline_baz_lpdf_return11__;
         {
-          local_scalar_t__ inline_baz_lpdf_inline_foo_lpdf_return7__19__;
+          local_scalar_t__ inline_foo_lpdf_return12__;
           {
             current_statement__ = 5;
-            inline_baz_lpdf_inline_foo_lpdf_return7__19__ = stan::math::normal_lpdf<
-                                                              propto__>(mu,
-                                                              0.5,
-                                                              static_cast<
-                                                                double>(1));
+            inline_foo_lpdf_return12__ = stan::math::normal_lpdf<propto__>(
+                                           mu, 0.5, static_cast<double>(1));
           }
           current_statement__ = 6;
-          inline_baz_lpdf_return18__ = inline_baz_lpdf_inline_foo_lpdf_return7__19__;
+          inline_baz_lpdf_return11__ = inline_foo_lpdf_return12__;
         }
         current_statement__ = 8;
-        lp_accum__.add(inline_baz_lpdf_return18__);
-        local_scalar_t__ inline_bar_lpmf_return21__;
+        lp_accum__.add(inline_baz_lpdf_return11__);
+        local_scalar_t__ inline_bar_lpmf_return15__;
         {
           current_statement__ = 7;
-          inline_bar_lpmf_return21__ = stan::math::poisson_lpmf<propto__>(n,
+          inline_bar_lpmf_return15__ = stan::math::poisson_lpmf<propto__>(n,
                                          mu);
         }
         current_statement__ = 9;
-        lp_accum__.add(inline_bar_lpmf_return21__);
+        lp_accum__.add(inline_bar_lpmf_return15__);
       }
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
@@ -318,14 +312,14 @@ class lupdf_inlining_model final : public model_base_crtp<lupdf_inlining_model> 
             stan::math::primitive_value(emit_generated_quantities__)))) {
         return ;
       }
-      double inline_foo_lpdf_return9__;
+      double inline_foo_lpdf_return1__;
       {
         current_statement__ = 5;
-        inline_foo_lpdf_return9__ = stan::math::normal_lpdf<false>(mu, 1.0,
+        inline_foo_lpdf_return1__ = stan::math::normal_lpdf<false>(mu, 1.0,
                                       static_cast<double>(1));
       }
       current_statement__ = 2;
-      tp = inline_foo_lpdf_return9__;
+      tp = inline_foo_lpdf_return1__;
       if (emit_transformed_parameters__) {
         out__.write(tp);
       }
@@ -333,29 +327,27 @@ class lupdf_inlining_model final : public model_base_crtp<lupdf_inlining_model> 
         return ;
       }
       double lbaz = std::numeric_limits<double>::quiet_NaN();
-      double inline_baz_lpdf_return11__;
+      double inline_baz_lpdf_return3__;
       {
-        double inline_baz_lpdf_inline_foo_lpdf_return1__12__;
+        double inline_foo_lpdf_return4__;
         {
           current_statement__ = 5;
-          inline_baz_lpdf_inline_foo_lpdf_return1__12__ = stan::math::normal_lpdf<
-                                                            false>(mu, 0.5,
-                                                            static_cast<
-                                                              double>(1));
+          inline_foo_lpdf_return4__ = stan::math::normal_lpdf<false>(mu, 0.5,
+                                        static_cast<double>(1));
         }
         current_statement__ = 6;
-        inline_baz_lpdf_return11__ = inline_baz_lpdf_inline_foo_lpdf_return1__12__;
+        inline_baz_lpdf_return3__ = inline_foo_lpdf_return4__;
       }
       current_statement__ = 3;
-      lbaz = inline_baz_lpdf_return11__;
+      lbaz = inline_baz_lpdf_return3__;
       double lbar = std::numeric_limits<double>::quiet_NaN();
-      double inline_bar_lpmf_return14__;
+      double inline_bar_lpmf_return7__;
       {
         current_statement__ = 7;
-        inline_bar_lpmf_return14__ = stan::math::poisson_lpmf<false>(n, mu);
+        inline_bar_lpmf_return7__ = stan::math::poisson_lpmf<false>(n, mu);
       }
       current_statement__ = 4;
-      lbar = inline_bar_lpmf_return14__;
+      lbar = inline_bar_lpmf_return7__;
       out__.write(lbaz);
       out__.write(lbar);
     } catch (const std::exception& e) {

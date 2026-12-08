@@ -172,12 +172,11 @@ class ad_level_disconnected_function_model final : public model_base_crtp<ad_lev
       auto theta = in__.template read<local_scalar_t__>();
       Eigen::Matrix<local_scalar_t__,-1,-1> empty_user_func_aos =
         Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(10, 10, DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> inline_empty_user_func_return7__;
+      Eigen::Matrix<double,-1,-1> inline_empty_user_func_return7__;
       {
-        Eigen::Matrix<local_scalar_t__,-1,-1>
-          inline_empty_user_func_some_mat8__ =
-          Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(10, 10,
-            DUMMY_VAR__);
+        Eigen::Matrix<double,-1,-1> inline_empty_user_func_some_mat8__ =
+          Eigen::Matrix<double,-1,-1>::Constant(10, 10,
+            std::numeric_limits<double>::quiet_NaN());
         current_statement__ = 6;
         stan::model::assign(inline_empty_user_func_return7__,
           inline_empty_user_func_some_mat8__,
@@ -243,15 +242,11 @@ class ad_level_disconnected_function_model final : public model_base_crtp<ad_lev
                                                              10,
                                                              std::numeric_limits<double>::quiet_NaN(
                                                                )));
-      stan::math::var_value<Eigen::Matrix<double,-1,-1>>
-        inline_empty_user_func_return4__;
+      Eigen::Matrix<double,-1,-1> inline_empty_user_func_return4__;
       {
-        stan::math::var_value<Eigen::Matrix<double,-1,-1>>
-          inline_empty_user_func_some_mat5__ =
-          stan::math::var_value<Eigen::Matrix<double,-1,-1>>(Eigen::Matrix<double,-1,-1>::Constant(10,
-                                                               10,
-                                                               std::numeric_limits<double>::quiet_NaN(
-                                                                 )));
+        Eigen::Matrix<double,-1,-1> inline_empty_user_func_some_mat5__ =
+          Eigen::Matrix<double,-1,-1>::Constant(10, 10,
+            std::numeric_limits<double>::quiet_NaN());
         current_statement__ = 6;
         stan::model::assign(inline_empty_user_func_return4__,
           inline_empty_user_func_some_mat5__,
@@ -336,10 +331,9 @@ class ad_level_disconnected_function_model final : public model_base_crtp<ad_lev
       }
       Eigen::Matrix<double,-1,-1> inline_empty_user_func_return1__;
       {
-        Eigen::Matrix<local_scalar_t__,-1,-1>
-          inline_empty_user_func_some_mat2__ =
-          Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(10, 10,
-            DUMMY_VAR__);
+        Eigen::Matrix<double,-1,-1> inline_empty_user_func_some_mat2__ =
+          Eigen::Matrix<double,-1,-1>::Constant(10, 10,
+            std::numeric_limits<double>::quiet_NaN());
         current_statement__ = 6;
         stan::model::assign(inline_empty_user_func_return1__,
           inline_empty_user_func_some_mat2__,

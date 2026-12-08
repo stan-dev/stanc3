@@ -344,7 +344,7 @@ class inliner_temps_model final : public model_base_crtp<inliner_temps_model> {
         current_statement__ = 6;
         stan::math::validate_non_negative_index("out", "d",
           inline_sign_fix_d6__);
-        Eigen::Matrix<local_scalar_t__,-1,-1> inline_sign_fix_out7__;
+        Eigen::Matrix<double,-1,-1> inline_sign_fix_out7__;
         current_statement__ = 7;
         stan::model::assign(inline_sign_fix_out7__, inline_sign_fix_a_arg5__,
           "assigning variable inline_sign_fix_out7__");

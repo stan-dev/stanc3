@@ -1829,14 +1829,12 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
           current_statement__ = 48;
           stan::math::validate_non_negative_index("log_cprob", "N",
             inline_seq_cprob_N11__);
-          Eigen::Matrix<local_scalar_t__,-1,1>
-            inline_seq_cprob_log_cprob12__ =
-            Eigen::Matrix<local_scalar_t__,-1,1>::Constant(inline_seq_cprob_N11__,
-              DUMMY_VAR__);
-          local_scalar_t__ inline_seq_cprob_log_residual_prob13__;
+          Eigen::Matrix<double,-1,1> inline_seq_cprob_log_cprob12__ =
+            Eigen::Matrix<double,-1,1>::Constant(inline_seq_cprob_N11__,
+              std::numeric_limits<double>::quiet_NaN());
+          double inline_seq_cprob_log_residual_prob13__;
           current_statement__ = 50;
-          inline_seq_cprob_log_residual_prob13__ = stan::math::promote_scalar<
-                                                     local_scalar_t__>(0);
+          inline_seq_cprob_log_residual_prob13__ = static_cast<double>(0);
           current_statement__ = 54;
           for (int inline_seq_cprob_n14__ = 1; inline_seq_cprob_n14__ <=
                inline_seq_cprob_N11__; ++inline_seq_cprob_n14__) {

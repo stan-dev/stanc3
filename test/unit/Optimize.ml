@@ -47,7 +47,7 @@ let%expect_test "only the requested passes run" =
     {
       real unused;
       unused = promote(5, real, var);
-      real inline_add_one_return3__;
+      data real inline_add_one_return3__;
       {
         inline_add_one_return3__ = (2.0 + promote(1, real, data));
       }
@@ -187,17 +187,17 @@ let%expect_test "inline functions" =
     log_prob {
       {
         data matrix[0, 0]
-          inline_f_y_arg2__ = FnMakeRowVec__(FnMakeRowVec__(promote(3, real, data),
+          inline_f_y_arg1__ = FnMakeRowVec__(FnMakeRowVec__(promote(3, real, data),
                                                             promote(2, real, data)),
                                              FnMakeRowVec__(promote(4, real, data),
                                                             promote(6, real, data)));
         {
           FnPrint__(3);
-          FnPrint__(inline_f_y_arg2__);
+          FnPrint__(inline_f_y_arg1__);
         }
-        real inline_g_return3__;
+        data real inline_g_return3__;
         {
-          inline_g_return3__ = promote((53 ^ 2), real, var);
+          inline_g_return3__ = (53 ^ 2);
         }
         FnReject__(inline_g_return3__);
       }
@@ -332,7 +332,7 @@ let%expect_test "list collapsing" =
       (((pattern
          (Block
           (((pattern
-             (Decl (decl_adtype DataOnly) (decl_id inline_f_y_arg2__)
+             (Decl (decl_adtype DataOnly) (decl_id inline_f_y_arg1__)
               (decl_type
                (Sized
                 (SMatrix AoS
@@ -392,12 +392,12 @@ let%expect_test "list collapsing" =
                 (meta <opaque>))
                ((pattern
                  (NRFunApp (CompilerInternal FnPrint)
-                  (((pattern (Var inline_f_y_arg2__))
+                  (((pattern (Var inline_f_y_arg1__))
                     (meta ((type_ UMatrix) (loc <opaque>) (adlevel DataOnly)))))))
                 (meta <opaque>)))))
             (meta <opaque>))
            ((pattern
-             (Decl (decl_adtype AutoDiffable) (decl_id inline_g_return3__)
+             (Decl (decl_adtype DataOnly) (decl_id inline_g_return3__)
               (decl_type (Sized SReal)) (initialize Uninit)
               (decl_annotations ())))
             (meta <opaque>))
@@ -406,22 +406,18 @@ let%expect_test "list collapsing" =
               (((pattern
                  (Assignment ((LVariable inline_g_return3__) ()) UReal
                   ((pattern
-                    (Promotion
-                     ((pattern
-                       (FunApp (Operator Pow)
-                        (((pattern (Lit Int 53))
-                          (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
-                         ((pattern (Lit Int 2))
-                          (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
-                      (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
-                     UReal AutoDiffable))
-                   (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))))
+                    (FunApp (Operator Pow)
+                     (((pattern (Lit Int 53))
+                       (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
+                      ((pattern (Lit Int 2))
+                       (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+                   (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))))
                 (meta <opaque>)))))
             (meta <opaque>))
            ((pattern
              (NRFunApp (CompilerInternal FnReject)
               (((pattern (Var inline_g_return3__))
-                (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable)))))))
+                (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly)))))))
             (meta <opaque>)))))
         (meta <opaque>))))
      (reverse_mode_log_prob ())
@@ -496,25 +492,25 @@ let%expect_test "recursive functions" =
 
     log_prob {
       {
-        int inline_fib_return3__;
-        data int inline_fib_early_ret_check5__;
-        inline_fib_early_ret_check5__ = 0;
-        for(inline_fib_iterator6__ in 1:1) {
-          data int inline_fib_inline_eor_test2__4__;
-          inline_fib_inline_eor_test2__4__ = (5 == 0);
-          if(inline_fib_inline_eor_test2__4__) ; else {
+        data int inline_fib_return1__;
+        data int inline_fib_early_ret_check3__;
+        inline_fib_early_ret_check3__ = 0;
+        for(inline_fib_iterator4__ in 1:1) {
+          data int inline_eor_test2__;
+          inline_eor_test2__ = (5 == 0);
+          if(inline_eor_test2__) ; else {
 
           }
-          if(inline_fib_inline_eor_test2__4__ || (5 == 1)) {
-            inline_fib_early_ret_check5__ = 1;
-            inline_fib_return3__ = 5;
+          if(inline_eor_test2__ || (5 == 1)) {
+            inline_fib_early_ret_check3__ = 1;
+            inline_fib_return1__ = 5;
             break;
           }
-          inline_fib_early_ret_check5__ = 1;
-          inline_fib_return3__ = (fib((5 - 1)) + fib((5 - 2)));
+          inline_fib_early_ret_check3__ = 1;
+          inline_fib_return1__ = (fib((5 - 1)) + fib((5 - 2)));
           break;
         }
-        FnReject__(inline_fib_return3__);
+        FnReject__(inline_fib_return1__);
       }
     }
 
@@ -607,8 +603,8 @@ let%expect_test "inline function in for loop" =
 
     log_prob {
       {
-        int inline_f_return1__;
-        int inline_g_return3__;
+        data int inline_f_return1__;
+        data int inline_g_return3__;
         {
           FnPrint__("f");
           inline_f_return1__ = 42;
@@ -683,33 +679,33 @@ let%expect_test "inline function in for loop 2" =
 
     log_prob {
       {
-        int inline_f_return5__;
-        int inline_g_return7__;
+        data int inline_f_return1__;
+        data int inline_g_return3__;
         {
           FnPrint__("f");
-          inline_f_return5__ = 42;
+          inline_f_return1__ = 42;
         }
         {
           FnPrint__("g");
-          int inline_g_inline_f_return3__8__;
+          data int inline_f_return4__;
           {
             FnPrint__("f");
-            inline_g_inline_f_return3__8__ = 42;
+            inline_f_return4__ = 42;
           }
-          inline_g_return7__ = (inline_g_inline_f_return3__8__ + 24);
+          inline_g_return3__ = (inline_f_return4__ + 24);
         }
-        for(i in inline_f_return5__:inline_g_return7__) {
+        for(i in inline_f_return1__:inline_g_return3__) {
           {
             FnPrint__("body");
           }
           {
             FnPrint__("g");
-            int inline_g_inline_f_return3__8__;
+            data int inline_f_return4__;
             {
               FnPrint__("f");
-              inline_g_inline_f_return3__8__ = 42;
+              inline_f_return4__ = 42;
             }
-            inline_g_return7__ = (inline_g_inline_f_return3__8__ + 24);
+            inline_g_return3__ = (inline_f_return4__ + 24);
           }
         }
       }
@@ -772,7 +768,7 @@ let%expect_test "inline function in while loop" =
         i = 0;
         int n;
         n = 0;
-        int inline_g_return1__;
+        data int inline_g_return1__;
         data int inline_eand_test3__;
         {
           FnPrint__("g");
@@ -847,7 +843,7 @@ let%expect_test "inline function in while condition, body continues" =
       {
         int i;
         i = 0;
-        int inline_g_return1__;
+        data int inline_g_return1__;
         {
           inline_g_return1__ = (i * 1);
         }
@@ -919,7 +915,7 @@ let%expect_test "inline function in if then else" =
 
     log_prob {
       {
-        int inline_g_return1__;
+        data int inline_g_return1__;
         {
           FnPrint__("g");
           inline_g_return1__ = (3 + 24);
@@ -990,9 +986,9 @@ let%expect_test "inline function in ternary if " =
 
     log_prob {
       {
-        int inline_f_return1__;
-        int inline_g_return3__;
-        int inline_h_return5__;
+        data int inline_f_return1__;
+        data int inline_g_return3__;
+        data int inline_h_return5__;
         {
           FnPrint__("f");
           inline_f_return1__ = 42;
@@ -1060,7 +1056,7 @@ let%expect_test "inline function multiple returns " =
 
     log_prob {
       {
-        int inline_f_return1__;
+        data int inline_f_return1__;
         data int inline_f_early_ret_check2__;
         inline_f_early_ret_check2__ = 0;
         for(inline_f_iterator3__ in 1:1) {
@@ -1124,7 +1120,7 @@ let%expect_test "inline function return inside while" =
 
     log_prob {
       {
-        real inline_f_return1__;
+        data real inline_f_return1__;
         data real inline_f_x_arg2__ = -(1.6);
         data int inline_f_early_ret_check3__;
         inline_f_early_ret_check3__ = 0;
@@ -1189,12 +1185,12 @@ let%expect_test "inline function void return" =
 
     log_prob {
       {
-        data real inline_f_x_arg3__ = -(1.6);
-        data int inline_f_early_ret_check1__;
-        inline_f_early_ret_check1__ = 0;
-        for(inline_f_iterator2__ in 1:1) {
-          if((inline_f_x_arg3__ < 0)) {
-            inline_f_early_ret_check1__ = 1;
+        data real inline_f_x_arg1__ = -(1.6);
+        data int inline_f_early_ret_check2__;
+        inline_f_early_ret_check2__ = 0;
+        for(inline_f_iterator3__ in 1:1) {
+          if((inline_f_x_arg1__ < 0)) {
+            inline_f_early_ret_check2__ = 1;
             break;
           }
           FnReject__("positive x");
@@ -1246,8 +1242,8 @@ let%expect_test "inline function indices " =
     log_prob {
       {
         array[array[int, 2], 2] a;
-        int inline_f_return3__;
-        int inline_f_return1__;
+        data int inline_f_return3__;
+        data int inline_f_return1__;
         {
           FnPrint__(2);
           inline_f_return3__ = 42;
@@ -1303,8 +1299,8 @@ let%expect_test "inline function and " =
 
     log_prob {
       {
-        int inline_f_return1__;
-        int inline_f_return3__;
+        data int inline_f_return1__;
+        data int inline_f_return3__;
         {
           FnPrint__(1);
           inline_f_return1__ = 42;
@@ -1361,8 +1357,8 @@ let%expect_test "inline function or " =
 
     log_prob {
       {
-        int inline_f_return1__;
-        int inline_f_return3__;
+        data int inline_f_return1__;
+        data int inline_f_return3__;
         {
           FnPrint__(1);
           inline_f_return1__ = 42;
@@ -1432,18 +1428,18 @@ let%expect_test "inlining evaluates a condition with a draw once" =
     inline_eand_test2__ = (0.5 > normal_rng(0, 1));
     if(inline_eand_test2__) {
       {
-        inline_f_rng_return3__ = promote(normal_rng(0, 1), real, var);
+        inline_f_rng_return3__ = normal_rng(0, 1);
       }
     }
     b = promote(inline_eand_test2__ && (inline_f_rng_return3__ > 0), real, data);
-    data int inline_ternary_test6__;
-    inline_ternary_test6__ = (normal_rng(0, 1) > 1);
-    if(inline_ternary_test6__) {
+    data int inline_ternary_test5__;
+    inline_ternary_test5__ = (normal_rng(0, 1) > 1);
+    if(inline_ternary_test5__) {
 
     } else {
 
     }
-    data real inline_g_x_arg7__ = (inline_ternary_test6__ ? 1.0 : 2.0);
+    data real inline_g_x_arg6__ = (inline_ternary_test5__ ? 1.0 : 2.0);
     {
 
     }
@@ -1453,7 +1449,7 @@ let%expect_test "inlining evaluates a condition with a draw once" =
     inline_ternary_test8__ = (normal_rng(0, 1) > 1);
     if(inline_ternary_test8__) {
       {
-        inline_f_rng_return9__ = promote(normal_rng(0, 1), real, var);
+        inline_f_rng_return9__ = normal_rng(0, 1);
       }
     } else {
 
@@ -1480,8 +1476,8 @@ model {
   [%expect
     {|
     {
-      int inline_g_return3__;
-      int inline_g_return1__;
+      data int inline_g_return3__;
+      data int inline_g_return1__;
       data int inline_ternary_test5__;
       {
         inline_g_return3__ = (2 * 1);
