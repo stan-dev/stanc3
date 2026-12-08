@@ -334,44 +334,36 @@ let rec inline_function_expression propto adt fim (Expr.{pattern; _} as e) =
               , { e with
                   pattern= FunApp (Fun_kind.UserDefined (fname, suffix), es) }
               )
-          | Some ((rt, args, _) as callee) ->
+          | Some ((Some rt, args, _) as callee) ->
               let inline_return_name = gen_inline_var fname "return" in
               let d_list, s_list, es =
                 inline_function_arguments fname propto adt fim args es in
-              let handle =
-                handle_early_returns fname (Some inline_return_name) in
               let body, adt =
-                instantiate_inline_body propto fname adt fim callee es in
-              let adt = Option.get adt in
+                instantiate_inline_body propto fname adt fim callee es
+                  (Some inline_return_name) in
               let d_list2, s_list2, (e : Expr.Typed.t) =
                 let decl_type =
-                  Option.map
-                    ~f:(fun t -> unsafe_unsized_to_sized_type (Unsized t))
-                    rt
-                  |> Option.map ~f:(fun s -> Type.Sized s)
-                  |> Option.get in
-                let decl_adtype =
-                  UnsizedType.fill_adtype_for_type adt
-                    (Type.to_unsized decl_type) in
+                  Type.Sized (unsafe_unsized_to_sized_type (Unsized rt)) in
                 ( [ Stmt.Pattern.Decl
-                      { decl_adtype
+                      { decl_adtype= adt
                       ; decl_id= inline_return_name
                       ; decl_type
                       ; initialize= Uninit
                       ; decl_annotations= [] } ]
-                  (* We should minimize the code that's having its variables
-                     replaced to avoid conflict with the (two) new dummy
-                     variables introduced by inlining *)
-                , [handle body]
+                , [body]
                 , { pattern= Var inline_return_name
                   ; meta=
                       Expr.Typed.Meta.
                         { type_= Type.to_unsized decl_type
-                        ; adlevel= decl_adtype
+                        ; adlevel= adt
                         ; loc= Location_span.empty } } ) in
               let d_list = d_list @ d_list2 in
               let s_list = s_list @ s_list2 in
-              (d_list, s_list, e)))
+              (d_list, s_list, e)
+          | _ ->
+              Common.ICE.internal_errorf
+                "Tried to inline a function '%s' with no return type!" [fname]
+              [@coverage off]))
   | TernaryIf (e1, e2, e3) ->
       let dl1, sl1, e1 = inline_bind "ternary" "test" propto adt fim e1 in
       let dl2, sl2, e2 = inline_expr e2 in
@@ -488,8 +480,8 @@ and inline_function_index propto adt fim i =
 
 (** We delay inlining until we actually see a call so that we can compute the
     return ad level in the same way generated C++ would *)
-and instantiate_inline_body propto fname adt fim
-    ((rt : UnsizedType.t option), args, body) (passed : Expr.Typed.t list) =
+and instantiate_inline_body propto fname adt fim (rt, args, body)
+    (passed : Expr.Typed.t list) return_id =
   let body = replace_fresh_local_vars fname body in
   let body = subst_args_stmt args passed body in
   let data_call = call_is_only_data fname passed in
@@ -497,11 +489,14 @@ and instantiate_inline_body propto fname adt fim
   let body =
     inline_function_statement propto adt (String.Map.remove fname fim) body
   in
-  ( body
-  , Option.map rt ~f:(fun rt ->
-        if data_call && not (UnsizedType.is_int_type rt) then
-          UnsizedType.DataOnly
-        else adt) )
+  let body = handle_early_returns fname return_id body in
+  let adt =
+    match rt with
+    | Some rt ->
+        let base = if data_call then UnsizedType.DataOnly else adt in
+        UnsizedType.fill_adtype_for_type base rt
+    | _ -> adt in
+  (body, adt)
 
 and inline_function_statement propto adt fim ?(on_continue = [])
     Stmt.{pattern; meta} =
@@ -547,8 +542,8 @@ and inline_function_statement propto adt fim ?(on_continue = [])
                   inline_function_arguments fname propto adt fim args exprs
                 in
                 let b, _ =
-                  instantiate_inline_body propto fname adt fim callee es in
-                let b = handle_early_returns fname None b in
+                  instantiate_inline_body propto fname adt fim callee es None
+                in
                 slist_concat ~meta (d @ s)
                   (subst_args_stmt args es
                      {pattern= b; meta= Location_span.empty})

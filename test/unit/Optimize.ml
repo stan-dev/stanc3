@@ -492,7 +492,7 @@ let%expect_test "recursive functions" =
 
     log_prob {
       {
-        int inline_fib_return1__;
+        data int inline_fib_return1__;
         data int inline_fib_early_ret_check3__;
         inline_fib_early_ret_check3__ = 0;
         for(inline_fib_iterator4__ in 1:1) {
@@ -603,8 +603,8 @@ let%expect_test "inline function in for loop" =
 
     log_prob {
       {
-        int inline_f_return1__;
-        int inline_g_return3__;
+        data int inline_f_return1__;
+        data int inline_g_return3__;
         {
           FnPrint__("f");
           inline_f_return1__ = 42;
@@ -679,15 +679,15 @@ let%expect_test "inline function in for loop 2" =
 
     log_prob {
       {
-        int inline_f_return1__;
-        int inline_g_return3__;
+        data int inline_f_return1__;
+        data int inline_g_return3__;
         {
           FnPrint__("f");
           inline_f_return1__ = 42;
         }
         {
           FnPrint__("g");
-          int inline_f_return4__;
+          data int inline_f_return4__;
           {
             FnPrint__("f");
             inline_f_return4__ = 42;
@@ -700,7 +700,7 @@ let%expect_test "inline function in for loop 2" =
           }
           {
             FnPrint__("g");
-            int inline_f_return4__;
+            data int inline_f_return4__;
             {
               FnPrint__("f");
               inline_f_return4__ = 42;
@@ -768,7 +768,7 @@ let%expect_test "inline function in while loop" =
         i = 0;
         int n;
         n = 0;
-        int inline_g_return1__;
+        data int inline_g_return1__;
         data int inline_eand_test3__;
         {
           FnPrint__("g");
@@ -843,7 +843,7 @@ let%expect_test "inline function in while condition, body continues" =
       {
         int i;
         i = 0;
-        int inline_g_return1__;
+        data int inline_g_return1__;
         {
           inline_g_return1__ = (i * 1);
         }
@@ -915,7 +915,7 @@ let%expect_test "inline function in if then else" =
 
     log_prob {
       {
-        int inline_g_return1__;
+        data int inline_g_return1__;
         {
           FnPrint__("g");
           inline_g_return1__ = (3 + 24);
@@ -986,9 +986,9 @@ let%expect_test "inline function in ternary if " =
 
     log_prob {
       {
-        int inline_f_return1__;
-        int inline_g_return3__;
-        int inline_h_return5__;
+        data int inline_f_return1__;
+        data int inline_g_return3__;
+        data int inline_h_return5__;
         {
           FnPrint__("f");
           inline_f_return1__ = 42;
@@ -1056,7 +1056,7 @@ let%expect_test "inline function multiple returns " =
 
     log_prob {
       {
-        int inline_f_return1__;
+        data int inline_f_return1__;
         data int inline_f_early_ret_check2__;
         inline_f_early_ret_check2__ = 0;
         for(inline_f_iterator3__ in 1:1) {
@@ -1242,8 +1242,8 @@ let%expect_test "inline function indices " =
     log_prob {
       {
         array[array[int, 2], 2] a;
-        int inline_f_return3__;
-        int inline_f_return1__;
+        data int inline_f_return3__;
+        data int inline_f_return1__;
         {
           FnPrint__(2);
           inline_f_return3__ = 42;
@@ -1299,8 +1299,8 @@ let%expect_test "inline function and " =
 
     log_prob {
       {
-        int inline_f_return1__;
-        int inline_f_return3__;
+        data int inline_f_return1__;
+        data int inline_f_return3__;
         {
           FnPrint__(1);
           inline_f_return1__ = 42;
@@ -1357,8 +1357,8 @@ let%expect_test "inline function or " =
 
     log_prob {
       {
-        int inline_f_return1__;
-        int inline_f_return3__;
+        data int inline_f_return1__;
+        data int inline_f_return3__;
         {
           FnPrint__(1);
           inline_f_return1__ = 42;
@@ -1476,8 +1476,8 @@ model {
   [%expect
     {|
     {
-      int inline_g_return3__;
-      int inline_g_return1__;
+      data int inline_g_return3__;
+      data int inline_g_return1__;
       data int inline_ternary_test5__;
       {
         inline_g_return3__ = (2 * 1);
