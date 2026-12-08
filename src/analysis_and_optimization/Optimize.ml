@@ -410,29 +410,27 @@ and inline_bind name tag propto adt fim e =
 and inline_function_arguments fname propto adt fim args es =
   let inline_function_argument (name, e) =
     let decls, stmts, e = inline_function_expression propto adt fim e in
+    let bind (e : Expr.Typed.t) =
+      let temp = gen_inline_var (fname ^ "_" ^ name) "arg" in
+      ( decls
+      , stmts (* NB: Breaking the usual pattern on purpose *)
+        @ [ Stmt.Pattern.Decl
+              { decl_adtype= e.meta.adlevel
+              ; decl_type=
+                  Sized (unsafe_unsized_to_sized_type (Unsized e.meta.type_))
+              ; decl_id= temp
+              ; decl_annotations= []
+              ; initialize= Assign e } ]
+      , {e with pattern= Var temp} ) in
     match e.pattern with
     | Var _ | Lit _
      |Promotion ({pattern= Var _; _}, _, _)
      |Promotion ({pattern= Lit _; _}, _, _) ->
         (decls, stmts, e)
-    | _ ->
-        (* nontrivial values get bound to a variable to avoid re-evaluation *)
-        let temp = gen_inline_var (fname ^ "_" ^ name) "arg" in
-        let e =
-          if UnsizedType.is_container e.meta.type_ then
-            (* Avoid copies *)
-            Expr.Helpers.internal_funapp FnToRef [e] e.meta
-          else e in
-        ( decls
-        , stmts (* NB: Breaking the usual pattern on purpose *)
-          @ [ Stmt.Pattern.Decl
-                { decl_adtype= e.meta.adlevel
-                ; decl_type=
-                    Sized (unsafe_unsized_to_sized_type (Unsized e.meta.type_))
-                ; decl_id= temp
-                ; decl_annotations= []
-                ; initialize= Assign e } ]
-        , {e with pattern= Var temp} ) in
+    | Indexed _ when UnsizedType.is_container e.meta.type_ ->
+        (* Avoid copies out of indexed expressions *)
+        bind (Expr.Helpers.internal_funapp FnToRef [e] e.meta)
+    | _ -> bind e in
   inline_list inline_function_argument (List.combine args es)
 
 and inline_function_index propto adt fim i =
