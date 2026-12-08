@@ -211,7 +211,7 @@ let print_dep_labels source statements : unit =
         (stmt, info.meta.Location_span.begin_loc.line_num)) in
   List.iteri
     (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels (LabelMap.bindings lines))
+    ~f:(Test_utils.print_labels (LabelMap.bindings lines))
 
 let%expect_test "Whole and indexed reads of input data depend on model entry" =
   let source =

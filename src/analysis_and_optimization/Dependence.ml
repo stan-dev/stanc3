@@ -78,6 +78,48 @@ let collect_accesses (stmt : (Expr.Typed.t, 'substatement) Stmt.Pattern.t) :
 
 type parity = Even | Odd | Unknown
 
+(** Write [expr] as [base + offset] for an integer literal [offset]: [i + 2] and
+    [2 + i] give [(i, 2)], [i - 2] gives [(i, -2)], other [expr] [(expr, 0)]. *)
+let split_offset (expr : Expr.Typed.t) : Expr.Typed.t * int =
+  match expr.pattern with
+  | FunApp (Operator Plus, [base; {pattern= Lit (Int, n); _}])
+   |FunApp (Operator Plus, [{pattern= Lit (Int, n); _}; base]) ->
+      (base, Int.of_string n)
+  | FunApp (Operator Minus, [base; {pattern= Lit (Int, n); _}]) ->
+      (base, -Int.of_string n)
+  | _ -> (expr, 0)
+
+(** Whether [x <= y] can hold; [false] means [x <= y] never holds.
+    [~immutable:true] promises each variable has the same value in [x] and [y].
+*)
+let may_be_less_or_equal ~immutable (x : Expr.Typed.t) (y : Expr.Typed.t) : bool
+    =
+  match (x.pattern, y.pattern) with
+  (* n <= m for two literals: compare the values. *)
+  | Expr.Pattern.Lit (Int, n), Lit (Int, m) ->
+      Int.of_string n <= Int.of_string m
+  (* n <= i % d: i % d is at most d - 1, so this fails when n >= d. *)
+  | Lit (Int, n), FunApp (Operator Modulo, [_; {pattern= Lit (Int, d); _}]) ->
+      let divisor = Int.of_string d in
+      divisor <= 0 || Int.of_string n < divisor
+  (* n <= (i % d) + 1: the right side is at most d, so this fails when n > d. *)
+  | ( Lit (Int, n)
+    , FunApp
+        ( Operator Plus
+        , [ { pattern= FunApp (Operator Modulo, [_; {pattern= Lit (Int, d); _}])
+            ; _ }; {pattern= Lit (Int, "1"); _} ] ) ) ->
+      let divisor = Int.of_string d in
+      divisor <= 0 || Int.of_string n <= divisor
+  (* With fixed variables, i + m <= i + n holds exactly when m <= n. *)
+  | _ ->
+      (not immutable)
+      ||
+      let x_base, x_offset = split_offset x in
+      let y_base, y_offset = split_offset y in
+      x_offset <= y_offset
+      || Expr.Helpers.compare_ignore_meta x_base y_base <> 0
+      || Mir_utils.cannot_duplicate_expr x_base
+
 (** Determine whether two array indices may overlap. This function is a set of
     heuristics for deducing whether two [Index.t] can ever overlap. [~immutable]
     should be set to [true] when the variables used by the indices have the same
@@ -87,93 +129,6 @@ let rec may_indices_overlap ?(immutable = false)
     (first_index : Expr.Typed.t Index.t) (second_index : Expr.Typed.t Index.t) :
     bool =
   let open Expr.Helpers in
-  let may_be_less_or_equal ~immutable (x : Expr.Typed.t) (y : Expr.Typed.t) :
-      bool =
-    match (x.pattern, y.pattern) with
-    (* 6 <= 7 *)
-    | Expr.Pattern.Lit (Int, i), Lit (Int, j) ->
-        Int.of_string i <= Int.of_string j
-    (* 7 <= (i % 4) *)
-    | Lit (Int, n), FunApp (Operator Modulo, [_; {pattern= Lit (Int, d); _}]) ->
-        let divisor = Int.of_string d in
-        divisor <= 0 || Int.of_string n < divisor
-    (* 7 <= ((i % 4) + 1) *)
-    | ( Lit (Int, n)
-      , FunApp
-          ( Operator Plus
-          , [ { pattern=
-                  FunApp (Operator Modulo, [_; {pattern= Lit (Int, d); _}])
-              ; _ }; {pattern= Lit (Int, "1"); _} ] ) ) ->
-        let divisor = Int.of_string d in
-        divisor <= 0 || Int.of_string n <= divisor
-    (* (i + 6) <= (i + 7), including 6 + i and 7 + i *)
-    | ( FunApp
-          ( Operator Plus
-          , ([a; {pattern= Lit (Int, m); _}] | [{pattern= Lit (Int, m); _}; a])
-          )
-      , FunApp
-          ( Operator Plus
-          , ([b; {pattern= Lit (Int, n); _}] | [{pattern= Lit (Int, n); _}; b])
-          ) )
-      when immutable ->
-        Int64.of_string m <= Int64.of_string n
-        || compare_ignore_meta a b <> 0
-        || Mir_utils.cannot_duplicate_expr a
-    (* (i + 6) <= (i - 7) or (6 + i) <= (i - 7) *)
-    | ( FunApp
-          ( Operator Plus
-          , ([a; {pattern= Lit (Int, m); _}] | [{pattern= Lit (Int, m); _}; a])
-          )
-      , FunApp (Operator Minus, [b; {pattern= Lit (Int, n); _}]) )
-      when immutable ->
-        Int64.of_string m <= Int64.neg (Int64.of_string n)
-        || compare_ignore_meta a b <> 0
-        || Mir_utils.cannot_duplicate_expr a
-    (* (i - 6) <= (i + 7) or (i - 6) <= (7 + i) *)
-    | ( FunApp (Operator Minus, [a; {pattern= Lit (Int, m); _}])
-      , FunApp
-          ( Operator Plus
-          , ([b; {pattern= Lit (Int, n); _}] | [{pattern= Lit (Int, n); _}; b])
-          ) )
-      when immutable ->
-        Int64.neg (Int64.of_string m) <= Int64.of_string n
-        || compare_ignore_meta a b <> 0
-        || Mir_utils.cannot_duplicate_expr a
-    (* (i - 6) <= (i - 7) *)
-    | ( FunApp (Operator Minus, [a; {pattern= Lit (Int, m); _}])
-      , FunApp (Operator Minus, [b; {pattern= Lit (Int, n); _}]) )
-      when immutable ->
-        Int64.of_string m >= Int64.of_string n
-        || compare_ignore_meta a b <> 0
-        || Mir_utils.cannot_duplicate_expr a
-    (* (i - 7) <= i *)
-    | FunApp (Operator Minus, [base; {pattern= Lit (Int, n); _}]), _
-      when immutable ->
-        Int64.of_string n >= 0L
-        || compare_ignore_meta base y <> 0
-        || Mir_utils.cannot_duplicate_expr base
-    (* i <= (i - 7) *)
-    | _, FunApp (Operator Minus, [base; {pattern= Lit (Int, n); _}])
-      when immutable ->
-        Int64.of_string n <= 0L
-        || compare_ignore_meta x base <> 0
-        || Mir_utils.cannot_duplicate_expr x
-    (* (i + 7) <= i || (7 + i) <= i *)
-    | FunApp (Operator Plus, [base; {pattern= Lit (Int, n); _}]), _
-     |FunApp (Operator Plus, [{pattern= Lit (Int, n); _}; base]), _
-      when immutable ->
-        Int64.of_string n <= 0L
-        || compare_ignore_meta base y <> 0
-        || Mir_utils.cannot_duplicate_expr base
-    (* i <= (i + 7) || i <= (7 + i) *)
-    | _, FunApp (Operator Plus, [base; {pattern= Lit (Int, n); _}])
-     |_, FunApp (Operator Plus, [{pattern= Lit (Int, n); _}; base])
-      when immutable ->
-        Int64.of_string n >= 0L
-        || compare_ignore_meta x base <> 0
-        || Mir_utils.cannot_duplicate_expr x
-    (* Assume x <= y is possible in all remaining cases. *)
-    | _ -> true in
   (* v[i:i] selects v[i]. Two RNG calls in the bounds can yield different
      values. *)
   let collapse_singleton_range (index : Expr.Typed.t Index.t) :
@@ -249,14 +204,16 @@ let rec may_indices_overlap ?(immutable = false)
       may_be_less_or_equal ~immutable:true lo hi
       && may_be_less_or_equal ~immutable lo i
       && may_be_less_or_equal ~immutable i hi
-  | MultiIndex array, other | other, MultiIndex array -> (
-      match array_literal_elements array with
-      | Some elements ->
-          List.exists elements ~f:(fun e ->
-              may_indices_overlap ~immutable (Single e) other)
-      | None ->
-          (* An unknown index array can select any element. *)
-          may_indices_overlap ~immutable All other)
+  | ( MultiIndex {pattern= FunApp (CompilerInternal FnMakeArray, elements); _}
+    , other )
+   |( other
+    , MultiIndex {pattern= FunApp (CompilerInternal FnMakeArray, elements); _} )
+    ->
+      List.exists elements ~f:(fun e ->
+          may_indices_overlap ~immutable (Single e) other)
+  (* An unknown index array can select any element. *)
+  | MultiIndex _, other | other, MultiIndex _ ->
+      may_indices_overlap ~immutable All other
   (* v[:] and v[2:4] *)
   | All, Between (lo, hi) | Between (lo, hi), All ->
       (* Both bounds of this one slice see the same variable values. *)
@@ -281,7 +238,12 @@ let rec may_overlap (first_path : access_step list)
       && may_overlap first_tail second_tail
   | TupleField first :: first_tail, TupleField second :: second_tail ->
       first = second && may_overlap first_tail second_tail
-  | _ -> true
+  (* One access covers the whole of the other. *)
+  | [], _ | _, [] -> true
+  (* Not expected: the paths of one variable agree in kind at each depth. True
+     is the conservative answer. *)
+  | Subscript _ :: _, TupleField _ :: _ | TupleField _ :: _, Subscript _ :: _ ->
+      true
 
 let rec is_path_overwritten (written_vars : string Set.Poly.t)
     (previous_path : access_step list) (write_path : access_step list) : bool =

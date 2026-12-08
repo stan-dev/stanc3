@@ -4,10 +4,10 @@ open Analysis_and_optimization.Dataflow_types
 module Access = Analysis_and_optimization.Dependence
 
 let pp_index_expr ppf (expr : Expr.Typed.t) : unit =
-  match Expr.Helpers.array_literal_elements expr with
-  | Some elements ->
+  match expr.pattern with
+  | FunApp (CompilerInternal FnMakeArray, elements) ->
       Fmt.pf ppf "{%a}" (Fmt.list ~sep:Fmt.comma Expr.Typed.pp) elements
-  | None -> Expr.Typed.pp ppf expr
+  | _ -> Expr.Typed.pp ppf expr
 
 let pp_access_step_list ppf path : unit =
   let pp_indices reversed : unit =
@@ -27,10 +27,17 @@ let location_text (location : Access.location) : string =
 
 type statement_with_line = (Expr.Typed.t, label) Stmt.Pattern.t * int
 
+let label_statements statements : statement_with_line LabelMap.t =
+  let block = Stmt.{pattern= Block statements; meta= Location_span.empty} in
+  Analysis_and_optimization.Dataflow_utils.build_statement_map
+    (fun s -> s.Stmt.pattern)
+    (fun s -> s.Stmt.meta.Location_span.begin_loc.line_num)
+    block
+
 let get_statements source :
     statement_with_line LabelMap.t * (label * statement_with_line) list =
   let mir = Test_utils.mir_of_string source in
-  let statement_map = Dataflow_utils.label_statements mir.log_prob in
+  let statement_map = label_statements mir.log_prob in
   let statements = LabelMap.bindings statement_map in
   (statement_map, statements)
 
@@ -54,9 +61,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -84,9 +89,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -113,9 +116,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -140,9 +141,7 @@ model {
   real x = t.1[2];
 }|} in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -167,9 +166,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -195,9 +192,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -219,9 +214,7 @@ let%expect_test "Access collection: compound assignment reads its destination" =
   v[1] += 1;
 }|} in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     model {
@@ -245,9 +238,7 @@ model {
   real z = w[2:3][1];
 }|} in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -274,9 +265,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -321,9 +310,7 @@ let%expect_test "Overwrite: different literal elements retain the earlier write"
   v[2] = 2;
 }|} in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     model {
@@ -344,9 +331,7 @@ let%expect_test "Overwrite: the same literal element replaces the earlier write"
   v[1] = 2;
 }|} in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     model {
@@ -371,9 +356,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -401,9 +384,7 @@ let%expect_test "Overwrite: changing the scalar index retains the earlier write"
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     model {
@@ -431,9 +412,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -462,9 +441,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -493,9 +470,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -526,9 +501,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -559,9 +532,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -590,9 +561,7 @@ let%expect_test "Overwrite: changing the index array retains the earlier write"
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     model {
@@ -614,9 +583,7 @@ let%expect_test "Overwrite: different tuple fields remain distinct" =
   t.2 = 2;
 }|} in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     model {
@@ -638,9 +605,7 @@ let%expect_test "Overwrite: an element write does not replace the whole vector"
   v[1] = 2;
 }|} in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     model {
@@ -661,9 +626,7 @@ let%expect_test "Overwrite: a whole-vector write replaces an element" =
   v = rep_vector(2, 4);
 }|} in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     model {
@@ -686,9 +649,7 @@ let%expect_test "Overwrite: different variables remain distinct" =
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     model {
@@ -717,9 +678,7 @@ let%expect_test "Overwrite: disjoint slices retain the earlier write" =
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     model {
@@ -741,9 +700,7 @@ let%expect_test "Overwrite: t[1].2 and t[2].2 are disjoint" =
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     model {
@@ -765,9 +722,7 @@ let%expect_test "Overwrite: t[1].2 and t[1].1 are disjoint" =
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     model {
@@ -789,9 +744,7 @@ let%expect_test "Overwrite: the same tuple field replaces the earlier write" =
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     model {
@@ -814,9 +767,7 @@ let%expect_test
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     model {
@@ -838,9 +789,7 @@ let%expect_test "Overwrite: a tuple field replaces its contained element" =
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     model {
@@ -866,11 +815,9 @@ model {}|}
   in
   let mir = Test_utils.mir_of_string source in
   let body = Test_utils.function_body_exn mir "f_rng" in
-  let statement_map = Dataflow_utils.label_statements [body] in
+  let statement_map = label_statements [body] in
   let statements = LabelMap.bindings statement_map in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     functions {
@@ -897,9 +844,7 @@ model {
   }
 }|} in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -931,9 +876,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     functions {
@@ -978,9 +921,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -1023,9 +964,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -1066,9 +1005,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -1113,9 +1050,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -1159,9 +1094,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -1203,9 +1136,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -1245,9 +1176,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -1286,9 +1215,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -1338,9 +1265,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -1388,9 +1313,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -1435,9 +1358,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -1477,9 +1398,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -1525,9 +1444,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -1564,9 +1481,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -1613,9 +1528,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -1659,9 +1572,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -1711,9 +1622,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -1759,9 +1668,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -1804,9 +1711,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -1850,9 +1755,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -1889,9 +1792,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -1921,9 +1822,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -1954,9 +1853,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -2005,9 +1902,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -2062,9 +1957,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -2115,9 +2008,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -2164,9 +2055,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -2203,9 +2092,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -2247,9 +2134,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -2290,9 +2175,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -2332,9 +2215,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -2360,9 +2241,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -2390,9 +2269,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -2420,9 +2297,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -2448,9 +2323,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -2476,9 +2349,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -2504,9 +2375,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {
@@ -2528,9 +2397,7 @@ let%expect_test "An omitted lower bound starts at one" =
   print(v[:2]);
 }|} in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     model {
@@ -2550,9 +2417,7 @@ let%expect_test "Nested slice: position one overlaps original element two" =
   print(v[2]);
 }|} in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     model {
@@ -2572,9 +2437,7 @@ let%expect_test "Nested slice: an element outside the base slice is disjoint" =
   print(v[1]);
 }|} in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     model {
@@ -2595,9 +2458,7 @@ let%expect_test "Nested slice: the retained base slice can overestimate overlap"
   print(v[3]);
 }|} in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     model {
@@ -2628,9 +2489,7 @@ model {
 }|}
   in
   let statement_map, statements = get_statements source in
-  List.iteri
-    (String.split_lines source)
-    ~f:(Dataflow_utils.print_labels statements);
+  List.iteri (String.split_lines source) ~f:(Test_utils.print_labels statements);
   [%expect
     {|
     data {

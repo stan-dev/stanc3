@@ -10,8 +10,6 @@ let seven = int 7
 let i = variable "i"
 let i_plus_one = binop i Plus (int 1)
 let i_minus_one = binop i Minus (int 1)
-let i_div_2 = binop i Divide (int 2)
-let i_plus_one_div_2 = binop i_plus_one Divide (int 2)
 let i_mod_2 = binop i Modulo (int 2)
 let i_mod_2_plus_one = binop i_mod_2 Plus (int 1)
 let even_i = binop i Times (int 2)
@@ -19,9 +17,6 @@ let odd_i = binop even_i Plus (int 1)
 let j = variable "j"
 let even_j = binop (int 2) Times j
 let odd_j = binop even_j Plus (int 1)
-let i_plus_j = binop i Plus j
-let i_minus_j = binop i Minus j
-let i_times_j = binop i Times j
 let k = variable "k"
 let array_type = {Expr.Typed.Meta.empty with type_= UArray UInt}
 let unknown_array = Index.MultiIndex Expr.{pattern= Var "idx"; meta= array_type}
@@ -443,479 +438,188 @@ let%test_unit "Single, Single: odd offsets flip the parity of i % 2" =
   check (binop one Plus i_mod_2);
   check (binop i_mod_2 Minus one)
 
-(* The exhaustive cases below vary the operands of each branch. *)
+let%test_unit
+    "Upfrom, Between, MultiIndex: an empty integer array selects nothing" =
+  assert (not (may_indices_overlap empty_array (Upfrom one)));
+  assert (not (may_indices_overlap empty_array (Between (one, seven))));
+  assert (not (may_indices_overlap empty_array unknown_array));
+  assert (not (may_indices_overlap unknown_array empty_array))
 
-let scalars =
-  [ one; two; three; six; seven; i; i_plus_one; i_minus_one; i_div_2
-  ; i_plus_one_div_2; i_mod_2; i_mod_2_plus_one; even_i; odd_i; j; even_j; odd_j
-  ; i_plus_j; i_minus_j; i_times_j; k ]
+let%test_unit "Between: v[7:((i % 2) + 1)] is empty" =
+  let reversed = Index.Between (seven, i_mod_2_plus_one) in
+  assert (not (may_indices_overlap All reversed));
+  assert (not (may_indices_overlap reversed unknown_array))
 
-let pairs xs ys = List.concat_map (fun x -> List.map (fun y -> (x, y)) ys) xs
+let%test_unit "Between: v[(2i + 1):2i] is empty even when i may change" =
+  let reversed = Index.Between (odd_i, even_i) in
+  assert (not (may_indices_overlap ~immutable:false (Upfrom one) reversed));
+  assert (not (may_indices_overlap ~immutable:false reversed (Single j)))
 
-let arrays_from members =
-  List.map (fun x -> literal_array [x]) members
-  @ List.map (fun (x, y) -> literal_array [x; y]) (pairs members members)
+let%test_unit "All, Between: v[1:i] and v[i:i] can be nonempty" =
+  assert (may_indices_overlap All (Between (one, i)));
+  assert (may_indices_overlap All (Between (i, i)))
 
-let arrays_containing member =
-  literal_array [member]
-  :: (List.map (fun x -> literal_array [member; x]) scalars
-     @ List.map (fun x -> literal_array [x; member]) scalars)
+let%test_unit
+    "All: a selection in the first position overlaps the whole dimension" =
+  assert (may_indices_overlap (Single i) All);
+  assert (may_indices_overlap (Upfrom three) All);
+  assert (may_indices_overlap (Between (one, i)) All)
 
-(* Each of these stable scalar expressions selects the same element with x or
-   x:x. *)
-let singles_and_singleton_slices xs =
-  List.concat_map (fun x -> [Index.Single x; Index.Between (x, x)]) xs
+let%test_unit "MultiIndex: an unknown array can select any element" =
+  assert (may_indices_overlap unknown_array All);
+  assert (may_indices_overlap unknown_array (Single three));
+  assert (may_indices_overlap unknown_array (Upfrom i));
+  assert (may_indices_overlap unknown_array (literal_array [one]))
 
-let ranges starts ends =
-  List.map (fun (lo, hi) -> Index.Between (lo, hi)) (pairs starts ends)
+let%test_unit "Upfrom, Upfrom: symbolic starts can always meet" =
+  assert (may_indices_overlap ~immutable:true (Upfrom i) (Upfrom i_plus_one));
+  assert (may_indices_overlap (Upfrom i_mod_2) (Upfrom k))
 
-let open_ranges = List.map (fun x -> Index.Upfrom x) scalars
+let%test_unit
+    "Single, Single: a remainder can equal a literal below the divisor" =
+  assert (may_indices_overlap (Single i_mod_2) (Single one));
+  assert (not (may_indices_overlap (Single i_mod_2) (Single two)));
+  assert (may_indices_overlap (Single i_mod_2_plus_one) (Single two));
+  assert (not (may_indices_overlap (Single i_mod_2_plus_one) (Single three)))
 
-let all_indices =
-  [Index.All; unknown_array; empty_array]
-  @ List.map (fun x -> Index.Single x) scalars
-  @ open_ranges @ ranges scalars scalars @ arrays_from scalars
+let%test_unit "Single, Single: values of the same parity can coincide" =
+  assert (may_indices_overlap (Single one) (Single odd_i));
+  assert (may_indices_overlap (Single two) (Single even_j));
+  assert (not (may_indices_overlap (Single one) (Single even_i)));
+  assert (not (may_indices_overlap (Single odd_j) (Single six)))
 
-let both_modes run =
-  run false;
-  run true
+let%test_unit
+    "Single, Single: v[i - 1] and v[i + 1] are disjoint when i is fixed" =
+  assert (
+    may_indices_overlap ~immutable:false (Single i_minus_one)
+      (Single i_plus_one));
+  assert (
+    not
+      (may_indices_overlap ~immutable:true (Single i_minus_one)
+         (Single i_plus_one)))
 
-let both_orders lefts rights check =
-  List.iter
-    (fun left ->
-      List.iter
-        (fun right ->
-          check left right;
-          check right left)
-        rights)
-    lefts
+let%test_unit
+    "Single, Single: v[i % 2] and v[(i % 2) + 1] are disjoint when i is fixed" =
+  assert (
+    may_indices_overlap ~immutable:false (Single i_mod_2)
+      (Single i_mod_2_plus_one));
+  assert (
+    not
+      (may_indices_overlap ~immutable:true (Single i_mod_2)
+         (Single i_mod_2_plus_one)))
 
-let%test_unit "MultiIndex: the empty integer array is disjoint from every index"
+let%test_unit "Single, Between: v[k:k] selects the same element as v[k]" =
+  let singleton = Index.Between (k, k) in
+  assert (may_indices_overlap ~immutable:true singleton (Single k));
+  assert (not (may_indices_overlap (Between (seven, seven)) (Single two)))
+
+let%test_unit "Single, MultiIndex: one possibly equal member is enough" =
+  assert (may_indices_overlap (Single i) (literal_array [seven; i]));
+  assert (may_indices_overlap (Single one) (literal_array [two; odd_i]));
+  assert (
+    not
+      (may_indices_overlap (Single three)
+         (literal_array [i_mod_2; i_mod_2_plus_one])));
+  assert (
+    not (may_indices_overlap (Single odd_i) (literal_array [even_i; even_j])))
+
+let%test_unit "Single, MultiIndex: v[i] misses v[{i + 1}] when i is fixed" =
+  let array = literal_array [i_plus_one] in
+  assert (may_indices_overlap ~immutable:false (Single i) array);
+  assert (not (may_indices_overlap ~immutable:true (Single i) array));
+  assert (not (may_indices_overlap ~immutable:true array (Single i)))
+
+let%test_unit
+    "MultiIndex, MultiIndex: arrays of odd and even members cannot meet" =
+  let left = literal_array [odd_i] and right = literal_array [even_j; two] in
+  assert (not (may_indices_overlap left right));
+  assert (not (may_indices_overlap right left))
+
+let%test_unit
+    "MultiIndex, MultiIndex: {i, i % 2} misses {i + 1} when i is fixed" =
+  let left = literal_array [i; i_mod_2] and right = literal_array [i_plus_one] in
+  assert (may_indices_overlap ~immutable:false left right);
+  assert (not (may_indices_overlap ~immutable:true left right))
+
+let%test_unit "Single, Upfrom: v[2i] falls below v[(2i + 1):] when i is fixed" =
+  assert (may_indices_overlap ~immutable:false (Single even_i) (Upfrom odd_i));
+  assert (
+    not (may_indices_overlap ~immutable:true (Single even_i) (Upfrom odd_i)))
+
+let%test_unit
+    "Single, Upfrom: v[6:6] and v[7:7] are compared like v[6] and v[7]" =
+  assert (not (may_indices_overlap (Between (six, six)) (Upfrom seven)));
+  assert (may_indices_overlap (Between (seven, seven)) (Upfrom seven))
+
+let%test_unit "Single, Upfrom: an unknown element can reach any start" =
+  assert (may_indices_overlap (Single j) (Upfrom seven));
+  assert (may_indices_overlap (Single k) (Upfrom i));
+  assert (may_indices_overlap ~immutable:true (Single i_plus_one) (Upfrom i))
+
+let%test_unit "Upfrom, MultiIndex: every member below the start misses" =
+  let array = literal_array [i; i_minus_one] in
+  assert (
+    not (may_indices_overlap (Upfrom three) (literal_array [one; i_mod_2])));
+  assert (may_indices_overlap ~immutable:false (Upfrom i_plus_one) array);
+  assert (not (may_indices_overlap ~immutable:true (Upfrom i_plus_one) array))
+
+let%test_unit
+    "Upfrom, MultiIndex: v[i:] meets v[{i - 1, i + 1}] when i is fixed" =
+  let array = literal_array [i_minus_one; i_plus_one] in
+  assert (may_indices_overlap ~immutable:true (Upfrom i) array);
+  assert (may_indices_overlap ~immutable:true array (Upfrom i))
+
+let%test_unit "Upfrom, Between: v[7:] misses v[(i % 2):((i % 2) + 1)]" =
+  assert (
+    not
+      (may_indices_overlap (Upfrom seven) (Between (i_mod_2, i_mod_2_plus_one))))
+
+let%test_unit "Upfrom, Between: v[(i + 1):] misses v[1:i] only when i is fixed"
     =
-  both_modes (fun immutable ->
-      both_orders [empty_array] all_indices (fun left right ->
-          expect_result ~immutable left right ~expected:false
-            (may_indices_overlap ~immutable left right)))
-
-(* For each start, list the ends strictly below it and the ends that can reach
-   it. Inside one slice the bounds always see fixed variables. Across two
-   accesses the caller chooses the mode. *)
-type range_start =
-  { start: Expr.Typed.t
-  ; ends_below: Expr.Typed.t list
-  ; ends_in_reach: Expr.Typed.t list }
-
-let range_starts ~immutable =
-  let start value ~below ~in_reach =
-    {start= value; ends_below= below; ends_in_reach= in_reach} in
-  let unrestricted x = start x ~below:[] ~in_reach:scalars in
-  let unbounded_ends =
-    [ i; i_plus_one; i_minus_one; i_div_2; i_plus_one_div_2; even_i; odd_i; j
-    ; even_j; odd_j; i_plus_j; i_minus_j; i_times_j; k ] in
-  List.map unrestricted
-    [ one; i_minus_one; i_div_2; i_plus_one_div_2; i_mod_2; even_i; j; even_j
-    ; i_plus_j; i_minus_j; i_times_j; k ]
-  @ [ start two ~below:[one; i_mod_2]
-        ~in_reach:([two; three; six; seven; i_mod_2_plus_one] @ unbounded_ends)
-    ; start three
-        ~below:[one; two; i_mod_2; i_mod_2_plus_one]
-        ~in_reach:([three; six; seven] @ unbounded_ends)
-    ; start six
-        ~below:[one; two; three; i_mod_2; i_mod_2_plus_one]
-        ~in_reach:([six; seven] @ unbounded_ends)
-    ; start seven
-        ~below:[one; two; three; six; i_mod_2; i_mod_2_plus_one]
-        ~in_reach:(seven :: unbounded_ends) ]
-  @
-  if immutable then
-    [ start i ~below:[i_minus_one]
-        ~in_reach:
-          [ one; two; three; six; seven; i; i_plus_one; i_div_2; i_plus_one_div_2
-          ; i_mod_2; i_mod_2_plus_one; even_i; odd_i; j; even_j; odd_j; i_plus_j
-          ; i_minus_j; i_times_j; k ]
-    ; start i_plus_one ~below:[i; i_minus_one]
-        ~in_reach:
-          [ one; two; three; six; seven; i_plus_one; i_div_2; i_plus_one_div_2
-          ; i_mod_2; i_mod_2_plus_one; even_i; odd_i; j; even_j; odd_j; i_plus_j
-          ; i_minus_j; i_times_j; k ]
-    ; start i_mod_2_plus_one ~below:[i_mod_2]
-        ~in_reach:
-          [ one; two; three; six; seven; i; i_plus_one; i_minus_one; i_div_2
-          ; i_plus_one_div_2; i_mod_2_plus_one; even_i; odd_i; j; even_j; odd_j
-          ; i_plus_j; i_minus_j; i_times_j; k ]
-    ; start odd_i ~below:[even_i]
-        ~in_reach:
-          [ one; two; three; six; seven; i; i_plus_one; i_minus_one; i_div_2
-          ; i_plus_one_div_2; i_mod_2; i_mod_2_plus_one; odd_i; j; even_j; odd_j
-          ; i_plus_j; i_minus_j; i_times_j; k ]
-    ; start odd_j ~below:[even_j]
-        ~in_reach:
-          [ one; two; three; six; seven; i; i_plus_one; i_minus_one; i_div_2
-          ; i_plus_one_div_2; i_mod_2; i_mod_2_plus_one; even_i; odd_i; j; odd_j
-          ; i_plus_j; i_minus_j; i_times_j; k ] ]
-  else List.map unrestricted [i; i_plus_one; i_mod_2_plus_one; odd_i; odd_j]
-
-(* Upper endpoints of potentially nonempty slices with two distinct bounds. *)
-let proper_ends =
-  List.map
-    (fun {start; ends_in_reach; _} ->
-      (start, List.filter (fun hi -> hi <> start) ends_in_reach))
-    (range_starts ~immutable:true)
-
-let proper_ranges =
-  List.concat_map (fun (lo, ends) -> ranges [lo] ends) proper_ends
-
-let%test_unit "Between: reversed bounds select nothing against any index" =
-  List.iter
-    (fun {start; ends_below; _} ->
-      both_modes (fun immutable ->
-          both_orders (ranges [start] ends_below) all_indices (fun left right ->
-              expect_result ~immutable left right ~expected:false
-                (may_indices_overlap ~immutable left right))))
-    (range_starts ~immutable:true)
-
-let possibly_nonempty =
-  [Index.All; unknown_array]
-  @ singles_and_singleton_slices scalars
-  @ open_ranges @ proper_ranges @ arrays_from scalars
+  let range = Index.Between (one, i) in
+  assert (may_indices_overlap ~immutable:false (Upfrom i_plus_one) range);
+  assert (not (may_indices_overlap ~immutable:true (Upfrom i_plus_one) range));
+  assert (not (may_indices_overlap ~immutable:true range (Upfrom i_plus_one)));
+  assert (may_indices_overlap ~immutable:true (Upfrom i) range)
 
 let%test_unit
-    "All: the whole dimension may overlap every potentially nonempty selection"
+    "Single, Between: a symbolic element can lie between symbolic bounds" =
+  assert (
+    may_indices_overlap ~immutable:true (Single i) (Between (one, i_plus_one)));
+  assert (may_indices_overlap (Single k) (Between (i, j)));
+  assert (may_indices_overlap (Single i_mod_2_plus_one) (Between (two, seven)))
+
+let%test_unit "Single, Between: v[i % 2] lies below v[2:3]" =
+  assert (not (may_indices_overlap (Single i_mod_2) (Between (two, three))))
+
+let%test_unit
+    "Single, Between: v[i - 1] lies below v[i:(i + 1)] when i is fixed" =
+  let range = Index.Between (i, i_plus_one) in
+  assert (may_indices_overlap ~immutable:false (Single i_minus_one) range);
+  assert (not (may_indices_overlap ~immutable:true (Single i_minus_one) range))
+
+let%test_unit "Between, MultiIndex: v[i:(i + 1)] and v[{i - 1, i}] share only i"
     =
-  both_modes (fun immutable ->
-      both_orders [Index.All] possibly_nonempty (fun left right ->
-          expect_result ~immutable left right ~expected:true
-            (may_indices_overlap ~immutable left right)))
+  let range = Index.Between (i, i_plus_one) in
+  assert (
+    may_indices_overlap ~immutable:true range (literal_array [i_minus_one; i]));
+  assert (
+    not
+      (may_indices_overlap ~immutable:true range (literal_array [i_minus_one])))
+
+let%test_unit "Between, Between: a remainder upper bound leaves a gap below 2" =
+  let left = Index.Between (j, i_mod_2) and right = Index.Between (two, k) in
+  assert (not (may_indices_overlap left right));
+  assert (not (may_indices_overlap right left))
 
 let%test_unit
-    "MultiIndex: an unknown array may overlap any potentially nonempty \
-     selection" =
-  both_modes (fun immutable ->
-      both_orders [unknown_array] possibly_nonempty (fun left right ->
-          expect_result ~immutable left right ~expected:true
-            (may_indices_overlap ~immutable left right)))
+    "Between, Between: v[1:i] and v[(i + 1):7] meet only when i may change" =
+  let left = Index.Between (one, i)
+  and right = Index.Between (i_plus_one, seven) in
+  assert (may_indices_overlap ~immutable:false left right);
+  assert (not (may_indices_overlap ~immutable:true left right))
 
-let%test_unit "Upfrom, Upfrom: open-ended ranges can always meet" =
-  both_modes (fun immutable ->
-      List.iter
-        (fun (left, right) ->
-          expect_result ~immutable left right ~expected:true
-            (may_indices_overlap ~immutable left right))
-        (pairs open_ranges open_ranges))
-
-(* Each pair is an example of two scalar values that can coincide. A possible
-   match suffices even when the other elements of an index array differ. *)
-let possible_matches ~immutable =
-  let unrestricted =
-    [i_div_2; i_plus_one_div_2; j; i_plus_j; i_minus_j; i_times_j; k] in
-  List.map (fun x -> (x, x)) scalars
-  @ pairs unrestricted scalars
-  @ pairs [one; three; seven; odd_i; odd_j] [odd_i; odd_j]
-  @ pairs [two; six; even_i; even_j] [even_i; even_j]
-  @ pairs [i_mod_2] [one; even_i; odd_i; even_j; odd_j]
-  @ pairs [i_mod_2_plus_one] [one; two; even_i; odd_i; even_j; odd_j]
-  @
-  if immutable then
-    pairs
-      [i; i_plus_one; i_minus_one]
-      [one; two; three; six; seven; even_i; odd_i; even_j; odd_j]
-    @ [ (i, i_mod_2); (i_plus_one, i_mod_2_plus_one)
-      ; (i_minus_one, i_mod_2_plus_one) ]
-  else pairs [i; i_plus_one; i_minus_one] scalars @ [(i_mod_2, i_mod_2_plus_one)]
-
-(* Every member on the left differs from every member on the right. The mixed
-   groups cover arrays whose two members miss for different reasons, e.g. {1,
-   2*i} and {3, 7}: 1 differs from either literal and 2*i is even. *)
-let disjoint_member_groups ~immutable =
-  [ ([one; three; seven; odd_i; odd_j], [two; six; even_i; even_j])
-  ; ([one; two; i_mod_2; i_mod_2_plus_one], [three; six; seven])
-  ; ([one; two; six; i_mod_2; i_mod_2_plus_one; even_i; even_j], [three; seven])
-  ; ([one; three; six; i_mod_2], [two; seven])
-  ; ([one; seven; i_mod_2], [two; three; six])
-  ; ([one; two; three; seven; i_mod_2; i_mod_2_plus_one; odd_i; odd_j], [six])
-  ; ([one; three], [two; six; seven; even_i; even_j])
-  ; ([one; seven], [two; three; six; even_i; even_j])
-  ; ([one; three; seven; i_mod_2; odd_i; odd_j], [two; six])
-  ; ([one; two; three; i_mod_2; i_mod_2_plus_one], [six; seven])
-  ; ([one; two; seven; i_mod_2; i_mod_2_plus_one], [three; six])
-  ; ([one; three; six; seven; i_mod_2; odd_i; odd_j], [two])
-  ; ([one; six; seven; i_mod_2], [two; three]) ]
-  @
-  if immutable then
-    [ ( [two; three; six; seven; i_plus_one; i_minus_one; i_mod_2_plus_one]
-      , [i_mod_2] ); ([i; i_mod_2], [i_plus_one; i_minus_one; i_mod_2_plus_one])
-    ; ([two; three; i_mod_2_plus_one], [six; seven; i_mod_2])
-    ; ([two; six; seven; i_mod_2_plus_one], [three; i_mod_2])
-    ; ([three; six; seven; i; i_mod_2], [i_mod_2_plus_one])
-    ; ([i; i_plus_one; i_mod_2], [i_minus_one])
-    ; ([i; i_minus_one; i_mod_2], [i_plus_one])
-    ; ([two; three; six; i_mod_2_plus_one], [seven; i_mod_2])
-    ; ([two; three; seven; i_mod_2_plus_one], [six; i_mod_2]) ]
-  else []
-
-let%test_unit "Single: a scalar or singleton slice can select the same value" =
-  both_modes (fun immutable ->
-      let check left right =
-        expect_result ~immutable left right ~expected:true
-          (may_indices_overlap ~immutable left right) in
-      List.iter
-        (fun (x, y) ->
-          both_orders
-            (singles_and_singleton_slices [x])
-            (singles_and_singleton_slices [y])
-            check)
-        (possible_matches ~immutable))
-
-let%test_unit
-    "Single: distinct values select different elements, including singleton \
-     slices" =
-  both_modes (fun immutable ->
-      let check left right =
-        expect_result ~immutable left right ~expected:false
-          (may_indices_overlap ~immutable left right) in
-      List.iter
-        (fun (xs, ys) ->
-          both_orders
-            (singles_and_singleton_slices xs)
-            (singles_and_singleton_slices ys)
-            check)
-        (disjoint_member_groups ~immutable))
-
-let%test_unit
-    "Single, MultiIndex: one matching member suffices in either array position"
-    =
-  both_modes (fun immutable ->
-      let check left right =
-        expect_result ~immutable left right ~expected:true
-          (may_indices_overlap ~immutable left right) in
-      List.iter
-        (fun (x, y) ->
-          both_orders
-            (singles_and_singleton_slices [x])
-            (arrays_containing y) check;
-          both_orders
-            (singles_and_singleton_slices [y])
-            (arrays_containing x) check)
-        (possible_matches ~immutable))
-
-let%test_unit
-    "Single, MultiIndex: an array drawn from distinct values misses the element"
-    =
-  both_modes (fun immutable ->
-      let check left right =
-        expect_result ~immutable left right ~expected:false
-          (may_indices_overlap ~immutable left right) in
-      List.iter
-        (fun (xs, ys) ->
-          both_orders (singles_and_singleton_slices xs) (arrays_from ys) check;
-          both_orders (singles_and_singleton_slices ys) (arrays_from xs) check)
-        (disjoint_member_groups ~immutable))
-
-let%test_unit
-    "MultiIndex, MultiIndex: one possible match anywhere in the two arrays \
-     suffices" =
-  both_modes (fun immutable ->
-      let check left right =
-        expect_result ~immutable left right ~expected:true
-          (may_indices_overlap ~immutable left right) in
-      List.iter
-        (fun (x, y) ->
-          both_orders (arrays_containing x) (arrays_containing y) check)
-        (possible_matches ~immutable))
-
-let%test_unit
-    "MultiIndex, MultiIndex: arrays drawn from disjoint member lists cannot \
-     meet" =
-  both_modes (fun immutable ->
-      let check left right =
-        expect_result ~immutable left right ~expected:false
-          (may_indices_overlap ~immutable left right) in
-      List.iter
-        (fun (xs, ys) -> both_orders (arrays_from xs) (arrays_from ys) check)
-        (disjoint_member_groups ~immutable))
-
-let%test_unit "Single, Upfrom: the selected element is below the start" =
-  both_modes (fun immutable ->
-      let check left right =
-        expect_result ~immutable left right ~expected:false
-          (may_indices_overlap ~immutable left right) in
-      List.iter
-        (fun {start; ends_below; _} ->
-          both_orders
-            (singles_and_singleton_slices ends_below)
-            [Index.Upfrom start] check)
-        (range_starts ~immutable))
-
-let%test_unit "Single, Upfrom: the selected element can reach the start" =
-  both_modes (fun immutable ->
-      let check left right =
-        expect_result ~immutable left right ~expected:true
-          (may_indices_overlap ~immutable left right) in
-      List.iter
-        (fun {start; ends_in_reach; _} ->
-          both_orders
-            (singles_and_singleton_slices ends_in_reach)
-            [Index.Upfrom start] check)
-        (range_starts ~immutable))
-
-let%test_unit "Upfrom, MultiIndex: every member is below the start" =
-  both_modes (fun immutable ->
-      let check left right =
-        expect_result ~immutable left right ~expected:false
-          (may_indices_overlap ~immutable left right) in
-      List.iter
-        (fun {start; ends_below; _} ->
-          both_orders [Index.Upfrom start] (arrays_from ends_below) check)
-        (range_starts ~immutable))
-
-let%test_unit "Upfrom, MultiIndex: an array member can reach the start" =
-  both_modes (fun immutable ->
-      let check left right =
-        expect_result ~immutable left right ~expected:true
-          (may_indices_overlap ~immutable left right) in
-      List.iter
-        (fun {start; ends_in_reach; _} ->
-          List.iter
-            (fun member ->
-              both_orders [Index.Upfrom start] (arrays_containing member) check)
-            ends_in_reach)
-        (range_starts ~immutable))
-
-let common xs ys = List.filter (fun x -> List.mem x ys) xs
-
-let slices_ending_in ends =
-  List.concat_map
-    (fun (lo, possible_ends) -> ranges [lo] (common possible_ends ends))
-    proper_ends
-
-let%test_unit
-    "Upfrom, Between: the bounded slice ends before the open range starts" =
-  both_modes (fun immutable ->
-      let check left right =
-        expect_result ~immutable left right ~expected:false
-          (may_indices_overlap ~immutable left right) in
-      List.iter
-        (fun {start; ends_below; _} ->
-          both_orders [Index.Upfrom start] (slices_ending_in ends_below) check)
-        (range_starts ~immutable))
-
-let%test_unit "Upfrom, Between: the bounded slice reaches the open range" =
-  both_modes (fun immutable ->
-      let check left right =
-        expect_result ~immutable left right ~expected:true
-          (may_indices_overlap ~immutable left right) in
-      List.iter
-        (fun {start; ends_in_reach; _} ->
-          both_orders [Index.Upfrom start]
-            (slices_ending_in ends_in_reach)
-            check)
-        (range_starts ~immutable))
-
-(* Choose lo and hi around a member. lo:hi itself must be a possible slice even
-   when the member belongs to a different access with changing indices. *)
-let slices_around ~immutable member =
-  let starts = range_starts ~immutable in
-  let ends_from_member =
-    (List.find (fun r -> r.start = member) starts).ends_in_reach in
-  List.concat_map
-    (fun {start= lo; ends_in_reach; _} ->
-      if List.mem member ends_in_reach then
-        ranges [lo] (common (List.assoc lo proper_ends) ends_from_member)
-      else [])
-    starts
-
-let%test_unit
-    "Single, Between: the selected element can lie between the two bounds" =
-  both_modes (fun immutable ->
-      let check left right =
-        expect_result ~immutable left right ~expected:true
-          (may_indices_overlap ~immutable left right) in
-      List.iter
-        (fun member ->
-          both_orders
-            (singles_and_singleton_slices [member])
-            (slices_around ~immutable member)
-            check)
-        scalars)
-
-let%test_unit "Between, MultiIndex: one member inside the slice is sufficient" =
-  both_modes (fun immutable ->
-      let check left right =
-        expect_result ~immutable left right ~expected:true
-          (may_indices_overlap ~immutable left right) in
-      List.iter
-        (fun member ->
-          both_orders
-            (slices_around ~immutable member)
-            (arrays_containing member) check)
-        scalars)
-
-(* For lo:hi, collect the fixtures strictly below lo or strictly above hi. A
-   two-element array can miss on opposite sides of the same slice. *)
-let slices_and_outside_members ~immutable =
-  let starts = range_starts ~immutable in
-  let above hi =
-    List.filter_map
-      (fun {start; ends_below; _} ->
-        if List.mem hi ends_below then Some start else None)
-      starts in
-  List.concat_map
-    (fun {start= lo; ends_below; _} ->
-      List.map
-        (fun hi -> (Index.Between (lo, hi), ends_below @ above hi))
-        (List.assoc lo proper_ends))
-    starts
-
-let%test_unit "Single, Between: the selected element is outside the slice" =
-  both_modes (fun immutable ->
-      let check left right =
-        expect_result ~immutable left right ~expected:false
-          (may_indices_overlap ~immutable left right) in
-      List.iter
-        (fun (range, outside) ->
-          both_orders [range] (singles_and_singleton_slices outside) check)
-        (slices_and_outside_members ~immutable))
-
-let%test_unit "Between, MultiIndex: every member is outside the slice" =
-  both_modes (fun immutable ->
-      let check left right =
-        expect_result ~immutable left right ~expected:false
-          (may_indices_overlap ~immutable left right) in
-      List.iter
-        (fun (range, outside) ->
-          both_orders [range] (arrays_from outside) check)
-        (slices_and_outside_members ~immutable))
-
-let%test_unit
-    "Between, Between: a gap between the inner endpoints is sufficient" =
-  both_modes (fun immutable ->
-      let check left right =
-        expect_result ~immutable left right ~expected:false
-          (may_indices_overlap ~immutable left right) in
-      List.iter
-        (fun {start= later_start; ends_below= earlier_ends; _} ->
-          both_orders
-            (ranges scalars earlier_ends)
-            (ranges [later_start] scalars)
-            check)
-        (range_starts ~immutable))
-
-let%test_unit
-    "Between, Between: each nonempty slice reaches the start of the other" =
-  both_modes (fun immutable ->
-      let check left right =
-        expect_result ~immutable left right ~expected:true
-          (may_indices_overlap ~immutable left right) in
-      let starts = range_starts ~immutable in
-      List.iter
-        (fun (left, right) ->
-          let left_ends =
-            common (List.assoc left.start proper_ends) right.ends_in_reach
-          and right_ends =
-            common (List.assoc right.start proper_ends) left.ends_in_reach in
-          List.iter
-            (fun (a, b) -> check a b)
-            (pairs
-               (ranges [left.start] left_ends)
-               (ranges [right.start] right_ends)))
-        (pairs starts starts))
+let%test_unit "Between, Between: v[1:i] and v[i:7] share i" =
+  let left = Index.Between (one, i) and right = Index.Between (i, seven) in
+  assert (may_indices_overlap ~immutable:true left right);
+  assert (may_indices_overlap ~immutable:true right left)

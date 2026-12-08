@@ -19,6 +19,16 @@ let typed_ast_of_string_exn code =
 
 let mir_of_string s = typed_ast_of_string_exn s |> Ast_to_Mir.trans_prog ""
 
+let print_labels statements i line : unit =
+  let labels =
+    List.filter_map statements ~f:(fun (label, (stmt, line_num)) ->
+        match stmt with
+        | Middle.Stmt.Pattern.Block _ | SList _ -> None
+        | _ -> Option.some_if (line_num = i + 1) (Int.to_string label)) in
+  match labels with
+  | [] -> print_endline line
+  | _ -> Fmt.pr "%s // label: %s@." line (String.concat ~sep:", " labels)
+
 let function_body_exn (mir : Middle.Program.Typed.t) name :
     Middle.Stmt.Located.t =
   match
