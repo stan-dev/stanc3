@@ -180,7 +180,7 @@ class inliner_adlevels_nested_model final : public model_base_crtp<inliner_adlev
       current_statement__ = 1;
       auto mu = in__.template read<local_scalar_t__>();
       {
-        Eigen::Matrix<local_scalar_t__,-1,1> inline_fv_return9__;
+        Eigen::Matrix<double,-1,1> inline_fv_return9__;
         local_scalar_t__ inline_fr_return8__;
         {
           current_statement__ = 3;
@@ -242,7 +242,7 @@ class inliner_adlevels_nested_model final : public model_base_crtp<inliner_adlev
       current_statement__ = 1;
       auto mu = in__.template read<local_scalar_t__>();
       {
-        stan::math::var_value<Eigen::Matrix<double,-1,1>> inline_fv_return2__;
+        Eigen::Matrix<double,-1,1> inline_fv_return2__;
         local_scalar_t__ inline_fr_return1__;
         {
           current_statement__ = 3;

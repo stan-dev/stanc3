@@ -164,30 +164,30 @@ class function_in_function_loops_model final : public model_base_crtp<function_i
       current_statement__ = 2;
       stan::model::assign(eta, stan::math::rep_vector(0.0, N),
         "assigning variable eta");
-      local_scalar_t__ inline_summer_return14__;
+      local_scalar_t__ inline_summer_return9__;
       {
-        int inline_summer_N15__;
+        int inline_summer_N10__;
         current_statement__ = 4;
-        inline_summer_N15__ = stan::math::size(eta);
-        local_scalar_t__ inline_summer_running_sum16__;
+        inline_summer_N10__ = stan::math::size(eta);
+        local_scalar_t__ inline_summer_running_sum11__;
         current_statement__ = 5;
-        inline_summer_running_sum16__ = stan::math::promote_scalar<
+        inline_summer_running_sum11__ = stan::math::promote_scalar<
                                           local_scalar_t__>(0);
         current_statement__ = 8;
-        for (int inline_summer_n19__ = 1; inline_summer_n19__ <=
-             inline_summer_N15__; ++inline_summer_n19__) {
+        for (int inline_summer_n12__ = 1; inline_summer_n12__ <=
+             inline_summer_N10__; ++inline_summer_n12__) {
           current_statement__ = 6;
-          local_scalar_t__ inline_summer_inline_do_something_x_arg5__18__ =
-            eta[(inline_summer_n19__ - 1)];
+          local_scalar_t__ inline_do_something_x_arg14__ =
+            eta[(inline_summer_n12__ - 1)];
           current_statement__ = 6;
-          inline_summer_running_sum16__ = (inline_summer_running_sum16__ +
-            inline_summer_inline_do_something_x_arg5__18__);
+          inline_summer_running_sum11__ = (inline_summer_running_sum11__ +
+            inline_do_something_x_arg14__);
         }
         current_statement__ = 9;
-        inline_summer_return14__ = inline_summer_running_sum16__;
+        inline_summer_return9__ = inline_summer_running_sum11__;
       }
       current_statement__ = 10;
-      lp_accum__.add(inline_summer_return14__);
+      lp_accum__.add(inline_summer_return9__);
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
     }
@@ -224,30 +224,30 @@ class function_in_function_loops_model final : public model_base_crtp<function_i
       current_statement__ = 2;
       stan::model::assign(eta, stan::math::rep_vector(0.0, N),
         "assigning variable eta");
-      local_scalar_t__ inline_summer_return7__;
+      local_scalar_t__ inline_summer_return1__;
       {
-        int inline_summer_N8__;
+        int inline_summer_N2__;
         current_statement__ = 4;
-        inline_summer_N8__ = stan::math::size(eta);
-        local_scalar_t__ inline_summer_running_sum9__;
+        inline_summer_N2__ = stan::math::size(eta);
+        local_scalar_t__ inline_summer_running_sum3__;
         current_statement__ = 5;
-        inline_summer_running_sum9__ = stan::math::promote_scalar<
+        inline_summer_running_sum3__ = stan::math::promote_scalar<
                                          local_scalar_t__>(0);
         current_statement__ = 8;
-        for (int inline_summer_n12__ = 1; inline_summer_n12__ <=
-             inline_summer_N8__; ++inline_summer_n12__) {
+        for (int inline_summer_n4__ = 1; inline_summer_n4__ <=
+             inline_summer_N2__; ++inline_summer_n4__) {
           current_statement__ = 6;
-          local_scalar_t__ inline_summer_inline_do_something_x_arg5__11__ =
-            eta[(inline_summer_n12__ - 1)];
+          local_scalar_t__ inline_do_something_x_arg6__ =
+            eta[(inline_summer_n4__ - 1)];
           current_statement__ = 6;
-          inline_summer_running_sum9__ = (inline_summer_running_sum9__ +
-            inline_summer_inline_do_something_x_arg5__11__);
+          inline_summer_running_sum3__ = (inline_summer_running_sum3__ +
+            inline_do_something_x_arg6__);
         }
         current_statement__ = 9;
-        inline_summer_return7__ = inline_summer_running_sum9__;
+        inline_summer_return1__ = inline_summer_running_sum3__;
       }
       current_statement__ = 10;
-      lp_accum__.add(inline_summer_return7__);
+      lp_accum__.add(inline_summer_return1__);
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
     }

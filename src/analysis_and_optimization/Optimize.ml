@@ -258,20 +258,51 @@ let inline_list f es =
   (d_list, s_list, es)
 
 type function_inline_map =
-  { plain:
-      (ExprSet.elt Middle.Type.t option * string list * Stmt.Located.t)
-      Std.String.Map.t
-  ; unnormalized:
-      (ExprSet.elt Middle.Type.t option * string list * Stmt.Located.t)
-      Std.String.Map.t }
+  (Middle.UnsizedType.t option * string list * Stmt.Located.t) String.Map.t
 
-let compute_suffix_and_map propto suffix fim =
+(** Mimicking the behavior of [stan::return_type_t] *)
+let call_is_only_data fname es =
+  match Fun_kind.suffix_from_name fname with
+  | FnJacobian | FnTarget -> (* will be passed lp__ *) false
+  | _ ->
+      List.for_all es ~f:(fun (e : Expr.Typed.t) ->
+          UnsizedType.is_int_type e.meta.type_
+          || not (UnsizedType.has_autodiff e.meta.adlevel))
+
+(** When we are inlining and have determined a statement can only touch data, we
+    can demote all the interior ad types to generate more correct (and faster)
+    code *)
+let rec demote_stmt (s : Stmt.Located.t) =
+  let rec demote_expr (e : Expr.Typed.t) =
+    let data ut = UnsizedType.fill_adtype_for_type DataOnly ut in
+    let pattern =
+      match Expr.Pattern.map demote_expr e.pattern with
+      | Promotion (inner, ut, _) ->
+          let ad = data ut in
+          if Expr.Typed.adlevel_of inner = ad && Expr.Typed.type_of inner = ut
+          then inner.pattern
+          else Expr.Pattern.Promotion (inner, ut, data ut)
+      | pattern -> pattern in
+    {Expr.pattern; meta= {e.meta with adlevel= data e.meta.type_}} in
+  let pattern =
+    match Stmt.Pattern.map demote_expr demote_stmt s.pattern with
+    | Decl ({decl_type= Sized st; _} as decl) ->
+        Stmt.Pattern.Decl
+          { decl with
+            decl_type= Sized st
+          ; decl_adtype=
+              UnsizedType.fill_adtype_for_type DataOnly
+                (SizedType.to_unsized st) }
+    | pattern -> pattern in
+  {s with pattern}
+
+let compute_suffix_propto propto suffix =
   let open Fun_kind in
   match suffix with
   | FnDist (x, Unnormalized) when propto = Unnormalized ->
-      (FnDist (x, Unnormalized), fim.unnormalized)
-  | FnDist (x, _) -> (FnDist (x, Normalized), fim.plain)
-  | _ -> (suffix, fim.plain)
+      (FnDist (x, Unnormalized), Unnormalized)
+  | FnDist (x, _) -> (FnDist (x, Normalized), Normalized)
+  | _ -> (suffix, propto)
 
 (* Triple is (declaration list, statement list, return expression) *)
 let rec inline_function_expression propto adt fim (Expr.{pattern; _} as e) =
@@ -289,13 +320,13 @@ let rec inline_function_expression propto adt fim (Expr.{pattern; _} as e) =
           (d_list, s_list, {e with pattern= FunApp (kind, es)})
       | StanLib (fname, suffix) ->
           let d_list, s_list, es = inline_list inline_expr es in
-          let suffix, _ = compute_suffix_and_map propto suffix fim in
+          let suffix, _ = compute_suffix_propto propto suffix in
           ( d_list
           , s_list
           , {e with pattern= FunApp (Fun_kind.StanLib (fname, suffix), es)} )
       | UserDefined (fname, suffix) -> (
-          let suffix, fim' = compute_suffix_and_map propto suffix fim in
-          match String.Map.find_opt fname fim' with
+          let suffix, propto = compute_suffix_propto propto suffix in
+          match String.Map.find_opt fname fim with
           | None ->
               let d_list, s_list, es = inline_list inline_expr es in
               ( d_list
@@ -303,15 +334,20 @@ let rec inline_function_expression propto adt fim (Expr.{pattern; _} as e) =
               , { e with
                   pattern= FunApp (Fun_kind.UserDefined (fname, suffix), es) }
               )
-          | Some (rt, args, body) ->
+          | Some ((rt, args, _) as callee) ->
               let inline_return_name = gen_inline_var fname "return" in
               let d_list, s_list, es =
                 inline_function_arguments fname propto adt fim args es in
               let handle =
                 handle_early_returns fname (Some inline_return_name) in
+              let body, adt =
+                instantiate_inline_body propto fname adt fim callee es in
+              let adt = Option.get adt in
               let d_list2, s_list2, (e : Expr.Typed.t) =
                 let decl_type =
-                  Option.map ~f:unsafe_unsized_to_sized_type rt
+                  Option.map
+                    ~f:(fun t -> unsafe_unsized_to_sized_type (Unsized t))
+                    rt
                   |> Option.map ~f:(fun s -> Type.Sized s)
                   |> Option.get in
                 let decl_adtype =
@@ -326,9 +362,7 @@ let rec inline_function_expression propto adt fim (Expr.{pattern; _} as e) =
                   (* We should minimize the code that's having its variables
                      replaced to avoid conflict with the (two) new dummy
                      variables introduced by inlining *)
-                , [ handle
-                      (subst_args_stmt args es
-                         (replace_fresh_local_vars fname body)) ]
+                , [handle body]
                 , { pattern= Var inline_return_name
                   ; meta=
                       Expr.Typed.Meta.
@@ -452,7 +486,24 @@ and inline_function_index propto adt fim i =
       let dl, sl, e = inline_expr e in
       (dl, sl, MultiIndex e)
 
-let rec inline_function_statement propto adt fim ?(on_continue = [])
+(** We delay inlining until we actually see a call so that we can compute the
+    return ad level in the same way generated C++ would *)
+and instantiate_inline_body propto fname adt fim
+    ((rt : UnsizedType.t option), args, body) (passed : Expr.Typed.t list) =
+  let body = replace_fresh_local_vars fname body in
+  let body = subst_args_stmt args passed body in
+  let data_call = call_is_only_data fname passed in
+  let body = if data_call then demote_stmt body else body in
+  let body =
+    inline_function_statement propto adt (String.Map.remove fname fim) body
+  in
+  ( body
+  , Option.map rt ~f:(fun rt ->
+        if data_call && not (UnsizedType.is_int_type rt) then
+          UnsizedType.DataOnly
+        else adt) )
+
+and inline_function_statement propto adt fim ?(on_continue = [])
     Stmt.{pattern; meta} =
   let inline_expr = inline_function_expression propto adt fim in
   Stmt.
@@ -485,18 +536,19 @@ let rec inline_function_statement propto adt fim ?(on_continue = [])
             let d, s, es = inline_list inline_expr exprs in
             slist_concat ~meta (d @ s) (NRFunApp (kind, es))
         | NRFunApp (UserDefined (fname, sfx), exprs) -> (
-            let sfx, fim' = compute_suffix_and_map propto sfx fim in
-            match String.Map.find_opt fname fim' with
+            let sfx, propto = compute_suffix_propto propto sfx in
+            match String.Map.find_opt fname fim with
             | None ->
                 let d, s, es = inline_list inline_expr exprs in
                 slist_concat ~meta (d @ s)
                   (NRFunApp (UserDefined (fname, sfx), es))
-            | Some (_, args, b) ->
-                let b = replace_fresh_local_vars fname b in
-                let b = handle_early_returns fname None b in
+            | Some ((_, args, _) as callee) ->
                 let d, s, es =
                   inline_function_arguments fname propto adt fim args exprs
                 in
+                let b, _ =
+                  instantiate_inline_body propto fname adt fim callee es in
+                let b = handle_early_returns fname None b in
                 slist_concat ~meta (d @ s)
                   (subst_args_stmt args es
                      {pattern= b; meta= Location_span.empty})
@@ -582,32 +634,19 @@ let rec inline_function_statement propto adt fim ?(on_continue = [])
         | Continue -> slist_concat ~meta on_continue Continue)
     ; meta }
 
-let create_function_inline_map adt l =
+let create_function_inline_map l : function_inline_map =
   let f accum Program.{fdname; fdargs; fdbody; fdrt; _} =
     match fdbody with
     | None -> accum
-    | Some fdbody -> (
-        let create_data propto =
-          ( Option.map
-              ~f:(fun x -> Type.Unsized x)
-              (UnsizedType.returntype_to_type_opt fdrt)
-          , List.map ~f:(fun (_, name, _) -> name) fdargs
-          , inline_function_statement propto adt accum fdbody ) in
-        match Middle.Fun_kind.suffix_from_name fdname with
-        | FnDist _ ->
-            let data = create_data Normalized in
-            let data' = create_data Unnormalized in
-            { plain= String.Map.add ~key:fdname ~data accum.plain
-            ; unnormalized=
-                String.Map.add ~key:fdname ~data:data' accum.unnormalized }
-        | _ ->
-            let data = create_data Unnormalized in
-            if String.Map.mem fdname accum.plain then accum
-            else {accum with plain= String.Map.add accum.plain ~key:fdname ~data}
-        ) in
-  List.fold_left l
-    ~init:{plain= String.Map.empty; unnormalized= String.Map.empty}
-    ~f
+    | Some fdbody ->
+        if String.Map.mem fdname accum then accum
+        else
+          String.Map.add accum ~key:fdname
+            ~data:
+              ( UnsizedType.returntype_to_type_opt fdrt
+              , List.map ~f:(fun (_, name, _) -> name) fdargs
+              , fdbody ) in
+  List.fold_left l ~init:String.Map.empty ~f
 
 let function_inlining (mir : Program.Typed.t) =
   (* We add only the functions with a single definition to the inline map.
@@ -620,21 +659,17 @@ let function_inlining (mir : Program.Typed.t) =
   let inlineable_functions =
     List.filter mir.functions_block ~f:(fun Program.{fdname; _} ->
         String.Map.find fdname can_inline) in
-  let dataonly_inline_map =
-    create_function_inline_map UnsizedType.DataOnly inlineable_functions in
-  let autodiff_inline_map =
-    create_function_inline_map UnsizedType.AutoDiffable inlineable_functions
-  in
+  let inline_map = create_function_inline_map inlineable_functions in
   let dataonly_inline_function_statements =
     List.map
       ~f:
-        (inline_function_statement Unnormalized UnsizedType.DataOnly
-           dataonly_inline_map) in
+        (inline_function_statement Unnormalized UnsizedType.DataOnly inline_map)
+  in
   let autodiffable_inline_function_statements =
     List.map
       ~f:
         (inline_function_statement Unnormalized UnsizedType.AutoDiffable
-           autodiff_inline_map) in
+           inline_map) in
   { mir with
     transform_inits= autodiffable_inline_function_statements mir.transform_inits
   ; unconstrain_array=
