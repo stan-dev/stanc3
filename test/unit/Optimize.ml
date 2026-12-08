@@ -515,7 +515,8 @@ let%expect_test "recursive functions" =
         data int inline_fib_early_ret_check5__;
         inline_fib_early_ret_check5__ = 0;
         for(inline_fib_iterator6__ in 1:1) {
-          data int inline_fib_inline_eor_test2__4__ = (5 == 0);
+          data int inline_fib_inline_eor_test2__4__;
+          inline_fib_inline_eor_test2__4__ = (5 == 0);
           if(inline_fib_inline_eor_test2__4__) ; else {
 
           }
@@ -754,7 +755,8 @@ let%expect_test "inline function in while loop" =
         }
       }
       model {
-        while (g(3)) print("body");
+        int i = 0, n = 0;
+        while (g(i) < 30 && n < 100) {print("body"); i += 1; n+=1; }
       }
       |}
   in
@@ -781,16 +783,33 @@ let%expect_test "inline function in while loop" =
 
     log_prob {
       {
+        int i;
+        i = 0;
+        int n;
+        n = 0;
         int inline_g_return1__;
+        data int inline_eand_test3__;
         {
           FnPrint__("g");
-          inline_g_return1__ = (3 + 24);
+          inline_g_return1__ = (i + 24);
         }
-        while(inline_g_return1__) {
-          FnPrint__("body");
+        inline_eand_test3__ = (inline_g_return1__ < 30);
+        if(inline_eand_test3__) {
+
+        }
+        while(inline_eand_test3__ && (n < 100)) {
+          {
+            FnPrint__("body");
+            i = (i + 1);
+            n = (n + 1);
+          }
           {
             FnPrint__("g");
-            inline_g_return1__ = (3 + 24);
+            inline_g_return1__ = (i + 24);
+          }
+          inline_eand_test3__ = (inline_g_return1__ < 30);
+          if(inline_eand_test3__) {
+
           }
         }
       }
@@ -1414,7 +1433,8 @@ let%expect_test "inlining evaluates a condition with a draw once" =
     }
     if(!(emit_transformed_parameters__ || emit_generated_quantities__)) return;
     if(!(emit_generated_quantities__)) return;
-    data int inline_eor_test1__ = (0.5 > normal_rng(0, 1));
+    data int inline_eor_test1__;
+    inline_eor_test1__ = (0.5 > normal_rng(0, 1));
     if(inline_eor_test1__) ; else {
 
     }
@@ -1422,15 +1442,17 @@ let%expect_test "inlining evaluates a condition with a draw once" =
       FnPrint__("a");
     }
     data real b;
+    data int inline_eand_test2__;
     data real inline_f_rng_return3__;
-    data int inline_eand_test2__ = (0.5 > normal_rng(0, 1));
+    inline_eand_test2__ = (0.5 > normal_rng(0, 1));
     if(inline_eand_test2__) {
       {
         inline_f_rng_return3__ = promote(normal_rng(0, 1), real, var);
       }
     }
     b = promote(inline_eand_test2__ && (inline_f_rng_return3__ > 0), real, data);
-    data int inline_ternary_test6__ = (normal_rng(0, 1) > 1);
+    data int inline_ternary_test6__;
+    inline_ternary_test6__ = (normal_rng(0, 1) > 1);
     if(inline_ternary_test6__) {
 
     } else {
@@ -1441,8 +1463,9 @@ let%expect_test "inlining evaluates a condition with a draw once" =
 
     }
     data real c;
+    data int inline_ternary_test8__;
     data real inline_f_rng_return9__;
-    data int inline_ternary_test8__ = (normal_rng(0, 1) > 1);
+    inline_ternary_test8__ = (normal_rng(0, 1) > 1);
     if(inline_ternary_test8__) {
       {
         inline_f_rng_return9__ = promote(normal_rng(0, 1), real, var);
@@ -1474,14 +1497,14 @@ model {
     {
       int inline_g_return3__;
       int inline_g_return1__;
+      data int inline_ternary_test5__;
       {
         inline_g_return3__ = (2 * 1);
       }
       {
         inline_g_return1__ = (1 * 1);
       }
-      data int
-        inline_ternary_test5__ = (inline_g_return1__ > inline_g_return3__);
+      inline_ternary_test5__ = (inline_g_return1__ > inline_g_return3__);
       if(inline_ternary_test5__) {
 
       } else {
