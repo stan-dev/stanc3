@@ -5,10 +5,8 @@ type access_step = Subscript of Expr.Typed.t Index.t | TupleField of int
 type location = {variable: string; path: access_step list}
 type accesses = {reads: location list; writes: location list}
 
-module Location : sig
-  val same_var : location -> location -> bool
-  (** Compare the base variable names of two locations. *)
-end
+val same_var : location -> location -> bool
+(** Compare the base variable names of two locations. *)
 
 val collect_accesses : (Expr.Typed.t, 'substatement) Stmt.Pattern.t -> accesses
 (** Includes reads in index expressions; reads and writes are unordered. *)

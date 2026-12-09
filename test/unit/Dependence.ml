@@ -1,7 +1,7 @@
 open Std
 open Middle
 open Analysis_and_optimization.Dataflow_types
-module Access = Analysis_and_optimization.Dependence
+module Dependence = Analysis_and_optimization.Dependence
 
 let pp_index_expr ppf (expr : Expr.Typed.t) : unit =
   match expr.pattern with
@@ -14,7 +14,7 @@ let pp_access_step_list ppf path : unit =
     Index.pp_indices pp_index_expr ppf (List.rev reversed) in
   let rec pp_steps indices steps : unit =
     match steps with
-    | Access.Subscript index :: rest -> pp_steps (index :: indices) rest
+    | Dependence.Subscript index :: rest -> pp_steps (index :: indices) rest
     | TupleField field :: rest ->
         pp_indices indices;
         Fmt.pf ppf ".%d" field;
@@ -22,7 +22,7 @@ let pp_access_step_list ppf path : unit =
     | [] -> pp_indices indices in
   pp_steps [] path
 
-let location_text (location : Access.location) : string =
+let location_text (location : Dependence.location) : string =
   Fmt.str "%s%a" location.variable pp_access_step_list location.path
 
 type statement_with_line = (Expr.Typed.t, label) Stmt.Pattern.t * int
@@ -43,7 +43,7 @@ let get_statements source :
 
 let get_read_write label_num statement_map : string list * string list =
   let statement, _ = LabelMap.find label_num statement_map in
-  let {Access.reads; writes} = Access.collect_accesses statement in
+  let {Dependence.reads; writes} = Dependence.collect_accesses statement in
   let reads = List.map reads ~f:location_text |> List.sort ~cmp:String.compare in
   let writes = List.map writes ~f:location_text in
   (reads, writes)
@@ -77,7 +77,7 @@ model {
   assert (reads = ["idx[1]"; "idx[2]"; "idx[3]"; "w[(idx[2] * idx[3])]"]);
   assert (writes = ["v[idx[1]]"])
 
-let%expect_test "Access collection: tuple fields precede element indices" =
+let%expect_test "Dependence collection: tuple fields precede element indices" =
   let source =
     {|data {
   array[1] int<lower=1, upper=4> idx;
@@ -105,7 +105,7 @@ model {
   assert (reads = ["idx[1]"; "v[2]"]);
   assert (writes = ["t.1[idx[1]]"])
 
-let%expect_test "Access collection: tuple fields have separate paths" =
+let%expect_test "Dependence collection: tuple fields have separate paths" =
   let source =
     {|data {
   tuple(real, real) source;
@@ -132,7 +132,7 @@ model {
   assert (writes = ["t.1"])
 
 let%expect_test
-    "Access collection: tuple element reads keep the field and index" =
+    "Dependence collection: tuple element reads keep the field and index" =
   let source =
     {|data {
   tuple(vector[4], real) t;
@@ -155,7 +155,8 @@ model {
   assert (reads = ["t.1[2]"]);
   assert (writes = ["x"])
 
-let%expect_test "Access collection: array elements and nested tuple fields" =
+let%expect_test "Dependence collection: array elements and nested tuple fields"
+    =
   let source =
     {|data {
   array[2] tuple(tuple(real, vector[3]), real) source;
@@ -181,7 +182,7 @@ model {
   assert (reads = ["source[1].1.2[2]"]);
   assert (writes = ["t[2].1.2[3]"])
 
-let%expect_test "Access collection: slices retain their bounds" =
+let%expect_test "Dependence collection: slices retain their bounds" =
   let source =
     {|data {
   vector[4] w;
@@ -207,7 +208,8 @@ model {
   assert (reads = ["w[2:3]"]);
   assert (writes = ["v[1:2]"])
 
-let%expect_test "Access collection: compound assignment reads its destination" =
+let%expect_test
+    "Dependence collection: compound assignment reads its destination" =
   let source = {|model {
   vector[4] v;
   v[1] = 1;
@@ -230,7 +232,8 @@ let%expect_test "Access collection: compound assignment reads its destination" =
   assert (reads = ["v[1]"]);
   assert (writes = ["v[1]"])
 
-let%expect_test "Access collection: nested slices retain the base selection" =
+let%expect_test "Dependence collection: nested slices retain the base selection"
+    =
   let source = {|data {
   vector[4] w;
 }
@@ -292,14 +295,15 @@ let assert_overwritten statement_map written_vars previous_label next_label
   let first, _ = LabelMap.find previous_label statement_map in
   let second, _ = LabelMap.find next_label statement_map in
   match
-    ( (Access.collect_accesses first).writes
-    , (Access.collect_accesses second).writes )
+    ( (Dependence.collect_accesses first).writes
+    , (Dependence.collect_accesses second).writes )
   with
   | [previous], [next] ->
-      assert (Access.Location.same_var previous next);
-      assert (Access.may_overlap previous.path next.path = may_overlap);
+      assert (Dependence.same_var previous next);
+      assert (Dependence.may_overlap previous.path next.path = may_overlap);
       assert (
-        Access.is_overwritten written_vars previous next = previous_overwritten)
+        Dependence.is_overwritten written_vars previous next
+        = previous_overwritten)
   | _ -> failwith "Expected each assignment to write one location"
 
 let%expect_test "Overwrite: different literal elements retain the earlier write"
@@ -663,10 +667,10 @@ let%expect_test "Overwrite: different variables remain distinct" =
   let write_w, _ = LabelMap.find 6 statement_map in
   let written_vars = Set.Poly.of_list ["v"; "w"] in
   match
-    ( (Access.collect_accesses write_v).writes
-    , (Access.collect_accesses write_w).writes )
+    ( (Dependence.collect_accesses write_v).writes
+    , (Dependence.collect_accesses write_w).writes )
   with
-  | [v1], [w] -> assert (not (Access.is_overwritten written_vars v1 w))
+  | [v1], [w] -> assert (not (Dependence.is_overwritten written_vars v1 w))
   | _ -> failwith "Expected one write to v[1] and one to w"
 
 let%expect_test "Overwrite: disjoint slices retain the earlier write" =
@@ -896,11 +900,11 @@ model {
   assert (reads = ["a[1]"]);
   assert (writes = ["b"])
 
-let read_path_of_v statement_map label : Access.access_step list =
+let read_path_of_v statement_map label : Dependence.access_step list =
   let statement, _ = LabelMap.find label statement_map in
   match
-    List.filter (Access.collect_accesses statement).reads ~f:(fun read ->
-        String.equal read.Access.variable "v")
+    List.filter (Dependence.collect_accesses statement).reads ~f:(fun read ->
+        String.equal read.Dependence.variable "v")
   with
   | [read] -> read.path
   | _ -> Fmt.failwith "Expected one read of v at label %d" label
@@ -938,16 +942,16 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (Access.may_overlap (path 3) (path 4));
-  assert (Access.may_overlap (path 4) (path 3));
-  assert (Access.may_overlap (path 3) (path 5));
-  assert (Access.may_overlap (path 5) (path 3));
-  assert (Access.may_overlap (path 3) (path 6));
-  assert (Access.may_overlap (path 6) (path 3));
-  assert (Access.may_overlap (path 3) (path 7));
-  assert (Access.may_overlap (path 7) (path 3));
-  assert (Access.may_overlap (path 3) (path 8));
-  assert (Access.may_overlap (path 8) (path 3))
+  assert (Dependence.may_overlap (path 3) (path 4));
+  assert (Dependence.may_overlap (path 4) (path 3));
+  assert (Dependence.may_overlap (path 3) (path 5));
+  assert (Dependence.may_overlap (path 5) (path 3));
+  assert (Dependence.may_overlap (path 3) (path 6));
+  assert (Dependence.may_overlap (path 6) (path 3));
+  assert (Dependence.may_overlap (path 3) (path 7));
+  assert (Dependence.may_overlap (path 7) (path 3));
+  assert (Dependence.may_overlap (path 3) (path 8));
+  assert (Dependence.may_overlap (path 8) (path 3))
 
 let%expect_test "A whole dimension overlaps an open-ended range" =
   let source =
@@ -980,14 +984,14 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (Access.may_overlap (path 3) (path 4));
-  assert (Access.may_overlap (path 4) (path 3));
-  assert (Access.may_overlap (path 3) (path 5));
-  assert (Access.may_overlap (path 5) (path 3));
-  assert (Access.may_overlap (path 3) (path 6));
-  assert (Access.may_overlap (path 6) (path 3));
-  assert (Access.may_overlap (path 3) (path 7));
-  assert (Access.may_overlap (path 7) (path 3))
+  assert (Dependence.may_overlap (path 3) (path 4));
+  assert (Dependence.may_overlap (path 4) (path 3));
+  assert (Dependence.may_overlap (path 3) (path 5));
+  assert (Dependence.may_overlap (path 5) (path 3));
+  assert (Dependence.may_overlap (path 3) (path 6));
+  assert (Dependence.may_overlap (path 6) (path 3));
+  assert (Dependence.may_overlap (path 3) (path 7));
+  assert (Dependence.may_overlap (path 7) (path 3))
 
 let%expect_test "v[:] overlaps the nonempty range v[2:4]" =
   let source =
@@ -1022,14 +1026,14 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (Access.may_overlap (path 3) (path 4));
-  assert (Access.may_overlap (path 4) (path 3));
-  assert (Access.may_overlap (path 3) (path 5));
-  assert (Access.may_overlap (path 5) (path 3));
-  assert (Access.may_overlap (path 3) (path 6));
-  assert (Access.may_overlap (path 6) (path 3));
-  assert (Access.may_overlap (path 3) (path 7));
-  assert (Access.may_overlap (path 7) (path 3))
+  assert (Dependence.may_overlap (path 3) (path 4));
+  assert (Dependence.may_overlap (path 4) (path 3));
+  assert (Dependence.may_overlap (path 3) (path 5));
+  assert (Dependence.may_overlap (path 5) (path 3));
+  assert (Dependence.may_overlap (path 3) (path 6));
+  assert (Dependence.may_overlap (path 6) (path 3));
+  assert (Dependence.may_overlap (path 3) (path 7));
+  assert (Dependence.may_overlap (path 7) (path 3))
 
 let%expect_test "A whole dimension overlaps an index array that can be nonempty"
     =
@@ -1069,16 +1073,16 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (Access.may_overlap (path 3) (path 4));
-  assert (Access.may_overlap (path 4) (path 3));
-  assert (Access.may_overlap (path 3) (path 5));
-  assert (Access.may_overlap (path 5) (path 3));
-  assert (Access.may_overlap (path 3) (path 6));
-  assert (Access.may_overlap (path 6) (path 3));
-  assert (Access.may_overlap (path 3) (path 7));
-  assert (Access.may_overlap (path 7) (path 3));
-  assert (Access.may_overlap (path 3) (path 8));
-  assert (Access.may_overlap (path 8) (path 3))
+  assert (Dependence.may_overlap (path 3) (path 4));
+  assert (Dependence.may_overlap (path 4) (path 3));
+  assert (Dependence.may_overlap (path 3) (path 5));
+  assert (Dependence.may_overlap (path 5) (path 3));
+  assert (Dependence.may_overlap (path 3) (path 6));
+  assert (Dependence.may_overlap (path 6) (path 3));
+  assert (Dependence.may_overlap (path 3) (path 7));
+  assert (Dependence.may_overlap (path 7) (path 3));
+  assert (Dependence.may_overlap (path 3) (path 8));
+  assert (Dependence.may_overlap (path 8) (path 3))
 
 let%expect_test "Two literal indices overlap exactly when they are equal" =
   let source =
@@ -1109,15 +1113,15 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (Access.may_overlap (path 3) (path 4));
-  assert (Access.may_overlap (path 4) (path 3));
-  assert (not (Access.may_overlap (path 3) (path 5)));
-  assert (not (Access.may_overlap (path 5) (path 3)));
-  assert (Access.may_overlap (path 6) (path 7));
-  assert (Access.may_overlap (path 7) (path 6));
-  assert (not (Access.may_overlap (path 5) (path 6)));
-  assert (not (Access.may_overlap (path 3) (path 6)));
-  assert (not (Access.may_overlap (path 6) (path 3)))
+  assert (Dependence.may_overlap (path 3) (path 4));
+  assert (Dependence.may_overlap (path 4) (path 3));
+  assert (not (Dependence.may_overlap (path 3) (path 5)));
+  assert (not (Dependence.may_overlap (path 5) (path 3)));
+  assert (Dependence.may_overlap (path 6) (path 7));
+  assert (Dependence.may_overlap (path 7) (path 6));
+  assert (not (Dependence.may_overlap (path 5) (path 6)));
+  assert (not (Dependence.may_overlap (path 3) (path 6)));
+  assert (not (Dependence.may_overlap (path 6) (path 3)))
 
 let%expect_test "Identical scalar index expressions overlap" =
   let source =
@@ -1154,12 +1158,12 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (Access.may_overlap (path 3) (path 4));
-  assert (Access.may_overlap (path 4) (path 3));
-  assert (Access.may_overlap (path 5) (path 6));
-  assert (Access.may_overlap (path 6) (path 5));
-  assert (Access.may_overlap (path 7) (path 8));
-  assert (Access.may_overlap (path 8) (path 7))
+  assert (Dependence.may_overlap (path 3) (path 4));
+  assert (Dependence.may_overlap (path 4) (path 3));
+  assert (Dependence.may_overlap (path 5) (path 6));
+  assert (Dependence.may_overlap (path 6) (path 5));
+  assert (Dependence.may_overlap (path 7) (path 8));
+  assert (Dependence.may_overlap (path 8) (path 7))
 
 let%expect_test
     "An unknown scalar index can match a literal or another variable" =
@@ -1191,10 +1195,10 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (Access.may_overlap (path 3) (path 4));
-  assert (Access.may_overlap (path 4) (path 3));
-  assert (Access.may_overlap (path 5) (path 3));
-  assert (Access.may_overlap (path 3) (path 5))
+  assert (Dependence.may_overlap (path 3) (path 4));
+  assert (Dependence.may_overlap (path 4) (path 3));
+  assert (Dependence.may_overlap (path 5) (path 3));
+  assert (Dependence.may_overlap (path 3) (path 5))
 
 let%expect_test "Even and odd scalar indices are disjoint" =
   let source =
@@ -1235,16 +1239,16 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (not (Access.may_overlap (path 3) (path 4)));
-  assert (not (Access.may_overlap (path 4) (path 3)));
-  assert (not (Access.may_overlap (path 3) (path 5)));
-  assert (not (Access.may_overlap (path 5) (path 3)));
-  assert (not (Access.may_overlap (path 6) (path 7)));
-  assert (not (Access.may_overlap (path 7) (path 6)));
-  assert (not (Access.may_overlap (path 8) (path 5)));
-  assert (not (Access.may_overlap (path 5) (path 8)));
-  assert (not (Access.may_overlap (path 3) (path 9)));
-  assert (not (Access.may_overlap (path 5) (path 10)))
+  assert (not (Dependence.may_overlap (path 3) (path 4)));
+  assert (not (Dependence.may_overlap (path 4) (path 3)));
+  assert (not (Dependence.may_overlap (path 3) (path 5)));
+  assert (not (Dependence.may_overlap (path 5) (path 3)));
+  assert (not (Dependence.may_overlap (path 6) (path 7)));
+  assert (not (Dependence.may_overlap (path 7) (path 6)));
+  assert (not (Dependence.may_overlap (path 8) (path 5)));
+  assert (not (Dependence.may_overlap (path 5) (path 8)));
+  assert (not (Dependence.may_overlap (path 3) (path 9)));
+  assert (not (Dependence.may_overlap (path 5) (path 10)))
 
 let%expect_test "Matching or unknown parity allows scalar indices to overlap" =
   let source =
@@ -1285,18 +1289,18 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (Access.may_overlap (path 3) (path 4));
-  assert (Access.may_overlap (path 4) (path 3));
-  assert (Access.may_overlap (path 5) (path 6));
-  assert (Access.may_overlap (path 6) (path 5));
-  assert (Access.may_overlap (path 7) (path 8));
-  assert (Access.may_overlap (path 8) (path 7));
-  assert (Access.may_overlap (path 7) (path 9));
-  assert (Access.may_overlap (path 9) (path 7));
-  assert (Access.may_overlap (path 5) (path 8));
-  assert (not (Access.may_overlap (path 5) (path 9)));
-  assert (Access.may_overlap (path 10) (path 6));
-  assert (Access.may_overlap (path 6) (path 10))
+  assert (Dependence.may_overlap (path 3) (path 4));
+  assert (Dependence.may_overlap (path 4) (path 3));
+  assert (Dependence.may_overlap (path 5) (path 6));
+  assert (Dependence.may_overlap (path 6) (path 5));
+  assert (Dependence.may_overlap (path 7) (path 8));
+  assert (Dependence.may_overlap (path 8) (path 7));
+  assert (Dependence.may_overlap (path 7) (path 9));
+  assert (Dependence.may_overlap (path 9) (path 7));
+  assert (Dependence.may_overlap (path 5) (path 8));
+  assert (not (Dependence.may_overlap (path 5) (path 9)));
+  assert (Dependence.may_overlap (path 10) (path 6));
+  assert (Dependence.may_overlap (path 6) (path 10))
 
 let%expect_test "v[3] overlaps v[2:] because 3 is above its lower bound" =
   let source =
@@ -1329,16 +1333,16 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (not (Access.may_overlap (path 3) (path 4)));
-  assert (not (Access.may_overlap (path 4) (path 3)));
-  assert (Access.may_overlap (path 5) (path 4));
-  assert (Access.may_overlap (path 4) (path 5));
-  assert (Access.may_overlap (path 6) (path 4));
-  assert (Access.may_overlap (path 4) (path 6));
-  assert (Access.may_overlap (path 7) (path 8));
-  assert (Access.may_overlap (path 8) (path 7));
-  assert (not (Access.may_overlap (path 3) (path 8)));
-  assert (not (Access.may_overlap (path 8) (path 3)))
+  assert (not (Dependence.may_overlap (path 3) (path 4)));
+  assert (not (Dependence.may_overlap (path 4) (path 3)));
+  assert (Dependence.may_overlap (path 5) (path 4));
+  assert (Dependence.may_overlap (path 4) (path 5));
+  assert (Dependence.may_overlap (path 6) (path 4));
+  assert (Dependence.may_overlap (path 4) (path 6));
+  assert (Dependence.may_overlap (path 7) (path 8));
+  assert (Dependence.may_overlap (path 8) (path 7));
+  assert (not (Dependence.may_overlap (path 3) (path 8)));
+  assert (not (Dependence.may_overlap (path 8) (path 3)))
 
 let%expect_test
     "A scalar and an open-ended range can overlap when either index is unknown"
@@ -1375,12 +1379,12 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (Access.may_overlap (path 3) (path 4));
-  assert (Access.may_overlap (path 4) (path 3));
-  assert (Access.may_overlap (path 5) (path 6));
-  assert (Access.may_overlap (path 6) (path 5));
-  assert (Access.may_overlap (path 3) (path 7));
-  assert (Access.may_overlap (path 7) (path 3))
+  assert (Dependence.may_overlap (path 3) (path 4));
+  assert (Dependence.may_overlap (path 4) (path 3));
+  assert (Dependence.may_overlap (path 5) (path 6));
+  assert (Dependence.may_overlap (path 6) (path 5));
+  assert (Dependence.may_overlap (path 3) (path 7));
+  assert (Dependence.may_overlap (path 7) (path 3))
 
 let%expect_test "v[3] overlaps v[2:4] because 3 is inside the range" =
   let source =
@@ -1415,20 +1419,20 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (Access.may_overlap (path 5) (path 6));
-  assert (Access.may_overlap (path 6) (path 5));
-  assert (Access.may_overlap (path 3) (path 4));
-  assert (Access.may_overlap (path 4) (path 3));
-  assert (not (Access.may_overlap (path 5) (path 4)));
-  assert (not (Access.may_overlap (path 4) (path 5)));
-  assert (Access.may_overlap (path 3) (path 6));
-  assert (Access.may_overlap (path 6) (path 3));
-  assert (Access.may_overlap (path 7) (path 6));
-  assert (Access.may_overlap (path 6) (path 7));
-  assert (not (Access.may_overlap (path 8) (path 6)));
-  assert (not (Access.may_overlap (path 6) (path 8)));
-  assert (Access.may_overlap (path 5) (path 9));
-  assert (Access.may_overlap (path 9) (path 5))
+  assert (Dependence.may_overlap (path 5) (path 6));
+  assert (Dependence.may_overlap (path 6) (path 5));
+  assert (Dependence.may_overlap (path 3) (path 4));
+  assert (Dependence.may_overlap (path 4) (path 3));
+  assert (not (Dependence.may_overlap (path 5) (path 4)));
+  assert (not (Dependence.may_overlap (path 4) (path 5)));
+  assert (Dependence.may_overlap (path 3) (path 6));
+  assert (Dependence.may_overlap (path 6) (path 3));
+  assert (Dependence.may_overlap (path 7) (path 6));
+  assert (Dependence.may_overlap (path 6) (path 7));
+  assert (not (Dependence.may_overlap (path 8) (path 6)));
+  assert (not (Dependence.may_overlap (path 6) (path 8)));
+  assert (Dependence.may_overlap (path 5) (path 9));
+  assert (Dependence.may_overlap (path 9) (path 5))
 
 let%expect_test "A scalar can fall in a range with an unknown index or bound" =
   let source =
@@ -1459,10 +1463,10 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (Access.may_overlap (path 3) (path 4));
-  assert (Access.may_overlap (path 4) (path 3));
-  assert (Access.may_overlap (path 5) (path 6));
-  assert (Access.may_overlap (path 6) (path 5))
+  assert (Dependence.may_overlap (path 3) (path 4));
+  assert (Dependence.may_overlap (path 4) (path 3));
+  assert (Dependence.may_overlap (path 5) (path 6));
+  assert (Dependence.may_overlap (path 6) (path 5))
 
 let%expect_test "A scalar overlaps an index array when it matches any element" =
   let source =
@@ -1499,18 +1503,18 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (not (Access.may_overlap (path 3) (path 4)));
-  assert (not (Access.may_overlap (path 4) (path 3)));
-  assert (Access.may_overlap (path 5) (path 4));
-  assert (Access.may_overlap (path 4) (path 5));
-  assert (Access.may_overlap (path 6) (path 7));
-  assert (Access.may_overlap (path 7) (path 6));
-  assert (not (Access.may_overlap (path 3) (path 7)));
-  assert (not (Access.may_overlap (path 7) (path 3)));
-  assert (Access.may_overlap (path 8) (path 9));
-  assert (Access.may_overlap (path 9) (path 8));
-  assert (not (Access.may_overlap (path 8) (path 10)));
-  assert (not (Access.may_overlap (path 10) (path 8)))
+  assert (not (Dependence.may_overlap (path 3) (path 4)));
+  assert (not (Dependence.may_overlap (path 4) (path 3)));
+  assert (Dependence.may_overlap (path 5) (path 4));
+  assert (Dependence.may_overlap (path 4) (path 5));
+  assert (Dependence.may_overlap (path 6) (path 7));
+  assert (Dependence.may_overlap (path 7) (path 6));
+  assert (not (Dependence.may_overlap (path 3) (path 7)));
+  assert (not (Dependence.may_overlap (path 7) (path 3)));
+  assert (Dependence.may_overlap (path 8) (path 9));
+  assert (Dependence.may_overlap (path 9) (path 8));
+  assert (not (Dependence.may_overlap (path 8) (path 10)));
+  assert (not (Dependence.may_overlap (path 10) (path 8)))
 
 let%expect_test "An unknown scalar or array element can be a match" =
   let source =
@@ -1545,12 +1549,12 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (Access.may_overlap (path 3) (path 4));
-  assert (Access.may_overlap (path 4) (path 3));
-  assert (Access.may_overlap (path 5) (path 6));
-  assert (Access.may_overlap (path 6) (path 5));
-  assert (Access.may_overlap (path 3) (path 7));
-  assert (Access.may_overlap (path 7) (path 3))
+  assert (Dependence.may_overlap (path 3) (path 4));
+  assert (Dependence.may_overlap (path 4) (path 3));
+  assert (Dependence.may_overlap (path 5) (path 6));
+  assert (Dependence.may_overlap (path 6) (path 5));
+  assert (Dependence.may_overlap (path 3) (path 7));
+  assert (Dependence.may_overlap (path 7) (path 3))
 
 let%expect_test "Two open-ended ranges can always overlap" =
   let source =
@@ -1593,18 +1597,18 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (Access.may_overlap (path 3) (path 4));
-  assert (Access.may_overlap (path 4) (path 3));
-  assert (Access.may_overlap (path 5) (path 6));
-  assert (Access.may_overlap (path 6) (path 5));
-  assert (Access.may_overlap (path 4) (path 7));
-  assert (Access.may_overlap (path 7) (path 4));
-  assert (Access.may_overlap (path 5) (path 8));
-  assert (Access.may_overlap (path 8) (path 5));
-  assert (Access.may_overlap (path 8) (path 9));
-  assert (Access.may_overlap (path 9) (path 8));
-  assert (Access.may_overlap (path 10) (path 11));
-  assert (Access.may_overlap (path 11) (path 10))
+  assert (Dependence.may_overlap (path 3) (path 4));
+  assert (Dependence.may_overlap (path 4) (path 3));
+  assert (Dependence.may_overlap (path 5) (path 6));
+  assert (Dependence.may_overlap (path 6) (path 5));
+  assert (Dependence.may_overlap (path 4) (path 7));
+  assert (Dependence.may_overlap (path 7) (path 4));
+  assert (Dependence.may_overlap (path 5) (path 8));
+  assert (Dependence.may_overlap (path 8) (path 5));
+  assert (Dependence.may_overlap (path 8) (path 9));
+  assert (Dependence.may_overlap (path 9) (path 8));
+  assert (Dependence.may_overlap (path 10) (path 11));
+  assert (Dependence.may_overlap (path 11) (path 10))
 
 let%expect_test "v[4:] and v[2:4] overlap at 4" =
   let source =
@@ -1639,16 +1643,16 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (not (Access.may_overlap (path 3) (path 4)));
-  assert (not (Access.may_overlap (path 4) (path 3)));
-  assert (Access.may_overlap (path 3) (path 5));
-  assert (Access.may_overlap (path 5) (path 3));
-  assert (Access.may_overlap (path 3) (path 6));
-  assert (Access.may_overlap (path 6) (path 3));
-  assert (Access.may_overlap (path 3) (path 7));
-  assert (Access.may_overlap (path 7) (path 3));
-  assert (Access.may_overlap (path 8) (path 9));
-  assert (Access.may_overlap (path 9) (path 8))
+  assert (not (Dependence.may_overlap (path 3) (path 4)));
+  assert (not (Dependence.may_overlap (path 4) (path 3)));
+  assert (Dependence.may_overlap (path 3) (path 5));
+  assert (Dependence.may_overlap (path 5) (path 3));
+  assert (Dependence.may_overlap (path 3) (path 6));
+  assert (Dependence.may_overlap (path 6) (path 3));
+  assert (Dependence.may_overlap (path 3) (path 7));
+  assert (Dependence.may_overlap (path 7) (path 3));
+  assert (Dependence.may_overlap (path 8) (path 9));
+  assert (Dependence.may_overlap (path 9) (path 8))
 
 let%expect_test
     "Unknown bounds can leave the intersection of two ranges undecided" =
@@ -1686,12 +1690,12 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (Access.may_overlap (path 3) (path 4));
-  assert (Access.may_overlap (path 4) (path 3));
-  assert (Access.may_overlap (path 5) (path 6));
-  assert (Access.may_overlap (path 6) (path 5));
-  assert (Access.may_overlap (path 7) (path 8));
-  assert (Access.may_overlap (path 8) (path 7))
+  assert (Dependence.may_overlap (path 3) (path 4));
+  assert (Dependence.may_overlap (path 4) (path 3));
+  assert (Dependence.may_overlap (path 5) (path 6));
+  assert (Dependence.may_overlap (path 6) (path 5));
+  assert (Dependence.may_overlap (path 7) (path 8));
+  assert (Dependence.may_overlap (path 8) (path 7))
 
 let%expect_test
     "An index array overlaps an open-ended range if any element reaches its \
@@ -1728,16 +1732,16 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (Access.may_overlap (path 3) (path 4));
-  assert (Access.may_overlap (path 4) (path 3));
-  assert (not (Access.may_overlap (path 3) (path 5)));
-  assert (not (Access.may_overlap (path 5) (path 3)));
-  assert (Access.may_overlap (path 3) (path 6));
-  assert (Access.may_overlap (path 6) (path 3));
-  assert (Access.may_overlap (path 7) (path 8));
-  assert (Access.may_overlap (path 8) (path 7));
-  assert (not (Access.may_overlap (path 7) (path 9)));
-  assert (not (Access.may_overlap (path 9) (path 7)))
+  assert (Dependence.may_overlap (path 3) (path 4));
+  assert (Dependence.may_overlap (path 4) (path 3));
+  assert (not (Dependence.may_overlap (path 3) (path 5)));
+  assert (not (Dependence.may_overlap (path 5) (path 3)));
+  assert (Dependence.may_overlap (path 3) (path 6));
+  assert (Dependence.may_overlap (path 6) (path 3));
+  assert (Dependence.may_overlap (path 7) (path 8));
+  assert (Dependence.may_overlap (path 8) (path 7));
+  assert (not (Dependence.may_overlap (path 7) (path 9)));
+  assert (not (Dependence.may_overlap (path 9) (path 7)))
 
 let%expect_test "An unknown lower bound or array element can allow overlap" =
   let source =
@@ -1772,12 +1776,12 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (Access.may_overlap (path 3) (path 4));
-  assert (Access.may_overlap (path 4) (path 3));
-  assert (Access.may_overlap (path 5) (path 6));
-  assert (Access.may_overlap (path 6) (path 5));
-  assert (Access.may_overlap (path 5) (path 7));
-  assert (Access.may_overlap (path 7) (path 5))
+  assert (Dependence.may_overlap (path 3) (path 4));
+  assert (Dependence.may_overlap (path 4) (path 3));
+  assert (Dependence.may_overlap (path 5) (path 6));
+  assert (Dependence.may_overlap (path 6) (path 5));
+  assert (Dependence.may_overlap (path 5) (path 7));
+  assert (Dependence.may_overlap (path 7) (path 5))
 
 let%expect_test "v[2:4] and v[4:6] overlap at 4" =
   let source =
@@ -1806,10 +1810,10 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (Access.may_overlap (path 3) (path 4));
-  assert (Access.may_overlap (path 4) (path 3));
-  assert (Access.may_overlap (path 5) (path 6));
-  assert (Access.may_overlap (path 6) (path 5))
+  assert (Dependence.may_overlap (path 3) (path 4));
+  assert (Dependence.may_overlap (path 4) (path 3));
+  assert (Dependence.may_overlap (path 5) (path 6));
+  assert (Dependence.may_overlap (path 6) (path 5))
 
 let%expect_test "Ranges are disjoint when one ends before the other starts" =
   let source =
@@ -1834,8 +1838,8 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (not (Access.may_overlap (path 3) (path 4)));
-  assert (not (Access.may_overlap (path 4) (path 3)))
+  assert (not (Dependence.may_overlap (path 3) (path 4)));
+  assert (not (Dependence.may_overlap (path 4) (path 3)))
 
 let%expect_test "Two ranges overlap when one contains the other" =
   let source =
@@ -1870,14 +1874,14 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (Access.may_overlap (path 3) (path 4));
-  assert (Access.may_overlap (path 4) (path 3));
-  assert (Access.may_overlap (path 5) (path 6));
-  assert (Access.may_overlap (path 6) (path 5));
-  assert (Access.may_overlap (path 7) (path 5));
-  assert (Access.may_overlap (path 5) (path 7));
-  assert (Access.may_overlap (path 8) (path 9));
-  assert (Access.may_overlap (path 9) (path 8))
+  assert (Dependence.may_overlap (path 3) (path 4));
+  assert (Dependence.may_overlap (path 4) (path 3));
+  assert (Dependence.may_overlap (path 5) (path 6));
+  assert (Dependence.may_overlap (path 6) (path 5));
+  assert (Dependence.may_overlap (path 7) (path 5));
+  assert (Dependence.may_overlap (path 5) (path 7));
+  assert (Dependence.may_overlap (path 8) (path 9));
+  assert (Dependence.may_overlap (path 9) (path 8))
 
 let%expect_test
     "A known bound can prove disjointness even if the other bound is unknown" =
@@ -1925,20 +1929,20 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (not (Access.may_overlap (path 3) (path 4)));
-  assert (not (Access.may_overlap (path 4) (path 3)));
-  assert (not (Access.may_overlap (path 5) (path 6)));
-  assert (not (Access.may_overlap (path 6) (path 5)));
-  assert (not (Access.may_overlap (path 7) (path 8)));
-  assert (not (Access.may_overlap (path 8) (path 7)));
-  assert (not (Access.may_overlap (path 8) (path 9)));
-  assert (not (Access.may_overlap (path 9) (path 8)));
-  assert (not (Access.may_overlap (path 10) (path 11)));
-  assert (not (Access.may_overlap (path 11) (path 10)));
-  assert (not (Access.may_overlap (path 8) (path 12)));
-  assert (not (Access.may_overlap (path 12) (path 8)));
-  assert (not (Access.may_overlap (path 9) (path 13)));
-  assert (not (Access.may_overlap (path 13) (path 9)))
+  assert (not (Dependence.may_overlap (path 3) (path 4)));
+  assert (not (Dependence.may_overlap (path 4) (path 3)));
+  assert (not (Dependence.may_overlap (path 5) (path 6)));
+  assert (not (Dependence.may_overlap (path 6) (path 5)));
+  assert (not (Dependence.may_overlap (path 7) (path 8)));
+  assert (not (Dependence.may_overlap (path 8) (path 7)));
+  assert (not (Dependence.may_overlap (path 8) (path 9)));
+  assert (not (Dependence.may_overlap (path 9) (path 8)));
+  assert (not (Dependence.may_overlap (path 10) (path 11)));
+  assert (not (Dependence.may_overlap (path 11) (path 10)));
+  assert (not (Dependence.may_overlap (path 8) (path 12)));
+  assert (not (Dependence.may_overlap (path 12) (path 8)));
+  assert (not (Dependence.may_overlap (path 9) (path 13)));
+  assert (not (Dependence.may_overlap (path 13) (path 9)))
 
 let%expect_test "A reversed range is empty" =
   let source =
@@ -1975,20 +1979,20 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (not (Access.may_overlap (path 3) (path 4)));
-  assert (not (Access.may_overlap (path 4) (path 3)));
-  assert (not (Access.may_overlap (path 3) (path 5)));
-  assert (not (Access.may_overlap (path 5) (path 3)));
-  assert (not (Access.may_overlap (path 6) (path 7)));
-  assert (not (Access.may_overlap (path 7) (path 6)));
-  assert (not (Access.may_overlap (path 8) (path 7)));
-  assert (not (Access.may_overlap (path 7) (path 8)));
-  assert (not (Access.may_overlap (path 4) (path 9)));
-  assert (not (Access.may_overlap (path 9) (path 4)));
-  assert (not (Access.may_overlap (path 4) (path 7)));
-  assert (not (Access.may_overlap (path 7) (path 4)));
-  assert (not (Access.may_overlap (path 4) (path 10)));
-  assert (not (Access.may_overlap (path 10) (path 4)))
+  assert (not (Dependence.may_overlap (path 3) (path 4)));
+  assert (not (Dependence.may_overlap (path 4) (path 3)));
+  assert (not (Dependence.may_overlap (path 3) (path 5)));
+  assert (not (Dependence.may_overlap (path 5) (path 3)));
+  assert (not (Dependence.may_overlap (path 6) (path 7)));
+  assert (not (Dependence.may_overlap (path 7) (path 6)));
+  assert (not (Dependence.may_overlap (path 8) (path 7)));
+  assert (not (Dependence.may_overlap (path 7) (path 8)));
+  assert (not (Dependence.may_overlap (path 4) (path 9)));
+  assert (not (Dependence.may_overlap (path 9) (path 4)));
+  assert (not (Dependence.may_overlap (path 4) (path 7)));
+  assert (not (Dependence.may_overlap (path 7) (path 4)));
+  assert (not (Dependence.may_overlap (path 4) (path 10)));
+  assert (not (Dependence.may_overlap (path 10) (path 4)))
 
 let%expect_test
     "A bounded range overlaps an index array if it contains any element" =
@@ -2026,18 +2030,18 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (not (Access.may_overlap (path 3) (path 4)));
-  assert (not (Access.may_overlap (path 4) (path 3)));
-  assert (Access.may_overlap (path 5) (path 4));
-  assert (Access.may_overlap (path 4) (path 5));
-  assert (Access.may_overlap (path 6) (path 7));
-  assert (Access.may_overlap (path 7) (path 6));
-  assert (Access.may_overlap (path 6) (path 8));
-  assert (Access.may_overlap (path 8) (path 6));
-  assert (not (Access.may_overlap (path 6) (path 9)));
-  assert (not (Access.may_overlap (path 9) (path 6)));
-  assert (Access.may_overlap (path 6) (path 10));
-  assert (Access.may_overlap (path 10) (path 6))
+  assert (not (Dependence.may_overlap (path 3) (path 4)));
+  assert (not (Dependence.may_overlap (path 4) (path 3)));
+  assert (Dependence.may_overlap (path 5) (path 4));
+  assert (Dependence.may_overlap (path 4) (path 5));
+  assert (Dependence.may_overlap (path 6) (path 7));
+  assert (Dependence.may_overlap (path 7) (path 6));
+  assert (Dependence.may_overlap (path 6) (path 8));
+  assert (Dependence.may_overlap (path 8) (path 6));
+  assert (not (Dependence.may_overlap (path 6) (path 9)));
+  assert (not (Dependence.may_overlap (path 9) (path 6)));
+  assert (Dependence.may_overlap (path 6) (path 10));
+  assert (Dependence.may_overlap (path 10) (path 6))
 
 let%expect_test
     "An unknown index array or array element can intersect a bounded range" =
@@ -2071,10 +2075,10 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (Access.may_overlap (path 3) (path 4));
-  assert (Access.may_overlap (path 4) (path 3));
-  assert (Access.may_overlap (path 5) (path 6));
-  assert (Access.may_overlap (path 6) (path 5))
+  assert (Dependence.may_overlap (path 3) (path 4));
+  assert (Dependence.may_overlap (path 4) (path 3));
+  assert (Dependence.may_overlap (path 5) (path 6));
+  assert (Dependence.may_overlap (path 6) (path 5))
 
 let%expect_test "Two index arrays overlap when they share an element" =
   let source =
@@ -2109,16 +2113,16 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (not (Access.may_overlap (path 3) (path 4)));
-  assert (not (Access.may_overlap (path 4) (path 3)));
-  assert (Access.may_overlap (path 3) (path 5));
-  assert (Access.may_overlap (path 5) (path 3));
-  assert (Access.may_overlap (path 3) (path 6));
-  assert (Access.may_overlap (path 6) (path 3));
-  assert (not (Access.may_overlap (path 7) (path 8)));
-  assert (not (Access.may_overlap (path 8) (path 7)));
-  assert (Access.may_overlap (path 7) (path 9));
-  assert (Access.may_overlap (path 9) (path 7))
+  assert (not (Dependence.may_overlap (path 3) (path 4)));
+  assert (not (Dependence.may_overlap (path 4) (path 3)));
+  assert (Dependence.may_overlap (path 3) (path 5));
+  assert (Dependence.may_overlap (path 5) (path 3));
+  assert (Dependence.may_overlap (path 3) (path 6));
+  assert (Dependence.may_overlap (path 6) (path 3));
+  assert (not (Dependence.may_overlap (path 7) (path 8)));
+  assert (not (Dependence.may_overlap (path 8) (path 7)));
+  assert (Dependence.may_overlap (path 7) (path 9));
+  assert (Dependence.may_overlap (path 9) (path 7))
 
 let%expect_test "Array order and repeated indices do not change overlap" =
   let source =
@@ -2149,12 +2153,12 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (not (Access.may_overlap (path 3) (path 4)));
-  assert (not (Access.may_overlap (path 4) (path 3)));
-  assert (Access.may_overlap (path 5) (path 6));
-  assert (Access.may_overlap (path 6) (path 5));
-  assert (Access.may_overlap (path 3) (path 7));
-  assert (Access.may_overlap (path 7) (path 3))
+  assert (not (Dependence.may_overlap (path 3) (path 4)));
+  assert (not (Dependence.may_overlap (path 4) (path 3)));
+  assert (Dependence.may_overlap (path 5) (path 6));
+  assert (Dependence.may_overlap (path 6) (path 5));
+  assert (Dependence.may_overlap (path 3) (path 7));
+  assert (Dependence.may_overlap (path 7) (path 3))
 
 let%expect_test "An unknown element can belong to both index arrays" =
   let source =
@@ -2195,14 +2199,14 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (Access.may_overlap (path 3) (path 4));
-  assert (Access.may_overlap (path 4) (path 3));
-  assert (Access.may_overlap (path 3) (path 5));
-  assert (Access.may_overlap (path 5) (path 3));
-  assert (Access.may_overlap (path 6) (path 7));
-  assert (Access.may_overlap (path 7) (path 6));
-  assert (Access.may_overlap (path 8) (path 9));
-  assert (Access.may_overlap (path 9) (path 8))
+  assert (Dependence.may_overlap (path 3) (path 4));
+  assert (Dependence.may_overlap (path 4) (path 3));
+  assert (Dependence.may_overlap (path 3) (path 5));
+  assert (Dependence.may_overlap (path 5) (path 3));
+  assert (Dependence.may_overlap (path 6) (path 7));
+  assert (Dependence.may_overlap (path 7) (path 6));
+  assert (Dependence.may_overlap (path 8) (path 9));
+  assert (Dependence.may_overlap (path 9) (path 8))
 
 let%expect_test "Different columns remain disjoint after All" =
   let source =
@@ -2227,8 +2231,8 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (not (Access.may_overlap (path 3) (path 4)));
-  assert (not (Access.may_overlap (path 4) (path 3)))
+  assert (not (Dependence.may_overlap (path 3) (path 4)));
+  assert (not (Dependence.may_overlap (path 4) (path 3)))
 
 let%expect_test "Overlapping row ranges share a column" =
   let source =
@@ -2253,8 +2257,8 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (Access.may_overlap (path 3) (path 4));
-  assert (Access.may_overlap (path 4) (path 3))
+  assert (Dependence.may_overlap (path 3) (path 4));
+  assert (Dependence.may_overlap (path 4) (path 3))
 
 let%expect_test "Different columns separate unknown row selections" =
   let source =
@@ -2283,8 +2287,8 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (not (Access.may_overlap (path 3) (path 4)));
-  assert (not (Access.may_overlap (path 4) (path 3)))
+  assert (not (Dependence.may_overlap (path 3) (path 4)));
+  assert (not (Dependence.may_overlap (path 4) (path 3)))
 
 let%expect_test "Disjoint column ranges separate matching row arrays" =
   let source =
@@ -2309,8 +2313,8 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (not (Access.may_overlap (path 3) (path 4)));
-  assert (not (Access.may_overlap (path 4) (path 3)))
+  assert (not (Dependence.may_overlap (path 3) (path 4)));
+  assert (not (Dependence.may_overlap (path 4) (path 3)))
 
 let%expect_test "A whole column overlaps a whole row at their intersection" =
   let source =
@@ -2335,8 +2339,8 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (Access.may_overlap (path 3) (path 4));
-  assert (Access.may_overlap (path 4) (path 3))
+  assert (Dependence.may_overlap (path 3) (path 4));
+  assert (Dependence.may_overlap (path 4) (path 3))
 
 let%expect_test "A whole row is disjoint from an element in another row" =
   let source =
@@ -2361,8 +2365,8 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (not (Access.may_overlap (path 3) (path 4)));
-  assert (not (Access.may_overlap (path 4) (path 3)))
+  assert (not (Dependence.may_overlap (path 3) (path 4)));
+  assert (not (Dependence.may_overlap (path 4) (path 3)))
 
 let%expect_test "A whole row overlaps an element in that row" =
   let source =
@@ -2387,8 +2391,8 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (Access.may_overlap (path 3) (path 4));
-  assert (Access.may_overlap (path 4) (path 3))
+  assert (Dependence.may_overlap (path 3) (path 4));
+  assert (Dependence.may_overlap (path 4) (path 3))
 
 let%expect_test "An omitted lower bound starts at one" =
   let source = {|model {
@@ -2407,8 +2411,8 @@ let%expect_test "An omitted lower bound starts at one" =
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (not (Access.may_overlap (path 4) (path 5)));
-  assert (not (Access.may_overlap (path 5) (path 4)))
+  assert (not (Dependence.may_overlap (path 4) (path 5)));
+  assert (not (Dependence.may_overlap (path 5) (path 4)))
 
 let%expect_test "Nested slice: position one overlaps original element two" =
   let source = {|model {
@@ -2427,8 +2431,8 @@ let%expect_test "Nested slice: position one overlaps original element two" =
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (Access.may_overlap (path 4) (path 5));
-  assert (Access.may_overlap (path 5) (path 4))
+  assert (Dependence.may_overlap (path 4) (path 5));
+  assert (Dependence.may_overlap (path 5) (path 4))
 
 let%expect_test "Nested slice: an element outside the base slice is disjoint" =
   let source = {|model {
@@ -2447,8 +2451,8 @@ let%expect_test "Nested slice: an element outside the base slice is disjoint" =
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (not (Access.may_overlap (path 4) (path 5)));
-  assert (not (Access.may_overlap (path 5) (path 4)))
+  assert (not (Dependence.may_overlap (path 4) (path 5)));
+  assert (not (Dependence.may_overlap (path 5) (path 4)))
 
 let%expect_test "Nested slice: the retained base slice can overestimate overlap"
     =
@@ -2469,8 +2473,8 @@ let%expect_test "Nested slice: the retained base slice can overestimate overlap"
     |}];
   (* The analysis keeps the whole slice v[2:4] when reading v[2:4][1]. *)
   let path = read_path_of_v statement_map in
-  assert (Access.may_overlap (path 4) (path 5));
-  assert (Access.may_overlap (path 5) (path 4))
+  assert (Dependence.may_overlap (path 4) (path 5));
+  assert (Dependence.may_overlap (path 5) (path 4))
 
 let%expect_test "Empty selections never overlap any index form" =
   let source =
@@ -2511,12 +2515,12 @@ model {
   let empty_array =
     Expr.Helpers.internal_funapp FnMakeArray []
       {Expr.Typed.Meta.empty with type_= UArray UInt} in
-  let empty = [Access.Subscript (Index.MultiIndex empty_array)] in
+  let empty = [Dependence.Subscript (Index.MultiIndex empty_array)] in
   let reversed = path 9 in
   let selections =
     [path 3; path 4; path 5; path 6; path 7; path 8; empty; reversed] in
   List.iter selections ~f:(fun selection ->
-      assert (not (Access.may_overlap empty selection));
-      assert (not (Access.may_overlap selection empty));
-      assert (not (Access.may_overlap reversed selection));
-      assert (not (Access.may_overlap selection reversed)))
+      assert (not (Dependence.may_overlap empty selection));
+      assert (not (Dependence.may_overlap selection empty));
+      assert (not (Dependence.may_overlap reversed selection));
+      assert (not (Dependence.may_overlap selection reversed)))

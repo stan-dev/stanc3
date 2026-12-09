@@ -5,10 +5,8 @@ type access_step = Subscript of Expr.Typed.t Index.t | TupleField of int
 type location = {variable: string; path: access_step list}
 type accesses = {reads: location list; writes: location list}
 
-module Location = struct
-  let same_var (first : location) (second : location) : bool =
-    String.equal first.variable second.variable
-end
+let same_var (first : location) (second : location) : bool =
+  String.equal first.variable second.variable
 
 let rec collect_expr_reads reads (expr : Expr.Typed.t) : location list =
   let rec collect_selection (base : Expr.Typed.t) (path : access_step list) :
@@ -269,5 +267,5 @@ let%test_unit "a whole field overwrites its element" =
 
 let is_overwritten (written_vars : string Set.Poly.t) (previous : location)
     (write : location) : bool =
-  Location.same_var previous write
+  same_var previous write
   && is_path_overwritten written_vars previous.path write.path
