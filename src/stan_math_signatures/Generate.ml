@@ -2236,6 +2236,8 @@ let () =
     ~f:(fun t1 ->
       List.iter
         ~f:(fun t2 ->
+          add_unqualified
+            ("solve_lyapunov", ReturnType UComplexMatrix, [t1; t2], AoS);
           List.iter
             ~f:(fun t3 ->
               add_unqualified
