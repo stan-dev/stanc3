@@ -18,6 +18,7 @@ model {
   for (n in 2:N) {
     theta[n] = a;
     theta[n] = 1;
+    // stanc treats n as mutable, so it warns here and counts a third prior. In this iteration we expect
     // no warning, because theta[n] = 1 replaces theta[n] = a
     if (theta[n] > 0) {
       target += 1;
