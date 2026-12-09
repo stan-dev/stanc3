@@ -305,7 +305,6 @@ class copy_prop_profile_model final : public model_base_crtp<copy_prop_profile_m
       current_statement__ = 1;
       context__.validate_dims("parameter initialization", "X", "double",
         std::vector<size_t>{static_cast<size_t>(N), static_cast<size_t>(N)});
-      int pos__ = std::numeric_limits<int>::min();
       Eigen::Matrix<local_scalar_t__,-1,-1> X =
         Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(N, N, DUMMY_VAR__);
       current_statement__ = 1;
@@ -364,6 +363,10 @@ class copy_prop_profile_model final : public model_base_crtp<copy_prop_profile_m
   }
   inline std::string get_unconstrained_sizedtypes() const {
     return std::string("[{\"name\":\"X\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(N) + ",\"cols\":" + std::to_string(N) + "},\"block\":\"parameters\"}]");
+  }
+  inline void write_transformed_data_json(std::ostream* json_stream__) const {
+    *(json_stream__) << "{";
+    *(json_stream__) << "}";
   }
   // Begin method overload boilerplate
   template <typename RNG> inline void

@@ -138,18 +138,6 @@ class unroll_limit_model final : public model_base_crtp<unroll_limit_model> {
     // suppress unused var warning
     (void) function__;
     try {
-      int lcm12__;
-      int lcm11__;
-      int lcm10__;
-      int lcm9__;
-      int lcm8__;
-      int lcm7__;
-      int lcm6__;
-      int lcm5__;
-      int lcm4__;
-      int lcm3__;
-      int lcm2__;
-      int lcm1__;
       if (stan::math::logical_negation(
             (stan::math::primitive_value(emit_transformed_parameters__) ||
             stan::math::primitive_value(emit_generated_quantities__)))) {
@@ -504,6 +492,10 @@ class unroll_limit_model final : public model_base_crtp<unroll_limit_model> {
   }
   inline std::string get_unconstrained_sizedtypes() const {
     return std::string("[{\"name\":\"x\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"}]");
+  }
+  inline void write_transformed_data_json(std::ostream* json_stream__) const {
+    *(json_stream__) << "{";
+    *(json_stream__) << "}";
   }
   // Begin method overload boilerplate
   template <typename RNG> inline void

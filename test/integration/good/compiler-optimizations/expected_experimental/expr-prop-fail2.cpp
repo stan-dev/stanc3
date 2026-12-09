@@ -108,8 +108,6 @@ class expr_prop_fail2_model final : public model_base_crtp<expr_prop_fail2_model
     // suppress unused var warning
     (void) function__;
     try {
-      double lcm6__;
-      double lcm5__;
       current_statement__ = 1;
       auto mu = in__.template read<local_scalar_t__>();
       current_statement__ = 2;
@@ -154,8 +152,6 @@ class expr_prop_fail2_model final : public model_base_crtp<expr_prop_fail2_model
     // suppress unused var warning
     (void) function__;
     try {
-      double lcm4__;
-      double lcm3__;
       current_statement__ = 1;
       auto mu = in__.template read<local_scalar_t__>();
       current_statement__ = 2;
@@ -211,8 +207,6 @@ class expr_prop_fail2_model final : public model_base_crtp<expr_prop_fail2_model
     // suppress unused var warning
     (void) function__;
     try {
-      int lcm2__;
-      int lcm1__;
       current_statement__ = 1;
       auto mu = in__.template read<local_scalar_t__>();
       current_statement__ = 2;
@@ -357,6 +351,10 @@ class expr_prop_fail2_model final : public model_base_crtp<expr_prop_fail2_model
   }
   inline std::string get_unconstrained_sizedtypes() const {
     return std::string("[{\"name\":\"mu\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"theta\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(J) + ",\"element_type\":{\"name\":\"real\"}},\"block\":\"parameters\"},{\"name\":\"tau\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"}]");
+  }
+  inline void write_transformed_data_json(std::ostream* json_stream__) const {
+    *(json_stream__) << "{";
+    *(json_stream__) << "}";
   }
   // Begin method overload boilerplate
   template <typename RNG> inline void

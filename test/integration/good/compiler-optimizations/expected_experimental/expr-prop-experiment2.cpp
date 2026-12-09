@@ -162,8 +162,6 @@ class expr_prop_experiment2_model final : public model_base_crtp<expr_prop_exper
     // suppress unused var warning
     (void) function__;
     try {
-      int lcm2__;
-      int lcm1__;
       if (stan::math::logical_negation(
             (stan::math::primitive_value(emit_transformed_parameters__) ||
             stan::math::primitive_value(emit_generated_quantities__)))) {
@@ -240,6 +238,15 @@ class expr_prop_experiment2_model final : public model_base_crtp<expr_prop_exper
   }
   inline std::string get_unconstrained_sizedtypes() const {
     return std::string("[]");
+  }
+  inline void write_transformed_data_json(std::ostream* json_stream__) const {
+    *(json_stream__) << "{";
+    stan::json::write_key(json_stream__, "z");
+    stan::json::write_json_value(json_stream__, z);
+    *(json_stream__) << ",\n";
+    stan::json::write_key(json_stream__, "y");
+    stan::json::write_json_value(json_stream__, y);
+    *(json_stream__) << "}";
   }
   // Begin method overload boilerplate
   template <typename RNG> inline void

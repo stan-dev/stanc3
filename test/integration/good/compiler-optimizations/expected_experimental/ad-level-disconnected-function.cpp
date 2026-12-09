@@ -78,15 +78,12 @@ foo(const T0__& x_arg__, std::ostream* pstream__) {
   // suppress unused var warning
   (void) DUMMY_VAR__;
   try {
-    std::tuple<local_scalar_t__, std::vector<local_scalar_t__>> lcm1__;
-    {
-      std::tuple<local_scalar_t__, std::vector<local_scalar_t__>> y =
-        std::tuple<local_scalar_t__, std::vector<local_scalar_t__>>{DUMMY_VAR__,
-          std::vector<local_scalar_t__>(2, DUMMY_VAR__)};
-      current_statement__ = 13;
-      return stan::math::promote_scalar<
-               std::tuple<local_scalar_t__, local_scalar_t__>>(y);
-    }
+    std::tuple<local_scalar_t__, std::vector<local_scalar_t__>> y =
+      std::tuple<local_scalar_t__, std::vector<local_scalar_t__>>{DUMMY_VAR__,
+        std::vector<local_scalar_t__>(2, DUMMY_VAR__)};
+    current_statement__ = 13;
+    return stan::math::promote_scalar<
+             std::tuple<local_scalar_t__, local_scalar_t__>>(y);
   } catch (const std::exception& e) {
     stan::lang::rethrow_located(e, locations_array__[current_statement__]);
   }
@@ -169,9 +166,6 @@ class ad_level_disconnected_function_model final : public model_base_crtp<ad_lev
     // suppress unused var warning
     (void) function__;
     try {
-      double lcm10__;
-      Eigen::Matrix<double,-1,-1> lcm9__;
-      double lcm8__;
       current_statement__ = 1;
       auto row_soa =
         in__.template read<Eigen::Matrix<local_scalar_t__,-1,-1>>(10, 10);
@@ -190,6 +184,7 @@ class ad_level_disconnected_function_model final : public model_base_crtp<ad_lev
           inline_empty_user_func_some_mat8__,
           "assigning variable inline_empty_user_func_return7__");
       }
+      current_statement__ = 3;
       stan::model::assign(empty_user_func_aos,
         inline_empty_user_func_return7__,
         "assigning variable empty_user_func_aos");
@@ -239,9 +234,6 @@ class ad_level_disconnected_function_model final : public model_base_crtp<ad_lev
     // suppress unused var warning
     (void) function__;
     try {
-      double lcm7__;
-      Eigen::Matrix<double,-1,-1> lcm6__;
-      double lcm5__;
       current_statement__ = 1;
       auto row_soa =
         in__.template read<
@@ -261,6 +253,7 @@ class ad_level_disconnected_function_model final : public model_base_crtp<ad_lev
           inline_empty_user_func_some_mat5__,
           "assigning variable inline_empty_user_func_return4__");
       }
+      current_statement__ = 3;
       stan::model::assign(empty_user_func_aos,
         inline_empty_user_func_return4__,
         "assigning variable empty_user_func_aos");
@@ -321,8 +314,6 @@ class ad_level_disconnected_function_model final : public model_base_crtp<ad_lev
     // suppress unused var warning
     (void) function__;
     try {
-      int lcm4__;
-      int lcm3__;
       Eigen::Matrix<double,-1,-1> lcm2__;
       current_statement__ = 1;
       auto row_soa =
@@ -352,6 +343,7 @@ class ad_level_disconnected_function_model final : public model_base_crtp<ad_lev
           inline_empty_user_func_some_mat2__,
           "assigning variable inline_empty_user_func_return1__");
       }
+      current_statement__ = 3;
       stan::model::assign(empty_user_func_aos,
         inline_empty_user_func_return1__,
         "assigning variable empty_user_func_aos");
@@ -421,7 +413,6 @@ class ad_level_disconnected_function_model final : public model_base_crtp<ad_lev
       current_statement__ = 2;
       context__.validate_dims("parameter initialization", "theta", "double",
         std::vector<size_t>{});
-      int pos__ = std::numeric_limits<int>::min();
       Eigen::Matrix<local_scalar_t__,-1,-1> row_soa =
         Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(10, 10, DUMMY_VAR__);
       current_statement__ = 1;
@@ -526,6 +517,10 @@ class ad_level_disconnected_function_model final : public model_base_crtp<ad_lev
   }
   inline std::string get_unconstrained_sizedtypes() const {
     return std::string("[{\"name\":\"row_soa\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(10) + ",\"cols\":" + std::to_string(10) + "},\"block\":\"parameters\"},{\"name\":\"theta\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"empty_user_func_aos\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(10) + ",\"cols\":" + std::to_string(10) + "},\"block\":\"transformed_parameters\"},{\"name\":\"int_aos_mul_aos\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(10) + ",\"cols\":" + std::to_string(10) + "},\"block\":\"transformed_parameters\"}]");
+  }
+  inline void write_transformed_data_json(std::ostream* json_stream__) const {
+    *(json_stream__) << "{";
+    *(json_stream__) << "}";
   }
   // Begin method overload boilerplate
   template <typename RNG> inline void

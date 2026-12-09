@@ -5,11 +5,11 @@ namespace inliner_temps_model_namespace {
 using stan::model::model_base_crtp;
 using namespace stan::math;
 stan::math::profile_map profiles__;
-static constexpr std::array<const char*, 25> locations_array__ =
+static constexpr std::array<const char*, 29> locations_array__ =
   {" (found before start of program)",
-  " (in '../inliner-temps.stan', line 22, column 2 to column 39)",
-  " (in '../inliner-temps.stan', line 23, column 2 to column 35)",
-  " (in '../inliner-temps.stan', line 13, column 4 to column 17)",
+  " (in '../inliner-temps.stan', line 25, column 2 to column 39)",
+  " (in '../inliner-temps.stan', line 26, column 2 to column 35)",
+  " (in '../inliner-temps.stan', line 16, column 4 to column 17)",
   " (in '../inliner-temps.stan', line 3, column 4 to column 20)",
   " (in '../inliner-temps.stan', line 4, column 11 to column 12)",
   " (in '../inliner-temps.stan', line 4, column 14 to column 15)",
@@ -20,22 +20,31 @@ static constexpr std::array<const char*, 25> locations_array__ =
   " (in '../inliner-temps.stan', line 5, column 21 to line 9, column 5)",
   " (in '../inliner-temps.stan', line 5, column 4 to line 9, column 5)",
   " (in '../inliner-temps.stan', line 10, column 4 to column 15)",
-  " (in '../inliner-temps.stan', line 17, column 2 to column 17)",
-  " (in '../inliner-temps.stan', line 18, column 9 to column 10)",
-  " (in '../inliner-temps.stan', line 18, column 12 to column 13)",
-  " (in '../inliner-temps.stan', line 18, column 2 to column 17)",
-  " (in '../inliner-temps.stan', line 19, column 9 to column 10)",
-  " (in '../inliner-temps.stan', line 19, column 12 to column 13)",
-  " (in '../inliner-temps.stan', line 19, column 2 to column 17)",
-  " (in '../inliner-temps.stan', line 23, column 9 to column 10)",
-  " (in '../inliner-temps.stan', line 23, column 12 to column 13)",
+  " (in '../inliner-temps.stan', line 27, column 2 to column 23)",
+  " (in '../inliner-temps.stan', line 28, column 2 to column 26)",
+  " (in '../inliner-temps.stan', line 20, column 2 to column 17)",
+  " (in '../inliner-temps.stan', line 21, column 9 to column 10)",
+  " (in '../inliner-temps.stan', line 21, column 12 to column 13)",
+  " (in '../inliner-temps.stan', line 21, column 2 to column 17)",
+  " (in '../inliner-temps.stan', line 22, column 9 to column 10)",
+  " (in '../inliner-temps.stan', line 22, column 12 to column 13)",
+  " (in '../inliner-temps.stan', line 22, column 2 to column 17)",
+  " (in '../inliner-temps.stan', line 26, column 9 to column 10)",
+  " (in '../inliner-temps.stan', line 26, column 12 to column 13)",
   " (in '../inliner-temps.stan', line 2, column 28 to line 11, column 3)",
-  " (in '../inliner-temps.stan', line 12, column 25 to line 14, column 3)"};
+  " (in '../inliner-temps.stan', line 13, column 4 to column 13)",
+  " (in '../inliner-temps.stan', line 12, column 22 to line 14, column 3)",
+  " (in '../inliner-temps.stan', line 15, column 25 to line 17, column 3)"};
 template <typename T0__,
           stan::require_all_t<stan::is_eigen_matrix_dynamic<T0__>,
                               stan::is_vt_not_complex<T0__>>* = nullptr>
 Eigen::Matrix<stan::return_type_t<stan::base_type_t<T0__>>,-1,-1>
 sign_fix(const T0__& a_arg__, std::ostream* pstream__);
+template <typename T0__,
+          stan::require_all_t<stan::is_col_vector<T0__>,
+                              stan::is_vt_not_complex<T0__>>* = nullptr>
+Eigen::Matrix<stan::return_type_t<stan::base_type_t<T0__>>,-1,1>
+id(const T0__& x_arg__, std::ostream* pstream__);
 template <typename T0__,
           stan::require_all_t<stan::math::disjunction<stan::is_autodiff_scalar<T0__>,
                                 stan::is_floating_point<T0__>>>* = nullptr>
@@ -84,6 +93,30 @@ sign_fix(const T0__& a_arg__, std::ostream* pstream__) {
     }
     current_statement__ = 13;
     return out;
+  } catch (const std::exception& e) {
+    stan::lang::rethrow_located(e, locations_array__[current_statement__]);
+  }
+}
+// vector id(vector)
+template <typename T0__,
+          stan::require_all_t<stan::is_col_vector<T0__>,
+                              stan::is_vt_not_complex<T0__>>*>
+Eigen::Matrix<stan::return_type_t<stan::base_type_t<T0__>>,-1,1>
+id(const T0__& x_arg__, std::ostream* pstream__) {
+  using local_scalar_t__ = stan::return_type_t<stan::base_type_t<T0__>>;
+  int current_statement__ = 0;
+  // suppress unused var warning
+  (void) current_statement__;
+  decltype(auto) x = stan::math::to_ref(x_arg__);
+  static constexpr bool propto__ = true;
+  // suppress unused var warning
+  (void) propto__;
+  local_scalar_t__ DUMMY_VAR__(std::numeric_limits<double>::quiet_NaN());
+  // suppress unused var warning
+  (void) DUMMY_VAR__;
+  try {
+    current_statement__ = 26;
+    return x;
   } catch (const std::exception& e) {
     stan::lang::rethrow_located(e, locations_array__[current_statement__]);
   }
@@ -139,41 +172,41 @@ class inliner_temps_model final : public model_base_crtp<inliner_temps_model> {
     try {
       int pos__;
       pos__ = 1;
-      current_statement__ = 14;
+      current_statement__ = 16;
       context__.validate_dims("data initialization", "d", "int",
         std::vector<size_t>{});
       d = std::numeric_limits<int>::min();
-      current_statement__ = 14;
-      stan::io::read_from_context(d, context__, "d");
-      current_statement__ = 14;
-      stan::math::check_greater_or_equal(function__, "d", d, 2);
-      current_statement__ = 15;
-      stan::math::validate_non_negative_index("L", "d", d);
       current_statement__ = 16;
-      stan::math::validate_non_negative_index("L", "d", d);
+      stan::io::read_from_context(d, context__, "d");
+      current_statement__ = 16;
+      stan::math::check_greater_or_equal(function__, "d", d, 2);
       current_statement__ = 17;
+      stan::math::validate_non_negative_index("L", "d", d);
+      current_statement__ = 18;
+      stan::math::validate_non_negative_index("L", "d", d);
+      current_statement__ = 19;
       context__.validate_dims("data initialization", "L", "double",
         std::vector<size_t>{static_cast<size_t>(d), static_cast<size_t>(d)});
       L_data__ = Eigen::Matrix<double,-1,-1>::Constant(d, d,
                    std::numeric_limits<double>::quiet_NaN());
       new (&L) Eigen::Map<Eigen::Matrix<double,-1,-1>>(L_data__.data(), d, d);
-      current_statement__ = 17;
-      stan::io::read_from_context(L, context__, "L");
-      current_statement__ = 18;
-      stan::math::validate_non_negative_index("U", "d", d);
       current_statement__ = 19;
-      stan::math::validate_non_negative_index("U", "d", d);
+      stan::io::read_from_context(L, context__, "L");
       current_statement__ = 20;
+      stan::math::validate_non_negative_index("U", "d", d);
+      current_statement__ = 21;
+      stan::math::validate_non_negative_index("U", "d", d);
+      current_statement__ = 22;
       context__.validate_dims("data initialization", "U", "double",
         std::vector<size_t>{static_cast<size_t>(d), static_cast<size_t>(d)});
       U_data__ = Eigen::Matrix<double,-1,-1>::Constant(d, d,
                    std::numeric_limits<double>::quiet_NaN());
       new (&U) Eigen::Map<Eigen::Matrix<double,-1,-1>>(U_data__.data(), d, d);
-      current_statement__ = 20;
-      stan::io::read_from_context(U, context__, "U");
-      current_statement__ = 21;
-      stan::math::validate_non_negative_index("a", "d", d);
       current_statement__ = 22;
+      stan::io::read_from_context(U, context__, "U");
+      current_statement__ = 23;
+      stan::math::validate_non_negative_index("a", "d", d);
+      current_statement__ = 24;
       stan::math::validate_non_negative_index("a", "d", d);
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
@@ -283,21 +316,24 @@ class inliner_temps_model final : public model_base_crtp<inliner_temps_model> {
         return ;
       }
       double z = std::numeric_limits<double>::quiet_NaN();
+      double inline_self_diff_return1__;
+      current_statement__ = 1;
       double inline_self_diff_x_arg2__ =
         stan::math::normal_rng(0, 1, base_rng__);
-      double inline_self_diff_return1__;
       {
         current_statement__ = 3;
         inline_self_diff_return1__ = (inline_self_diff_x_arg2__ -
           inline_self_diff_x_arg2__);
       }
+      current_statement__ = 1;
       z = inline_self_diff_return1__;
       Eigen::Matrix<double,-1,-1> a =
         Eigen::Matrix<double,-1,-1>::Constant(d, d,
           std::numeric_limits<double>::quiet_NaN());
-      decltype(auto) inline_sign_fix_a_arg5__ =
-        stan::math::to_ref(stan::math::multiply(L, U));
       Eigen::Matrix<double,-1,-1> inline_sign_fix_return4__;
+      current_statement__ = 2;
+      Eigen::Matrix<double,-1,-1> inline_sign_fix_a_arg5__ =
+        stan::math::multiply(L, U);
       {
         int inline_sign_fix_d6__;
         current_statement__ = 4;
@@ -308,7 +344,7 @@ class inliner_temps_model final : public model_base_crtp<inliner_temps_model> {
         current_statement__ = 6;
         stan::math::validate_non_negative_index("out", "d",
           inline_sign_fix_d6__);
-        Eigen::Matrix<local_scalar_t__,-1,-1> inline_sign_fix_out7__;
+        Eigen::Matrix<double,-1,-1> inline_sign_fix_out7__;
         current_statement__ = 7;
         stan::model::assign(inline_sign_fix_out7__, inline_sign_fix_a_arg5__,
           "assigning variable inline_sign_fix_out7__");
@@ -336,8 +372,28 @@ class inliner_temps_model final : public model_base_crtp<inliner_temps_model> {
           inline_sign_fix_out7__,
           "assigning variable inline_sign_fix_return4__");
       }
+      current_statement__ = 2;
       stan::model::assign(a, inline_sign_fix_return4__,
         "assigning variable a");
+      current_statement__ = 14;
+      decltype(auto) inline_id_x_arg11__ =
+        stan::math::to_ref(
+          stan::model::rvalue(L, "L", stan::model::index_omni(),
+            stan::model::index_uni(1)));
+      current_statement__ = 14;
+      if (pstream__) {
+        stan::math::stan_print(pstream__, inline_id_x_arg11__);
+        *(pstream__) << std::endl;
+      }
+      current_statement__ = 15;
+      Eigen::Matrix<double,-1,1> inline_id_x_arg14__ =
+        (Eigen::Matrix<double,-1,1>(3) << static_cast<double>(1), 1.5,
+                                         static_cast<double>(2)).finished();
+      current_statement__ = 15;
+      if (pstream__) {
+        stan::math::stan_print(pstream__, inline_id_x_arg14__);
+        *(pstream__) << std::endl;
+      }
       out__.write(z);
       out__.write(a);
     } catch (const std::exception& e) {
@@ -435,6 +491,10 @@ class inliner_temps_model final : public model_base_crtp<inliner_temps_model> {
   }
   inline std::string get_unconstrained_sizedtypes() const {
     return std::string("[{\"name\":\"z\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"a\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(d) + ",\"cols\":" + std::to_string(d) + "},\"block\":\"generated_quantities\"}]");
+  }
+  inline void write_transformed_data_json(std::ostream* json_stream__) const {
+    *(json_stream__) << "{";
+    *(json_stream__) << "}";
   }
   // Begin method overload boilerplate
   template <typename RNG> inline void

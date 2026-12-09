@@ -47,7 +47,7 @@ let%expect_test "only the requested passes run" =
     {
       real unused;
       unused = promote(5, real, var);
-      real inline_add_one_return3__;
+      data real inline_add_one_return3__;
       {
         inline_add_one_return3__ = (2.0 + promote(1, real, data));
       }
@@ -187,25 +187,17 @@ let%expect_test "inline functions" =
     log_prob {
       {
         data matrix[0, 0]
-          inline_f_y_arg2__ = FnToRef__(FnMakeRowVec__(FnMakeRowVec__(promote(
-                                                                      3, real,
-                                                                      data),
-                                                                      promote(
-                                                                      2, real,
-                                                                      data)),
-                                                       FnMakeRowVec__(promote(
-                                                                      4, real,
-                                                                      data),
-                                                                      promote(
-                                                                      6, real,
-                                                                      data))));
+          inline_f_y_arg1__ = FnMakeRowVec__(FnMakeRowVec__(promote(3, real, data),
+                                                            promote(2, real, data)),
+                                             FnMakeRowVec__(promote(4, real, data),
+                                                            promote(6, real, data)));
         {
           FnPrint__(3);
-          FnPrint__(inline_f_y_arg2__);
+          FnPrint__(inline_f_y_arg1__);
         }
-        real inline_g_return3__;
+        data real inline_g_return3__;
         {
-          inline_g_return3__ = promote((53 ^ 2), real, var);
+          inline_g_return3__ = (53 ^ 2);
         }
         FnReject__(inline_g_return3__);
       }
@@ -298,6 +290,7 @@ let%expect_test "list collapsing" =
     ((functions_block
       (((fdrt Void) (fdname f) (fdsuffix FnPlain)
         (fdargs ((AutoDiffable x UInt) (AutoDiffable y UMatrix)))
+        (fdannotations ())
         (fdbody
          (((pattern
             (Block
@@ -314,7 +307,7 @@ let%expect_test "list collapsing" =
            (meta <opaque>))))
         (fdloc <opaque>))
        ((fdrt (ReturnType UReal)) (fdname g) (fdsuffix FnPlain)
-        (fdargs ((AutoDiffable z UInt)))
+        (fdargs ((AutoDiffable z UInt))) (fdannotations ())
         (fdbody
          (((pattern
             (Block
@@ -339,7 +332,7 @@ let%expect_test "list collapsing" =
       (((pattern
          (Block
           (((pattern
-             (Decl (decl_adtype DataOnly) (decl_id inline_f_y_arg2__)
+             (Decl (decl_adtype DataOnly) (decl_id inline_f_y_arg1__)
               (decl_type
                (Sized
                 (SMatrix AoS
@@ -350,51 +343,45 @@ let%expect_test "list collapsing" =
               (initialize
                (Assign
                 ((pattern
-                  (FunApp (CompilerInternal FnToRef)
+                  (FunApp (CompilerInternal FnMakeRowVec)
                    (((pattern
                       (FunApp (CompilerInternal FnMakeRowVec)
                        (((pattern
-                          (FunApp (CompilerInternal FnMakeRowVec)
-                           (((pattern
-                              (Promotion
-                               ((pattern (Lit Int 3))
-                                (meta
-                                 ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
-                               UReal DataOnly))
-                             (meta
-                              ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
-                            ((pattern
-                              (Promotion
-                               ((pattern (Lit Int 2))
-                                (meta
-                                 ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
-                               UReal DataOnly))
-                             (meta
-                              ((type_ UReal) (loc <opaque>) (adlevel DataOnly)))))))
-                         (meta
-                          ((type_ URowVector) (loc <opaque>) (adlevel DataOnly))))
+                          (Promotion
+                           ((pattern (Lit Int 3))
+                            (meta
+                             ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
+                           UReal DataOnly))
+                         (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
                         ((pattern
-                          (FunApp (CompilerInternal FnMakeRowVec)
-                           (((pattern
-                              (Promotion
-                               ((pattern (Lit Int 4))
-                                (meta
-                                 ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
-                               UReal DataOnly))
-                             (meta
-                              ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
-                            ((pattern
-                              (Promotion
-                               ((pattern (Lit Int 6))
-                                (meta
-                                 ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
-                               UReal DataOnly))
-                             (meta
-                              ((type_ UReal) (loc <opaque>) (adlevel DataOnly)))))))
-                         (meta
-                          ((type_ URowVector) (loc <opaque>) (adlevel DataOnly)))))))
-                     (meta ((type_ UMatrix) (loc <opaque>) (adlevel DataOnly)))))))
-                 (meta ((type_ UMatrix) (loc <opaque>) (adlevel DataOnly))))))))
+                          (Promotion
+                           ((pattern (Lit Int 2))
+                            (meta
+                             ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
+                           UReal DataOnly))
+                         (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly)))))))
+                     (meta
+                      ((type_ URowVector) (loc <opaque>) (adlevel DataOnly))))
+                    ((pattern
+                      (FunApp (CompilerInternal FnMakeRowVec)
+                       (((pattern
+                          (Promotion
+                           ((pattern (Lit Int 4))
+                            (meta
+                             ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
+                           UReal DataOnly))
+                         (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
+                        ((pattern
+                          (Promotion
+                           ((pattern (Lit Int 6))
+                            (meta
+                             ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
+                           UReal DataOnly))
+                         (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly)))))))
+                     (meta
+                      ((type_ URowVector) (loc <opaque>) (adlevel DataOnly)))))))
+                 (meta ((type_ UMatrix) (loc <opaque>) (adlevel DataOnly))))))
+              (decl_annotations ())))
             (meta <opaque>))
            ((pattern
              (Block
@@ -405,35 +392,32 @@ let%expect_test "list collapsing" =
                 (meta <opaque>))
                ((pattern
                  (NRFunApp (CompilerInternal FnPrint)
-                  (((pattern (Var inline_f_y_arg2__))
+                  (((pattern (Var inline_f_y_arg1__))
                     (meta ((type_ UMatrix) (loc <opaque>) (adlevel DataOnly)))))))
                 (meta <opaque>)))))
             (meta <opaque>))
            ((pattern
-             (Decl (decl_adtype AutoDiffable) (decl_id inline_g_return3__)
-              (decl_type (Sized SReal)) (initialize Uninit)))
+             (Decl (decl_adtype DataOnly) (decl_id inline_g_return3__)
+              (decl_type (Sized SReal)) (initialize Uninit)
+              (decl_annotations ())))
             (meta <opaque>))
            ((pattern
              (Block
               (((pattern
                  (Assignment ((LVariable inline_g_return3__) ()) UReal
                   ((pattern
-                    (Promotion
-                     ((pattern
-                       (FunApp (Operator Pow)
-                        (((pattern (Lit Int 53))
-                          (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
-                         ((pattern (Lit Int 2))
-                          (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
-                      (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
-                     UReal AutoDiffable))
-                   (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))))
+                    (FunApp (Operator Pow)
+                     (((pattern (Lit Int 53))
+                       (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
+                      ((pattern (Lit Int 2))
+                       (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+                   (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))))
                 (meta <opaque>)))))
             (meta <opaque>))
            ((pattern
              (NRFunApp (CompilerInternal FnReject)
               (((pattern (Var inline_g_return3__))
-                (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable)))))))
+                (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly)))))))
             (meta <opaque>)))))
         (meta <opaque>))))
      (reverse_mode_log_prob ())
@@ -508,19 +492,21 @@ let%expect_test "recursive functions" =
 
     log_prob {
       {
-        int inline_fib_return1__;
-        data int inline_fib_early_ret_check2__;
-        inline_fib_early_ret_check2__ = 0;
-        for(inline_fib_iterator3__ in 1:1) {
-          if((5 == 0)) ; else {
+        data int inline_fib_return1__;
+        data int inline_fib_early_ret_check3__;
+        inline_fib_early_ret_check3__ = 0;
+        for(inline_fib_iterator4__ in 1:1) {
+          data int inline_eor_test2__;
+          inline_eor_test2__ = (5 == 0);
+          if(inline_eor_test2__) ; else {
 
           }
-          if((5 == 0) || (5 == 1)) {
-            inline_fib_early_ret_check2__ = 1;
+          if(inline_eor_test2__ || (5 == 1)) {
+            inline_fib_early_ret_check3__ = 1;
             inline_fib_return1__ = 5;
             break;
           }
-          inline_fib_early_ret_check2__ = 1;
+          inline_fib_early_ret_check3__ = 1;
           inline_fib_return1__ = (fib((5 - 1)) + fib((5 - 2)));
           break;
         }
@@ -617,8 +603,8 @@ let%expect_test "inline function in for loop" =
 
     log_prob {
       {
-        int inline_f_return1__;
-        int inline_g_return3__;
+        data int inline_f_return1__;
+        data int inline_g_return3__;
         {
           FnPrint__("f");
           inline_f_return1__ = 42;
@@ -693,33 +679,33 @@ let%expect_test "inline function in for loop 2" =
 
     log_prob {
       {
-        int inline_f_return5__;
-        int inline_g_return7__;
+        data int inline_f_return1__;
+        data int inline_g_return3__;
         {
           FnPrint__("f");
-          inline_f_return5__ = 42;
+          inline_f_return1__ = 42;
         }
         {
           FnPrint__("g");
-          int inline_g_inline_f_return3__8__;
+          data int inline_f_return4__;
           {
             FnPrint__("f");
-            inline_g_inline_f_return3__8__ = 42;
+            inline_f_return4__ = 42;
           }
-          inline_g_return7__ = (inline_g_inline_f_return3__8__ + 24);
+          inline_g_return3__ = (inline_f_return4__ + 24);
         }
-        for(i in inline_f_return5__:inline_g_return7__) {
+        for(i in inline_f_return1__:inline_g_return3__) {
           {
             FnPrint__("body");
           }
           {
             FnPrint__("g");
-            int inline_g_inline_f_return3__8__;
+            data int inline_f_return4__;
             {
               FnPrint__("f");
-              inline_g_inline_f_return3__8__ = 42;
+              inline_f_return4__ = 42;
             }
-            inline_g_return7__ = (inline_g_inline_f_return3__8__ + 24);
+            inline_g_return3__ = (inline_f_return4__ + 24);
           }
         }
       }
@@ -750,7 +736,8 @@ let%expect_test "inline function in while loop" =
         }
       }
       model {
-        while (g(3)) print("body");
+        int i = 0, n = 0;
+        while (g(i) < 30 && n < 100) {print("body"); i += 1; n+=1; }
       }
       |}
   in
@@ -777,18 +764,102 @@ let%expect_test "inline function in while loop" =
 
     log_prob {
       {
-        int inline_g_return1__;
+        int i;
+        i = 0;
+        int n;
+        n = 0;
+        data int inline_g_return1__;
+        data int inline_eand_test3__;
         {
           FnPrint__("g");
-          inline_g_return1__ = (3 + 24);
+          inline_g_return1__ = (i + 24);
         }
-        while(inline_g_return1__) {
-          FnPrint__("body");
+        inline_eand_test3__ = (inline_g_return1__ < 30);
+        if(inline_eand_test3__) {
+
+        }
+        while(inline_eand_test3__ && (n < 100)) {
+          {
+            FnPrint__("body");
+            i = (i + 1);
+            n = (n + 1);
+          }
           {
             FnPrint__("g");
-            inline_g_return1__ = (3 + 24);
+            inline_g_return1__ = (i + 24);
+          }
+          inline_eand_test3__ = (inline_g_return1__ < 30);
+          if(inline_eand_test3__) {
+
           }
         }
+      }
+    }
+
+
+    generate_quantities {
+      if(emit_transformed_parameters__) ; else {
+
+      }
+      if(!(emit_transformed_parameters__ || emit_generated_quantities__)) return;
+      if(!(emit_generated_quantities__)) return;
+    }
+    |}]
+
+let%expect_test "inline function in while condition, body continues" =
+  let mir =
+    reset_and_mir_of_string
+      {|
+      functions {
+        int g(int z) {
+          return z * 1;
+        }
+      }
+      model {
+        int i = 0;
+        while (g(i) < 3) {
+          i += 1;
+          if (i < 10) continue;
+        }
+        print(i);
+      }
+      |}
+  in
+  let mir = function_inlining mir in
+  Fmt.str "@[<v>%a@]" Program.Typed.pp mir |> print_endline;
+  [%expect
+    {|
+    functions {
+      int g(int z) {
+        {
+          return (z * 1);
+        }
+      }
+    }
+
+
+
+    log_prob {
+      {
+        int i;
+        i = 0;
+        data int inline_g_return1__;
+        {
+          inline_g_return1__ = (i * 1);
+        }
+        while((inline_g_return1__ < 3)) {
+          {
+            i = (i + 1);
+            if((i < 10)) {
+                           inline_g_return1__ = (i * 1);
+                         }
+                         continue;
+          }
+          {
+            inline_g_return1__ = (i * 1);
+          }
+        }
+        FnPrint__(i);
       }
     }
 
@@ -844,7 +915,7 @@ let%expect_test "inline function in if then else" =
 
     log_prob {
       {
-        int inline_g_return1__;
+        data int inline_g_return1__;
         {
           FnPrint__("g");
           inline_g_return1__ = (3 + 24);
@@ -915,9 +986,9 @@ let%expect_test "inline function in ternary if " =
 
     log_prob {
       {
-        int inline_f_return1__;
-        int inline_g_return3__;
-        int inline_h_return5__;
+        data int inline_f_return1__;
+        data int inline_g_return3__;
+        data int inline_h_return5__;
         {
           FnPrint__("f");
           inline_f_return1__ = 42;
@@ -985,7 +1056,7 @@ let%expect_test "inline function multiple returns " =
 
     log_prob {
       {
-        int inline_f_return1__;
+        data int inline_f_return1__;
         data int inline_f_early_ret_check2__;
         inline_f_early_ret_check2__ = 0;
         for(inline_f_iterator3__ in 1:1) {
@@ -1000,6 +1071,130 @@ let%expect_test "inline function multiple returns " =
           break;
         }
         FnPrint__(inline_f_return1__);
+      }
+    }
+
+
+    generate_quantities {
+      if(emit_transformed_parameters__) ; else {
+
+      }
+      if(!(emit_transformed_parameters__ || emit_generated_quantities__)) return;
+      if(!(emit_generated_quantities__)) return;
+    }
+    |}]
+
+let%expect_test "inline function return inside while" =
+  let mir =
+    reset_and_mir_of_string
+      {|
+      functions {
+        real f(real x) {
+          while (x < -1) {
+            return -4 * x;
+          }
+          return x + 7;
+        }
+      }
+      model {
+        print(f(-1.6));
+      }
+      |}
+  in
+  let mir = function_inlining mir in
+  Fmt.str "@[<v>%a@]" Program.Typed.pp mir |> print_endline;
+  [%expect
+    {|
+    functions {
+      real f(real x) {
+        {
+          while((x < -(1))) {
+            return (promote(-(4), real, data) * x);
+          }
+          return (x + promote(7, real, data));
+        }
+      }
+    }
+
+
+
+    log_prob {
+      {
+        data real inline_f_return1__;
+        data real inline_f_x_arg2__ = -(1.6);
+        data int inline_f_early_ret_check3__;
+        inline_f_early_ret_check3__ = 0;
+        for(inline_f_iterator4__ in 1:1) {
+          while((inline_f_x_arg2__ < -(1))) {
+            inline_f_early_ret_check3__ = 1;
+            inline_f_return1__ = (promote(-(4), real, data) * inline_f_x_arg2__);
+            break;
+          }
+          if(inline_f_early_ret_check3__) break;
+          inline_f_early_ret_check3__ = 1;
+          inline_f_return1__ = (inline_f_x_arg2__ + promote(7, real, data));
+          break;
+        }
+        FnPrint__(inline_f_return1__);
+      }
+    }
+
+
+    generate_quantities {
+      if(emit_transformed_parameters__) ; else {
+
+      }
+      if(!(emit_transformed_parameters__ || emit_generated_quantities__)) return;
+      if(!(emit_generated_quantities__)) return;
+    }
+    |}]
+
+let%expect_test "inline function void return" =
+  let mir =
+    reset_and_mir_of_string
+      {|
+      functions {
+        void f(real x) {
+          if (x < 0) {
+            return;
+          }
+          reject("positive x");
+        }
+      }
+      model {
+        f(-1.6);
+      }
+      |}
+  in
+  let mir = function_inlining mir in
+  Fmt.str "@[<v>%a@]" Program.Typed.pp mir |> print_endline;
+  [%expect
+    {|
+    functions {
+      void f(real x) {
+        {
+          if((x < 0)) {
+            return;
+          }
+          FnReject__("positive x");
+        }
+      }
+    }
+
+
+
+    log_prob {
+      {
+        data real inline_f_x_arg1__ = -(1.6);
+        data int inline_f_early_ret_check2__;
+        inline_f_early_ret_check2__ = 0;
+        for(inline_f_iterator3__ in 1:1) {
+          if((inline_f_x_arg1__ < 0)) {
+            inline_f_early_ret_check2__ = 1;
+            break;
+          }
+          FnReject__("positive x");
+        }
       }
     }
 
@@ -1047,8 +1242,8 @@ let%expect_test "inline function indices " =
     log_prob {
       {
         array[array[int, 2], 2] a;
-        int inline_f_return3__;
-        int inline_f_return1__;
+        data int inline_f_return3__;
+        data int inline_f_return1__;
         {
           FnPrint__(2);
           inline_f_return3__ = 42;
@@ -1104,8 +1299,8 @@ let%expect_test "inline function and " =
 
     log_prob {
       {
-        int inline_f_return1__;
-        int inline_f_return3__;
+        data int inline_f_return1__;
+        data int inline_f_return3__;
         {
           FnPrint__(1);
           inline_f_return1__ = 42;
@@ -1162,8 +1357,8 @@ let%expect_test "inline function or " =
 
     log_prob {
       {
-        int inline_f_return1__;
-        int inline_f_return3__;
+        data int inline_f_return1__;
+        data int inline_f_return3__;
         {
           FnPrint__(1);
           inline_f_return1__ = 42;
@@ -1185,6 +1380,118 @@ let%expect_test "inline function or " =
       }
       if(!(emit_transformed_parameters__ || emit_generated_quantities__)) return;
       if(!(emit_generated_quantities__)) return;
+    }
+    |}]
+
+let%expect_test "inlining evaluates a condition with a draw once" =
+  let mir =
+    reset_and_mir_of_string
+      {|
+      functions {
+        real f_rng() {
+          return normal_rng(0, 1);
+        }
+        void g(real x) {
+        }
+      }
+      generated quantities {
+        if (0.5 > normal_rng(0, 1) || 1) {
+          print("a");
+        }
+        real b = 0.5 > normal_rng(0, 1) && f_rng() > 0;
+        g(normal_rng(0, 1) > 1 ? 1.0 : 2.0);
+        real c = normal_rng(0, 1) > 1 ? f_rng() : 2.0;
+      }
+      |}
+  in
+  let mir = function_inlining mir in
+  Fmt.str "@[<v>%a@]" (Fmt.list Stmt.Located.pp) mir.generate_quantities
+  |> print_endline;
+  [%expect
+    {|
+    if(emit_transformed_parameters__) ; else {
+
+    }
+    if(!(emit_transformed_parameters__ || emit_generated_quantities__)) return;
+    if(!(emit_generated_quantities__)) return;
+    data int inline_eor_test1__;
+    inline_eor_test1__ = (0.5 > normal_rng(0, 1));
+    if(inline_eor_test1__) ; else {
+
+    }
+    if(inline_eor_test1__ || 1) {
+      FnPrint__("a");
+    }
+    data real b;
+    data int inline_eand_test2__;
+    data real inline_f_rng_return3__;
+    inline_eand_test2__ = (0.5 > normal_rng(0, 1));
+    if(inline_eand_test2__) {
+      {
+        inline_f_rng_return3__ = normal_rng(0, 1);
+      }
+    }
+    b = promote(inline_eand_test2__ && (inline_f_rng_return3__ > 0), real, data);
+    data int inline_ternary_test5__;
+    inline_ternary_test5__ = (normal_rng(0, 1) > 1);
+    if(inline_ternary_test5__) {
+
+    } else {
+
+    }
+    data real inline_g_x_arg6__ = (inline_ternary_test5__ ? 1.0 : 2.0);
+    {
+
+    }
+    data real c;
+    data int inline_ternary_test8__;
+    data real inline_f_rng_return9__;
+    inline_ternary_test8__ = (normal_rng(0, 1) > 1);
+    if(inline_ternary_test8__) {
+      {
+        inline_f_rng_return9__ = normal_rng(0, 1);
+      }
+    } else {
+
+    }
+    c = (inline_ternary_test8__ ? inline_f_rng_return9__ : 2.0);
+    |}]
+
+let%expect_test "inline bind dependency ordering" =
+  let mir =
+    reset_and_mir_of_string
+      {|
+functions {
+  int g(int z) {
+    return z * 1;
+  }
+}
+model {
+  print((g(1) > g(2)) ? 0 : 1);
+}
+      |}
+  in
+  let mir = function_inlining mir in
+  Fmt.str "@[<v>%a@]" (Fmt.list Stmt.Located.pp) mir.log_prob |> print_endline;
+  [%expect
+    {|
+    {
+      data int inline_g_return3__;
+      data int inline_g_return1__;
+      data int inline_ternary_test5__;
+      {
+        inline_g_return3__ = (2 * 1);
+      }
+      {
+        inline_g_return1__ = (1 * 1);
+      }
+      inline_ternary_test5__ = (inline_g_return1__ > inline_g_return3__);
+      if(inline_ternary_test5__) {
+
+      } else {
+
+      }
+      FnPrint__((inline_ternary_test5__ ? 0 : 1));
     }
     |}]
 
@@ -1778,6 +2085,62 @@ let%expect_test "copy propagation" =
         if(!(emit_generated_quantities__)) return;
       } |}]
 
+let%expect_test "copy propagation after assigning a global" =
+  let mir =
+    reset_and_mir_of_string
+      {|
+      data {
+        real x;
+        real y;
+      }
+      generated quantities {
+        real a = x;
+        real b;
+        {
+          real c = a;
+          a = y;
+          b = c;
+        }
+      }
+      |}
+  in
+  let mir = copy_propagation mir in
+  Fmt.str "@[<v>%a@]" Program.Typed.pp mir |> print_endline;
+  [%expect
+    {|
+    input_vars {
+      real x;
+      real y;
+    }
+
+    prepare_data {
+      data real x;
+      data real y;
+    }
+
+
+
+    generate_quantities {
+      if(!(emit_transformed_parameters__ || emit_generated_quantities__)) return;
+      if(!(emit_generated_quantities__)) return;
+      data real a;
+      a = x;
+      data real b;
+      {
+        data real c;
+        c = a;
+        a = y;
+        b = c;
+      }
+    }
+
+
+    output_vars {
+      generated_quantities real a; //real
+      generated_quantities real b; //real
+    }
+    |}]
+
 let%expect_test "dead code elimination" =
   let mir =
     reset_and_mir_of_string
@@ -1842,21 +2205,15 @@ let%expect_test "dead code elimination decl" =
   Fmt.str "@[<v>%a@]" Program.Typed.pp mir |> print_endline;
   [%expect
     {|
-      log_prob {
-        {
-          int i;
-        }
+    generate_quantities {
+      if(!(emit_transformed_parameters__ || emit_generated_quantities__)) return;
+      if(!(emit_generated_quantities__)) return;
+      {
+        data int i;
+        FnPrint__(i);
       }
-
-
-      generate_quantities {
-        if(!(emit_transformed_parameters__ || emit_generated_quantities__)) return;
-        if(!(emit_generated_quantities__)) return;
-        {
-          data int i;
-          FnPrint__(i);
-        }
-      } |}]
+    }
+    |}]
 
 let%expect_test "dead code elimination, for loop" =
   let mir =
@@ -3289,14 +3646,11 @@ let%expect_test
   [%expect
     {|
     log_prob {
-      data int lcm6__;
       data int lcm5__;
-      real lcm4__;
       real lcm3__;
       {
         real x;
         int y;
-        real theta;
         if((100000 >= 1)) {
           lcm3__ = bernoulli_logit_lpmf(y, x);
           lcm5__ = (1 + 1);
@@ -3310,8 +3664,6 @@ let%expect_test
 
 
     generate_quantities {
-      data int lcm2__;
-      data int lcm1__;
       if(!(emit_transformed_parameters__ || emit_generated_quantities__)) return;
       if(!(emit_generated_quantities__)) return;
     }
@@ -3535,109 +3887,110 @@ let%expect_test "adlevel_optimization expressions" =
   print_s [%sexp (mir.log_prob : Stmt.Located.t list)];
   [%expect
     {|
-      (((pattern
-         (Decl (decl_adtype AutoDiffable) (decl_id w) (decl_type (Sized SReal))
-          (initialize Default)))
-        (meta <opaque>))
-       ((pattern
-         (Block
-          (((pattern
-             (Decl (decl_adtype DataOnly) (decl_id x) (decl_type (Sized SInt))
-              (initialize Default)))
-            (meta <opaque>))
-           ((pattern
-             (Decl (decl_adtype AutoDiffable) (decl_id y) (decl_type (Sized SReal))
-              (initialize Default)))
-            (meta <opaque>))
-           ((pattern
-             (Decl (decl_adtype AutoDiffable) (decl_id z) (decl_type (Sized SReal))
-              (initialize Default)))
-            (meta <opaque>))
-           ((pattern
-             (Decl (decl_adtype DataOnly) (decl_id z_data)
-              (decl_type (Sized SReal)) (initialize Default)))
-            (meta <opaque>))
-           ((pattern
-             (IfElse
-              ((pattern
-                (FunApp (Operator Greater)
-                 (((pattern (Lit Int 1))
+    (((pattern
+       (Decl (decl_adtype AutoDiffable) (decl_id w) (decl_type (Sized SReal))
+        (initialize Default) (decl_annotations ())))
+      (meta <opaque>))
+     ((pattern
+       (Block
+        (((pattern
+           (Decl (decl_adtype DataOnly) (decl_id x) (decl_type (Sized SInt))
+            (initialize Default) (decl_annotations ())))
+          (meta <opaque>))
+         ((pattern
+           (Decl (decl_adtype AutoDiffable) (decl_id y) (decl_type (Sized SReal))
+            (initialize Default) (decl_annotations ())))
+          (meta <opaque>))
+         ((pattern
+           (Decl (decl_adtype AutoDiffable) (decl_id z) (decl_type (Sized SReal))
+            (initialize Default) (decl_annotations ())))
+          (meta <opaque>))
+         ((pattern
+           (Decl (decl_adtype DataOnly) (decl_id z_data)
+            (decl_type (Sized SReal)) (initialize Default) (decl_annotations ())))
+          (meta <opaque>))
+         ((pattern
+           (IfElse
+            ((pattern
+              (FunApp (Operator Greater)
+               (((pattern (Lit Int 1))
+                 (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
+                ((pattern (Lit Int 2))
+                 (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+             (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
+            ((pattern
+              (Assignment ((LVariable y) ()) UReal
+               ((pattern
+                 (FunApp (Operator Plus)
+                  (((pattern (Var y))
+                    (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))
+                   ((pattern
+                     (Promotion
+                      ((pattern (Var x))
+                       (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
+                      UReal DataOnly))
+                    (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly)))))))
+                (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))))
+             (meta <opaque>))
+            (((pattern
+               (Assignment ((LVariable y) ()) UReal
+                ((pattern
+                  (FunApp (Operator Plus)
+                   (((pattern (Var y))
+                     (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))
+                    ((pattern (Var w))
+                     (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable)))))))
+                 (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))))
+              (meta <opaque>)))))
+          (meta <opaque>))
+         ((pattern
+           (IfElse
+            ((pattern
+              (FunApp (Operator Greater)
+               (((pattern (Lit Int 2))
+                 (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
+                ((pattern (Lit Int 1))
+                 (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+             (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
+            ((pattern
+              (Assignment ((LVariable z) ()) UReal
+               ((pattern (Var y))
+                (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))))
+             (meta <opaque>))
+            ()))
+          (meta <opaque>))
+         ((pattern
+           (IfElse
+            ((pattern
+              (FunApp (Operator Greater)
+               (((pattern (Lit Int 3))
+                 (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
+                ((pattern (Lit Int 1))
+                 (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+             (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
+            ((pattern
+              (Assignment ((LVariable z_data) ()) UReal
+               ((pattern
+                 (Promotion
+                  ((pattern (Var x))
                    (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
-                  ((pattern (Lit Int 2))
-                   (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
-               (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
-              ((pattern
-                (Assignment ((LVariable y) ()) UReal
-                 ((pattern
-                   (FunApp (Operator Plus)
-                    (((pattern (Var y))
-                      (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))
-                     ((pattern
-                       (Promotion
-                        ((pattern (Var x))
-                         (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
-                        UReal DataOnly))
-                      (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly)))))))
-                  (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))))
-               (meta <opaque>))
-              (((pattern
-                 (Assignment ((LVariable y) ()) UReal
-                  ((pattern
-                    (FunApp (Operator Plus)
-                     (((pattern (Var y))
-                       (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))
-                      ((pattern (Var w))
-                       (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable)))))))
-                   (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))))
-                (meta <opaque>)))))
-            (meta <opaque>))
-           ((pattern
-             (IfElse
-              ((pattern
-                (FunApp (Operator Greater)
-                 (((pattern (Lit Int 2))
-                   (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
-                  ((pattern (Lit Int 1))
-                   (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
-               (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
-              ((pattern
-                (Assignment ((LVariable z) ()) UReal
-                 ((pattern (Var y))
-                  (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))))
-               (meta <opaque>))
-              ()))
-            (meta <opaque>))
-           ((pattern
-             (IfElse
-              ((pattern
-                (FunApp (Operator Greater)
-                 (((pattern (Lit Int 3))
-                   (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
-                  ((pattern (Lit Int 1))
-                   (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
-               (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
-              ((pattern
-                (Assignment ((LVariable z_data) ()) UReal
-                 ((pattern
-                   (Promotion
-                    ((pattern (Var x))
-                     (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
-                    UReal DataOnly))
-                  (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))))
-               (meta <opaque>))
-              ()))
-            (meta <opaque>))
-           ((pattern
-             (NRFunApp (CompilerInternal FnPrint)
-              (((pattern (Var z))
-                (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable)))))))
-            (meta <opaque>))
-           ((pattern
-             (NRFunApp (CompilerInternal FnPrint)
-              (((pattern (Var z_data))
-                (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly)))))))
-            (meta <opaque>)))))
-        (meta <opaque>))) |}]
+                  UReal DataOnly))
+                (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))))
+             (meta <opaque>))
+            ()))
+          (meta <opaque>))
+         ((pattern
+           (NRFunApp (CompilerInternal FnPrint)
+            (((pattern (Var z))
+              (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable)))))))
+          (meta <opaque>))
+         ((pattern
+           (NRFunApp (CompilerInternal FnPrint)
+            (((pattern (Var z_data))
+              (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly)))))))
+          (meta <opaque>)))))
+      (meta <opaque>)))
+    |}]
 
 let%expect_test "adlevel_optimization 2" =
   let mir =

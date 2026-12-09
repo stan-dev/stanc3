@@ -9,6 +9,9 @@ functions {
     }
     return out;
   }
+  vector id(vector x) {
+    return x;
+  }
   real self_diff(real x) {
     return x - x;
   }
@@ -21,4 +24,6 @@ data {
 generated quantities {
   real z = self_diff(normal_rng(0, 1));
   matrix[d, d] a = sign_fix(L * U);
+  print(id(L[ : , 1]));
+  print(id([1, 1.5, 2]'));
 }

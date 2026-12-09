@@ -68,13 +68,13 @@ let transform_program_blockwise (mir : Program.Typed.t)
   ; reverse_mode_log_prob= transform' None mir.reverse_mode_log_prob
   ; generate_quantities= transform' None mir.generate_quantities }
 
-let map_no_loc l =
-  List.map ~f:(fun s -> Stmt.{pattern= s; meta= Location_span.empty}) l
+let map_no_loc ?(meta = Location_span.empty) l =
+  List.map ~f:(fun s -> Stmt.{pattern= s; meta}) l
 
-let slist_no_loc l = Stmt.Pattern.SList (map_no_loc l)
-let block_no_loc l = Stmt.Pattern.Block (map_no_loc l)
+let block_no_loc ?meta l = Stmt.Pattern.Block (map_no_loc ?meta l)
 
-let slist_concat_no_loc l stmt =
+let slist_concat ~meta l stmt =
+  let slist_no_loc l = Stmt.Pattern.SList (map_no_loc ~meta l) in
   match l with [] -> stmt | l -> slist_no_loc (l @ [stmt])
 
 let gen_inline_var (name : string) (id_var : string) =
@@ -82,13 +82,18 @@ let gen_inline_var (name : string) (id_var : string) =
 
 let replace_fresh_local_vars (fname : string) stmt =
   let f (m : string String.Map.t) = function
-    | Stmt.Pattern.Decl {decl_adtype; decl_type; decl_id; initialize} ->
+    | Stmt.Pattern.Decl
+        {decl_adtype; decl_type; decl_id; initialize; decl_annotations} ->
         let new_name =
           match String.Map.find_opt decl_id m with
           | Some existing -> existing
           | None -> gen_inline_var fname decl_id in
         ( Stmt.Pattern.Decl
-            {decl_adtype; decl_id= new_name; decl_type; initialize}
+            { decl_adtype
+            ; decl_id= new_name
+            ; decl_type
+            ; initialize
+            ; decl_annotations }
         , String.Map.add m ~key:decl_id ~data:new_name )
     | Stmt.Pattern.For {loopvar; lower; upper; body} ->
         let new_name =
@@ -112,13 +117,28 @@ let subst_args_stmt args es =
   let m = String.Map.of_list (List.combine args es) in
   subst_stmt m
 
-(** Count the number of returns that happen in a statement *)
-let rec count_returns Stmt.{pattern; _} : int =
-  Stmt.Pattern.fold Fun.const
-    (fun acc -> function
-      | Stmt.{pattern= Return _; _} -> acc + 1
-      | stmt -> acc + count_returns stmt)
-    0 pattern
+let has_early_returns s =
+  let rec return_behavior s =
+    match s.Stmt.pattern with
+    | Return _ -> `FinalReturn
+    | Block l | SList l | Profile (_, l) ->
+        let rec find = function
+          | [] -> `NoReturn
+          | [s] -> return_behavior s
+          | s :: tl -> (
+              match return_behavior s with
+              | `NoReturn -> find tl
+              | `FinalReturn | `EarlyReturn -> `EarlyReturn) in
+        find l
+    | For {body; _} | While (_, body) -> (
+        match return_behavior body with `FinalReturn -> `EarlyReturn | r -> r)
+    | IfElse (_, thn, els) -> (
+        match (return_behavior thn, Option.map ~f:return_behavior els) with
+        | `EarlyReturn, _ | _, Some `EarlyReturn -> `EarlyReturn
+        | `FinalReturn, _ | _, Some `FinalReturn -> `FinalReturn
+        | `NoReturn, (None | Some `NoReturn) -> `NoReturn)
+    | _ -> `NoReturn in
+  return_behavior s = `EarlyReturn
 
 (* The strategy here is to wrap the function body in a dummy loop, then replace
    returns with breaks. One issue is early return from internal loops - in those
@@ -129,27 +149,24 @@ let rec count_returns Stmt.{pattern; _} : int =
    dummy loop. *)
 let handle_early_returns (fname : string) opt_var stmt =
   let returned = gen_inline_var fname "early_ret_check" in
-  let generate_inner_breaks num_returns stmt_pattern =
+  let set_returned =
+    Stmt.
+      { pattern=
+          Assignment (Stmt.Helpers.lvariable returned, UInt, Expr.Helpers.one)
+      ; meta= Location_span.empty } in
+  let has_early_return = has_early_returns stmt in
+  let generate_inner_breaks stmt_pattern =
     match stmt_pattern with
     | Stmt.Pattern.Return opt_ret -> (
         match (opt_var, opt_ret) with
-        | None, None when num_returns > 1 -> Stmt.Pattern.Break
-        | None, None -> Stmt.Pattern.Block []
-        | Some name, Some e when num_returns > 1 ->
+        | None, None when has_early_return ->
+            Stmt.Pattern.SList
+              [ set_returned
+              ; {pattern= Stmt.Pattern.Break; meta= Location_span.empty} ]
+        | None, None -> Block []
+        | Some name, Some e when has_early_return ->
             SList
-              [ Stmt.
-                  { pattern=
-                      Assignment
-                        ( Stmt.Helpers.lvariable returned
-                        , UInt
-                        , Expr.
-                            { pattern= Lit (Int, "1")
-                            ; meta=
-                                Expr.Typed.Meta.
-                                  { type_= UInt
-                                  ; adlevel= DataOnly
-                                  ; loc= Location_span.empty } } )
-                  ; meta= Location_span.empty }
+              [ set_returned
               ; Stmt.
                   { pattern=
                       Assignment
@@ -166,7 +183,7 @@ let handle_early_returns (fname : string) opt_var stmt =
             ICE.internal_error
               "Expected a void function but found a non-empty return statement."
             [@coverage off])
-    | Stmt.Pattern.For _ as loop when num_returns > 1 ->
+    | Stmt.Pattern.(For _ | While _) as loop when has_early_return ->
         Stmt.Pattern.SList
           [ Stmt.{pattern= loop; meta= Location_span.empty}
           ; Stmt.
@@ -183,8 +200,7 @@ let handle_early_returns (fname : string) opt_var stmt =
                     , None )
               ; meta= Location_span.empty } ]
     | x -> x in
-  let num_returns = count_returns stmt in
-  if num_returns > 1 then
+  if has_early_return then
     Stmt.Pattern.SList
       [ Stmt.
           { pattern=
@@ -192,7 +208,8 @@ let handle_early_returns (fname : string) opt_var stmt =
                 { decl_adtype= DataOnly
                 ; decl_id= returned
                 ; decl_type= Sized SInt
-                ; initialize= Default }
+                ; initialize= Default
+                ; decl_annotations= [] }
           ; meta= Location_span.empty }
       ; Stmt.
           { pattern=
@@ -225,10 +242,9 @@ let handle_early_returns (fname : string) opt_var stmt =
                         { type_= UInt
                         ; adlevel= DataOnly
                         ; loc= Location_span.empty } }
-                ; body=
-                    map_rec_stmt_loc (generate_inner_breaks num_returns) stmt }
+                ; body= map_rec_stmt_loc generate_inner_breaks stmt }
           ; meta= Location_span.empty } ]
-  else (map_rec_stmt_loc (generate_inner_breaks num_returns) stmt).pattern
+  else (map_rec_stmt_loc generate_inner_breaks stmt).pattern
 
 let inline_list f es =
   let dse_list = List.map ~f es in
@@ -242,20 +258,51 @@ let inline_list f es =
   (d_list, s_list, es)
 
 type function_inline_map =
-  { plain:
-      (ExprSet.elt Middle.Type.t option * string list * Stmt.Located.t)
-      Std.String.Map.t
-  ; unnormalized:
-      (ExprSet.elt Middle.Type.t option * string list * Stmt.Located.t)
-      Std.String.Map.t }
+  (Middle.UnsizedType.t option * string list * Stmt.Located.t) String.Map.t
 
-let compute_suffix_and_map propto suffix fim =
+(** Mimicking the behavior of [stan::return_type_t] *)
+let call_is_only_data fname es =
+  match Fun_kind.suffix_from_name fname with
+  | FnJacobian | FnTarget -> (* will be passed lp__ *) false
+  | _ ->
+      List.for_all es ~f:(fun (e : Expr.Typed.t) ->
+          UnsizedType.is_int_type e.meta.type_
+          || not (UnsizedType.has_autodiff e.meta.adlevel))
+
+(** When we are inlining and have determined a statement can only touch data, we
+    can demote all the interior ad types to generate more correct (and faster)
+    code *)
+let rec demote_stmt (s : Stmt.Located.t) =
+  let rec demote_expr (e : Expr.Typed.t) =
+    let data ut = UnsizedType.fill_adtype_for_type DataOnly ut in
+    let pattern =
+      match Expr.Pattern.map demote_expr e.pattern with
+      | Promotion (inner, ut, _) ->
+          let ad = data ut in
+          if Expr.Typed.adlevel_of inner = ad && Expr.Typed.type_of inner = ut
+          then inner.pattern
+          else Expr.Pattern.Promotion (inner, ut, ad)
+      | pattern -> pattern in
+    {Expr.pattern; meta= {e.meta with adlevel= data e.meta.type_}} in
+  let pattern =
+    match Stmt.Pattern.map demote_expr demote_stmt s.pattern with
+    | Decl ({decl_type= Sized st; _} as decl) ->
+        Stmt.Pattern.Decl
+          { decl with
+            decl_type= Sized st
+          ; decl_adtype=
+              UnsizedType.fill_adtype_for_type DataOnly
+                (SizedType.to_unsized st) }
+    | pattern -> pattern in
+  {s with pattern}
+
+let compute_suffix_propto propto suffix =
   let open Fun_kind in
   match suffix with
   | FnDist (x, Unnormalized) when propto = Unnormalized ->
-      (FnDist (x, Unnormalized), fim.unnormalized)
-  | FnDist (x, _) -> (FnDist (x, Normalized), fim.plain)
-  | _ -> (suffix, fim.plain)
+      (FnDist (x, Unnormalized), Unnormalized)
+  | FnDist (x, _) -> (FnDist (x, Normalized), Normalized)
+  | _ -> (suffix, propto)
 
 (* Triple is (declaration list, statement list, return expression) *)
 let rec inline_function_expression propto adt fim (Expr.{pattern; _} as e) =
@@ -273,13 +320,13 @@ let rec inline_function_expression propto adt fim (Expr.{pattern; _} as e) =
           (d_list, s_list, {e with pattern= FunApp (kind, es)})
       | StanLib (fname, suffix) ->
           let d_list, s_list, es = inline_list inline_expr es in
-          let suffix, _ = compute_suffix_and_map propto suffix fim in
+          let suffix, _ = compute_suffix_propto propto suffix in
           ( d_list
           , s_list
           , {e with pattern= FunApp (Fun_kind.StanLib (fname, suffix), es)} )
       | UserDefined (fname, suffix) -> (
-          let suffix, fim' = compute_suffix_and_map propto suffix fim in
-          match String.Map.find_opt fname fim' with
+          let suffix, propto = compute_suffix_propto propto suffix in
+          match String.Map.find_opt fname fim with
           | None ->
               let d_list, s_list, es = inline_list inline_expr es in
               ( d_list
@@ -287,30 +334,23 @@ let rec inline_function_expression propto adt fim (Expr.{pattern; _} as e) =
               , { e with
                   pattern= FunApp (Fun_kind.UserDefined (fname, suffix), es) }
               )
-          | Some (rt, args, body) ->
+          | Some ((Some rt, args, _) as callee) ->
               let inline_return_name = gen_inline_var fname "return" in
               let d_list, s_list, es =
                 inline_function_arguments fname propto adt fim args es in
-              let handle =
-                handle_early_returns fname (Some inline_return_name) in
+              let body, adt =
+                instantiate_inline_body propto fname adt fim callee es
+                  (Some inline_return_name) in
               let d_list2, s_list2, (e : Expr.Typed.t) =
                 let decl_type =
-                  Option.map ~f:unsafe_unsized_to_sized_type rt
-                  |> Option.map ~f:(fun s -> Type.Sized s)
-                  |> Option.get in
+                  Type.Sized (unsafe_unsized_to_sized_type (Unsized rt)) in
                 ( [ Stmt.Pattern.Decl
-                      { decl_adtype=
-                          UnsizedType.fill_adtype_for_type adt
-                            (Type.to_unsized decl_type)
+                      { decl_adtype= adt
                       ; decl_id= inline_return_name
                       ; decl_type
-                      ; initialize= Uninit } ]
-                  (* We should minimize the code that's having its variables
-                     replaced to avoid conflict with the (two) new dummy
-                     variables introduced by inlining *)
-                , [ handle
-                      (subst_args_stmt args es
-                         (replace_fresh_local_vars fname body)) ]
+                      ; initialize= Uninit
+                      ; decl_annotations= [] } ]
+                , [body]
                 , { pattern= Var inline_return_name
                   ; meta=
                       Expr.Typed.Meta.
@@ -319,9 +359,13 @@ let rec inline_function_expression propto adt fim (Expr.{pattern; _} as e) =
                         ; loc= Location_span.empty } } ) in
               let d_list = d_list @ d_list2 in
               let s_list = s_list @ s_list2 in
-              (d_list, s_list, e)))
+              (d_list, s_list, e)
+          | _ ->
+              Common.ICE.internal_errorf
+                "Tried to inline a function '%s' with no return type!" [fname]
+              [@coverage off]))
   | TernaryIf (e1, e2, e3) ->
-      let dl1, sl1, e1 = inline_expr e1 in
+      let dl1, sl1, e1 = inline_bind "ternary" "test" propto adt fim e1 in
       let dl2, sl2, e2 = inline_expr e2 in
       let dl3, sl3, e3 = inline_expr e3 in
       ( dl1 @ dl2 @ dl3
@@ -342,7 +386,7 @@ let rec inline_function_expression propto adt fim (Expr.{pattern; _} as e) =
       let dl, sl, e' = inline_expr e' in
       (dl, sl, {e with pattern= TupleProjection (e', ix)})
   | EAnd (e1, e2) ->
-      let dl1, sl1, e1 = inline_expr e1 in
+      let dl1, sl1, e1 = inline_bind "eand" "test" propto adt fim e1 in
       let dl2, sl2, e2 = inline_expr e2 in
       let sl2 =
         [ Stmt.(
@@ -352,7 +396,7 @@ let rec inline_function_expression propto adt fim (Expr.{pattern; _} as e) =
               , None )) ] in
       (dl1 @ dl2, sl1 @ sl2, {e with pattern= EAnd (e1, e2)})
   | EOr (e1, e2) ->
-      let dl1, sl1, e1 = inline_expr e1 in
+      let dl1, sl1, e1 = inline_bind "eor" "test" propto adt fim e1 in
       let dl2, sl2, e2 = inline_expr e2 in
       let sl2 =
         [ Stmt.(
@@ -363,29 +407,57 @@ let rec inline_function_expression propto adt fim (Expr.{pattern; _} as e) =
               )) ] in
       (dl1 @ dl2, sl1 @ sl2, {e with pattern= EOr (e1, e2)})
 
+(** like [inline_function_expression] but the resulting expression is guaranteed
+    to be 'simple', i.e. a variable or literal. *)
+and inline_bind name tag propto adt fim e =
+  let decls, stmts, e = inline_function_expression propto adt fim e in
+  match e.pattern with
+  | Var _ | Lit _
+   |Promotion ({pattern= Var _; _}, _, _)
+   |Promotion ({pattern= Lit _; _}, _, _) ->
+      (decls, stmts, e)
+  | _ ->
+      let temp = gen_inline_var name tag in
+      ( decls
+        @ [ Stmt.Pattern.Decl
+              { decl_adtype= e.meta.adlevel
+              ; decl_type=
+                  Sized (unsafe_unsized_to_sized_type (Unsized e.meta.type_))
+              ; decl_id= temp
+              ; decl_annotations= []
+              ; initialize= Uninit } ]
+      , stmts
+        @ [ Stmt.Pattern.Assignment
+              (Stmt.Helpers.lvariable temp, e.meta.type_, e) ]
+      , {e with pattern= Var temp} )
+
+(** very similar to [inline_bind] above, but with a specific optimization to
+    declare the arg inline to allow for some extra to_refs to be emitted in C++
+*)
 and inline_function_arguments fname propto adt fim args es =
   let inline_function_argument (name, e) =
     let decls, stmts, e = inline_function_expression propto adt fim e in
+    let bind (e : Expr.Typed.t) =
+      let temp = gen_inline_var (fname ^ "_" ^ name) "arg" in
+      ( decls
+      , stmts (* NB: Breaking the usual pattern on purpose *)
+        @ [ Stmt.Pattern.Decl
+              { decl_adtype= e.meta.adlevel
+              ; decl_type=
+                  Sized (unsafe_unsized_to_sized_type (Unsized e.meta.type_))
+              ; decl_id= temp
+              ; decl_annotations= []
+              ; initialize= Assign e } ]
+      , {e with pattern= Var temp} ) in
     match e.pattern with
-    | Var _ | Lit _ -> (decls, stmts, e)
-    | _ ->
-        (* nontrivial function arguments get bound to a variable to avoid
-           re-evaluation *)
-        let temp = gen_inline_var fname (name ^ "_arg") in
-        let e =
-          if UnsizedType.is_container e.meta.type_ then
-            (* Avoid copies *)
-            Expr.Helpers.internal_funapp FnToRef [e] e.meta
-          else e in
-        ( decls
-          @ [ Stmt.Pattern.Decl
-                { decl_adtype= e.meta.adlevel
-                ; decl_type=
-                    Sized (unsafe_unsized_to_sized_type (Unsized e.meta.type_))
-                ; decl_id= temp
-                ; initialize= Assign e } ]
-        , stmts
-        , {e with pattern= Var temp} ) in
+    | Var _ | Lit _
+     |Promotion ({pattern= Var _; _}, _, _)
+     |Promotion ({pattern= Lit _; _}, _, _) ->
+        (decls, stmts, e)
+    | Indexed _ when UnsizedType.is_container e.meta.type_ ->
+        (* Avoid copies out of indexed expressions *)
+        bind (Expr.Helpers.internal_funapp FnToRef [e] e.meta)
+    | _ -> bind e in
   inline_list inline_function_argument (List.combine args es)
 
 and inline_function_index propto adt fim i =
@@ -406,7 +478,28 @@ and inline_function_index propto adt fim i =
       let dl, sl, e = inline_expr e in
       (dl, sl, MultiIndex e)
 
-let rec inline_function_statement propto adt fim Stmt.{pattern; meta} =
+(** We delay inlining until we actually see a call so that we can compute the
+    return ad level in the same way generated C++ would *)
+and instantiate_inline_body propto fname adt fim (rt, args, body)
+    (passed : Expr.Typed.t list) return_id =
+  let body = replace_fresh_local_vars fname body in
+  let body = subst_args_stmt args passed body in
+  let data_call = call_is_only_data fname passed in
+  let body = if data_call then demote_stmt body else body in
+  let body =
+    inline_function_statement propto adt (String.Map.remove fname fim) body
+  in
+  let body = handle_early_returns fname return_id body in
+  let adt =
+    match rt with
+    | Some rt ->
+        let base = if data_call then UnsizedType.DataOnly else adt in
+        UnsizedType.fill_adtype_for_type base rt
+    | _ -> adt in
+  (body, adt)
+
+and inline_function_statement propto adt fim ?(on_continue = [])
+    Stmt.{pattern; meta} =
   let inline_expr = inline_function_expression propto adt fim in
   Stmt.
     { pattern=
@@ -424,65 +517,69 @@ let rec inline_function_statement propto adt fim Stmt.{pattern; meta} =
                   ICE.internal_error
                     "Internal error in inline optimization: lhs could not be \
                      converted round-trip to expression" [@coverage off] in
-            slist_concat_no_loc
+            slist_concat ~meta
               (dl2 @ dl1 @ sl2 @ sl1)
               (Assignment (lhs', ut, e2))
         | TargetPE e ->
             let d, s, e = inline_expr e in
-            slist_concat_no_loc (d @ s) (TargetPE e)
+            slist_concat ~meta (d @ s) (TargetPE e)
         | JacobianPE e ->
             let d, s, e = inline_expr e in
-            slist_concat_no_loc (d @ s) (JacobianPE e)
+            slist_concat ~meta (d @ s) (JacobianPE e)
         | NRFunApp
             (((CompilerInternal _ | StanLib _ | Operator _) as kind), exprs) ->
             let d, s, es = inline_list inline_expr exprs in
-            slist_concat_no_loc (d @ s) (NRFunApp (kind, es))
+            slist_concat ~meta (d @ s) (NRFunApp (kind, es))
         | NRFunApp (UserDefined (fname, sfx), exprs) -> (
-            let sfx, fim' = compute_suffix_and_map propto sfx fim in
-            match String.Map.find_opt fname fim' with
+            let sfx, propto = compute_suffix_propto propto sfx in
+            match String.Map.find_opt fname fim with
             | None ->
                 let d, s, es = inline_list inline_expr exprs in
-                slist_concat_no_loc (d @ s)
+                slist_concat ~meta (d @ s)
                   (NRFunApp (UserDefined (fname, sfx), es))
-            | Some (_, args, b) ->
-                let b = replace_fresh_local_vars fname b in
-                let b = handle_early_returns fname None b in
+            | Some ((_, args, _) as callee) ->
                 let d, s, es =
                   inline_function_arguments fname propto adt fim args exprs
                 in
-                slist_concat_no_loc (d @ s)
+                let b, _ =
+                  instantiate_inline_body propto fname adt fim callee es None
+                in
+                slist_concat ~meta (d @ s)
                   (subst_args_stmt args es
                      {pattern= b; meta= Location_span.empty})
                     .pattern)
         | Return None -> Return None
         | Return (Some expr) ->
             let d, s, e = inline_expr expr in
-            slist_concat_no_loc (d @ s) (Return (Some e))
+            slist_concat ~meta (d @ s) (Return (Some e))
         | IfElse (expr, s1, s2) ->
             let d, s, e = inline_expr expr in
-            slist_concat_no_loc (d @ s)
+            slist_concat ~meta (d @ s)
               (IfElse
                  ( e
-                 , inline_function_statement propto adt fim s1
-                 , Option.map ~f:(inline_function_statement propto adt fim) s2
-                 ))
+                 , inline_function_statement propto adt fim ~on_continue s1
+                 , Option.map
+                     ~f:(inline_function_statement propto adt fim ~on_continue)
+                     s2 ))
         | While (expr, stmt) ->
             let d', s', e = inline_expr expr in
-            slist_concat_no_loc (d' @ s')
+            slist_concat ~meta (d' @ s')
               (While
                  ( e
                  , if List.is_empty s' then
-                     inline_function_statement propto adt fim stmt
+                     inline_function_statement propto adt fim ~on_continue:s'
+                       stmt
                    else
                      { pattern=
                          Block
-                           ([inline_function_statement propto adt fim stmt]
+                           ([ inline_function_statement propto adt fim
+                                ~on_continue:s' stmt ]
                            @ map_no_loc s')
                      ; meta= Location_span.empty } ))
         | For {loopvar; lower; upper; body} ->
             let d_lower, s_lower, lower = inline_expr lower in
             let d_upper, s_upper, upper = inline_expr upper in
-            slist_concat_no_loc
+            slist_concat ~meta
               (d_lower @ d_upper @ s_lower @ s_upper)
               (For
                  { loopvar
@@ -490,56 +587,61 @@ let rec inline_function_statement propto adt fim Stmt.{pattern; meta} =
                  ; upper
                  ; body=
                      (if List.is_empty s_upper then
-                        inline_function_statement propto adt fim body
+                        inline_function_statement propto adt fim
+                          ~on_continue:s_upper body
                       else
                         { pattern=
                             Block
-                              ([inline_function_statement propto adt fim body]
+                              ([ inline_function_statement propto adt fim
+                                   ~on_continue:s_upper body ]
                               @ map_no_loc s_upper)
                         ; meta= Location_span.empty }) })
         | Profile (name, l) ->
             Profile
-              (name, List.map l ~f:(inline_function_statement propto adt fim))
+              ( name
+              , List.map l
+                  ~f:(inline_function_statement propto adt ~on_continue fim) )
         | Block l ->
-            Block (List.map l ~f:(inline_function_statement propto adt fim))
+            Block
+              (List.map l
+                 ~f:(inline_function_statement propto adt ~on_continue fim))
         | SList l ->
-            SList (List.map l ~f:(inline_function_statement propto adt fim))
-        | Decl {decl_adtype; decl_id; decl_type; initialize= Assign expr} ->
+            SList
+              (List.map l
+                 ~f:(inline_function_statement propto adt ~on_continue fim))
+        | Decl
+            { decl_adtype
+            ; decl_id
+            ; decl_type
+            ; initialize= Assign expr
+            ; decl_annotations } ->
             let d, s, e = inline_expr expr in
-            slist_concat_no_loc (d @ s)
-              (Decl {decl_adtype; decl_id; decl_type; initialize= Assign e})
+            slist_concat ~meta (d @ s)
+              (Decl
+                 { decl_adtype
+                 ; decl_id
+                 ; decl_type
+                 ; initialize= Assign e
+                 ; decl_annotations })
         | Decl r -> Decl r
         | Skip -> Skip
         | Break -> Break
-        | Continue -> Continue)
+        | Continue -> slist_concat ~meta on_continue Continue)
     ; meta }
 
-let create_function_inline_map adt l =
+let create_function_inline_map l : function_inline_map =
   let f accum Program.{fdname; fdargs; fdbody; fdrt; _} =
     match fdbody with
     | None -> accum
-    | Some fdbody -> (
-        let create_data propto =
-          ( Option.map
-              ~f:(fun x -> Type.Unsized x)
-              (UnsizedType.returntype_to_type_opt fdrt)
-          , List.map ~f:(fun (_, name, _) -> name) fdargs
-          , inline_function_statement propto adt accum fdbody ) in
-        match Middle.Fun_kind.suffix_from_name fdname with
-        | FnDist _ ->
-            let data = create_data Normalized in
-            let data' = create_data Unnormalized in
-            { plain= String.Map.add ~key:fdname ~data accum.plain
-            ; unnormalized=
-                String.Map.add ~key:fdname ~data:data' accum.unnormalized }
-        | _ ->
-            let data = create_data Unnormalized in
-            if String.Map.mem fdname accum.plain then accum
-            else {accum with plain= String.Map.add accum.plain ~key:fdname ~data}
-        ) in
-  List.fold_left l
-    ~init:{plain= String.Map.empty; unnormalized= String.Map.empty}
-    ~f
+    | Some fdbody ->
+        if String.Map.mem fdname accum then accum
+        else
+          String.Map.add accum ~key:fdname
+            ~data:
+              ( UnsizedType.returntype_to_type_opt fdrt
+              , List.map ~f:(fun (_, name, _) -> name) fdargs
+              , fdbody ) in
+  List.fold_left l ~init:String.Map.empty ~f
 
 let function_inlining (mir : Program.Typed.t) =
   (* We add only the functions with a single definition to the inline map.
@@ -552,21 +654,17 @@ let function_inlining (mir : Program.Typed.t) =
   let inlineable_functions =
     List.filter mir.functions_block ~f:(fun Program.{fdname; _} ->
         String.Map.find fdname can_inline) in
-  let dataonly_inline_map =
-    create_function_inline_map UnsizedType.DataOnly inlineable_functions in
-  let autodiff_inline_map =
-    create_function_inline_map UnsizedType.AutoDiffable inlineable_functions
-  in
+  let inline_map = create_function_inline_map inlineable_functions in
   let dataonly_inline_function_statements =
     List.map
       ~f:
-        (inline_function_statement Unnormalized UnsizedType.DataOnly
-           dataonly_inline_map) in
+        (inline_function_statement Unnormalized UnsizedType.DataOnly inline_map)
+  in
   let autodiffable_inline_function_statements =
     List.map
       ~f:
         (inline_function_statement Unnormalized UnsizedType.AutoDiffable
-           autodiff_inline_map) in
+           inline_map) in
   { mir with
     transform_inits= autodiffable_inline_function_statements mir.transform_inits
   ; unconstrain_array=
@@ -651,6 +749,7 @@ let unroll_loop_one_step_statement _ =
                       { decl_adtype= DataOnly
                       ; decl_id= lower_name
                       ; decl_type= Sized SInt
+                      ; decl_annotations= []
                       ; initialize= Assign lower }
                 ; meta= lower.meta.loc } ] )
           else (lower, []) in
@@ -927,6 +1026,14 @@ and vectorize_stmt_inner outer_info Stmt.{pattern; meta} :
       else
         ( {loop_info with writes= Set.Poly.add lhs loop_info.writes}
         , {pattern; meta} )
+  | Decl {decl_id= lhs; initialize= Assign _; _} ->
+      let loop_info, _ = collect_reads outer_info pattern in
+      if Set.Poly.mem lhs loop_info.writes then
+        ( {loop_info with conflicts= Set.Poly.add lhs loop_info.conflicts}
+        , {pattern; meta} )
+      else
+        ( {loop_info with writes= Set.Poly.add lhs loop_info.writes}
+        , {pattern; meta} )
   | Break | Continue -> ({outer_info with breaks= true}, {pattern; meta})
   | (For _ | While _) as pattern ->
       let loop_info, pattern = collect_reads outer_info pattern in
@@ -998,6 +1105,64 @@ let copy_propagation mir =
 let is_skip_break_continue s =
   match s with Stmt.Pattern.Skip | Break | Continue -> true | _ -> false
 
+(** Remove declarations of local variables that are never mentioned again. *)
+let remove_unreferenced_decls globals s =
+  let rec remove_unreferenced_decls_stmt used (s : Stmt.Located.t) =
+    let remove_unreferenced_decls_list used stmts =
+      (* fold_right so that we reach a decl after we have considered every
+         statement after it *)
+      List.fold_right stmts ~init:([], used) ~f:(fun s (acc, used) ->
+          match remove_unreferenced_decls_stmt used s with
+          | None -> (acc, used)
+          | Some (s', used') -> (s' :: acc, used')) in
+    match s.pattern with
+    | Decl {initialize= Assign e; _} when cannot_remove_expr e ->
+        Some (s, Set.Poly.union used (expr_var_names_set e))
+    | Decl {decl_id; _}
+      when not (Set.Poly.mem decl_id globals || Set.Poly.mem decl_id used) ->
+        None
+    | SList l ->
+        let l', used = remove_unreferenced_decls_list used l in
+        Some ({s with pattern= SList l'}, used)
+    | Block l ->
+        (* [Block] and [Profile] are scopes, so locals cannot be used later *)
+        let l', inner = remove_unreferenced_decls_list Set.Poly.empty l in
+        Some ({s with pattern= Block l'}, Set.Poly.union used inner)
+    | Profile (name, l) ->
+        let l', inner = remove_unreferenced_decls_list Set.Poly.empty l in
+        Some ({s with pattern= Profile (name, l')}, Set.Poly.union used inner)
+    | IfElse (e, b1, b2) ->
+        let b1', used1 = clean_statement used b1 in
+        let b2', used2 =
+          match b2 with
+          | Some b ->
+              let b', used' = clean_statement used b in
+              (Some b', used')
+          | None -> (None, used) in
+        Some
+          ( {s with pattern= IfElse (e, b1', b2')}
+          , Set.Poly.union_list [used1; used2; expr_var_names_set e] )
+    | While (e, b) ->
+        let b', used' = clean_statement used b in
+        Some
+          ( {s with pattern= While (e, b')}
+          , Set.Poly.union used' (expr_var_names_set e) )
+    | For {loopvar; lower; upper; body} ->
+        let body', used' = clean_statement used body in
+        Some
+          ( {s with pattern= For {loopvar; lower; upper; body= body'}}
+          , Set.Poly.union_list
+              [used'; expr_var_names_set lower; expr_var_names_set upper] )
+    | Break | Continue | Skip -> Some (s, used)
+    | Decl _ | Assignment _ | TargetPE _ | JacobianPE _ | NRFunApp _ | Return _
+      ->
+        Some (s, Set.Poly.union used (stmt_referenced_names_set s))
+  and clean_statement used stmt =
+    match remove_unreferenced_decls_stmt used stmt with
+    | Some result -> result
+    | None -> ({stmt with pattern= Skip}, used) in
+  fst (clean_statement Set.Poly.empty s)
+
 (* TODO: could also implement partial dead code elimination *)
 let dead_code_elimination (mir : Program.Typed.t) =
   (* TODO: think about whether we should treat function bodies as local scopes
@@ -1028,14 +1193,6 @@ let dead_code_elimination (mir : Program.Typed.t) =
                  (Stmt.Helpers.lhs_indices lhs)
           then stmt
           else Skip
-      (* NOTE: we never get rid of declarations as we might not be able to
-         remove an assignment to a variable
-            due to side effects. *)
-      (* TODO: maybe we should revisit that. *)
-      | Decl ({decl_id; initialize= Assign e; _} as decl) ->
-          if Set.Poly.mem decl_id live_variables_s || cannot_remove_expr e then
-            stmt
-          else Decl {decl with initialize= Uninit}
       | Decl _ | TargetPE _ | JacobianPE _
        |NRFunApp (_, _)
        |Break | Continue | Return _ | Skip ->
@@ -1079,7 +1236,8 @@ let dead_code_elimination (mir : Program.Typed.t) =
           SList l' in
     let dead_code_elim_stmt =
       map_rec_stmt_loc_num flowgraph_to_mir dead_code_elim_stmt_base in
-    dead_code_elim_stmt (LabelMap.find 1 flowgraph_to_mir) in
+    dead_code_elim_stmt (LabelMap.find 1 flowgraph_to_mir)
+    |> remove_unreferenced_decls (Monotone_framework.globals mir) in
   transform_program mir transform
 
 let partial_evaluation p =
@@ -1251,7 +1409,8 @@ let lazy_code_motion ?(preserve_stability = false) (mir : Program.Typed.t) =
                   { decl_adtype= Expr.Typed.adlevel_of key
                   ; decl_id= data
                   ; decl_type= Type.Unsized (Expr.Typed.type_of key)
-                  ; initialize= Default }
+                  ; initialize= Default
+                  ; decl_annotations= [] (* TODO annotations: correct? *) }
             ; meta= Location_span.empty }
           :: accum) in
     let lazy_code_motion_base i stmt =
@@ -1371,19 +1530,18 @@ let block_fixing mir =
 
 (** A generic optimization pass for finding a minimal set of variables that are
     generated by some circumstance, and then updating the MIR with that set.
-    @param gen_variables:
-      the variables that must be added to the set at the given statement
+    @param transfer_variables:
+      the variables in the set after the given statement
     @param update_expr: update an MIR expression given the variable set
     @param update_stmt:
       Function for updating an MIR statement given the variable set
     @param extra_variables:
-      the set of variables that are implied to be in the set by a given variable
-      in the set (usually empty, sometimes unrepresented variables like _in__
-      variables)
+      add variables that are implied to be in the set (usually empty, sometimes
+      unrepresented variables like _in__ variables)
     @param initial_variables: the initial known members of the set of variables
     @param stmt the MIR statement to optimize. *)
 let optimize_minimal_variables
-    ~(gen_variables :
+    ~(transfer_variables :
           Stmt.Located.Non_recursive.t LabelMap.t
        -> int
        -> string Set.Poly.t
@@ -1393,7 +1551,7 @@ let optimize_minimal_variables
           (Expr.Typed.t, (Expr.Typed.Meta.t, 'a) Stmt.t) Stmt.Pattern.t
        -> string Set.Poly.t
        -> (Expr.Typed.t, (Expr.Typed.Meta.t, 'a) Stmt.t) Stmt.Pattern.t)
-    ~(extra_variables : string -> string Set.Poly.t)
+    ?(extra_variables : string Set.Poly.t -> string Set.Poly.t = Fun.id)
     ~(initial_variables : string Set.Poly.t) (stmt : Stmt.Located.t) =
   let rev_flowgraph, flowgraph_to_mir =
     Monotone_framework.inverse_flowgraph_of_stmt stmt in
@@ -1403,11 +1561,9 @@ let optimize_minimal_variables
   let mfp_variables =
     Monotone_framework.minimal_variables_mfp
       (module Circular_Fwd_Flowgraph)
-      flowgraph_to_mir initial_variables gen_variables in
+      flowgraph_to_mir initial_variables transfer_variables in
   let optimize_min_vars_stmt_base i stmt_pattern =
-    let variable_set =
-      let exits = (LabelMap.find i mfp_variables).exit in
-      Set.Poly.union exits (Set.Poly.union_map exits ~f:extra_variables) in
+    let variable_set = extra_variables (LabelMap.find i mfp_variables).exit in
     let stmt_val =
       Stmt.Pattern.map (update_expr variable_set) (fun x -> x) stmt_pattern
     in
@@ -1418,17 +1574,30 @@ let optimize_minimal_variables
 (* XXX: This optimization current promotes/demotes entire tuples at once. This
    could be significantly better *)
 let optimize_ad_levels (mir : Program.Typed.t) =
-  let gen_ad_variables
+  let transfer_ad_variables
       (flowgraph_to_mir : Stmt.Located.Non_recursive.t LabelMap.t) (l : int)
       (ad_variables : string Set.Poly.t) =
     let mir_node = (LabelMap.find l flowgraph_to_mir).pattern in
-    match mir_node with
-    | Assignment (lval, _, e)
-      when expr_reads_target e
-           || UnsizedType.is_autodifftype
-              @@ Expr.Typed.adlevel_of (update_expr_ad_levels ad_variables e) ->
-        Set.Poly.singleton (Stmt.Helpers.lhs_variable lval)
-    | _ -> Set.Poly.empty in
+    let gen =
+      match mir_node with
+      | Assignment (lval, _, e)
+        when expr_reads_target e
+             || UnsizedType.is_autodifftype
+                @@ Expr.Typed.adlevel_of (update_expr_ad_levels ad_variables e)
+        ->
+          Set.Poly.singleton (Stmt.Helpers.lhs_variable lval)
+      | Decl {decl_id; initialize= Assign e; _}
+        when expr_reads_target e
+             || UnsizedType.is_autodifftype
+                @@ Expr.Typed.adlevel_of (update_expr_ad_levels ad_variables e)
+        ->
+          Set.Poly.singleton decl_id
+      | _ -> Set.Poly.empty in
+    let kill =
+      match mir_node with
+      | Decl {decl_id; decl_adtype= DataOnly; _} -> Set.Poly.singleton decl_id
+      | _ -> Set.Poly.empty in
+    Monotone_framework.transfer_gen_kill ad_variables gen kill in
   let global_initial_ad_variables =
     Set.Poly.of_list
       (List.filter_map
@@ -1449,9 +1618,15 @@ let optimize_ad_levels (mir : Program.Typed.t) =
           Set.Poly.union (var_declarations s)
             (Set.Poly.of_list autodiffable_args)
     | _ -> global_initial_ad_variables in
-  let extra_variables v = Set.Poly.singleton (v ^ "_in__") in
+  let extra_variables variables =
+    Set.Poly.union variables (Set.Poly.map variables ~f:(fun v -> v ^ "_in__"))
+  in
   let update_stmt stmt_pattern variable_set =
     match stmt_pattern with
+    | Stmt.Pattern.Decl ({decl_id; decl_type; initialize= Assign e; _} as decl)
+      when Set.Poly.mem decl_id variable_set
+           && UnsizedType.contains_tuple (Type.to_unsized decl_type) ->
+        Stmt.Pattern.Decl {decl with decl_adtype= Expr.Typed.adlevel_of e}
     | Stmt.Pattern.Decl ({decl_id; decl_type; _} as decl)
       when Set.Poly.mem decl_id variable_set ->
         Stmt.Pattern.Decl
@@ -1473,7 +1648,7 @@ let optimize_ad_levels (mir : Program.Typed.t) =
                 (Type.to_unsized decl_type) }
     | s -> s in
   let transform fundef_opt stmt =
-    optimize_minimal_variables ~gen_variables:gen_ad_variables
+    optimize_minimal_variables ~transfer_variables:transfer_ad_variables
       ~update_expr:update_expr_ad_levels ~update_stmt ~extra_variables
       ~initial_variables:(initial_ad_variables fundef_opt stmt)
       stmt in
@@ -1496,23 +1671,23 @@ let optimize_ad_levels (mir : Program.Typed.t) =
 
     @param mir: The program's whole MIR. *)
 let optimize_soa (mir : Program.Typed.t) =
-  let gen_aos_variables
+  Memory_patterns.reset_warnings ();
+  let transfer_aos_variables
       (flowgraph_to_mir : Stmt.Located.Non_recursive.t LabelMap.t) (l : int)
       (aos_variables : string Set.Poly.t) =
     let mir_node mir_idx = LabelMap.find mir_idx flowgraph_to_mir in
-    Memory_patterns.query_demotable_stmt aos_variables (mir_node l) in
+    let gen = Memory_patterns.query_demotable_stmt aos_variables (mir_node l) in
+    Set.Poly.union aos_variables gen in
   let initial_variables =
     List.fold_left ~init:Set.Poly.empty
       ~f:(Memory_patterns.query_initial_demotable_stmt false)
       mir.reverse_mode_log_prob in
   let mod_exprs aos_exits mod_expr =
     map_rec_expr (Memory_patterns.modify_expr_pattern aos_exits) mod_expr in
-  let modify_stmt_patt stmt_pattern variable_set =
-    Memory_patterns.modify_stmt_pattern stmt_pattern variable_set in
   let transform stmt =
-    optimize_minimal_variables ~gen_variables:gen_aos_variables
-      ~update_expr:mod_exprs ~update_stmt:modify_stmt_patt ~initial_variables
-      stmt ~extra_variables:(fun _ -> initial_variables) in
+    optimize_minimal_variables ~transfer_variables:transfer_aos_variables
+      ~update_expr:mod_exprs ~update_stmt:Memory_patterns.modify_stmt_pattern
+      ~initial_variables stmt in
   let transform' s =
     match transform {pattern= SList s; meta= Location_span.empty} with
     | {pattern= SList (l : Stmt.Located.t list); _} -> l

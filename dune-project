@@ -47,23 +47,7 @@
 
 (using menhir 2.0)
 
-(dialect
- (name menhir)
- (implementation
-  (extension mly)
-  (format
-   (setenv
-    PATH "%{env:PATH=''}"
-    (run menhirformat --indent-once %{input-file})))))
 
-(dialect
- (name ocamllex)
- (implementation
-  (extension mll)
-  (format
-   (setenv
-    PATH "%{env:PATH=''}"
-    (run menhirformat --indent-once %{input-file})))))
 
 ; can be removed after requring (lang dune 3.24)
 (using directory-targets 0.1)

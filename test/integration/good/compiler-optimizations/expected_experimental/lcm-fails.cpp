@@ -91,7 +91,6 @@ class lcm_fails_model final : public model_base_crtp<lcm_fails_model> {
     // suppress unused var warning
     (void) function__;
     try {
-      double lcm4__;
       current_statement__ = 1;
       auto theta = in__.template read<std::vector<local_scalar_t__>>(J);
       {
@@ -129,7 +128,6 @@ class lcm_fails_model final : public model_base_crtp<lcm_fails_model> {
     // suppress unused var warning
     (void) function__;
     try {
-      double lcm3__;
       current_statement__ = 1;
       auto theta = in__.template read<std::vector<local_scalar_t__>>(J);
       {
@@ -178,8 +176,6 @@ class lcm_fails_model final : public model_base_crtp<lcm_fails_model> {
     // suppress unused var warning
     (void) function__;
     try {
-      int lcm2__;
-      int lcm1__;
       current_statement__ = 1;
       auto theta = in__.template read<std::vector<local_scalar_t__>>(J);
       out__.write(theta);
@@ -289,6 +285,10 @@ class lcm_fails_model final : public model_base_crtp<lcm_fails_model> {
   }
   inline std::string get_unconstrained_sizedtypes() const {
     return std::string("[{\"name\":\"theta\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(J) + ",\"element_type\":{\"name\":\"real\"}},\"block\":\"parameters\"}]");
+  }
+  inline void write_transformed_data_json(std::ostream* json_stream__) const {
+    *(json_stream__) << "{";
+    *(json_stream__) << "}";
   }
   // Begin method overload boilerplate
   template <typename RNG> inline void

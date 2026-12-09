@@ -198,12 +198,7 @@ class expr_prop_fail4_model final : public model_base_crtp<expr_prop_fail4_model
     // suppress unused var warning
     (void) function__;
     try {
-      double lcm23__;
-      Eigen::Matrix<double,-1,1> lcm22__;
-      double lcm21__;
-      int lcm20__;
       local_scalar_t__ lcm19__;
-      double lcm18__;
       current_statement__ = 1;
       auto tau_phi =
         in__.template read_constrain_lb<local_scalar_t__, jacobian__>(0,
@@ -270,12 +265,7 @@ class expr_prop_fail4_model final : public model_base_crtp<expr_prop_fail4_model
     // suppress unused var warning
     (void) function__;
     try {
-      double lcm17__;
-      Eigen::Matrix<double,-1,1> lcm16__;
-      double lcm15__;
-      int lcm14__;
       local_scalar_t__ lcm13__;
-      double lcm12__;
       current_statement__ = 1;
       auto tau_phi =
         in__.template read_constrain_lb<local_scalar_t__, jacobian__>(0,
@@ -355,15 +345,8 @@ class expr_prop_fail4_model final : public model_base_crtp<expr_prop_fail4_model
     // suppress unused var warning
     (void) function__;
     try {
-      int lcm11__;
-      int lcm10__;
       int lcm9__;
       Eigen::Matrix<double,-1,1> lcm8__;
-      Eigen::Matrix<double,-1,1> lcm7__;
-      double lcm6__;
-      int lcm5__;
-      double lcm4__;
-      double lcm3__;
       double lcm2__;
       double lcm1__;
       current_statement__ = 1;
@@ -685,6 +668,12 @@ class expr_prop_fail4_model final : public model_base_crtp<expr_prop_fail4_model
   }
   inline std::string get_unconstrained_sizedtypes() const {
     return std::string("[{\"name\":\"tau_phi\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"phi_std_raw\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(phi_std_raw_1dim__) + "},\"block\":\"parameters\"},{\"name\":\"sigma_phi\",\"type\":{\"name\":\"real\"},\"block\":\"transformed_parameters\"},{\"name\":\"phi\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(N) + "},\"block\":\"transformed_parameters\"},{\"name\":\"beta0\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"beta1\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"tau_theta\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"sigma_theta\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"theta\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(N) + "},\"block\":\"generated_quantities\"},{\"name\":\"theta_std\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(N) + "},\"block\":\"generated_quantities\"},{\"name\":\"x\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(N) + "},\"block\":\"generated_quantities\"},{\"name\":\"y\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(N) + ",\"element_type\":{\"name\":\"int\"}},\"block\":\"generated_quantities\"}]");
+  }
+  inline void write_transformed_data_json(std::ostream* json_stream__) const {
+    *(json_stream__) << "{";
+    stan::json::write_key(json_stream__, "log_E");
+    stan::json::write_json_value(json_stream__, log_E);
+    *(json_stream__) << "}";
   }
   // Begin method overload boilerplate
   template <typename RNG> inline void
