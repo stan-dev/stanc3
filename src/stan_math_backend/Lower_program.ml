@@ -360,30 +360,32 @@ let gen_unconstrain_array_impl {Program.unconstrain_array; output_vars; _} =
   let intro =
     [ Using ("local_scalar_t__", Some Double); Decls.serializer_in
     ; Decls.serializer_out ]
-    @ Decls.current_statement @ Decls.dummy_var
-    @
-    let pstream = Var "pstream__" in
-    Stmts.if_block pstream
-      (List.concat_map
-         ~f:(fun (name, _, outvar) ->
-           if
-             Program.(outvar.out_block == Parameters)
-             && Annotations.outvar_is_silent outvar
-           then
-             Cpp.DSL.
-               [ Deref pstream
-                 <<: literal_string
-                       (Fmt.str
-                          "Warning: Parameter '%s' was marked as @silent in \
-                           this model. If you are attempting to load outputs \
-                           from the same model again, this will not work!"
-                          name); Deref pstream <<: Var "std::endl" ]
-           else [])
-         output_vars) in
+    @ Decls.current_statement @ Decls.dummy_var in
+  let extra =
+    let string =
+      List.filter_map
+        ~f:(fun (name, _, outvar) ->
+          if
+            Program.(outvar.out_block == Parameters)
+            && Annotations.outvar_is_silent outvar
+          then
+            Some
+              (Fmt.str
+                 "\n\
+                  Warning: Parameter '%s' was marked as @silent in this model. \
+                  If you are attempting to load outputs from the same model \
+                  again, this will not work!"
+                 name)
+          else None)
+        output_vars
+      |> String.concat ~sep:"" in
+    if String.is_empty string then None else Some string in
   FunDef
     (make_fun_defn ~templates_init:([templates], true) ~inline:true
        ~return_type:Void ~name:"unconstrain_array_impl" ~args
-       ~body:(intro @ Stmts.rethrow_located (lower_statements unconstrain_array))
+       ~body:
+         (intro
+         @ Stmts.rethrow_located ?extra (lower_statements unconstrain_array))
        ~cv_qualifiers:[Const] ())
 
 let gen_extend_vector name type_ elts =
