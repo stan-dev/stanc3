@@ -19824,6 +19824,10 @@ Display all Stan math signatures exposed in the language
   softmax(row_vector) => row_vector
   softmax(array[] vector) => array[] vector
   softmax(array[] row_vector) => array[] row_vector
+  solve_lyapunov(matrix, matrix) => complex_matrix
+  solve_lyapunov(matrix, complex_matrix) => complex_matrix
+  solve_lyapunov(complex_matrix, matrix) => complex_matrix
+  solve_lyapunov(complex_matrix, complex_matrix) => complex_matrix
   solve_sylvester(matrix, matrix, matrix) => complex_matrix
   solve_sylvester(matrix, matrix, complex_matrix) => complex_matrix
   solve_sylvester(matrix, complex_matrix, matrix) => complex_matrix
