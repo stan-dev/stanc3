@@ -253,7 +253,7 @@ module Stmts = struct
 
   (** Set up the try/catch logic for throwing an exception with its location set
       to the Stan program location. *)
-  let rethrow_located stmts =
+  let rethrow_located ?extra stmts =
     let open Expression_syntax in
     let stmts = unblock stmts in
     if List.is_empty stmts then []
@@ -261,12 +261,17 @@ module Stmts = struct
       let e = Var "e" in
       let locations_array = Var "locations_array__" in
       let current_statement = Var "current_statement__" in
+      let string = Subscript (locations_array, current_statement) in
+      let string =
+        match extra with
+        | None -> string
+        | Some s -> BinOp (Types.string.:{string}, Add, Exprs.literal_string s)
+      in
       [ TryCatch
           ( stmts
           , (Types.const_ref (TypeLiteral "std::exception"), "e")
-          , [ Expression
-                (fun_call "stan::lang::rethrow_located"
-                   [e; Subscript (locations_array, current_statement)]) ] ) ]
+          , [Expression (fun_call "stan::lang::rethrow_located" [e; string])] )
+      ]
 
   let fori loopvar lower upper body =
     let init =
@@ -276,7 +281,8 @@ module Stmts = struct
     let incr = Increment (Var loopvar) in
     For (init, stop, incr, body)
 
-  let if_block cond stmts = IfElse (cond, block stmts, None)
+  let if_block cond stmts =
+    match stmts with [] -> [] | _ -> [IfElse (cond, block stmts, None)]
 
   (** Suppress warnings for a variable which may not be used. *)
   let unused s =
