@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../loop_body_partially_widened.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../loop_body_partially_widened.stan : [exit 0] */
 input_vars {
   int N;
   vector[N] x; }
@@ -17,8 +17,8 @@ log_prob {
   {
     FnValidateSize__("a", "N", N);
     vector[N] a;
-    target += std_normal_lupdf(x[1:N]);
-    a[1:N] = exp(x[1:N]);
+    target += std_normal_lupdf(x);
+    a[:] = exp(x);
     for(i in 1:N) {
       FnPrint__(x[i]);
     }
@@ -28,8 +28,8 @@ rev_log_prob {
   {
     FnValidateSize__("a", "N", N);
     vector[N] a;
-    target += std_normal_lupdf(x[1:N]);
-    a[1:N] = exp(x[1:N]);
+    target += std_normal_lupdf(x);
+    a[:] = exp(x);
     for(i in 1:N) {
       FnPrint__(x[i]);
     }

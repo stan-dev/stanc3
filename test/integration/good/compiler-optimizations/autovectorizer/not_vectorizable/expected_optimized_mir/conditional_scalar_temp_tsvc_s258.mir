@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../conditional_scalar_temp_tsvc_s258.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../conditional_scalar_temp_tsvc_s258.stan : [exit 0] */
 input_vars {
   int N;
   vector[N] a0;
@@ -36,7 +36,7 @@ log_prob {
       if((a0[n] > 0)) {
         s4 = (d[n] * d[n]);
       }
-      b4[n] = ((s4 * c[n]) + d[n]);
+      b4[n] = fma(s4, c[n], d[n]);
     }
     target += sum(b4);
   } }
@@ -52,7 +52,7 @@ rev_log_prob {
       if((a0[n] > 0)) {
         s4 = (d[n] * d[n]);
       }
-      b4[n] = ((s4 * c[n]) + d[n]);
+      b4[n] = fma(s4, c[n], d[n]);
     }
     target += sum(b4);
   } }

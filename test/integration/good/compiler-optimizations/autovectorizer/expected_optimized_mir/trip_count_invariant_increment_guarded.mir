@@ -1,0 +1,49 @@
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../trip_count_invariant_increment_guarded.stan : [exit 0] */
+input_vars {
+  int N;
+  real sigma; }
+
+prepare_data {
+  data int N;
+  FnReadData__(N, context__, "N");
+  (FnCheck(trans(Lower 0))(var_name N)(var N))__(0);
+  data real sigma;
+  FnReadData__(sigma, context__, "sigma"); }
+
+log_prob {
+  real mu = (FnReadParam(constrain Identity)(dims())(mem_pattern AoS))__();
+  {
+    if((1 <= N)) {
+      target += ((N - 0) * normal_lpdf(0.5, mu, sigma));
+    }
+    target += normal_lupdf(mu, promote(0, real, data), promote(1, real, data));
+  } }
+
+rev_log_prob {
+  real mu = (FnReadParam(constrain Identity)(dims())(mem_pattern AoS))__();
+  {
+    if((1 <= N)) {
+      target += ((N - 0) * normal_lpdf(0.5, mu, sigma));
+    }
+    target += normal_lupdf(mu, promote(0, real, data), promote(1, real, data));
+  } }
+
+generate_quantities {
+  data real
+    mu = (FnReadParam(constrain Identity)(dims())(mem_pattern AoS))__(
+    );
+  (FnWriteParam(unconstrain_opt())(var mu))__();
+  if(!(emit_transformed_parameters__ || emit_generated_quantities__)) {
+    return;
+  }
+  if(!(emit_generated_quantities__)) {
+    return;
+  } }
+
+transform_inits {
+  real mu;
+  FnReadData__(mu, context__, "mu");
+  (FnWriteParam(unconstrain_opt(Identity))(var mu))__(); }
+output_vars {
+  parameters real mu; //real
+}

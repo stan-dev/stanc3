@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../density_truncation_splits_bounds_check.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../density_truncation_splits_bounds_check.stan : [exit 0] */
 input_vars {
   int N;
   vector[N] y; }
@@ -19,7 +19,7 @@ log_prob {
     sigma = (FnReadParam(constrain(Lower 0))(dims())(mem_pattern AoS))__(
     );
   {
-    target += normal_lupdf(y[1:N], mu, sigma);
+    target += normal_lupdf(y, mu, sigma);
     for(n in 1:N) {
       if((y[n] < 0)) {
         target += FnNegInf__();
@@ -35,7 +35,7 @@ rev_log_prob {
     sigma = (FnReadParam(constrain(Lower 0))(dims())(mem_pattern AoS))__(
     );
   {
-    target += normal_lupdf(y[1:N], mu, sigma);
+    target += normal_lupdf(y, mu, sigma);
     for(n in 1:N) {
       if((y[n] < 0)) {
         target += FnNegInf__();

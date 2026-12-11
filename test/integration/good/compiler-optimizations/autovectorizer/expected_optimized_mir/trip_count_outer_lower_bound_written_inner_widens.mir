@@ -1,0 +1,68 @@
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../trip_count_outer_lower_bound_written_inner_widens.stan : [exit 0] */
+input_vars {
+  int N;
+  vector[N] x; }
+
+prepare_data {
+  data int pos__;
+  pos__ = 1;
+  data int N;
+  FnReadData__(N, context__, "N");
+  (FnCheck(trans(Lower 1))(var_name N)(var N))__(1);
+  FnValidateSize__("x", "N", N);
+  data vector[N] x;
+  FnReadData__(x, context__, "x"); }
+
+log_prob {
+  real
+    sigma = (FnReadParam(constrain(Lower 0))(dims())(mem_pattern AoS))__(
+    );
+  {
+    int first;
+    first = 1;
+    FnValidateSize__("y", "N", N);
+    vector[N] y;
+    y = rep_vector(promote(0, real, data), N);
+    for(i in first:N) {
+      first = 1;
+      y[i:] = x[i:];
+    }
+    target += normal_lpdf(y, promote(0, real, data), sigma);
+  } }
+
+rev_log_prob {
+  real
+    sigma = (FnReadParam(constrain(Lower 0))(dims())(mem_pattern AoS))__(
+    );
+  {
+    int first;
+    first = 1;
+    FnValidateSize__("y", "N", N);
+    vector[N] y;
+    y = rep_vector(promote(0, real, data), N);
+    for(i in first:N) {
+      first = 1;
+      y[i:] = x[i:];
+    }
+    target += normal_lpdf(y, promote(0, real, data), sigma);
+  } }
+
+generate_quantities {
+  data real
+    sigma = (FnReadParam(constrain(Lower 0))(dims())(mem_pattern AoS))__(
+    );
+  (FnWriteParam(unconstrain_opt())(var sigma))__();
+  if(!(emit_transformed_parameters__ || emit_generated_quantities__)) {
+    return;
+  }
+  if(!(emit_generated_quantities__)) {
+    return;
+  } }
+
+transform_inits {
+  real sigma;
+  FnReadData__(sigma, context__, "sigma");
+  (FnWriteParam(unconstrain_opt((Lower 0)))(var sigma))__(); }
+output_vars {
+  parameters real sigma; //real
+}

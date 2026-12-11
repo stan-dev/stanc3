@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../two_independent_assignments_both_widen.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../two_independent_assignments_both_widen.stan : [exit 0] */
 input_vars {
   int N;
   vector[N] x;
@@ -26,8 +26,8 @@ log_prob {
     vector[N] v;
     FnValidateSize__("w", "N", N);
     vector[N] w;
-    v[1:N] = (x[1:N] + alpha);
-    w[1:N] = (y[1:N] * promote(2, real, data));
+    v[:] = (x + alpha);
+    w[:] = (y * promote(2, real, data));
     target += normal_lpdf(v, w, promote(1, real, data));
   } }
 
@@ -40,8 +40,8 @@ rev_log_prob {
     vector[N] v;
     FnValidateSize__("w", "N", N);
     vector[N] w;
-    v[1:N] = (x[1:N] + alpha);
-    w[1:N] = (y[1:N] * promote(2, real, data));
+    v[:] = (x + alpha);
+    w[:] = (y * promote(2, real, data));
     target += normal_lpdf(v, w, promote(1, real, data));
   } }
 

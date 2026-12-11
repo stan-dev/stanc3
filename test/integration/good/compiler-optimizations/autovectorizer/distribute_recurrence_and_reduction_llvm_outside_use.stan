@@ -5,8 +5,9 @@
 // C: for (i = 0; i < N; i++) { A[i+1] = A[i] * B[i]; sum += C[i]; }
 // Dependences: true S1 self {Lt, 1}; total4 is a reduction accumulator, so S2
 //   carries no edge
-// Desired outcome: partially vectorized, S1 stays in a loop, then
-//   `total4 += sum(d[1:N])`.
+// Desired outcome: partially vectorized, `total4 += sum(d[1:N])` in front of
+//   the loop, and S1 stays in the loop. S2 does not touch a4, so the sum may
+//   come before the loop.
 // LLVM distributes the loop and merges the sum reduction with a phi.
 data {
   int<lower=1> N;

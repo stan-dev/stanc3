@@ -1,0 +1,62 @@
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../trip_count_inner_loop_bounded_by_outer_variable.stan : [exit 0] */
+input_vars {
+  int N;
+  vector[N] x; }
+
+prepare_data {
+  data int pos__;
+  pos__ = 1;
+  data int N;
+  FnReadData__(N, context__, "N");
+  (FnCheck(trans(Lower 0))(var_name N)(var N))__(0);
+  FnValidateSize__("x", "N", N);
+  data vector[N] x;
+  FnReadData__(x, context__, "x"); }
+
+log_prob {
+  real mu = (FnReadParam(constrain Identity)(dims())(mem_pattern AoS))__();
+  {
+    FnValidateSize__("partial", "N", N);
+    vector[N] partial;
+    for(i in 1:N) {
+      real running;
+      running = promote(0, real, var);
+      running = (running + sum(x[1:i]));
+      partial[i] = running;
+    }
+    target += normal_lpdf(partial, mu, promote(1, real, data));
+  } }
+
+rev_log_prob {
+  real mu = (FnReadParam(constrain Identity)(dims())(mem_pattern AoS))__();
+  {
+    FnValidateSize__("partial", "N", N);
+    vector[N] partial;
+    for(i in 1:N) {
+      real running;
+      running = promote(0, real, var);
+      running = (running + sum(x[1:i]));
+      partial[i] = running;
+    }
+    target += normal_lpdf(partial, mu, promote(1, real, data));
+  } }
+
+generate_quantities {
+  data real
+    mu = (FnReadParam(constrain Identity)(dims())(mem_pattern AoS))__(
+    );
+  (FnWriteParam(unconstrain_opt())(var mu))__();
+  if(!(emit_transformed_parameters__ || emit_generated_quantities__)) {
+    return;
+  }
+  if(!(emit_generated_quantities__)) {
+    return;
+  } }
+
+transform_inits {
+  real mu;
+  FnReadData__(mu, context__, "mu");
+  (FnWriteParam(unconstrain_opt(Identity))(var mu))__(); }
+output_vars {
+  parameters real mu; //real
+}

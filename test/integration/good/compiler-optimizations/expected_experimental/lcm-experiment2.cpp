@@ -5,12 +5,10 @@ namespace lcm_experiment2_model_namespace {
 using stan::model::model_base_crtp;
 using namespace stan::math;
 stan::math::profile_map profiles__;
-static constexpr std::array<const char*, 8> locations_array__ =
+static constexpr std::array<const char*, 6> locations_array__ =
   {" (found before start of program)",
   " (in '../lcm-experiment2.stan', line 2, column 2 to column 9)",
   " (in '../lcm-experiment2.stan', line 5, column 2 to column 18)",
-  " (in '../lcm-experiment2.stan', line 7, column 4 to column 11)",
-  " (in '../lcm-experiment2.stan', line 6, column 2 to line 8, column 3)",
   " (in '../lcm-experiment2.stan', line 10, column 4 to column 11)",
   " (in '../lcm-experiment2.stan', line 9, column 2 to line 10, column 11)",
   " (in '../lcm-experiment2.stan', line 11, column 2 to column 14)"};
@@ -69,21 +67,19 @@ class lcm_experiment2_model final : public model_base_crtp<lcm_experiment2_model
     // suppress unused var warning
     (void) function__;
     try {
+      local_scalar_t__ lcm7__;
       local_scalar_t__ lcm6__;
       current_statement__ = 1;
       auto x = in__.template read<local_scalar_t__>();
       {
         local_scalar_t__ y = DUMMY_VAR__;
         lcm6__ = stan::math::log(x);
+        lcm7__ = (lcm6__ + 1);
         {
           current_statement__ = 3;
-          y = (lcm6__ + 1);
+          y = (lcm7__ + 1);
         }
-        {
-          current_statement__ = 5;
-          y = (y + 1);
-        }
-        current_statement__ = 7;
+        current_statement__ = 5;
         lp_accum__.add(y);
       }
     } catch (const std::exception& e) {
@@ -116,21 +112,19 @@ class lcm_experiment2_model final : public model_base_crtp<lcm_experiment2_model
     // suppress unused var warning
     (void) function__;
     try {
+      local_scalar_t__ lcm4__;
       local_scalar_t__ lcm3__;
       current_statement__ = 1;
       auto x = in__.template read<local_scalar_t__>();
       {
         local_scalar_t__ y = DUMMY_VAR__;
         lcm3__ = stan::math::log(x);
+        lcm4__ = (lcm3__ + 1);
         {
           current_statement__ = 3;
-          y = (lcm3__ + 1);
+          y = (lcm4__ + 1);
         }
-        {
-          current_statement__ = 5;
-          y = (y + 1);
-        }
-        current_statement__ = 7;
+        current_statement__ = 5;
         lp_accum__.add(y);
       }
     } catch (const std::exception& e) {

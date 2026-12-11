@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../reorder_true_dep_backward_tsvc_s211.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../reorder_true_dep_backward_tsvc_s211.stan : [exit 0] */
 
 input_vars {
   int N;
@@ -43,7 +43,7 @@ log_prob {
     vector[b1_1dim__] b1;
     b1 = b0;
     for(n in 2:(N - 1)) {
-      a1[n] = (b1[(n - 1)] + (c[n] .* d[n]));
+      a1[n] = fma(c[n], d[n], b1[(n - 1)]);
       b1[n] = (b1[(n + 1)] - (e[n] .* d[n]));
     }
     target += sum(a1);
@@ -61,7 +61,7 @@ rev_log_prob {
     vector[b1_1dim__] b1;
     b1 = b0;
     for(n in 2:(N - 1)) {
-      a1[n] = (b1[(n - 1)] + (c[n] .* d[n]));
+      a1[n] = fma(c[n], d[n], b1[(n - 1)]);
       b1[n] = (b1[(n + 1)] - (e[n] .* d[n]));
     }
     target += sum(a1);

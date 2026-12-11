@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../scalar_carried_previous_element_llvm_memdep_f6.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../scalar_carried_previous_element_llvm_memdep_f6.stan : [exit 0] */
 input_vars {
   int N; }
 

@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../density_lpmf_int_array_outcome.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../density_lpmf_int_array_outcome.stan : [exit 0] */
 input_vars {
   int N;
   array[int, N] y; }
@@ -19,7 +19,7 @@ log_prob {
     eta = (FnReadParam(constrain Identity)(dims(N))(mem_pattern AoS))__(
     );
   {
-    target += bernoulli_logit_lupmf(y[1:N], eta[1:N]);
+    target += bernoulli_logit_lupmf(y, eta);
   } }
 
 rev_log_prob {
@@ -27,7 +27,7 @@ rev_log_prob {
     eta = (FnReadParam(constrain Identity)(dims(N))(mem_pattern AoS))__(
     );
   {
-    target += bernoulli_logit_lupmf(y[1:N], eta[1:N]);
+    target += bernoulli_logit_lupmf(y, eta);
   } }
 
 generate_quantities {

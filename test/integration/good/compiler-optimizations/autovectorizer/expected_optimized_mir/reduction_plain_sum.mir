@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../reduction_plain_sum.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../reduction_plain_sum.stan : [exit 0] */
 input_vars {
   int N;
   vector[N] a; }
@@ -17,9 +17,7 @@ log_prob {
   {
     real total3;
     total3 = promote(0, real, var);
-    for(n in 1:N) {
-      total3 = (total3 + a[n]);
-    }
+    total3 = (total3 + sum(a));
     target += total3;
   } }
 
@@ -27,9 +25,7 @@ rev_log_prob {
   {
     real total3;
     total3 = promote(0, real, var);
-    for(n in 1:N) {
-      total3 = (total3 + a[n]);
-    }
+    total3 = (total3 + sum(a));
     target += total3;
   } }
 

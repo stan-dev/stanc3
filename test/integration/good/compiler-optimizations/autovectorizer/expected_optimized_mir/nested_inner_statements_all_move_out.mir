@@ -1,0 +1,70 @@
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../nested_inner_statements_all_move_out.stan : [exit 0] */
+input_vars {
+  int N;
+  int M;
+  vector[M] b;
+  vector[M] d; }
+
+prepare_data {
+  data int pos__;
+  pos__ = 1;
+  data int N;
+  FnReadData__(N, context__, "N");
+  (FnCheck(trans(Lower 1))(var_name N)(var N))__(1);
+  data int M;
+  FnReadData__(M, context__, "M");
+  (FnCheck(trans(Lower 0))(var_name M)(var M))__(0);
+  FnValidateSize__("b", "M", M);
+  data vector[M] b;
+  FnReadData__(b, context__, "b");
+  FnValidateSize__("d", "M", M);
+  data vector[M] d;
+  FnReadData__(d, context__, "d"); }
+
+log_prob {
+  real
+    sigma = (FnReadParam(constrain(Lower 0))(dims())(mem_pattern AoS))__(
+    );
+  {
+    FnValidateSize__("a", "M", M);
+    vector[M] a;
+    FnValidateSize__("c", "M", M);
+    vector[M] c;
+    a[:] = b;
+    c[:] = d;
+    target += normal_lpdf(a, c, sigma);
+  } }
+
+rev_log_prob {
+  real
+    sigma = (FnReadParam(constrain(Lower 0))(dims())(mem_pattern AoS))__(
+    );
+  {
+    FnValidateSize__("a", "M", M);
+    vector[M] a;
+    FnValidateSize__("c", "M", M);
+    vector[M] c;
+    a[:] = b;
+    c[:] = d;
+    target += normal_lpdf(a, c, sigma);
+  } }
+
+generate_quantities {
+  data real
+    sigma = (FnReadParam(constrain(Lower 0))(dims())(mem_pattern AoS))__(
+    );
+  (FnWriteParam(unconstrain_opt())(var sigma))__();
+  if(!(emit_transformed_parameters__ || emit_generated_quantities__)) {
+    return;
+  }
+  if(!(emit_generated_quantities__)) {
+    return;
+  } }
+
+transform_inits {
+  real sigma;
+  FnReadData__(sigma, context__, "sigma");
+  (FnWriteParam(unconstrain_opt((Lower 0)))(var sigma))__(); }
+output_vars {
+  parameters real sigma; //real
+}

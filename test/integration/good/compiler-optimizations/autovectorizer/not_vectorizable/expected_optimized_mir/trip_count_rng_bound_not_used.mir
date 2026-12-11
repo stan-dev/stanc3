@@ -1,0 +1,57 @@
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../trip_count_rng_bound_not_used.stan : [exit 0] */
+
+prepare_data {
+  data int M;
+  M = 0;
+  data int N;
+  N = 20;
+  (FnCheck(trans(Upper"poisson_rng(5)"))(var_name M)(var M))__(poisson_rng(
+                                                               5));
+  (FnCheck(trans(Lower"poisson_rng(5)"))(var_name N)(var N))__(poisson_rng(
+                                                               5)); }
+
+log_prob {
+  real
+    alpha = (FnReadParam(constrain Identity)(dims())(mem_pattern AoS))__(
+    );
+  {
+    int count;
+    count = 0;
+    for(n in M:N) {
+      count = (count + 1);
+    }
+    target += (promote(count, real, data) * alpha);
+  } }
+
+rev_log_prob {
+  real
+    alpha = (FnReadParam(constrain Identity)(dims())(mem_pattern AoS))__(
+    );
+  {
+    int count;
+    count = 0;
+    for(n in M:N) {
+      count = (count + 1);
+    }
+    target += (promote(count, real, data) * alpha);
+  } }
+
+generate_quantities {
+  data real
+    alpha = (FnReadParam(constrain Identity)(dims())(mem_pattern AoS))__(
+    );
+  (FnWriteParam(unconstrain_opt())(var alpha))__();
+  if(!(emit_transformed_parameters__ || emit_generated_quantities__)) {
+    return;
+  }
+  if(!(emit_generated_quantities__)) {
+    return;
+  } }
+
+transform_inits {
+  real alpha;
+  FnReadData__(alpha, context__, "alpha");
+  (FnWriteParam(unconstrain_opt(Identity))(var alpha))__(); }
+output_vars {
+  parameters real alpha; //real
+}

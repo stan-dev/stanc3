@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../array_target_array_rhs_widens.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../array_target_array_rhs_widens.stan : [exit 0] */
 input_vars {
   int N;
   array[real, N] x; }
@@ -18,7 +18,7 @@ log_prob {
   {
     FnValidateSize__("v", "N", N);
     array[real, N] v;
-    v[1:N] = exp(x[1:N]);
+    v[:] = exp(x);
     target += normal_lpdf(v, promote(0, real, data), sigma);
   } }
 
@@ -29,7 +29,7 @@ rev_log_prob {
   {
     FnValidateSize__("v", "N", N);
     array[real, N] v;
-    v[1:N] = exp(x[1:N]);
+    v[:] = exp(x);
     target += normal_lpdf(v, promote(0, real, data), sigma);
   } }
 

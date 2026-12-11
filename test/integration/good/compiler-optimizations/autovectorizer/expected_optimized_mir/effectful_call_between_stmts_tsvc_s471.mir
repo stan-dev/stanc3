@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../effectful_call_between_stmts_tsvc_s471.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../effectful_call_between_stmts_tsvc_s471.stan : [exit 0] */
 functions {
   void foo() {
     {
@@ -38,10 +38,10 @@ log_prob {
     b1 = b0;
     FnValidateSize__("x1", "N", N);
     vector[N] x1;
+    x1[:] = fma(d, d, b1);
+    b1[:] = fma(d, e, c);
     for(n in 1:N) {
-      x1[n] = (b1[n] + (d[n] * d[n]));
       foo();
-      b1[n] = (c[n] + (d[n] * e[n]));
     }
     target += (sum(b1) + sum(x1));
   } }
@@ -53,10 +53,10 @@ rev_log_prob {
     b1 = b0;
     FnValidateSize__("x1", "N", N);
     vector[N] x1;
+    x1[:] = fma(d, d, b1);
+    b1[:] = fma(d, e, c);
     for(n in 1:N) {
-      x1[n] = (b1[n] + (d[n] * d[n]));
       foo();
-      b1[n] = (c[n] + (d[n] * e[n]));
     }
     target += (sum(b1) + sum(x1));
   } }

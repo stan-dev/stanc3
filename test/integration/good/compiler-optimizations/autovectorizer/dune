@@ -12,7 +12,7 @@
     (run
      %{project_root}/test/integration/gen_expected_rules.exe
      mir
-     "-fvectorize-loops --debug-optimized-mir-pretty"
+     "-fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty"
      %{stanfiles})))))
 
 (subdir

@@ -1,0 +1,61 @@
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../trip_count_symbolic_lower_and_upper_bound.stan : [exit 0] */
+input_vars {
+  int K;
+  int N;
+  int M;
+  vector[N] y;
+  vector[N] z; }
+
+prepare_data {
+  data int pos__;
+  pos__ = 1;
+  data int K;
+  FnReadData__(K, context__, "K");
+  (FnCheck(trans(Lower 1))(var_name K)(var K))__(1);
+  data int N;
+  FnReadData__(N, context__, "N");
+  (FnCheck(trans(Lower K))(var_name N)(var N))__(K);
+  data int M;
+  FnReadData__(M, context__, "M");
+  (FnCheck(trans(Lower K))(var_name M)(var M))__(K);
+  (FnCheck(trans(Upper N))(var_name M)(var M))__(N);
+  FnValidateSize__("y", "N", N);
+  data vector[N] y;
+  FnReadData__(y, context__, "y");
+  FnValidateSize__("z", "N", N);
+  data vector[N] z;
+  FnReadData__(z, context__, "z"); }
+
+log_prob {
+  real mu = (FnReadParam(constrain Identity)(dims())(mem_pattern AoS))__();
+  {
+    target += normal_lpdf(y[K:M], mu, promote(1, real, data));
+    target += normal_lpdf(z[M:], mu, promote(1, real, data));
+  } }
+
+rev_log_prob {
+  real mu = (FnReadParam(constrain Identity)(dims())(mem_pattern AoS))__();
+  {
+    target += normal_lpdf(y[K:M], mu, promote(1, real, data));
+    target += normal_lpdf(z[M:], mu, promote(1, real, data));
+  } }
+
+generate_quantities {
+  data real
+    mu = (FnReadParam(constrain Identity)(dims())(mem_pattern AoS))__(
+    );
+  (FnWriteParam(unconstrain_opt())(var mu))__();
+  if(!(emit_transformed_parameters__ || emit_generated_quantities__)) {
+    return;
+  }
+  if(!(emit_generated_quantities__)) {
+    return;
+  } }
+
+transform_inits {
+  real mu;
+  FnReadData__(mu, context__, "mu");
+  (FnWriteParam(unconstrain_opt(Identity))(var mu))__(); }
+output_vars {
+  parameters real mu; //real
+}

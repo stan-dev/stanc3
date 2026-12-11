@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../loop_var_used_as_value_tsvc_s452.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../loop_var_used_as_value_tsvc_s452.stan : [exit 0] */
 input_vars {
   int N;
   vector[N] a0;
@@ -27,7 +27,7 @@ log_prob {
     vector[N] a5;
     a5 = a0;
     for(n in 1:N) {
-      a5[n] = (b0[n] + (c[n] * promote((n + 1), real, data)));
+      a5[n] = fma(c[n], promote((n + 1), real, data), b0[n]);
     }
     target += sum(a5);
   } }
@@ -38,7 +38,7 @@ rev_log_prob {
     vector[N] a5;
     a5 = a0;
     for(n in 1:N) {
-      a5[n] = (b0[n] + (c[n] * promote((n + 1), real, data)));
+      a5[n] = fma(c[n], promote((n + 1), real, data), b0[n]);
     }
     target += sum(a5);
   } }

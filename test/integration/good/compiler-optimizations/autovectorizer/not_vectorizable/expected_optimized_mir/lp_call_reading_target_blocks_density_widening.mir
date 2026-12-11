@@ -1,0 +1,45 @@
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../lp_call_reading_target_blocks_density_widening.stan : [exit 0] */
+functions {
+  void report_lp() {
+    {
+      FnPrint__(target());
+    }
+  } }
+input_vars {
+  int N;
+  vector[N] x; }
+
+prepare_data {
+  data int pos__;
+  pos__ = 1;
+  data int N;
+  FnReadData__(N, context__, "N");
+  (FnCheck(trans(Lower 0))(var_name N)(var N))__(0);
+  FnValidateSize__("x", "N", N);
+  data vector[N] x;
+  FnReadData__(x, context__, "x"); }
+
+log_prob {
+  {
+    for(i in 1:N) {
+      target += std_normal_lupdf(x[i]);
+      report_lp();
+    }
+  } }
+
+rev_log_prob {
+  {
+    for(i in 1:N) {
+      target += std_normal_lupdf(x[i]);
+      report_lp();
+    }
+  } }
+
+generate_quantities {
+  if(!(emit_transformed_parameters__ || emit_generated_quantities__)) {
+    return;
+  }
+  if(!(emit_generated_quantities__)) {
+    return;
+  } }
+

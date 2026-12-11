@@ -5,7 +5,10 @@ open Dataflow_types
 val expr_any : (ExprSet.elt -> bool) -> ExprSet.elt -> bool
 val idx_any : (ExprSet.elt -> bool) -> ExprSet.elt Index.t -> bool
 val cannot_duplicate_expr : ?preserve_stability:bool -> ExprSet.elt -> bool
+val can_duplicate_expr : Expr.Typed.t -> bool
 val cannot_remove_expr : ExprSet.elt -> bool
+val expr_reads_target : Expr.Typed.t -> bool
+val contains_top_break_or_continue : Stmt.Located.t -> bool
 val var_declarations : ('a, 'b) Stmt.t -> string Set.Poly.t
 val num_expr_value : Expr.Typed.t -> (float * string) option
 

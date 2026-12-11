@@ -1,0 +1,61 @@
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../residual_write_other_column_does_not_block.stan : [exit 0] */
+functions {
+  real twice(real v) {
+    {
+      return (promote(2, real, data) * v);
+    }
+  } }
+input_vars {
+  int N;
+  vector[N] x;
+  matrix[N, 2] a0; }
+
+prepare_data {
+  data int pos__;
+  pos__ = 1;
+  data int N;
+  FnReadData__(N, context__, "N");
+  (FnCheck(trans(Lower 1))(var_name N)(var N))__(1);
+  FnValidateSize__("x", "N", N);
+  data vector[N] x;
+  FnReadData__(x, context__, "x");
+  FnValidateSize__("a0", "N", N);
+  data matrix[N, 2] a0;
+  FnReadData__(a0, context__, "a0"); }
+
+log_prob {
+  {
+    FnValidateSize__("a", "N", N);
+    matrix[N, 2] a;
+    a = a0;
+    FnValidateSize__("b", "N", N);
+    vector[N] b;
+    b[:] = a[:, 2];
+    for(n in 1:N) {
+      a[n, 1] = twice(x[n]);
+    }
+    target += (sum(a) + sum(b));
+  } }
+
+rev_log_prob {
+  {
+    FnValidateSize__("a", "N", N);
+    matrix[N, 2] a;
+    a = a0;
+    FnValidateSize__("b", "N", N);
+    vector[N] b;
+    b[:] = a[:, 2];
+    for(n in 1:N) {
+      a[n, 1] = twice(x[n]);
+    }
+    target += (sum(a) + sum(b));
+  } }
+
+generate_quantities {
+  if(!(emit_transformed_parameters__ || emit_generated_quantities__)) {
+    return;
+  }
+  if(!(emit_generated_quantities__)) {
+    return;
+  } }
+

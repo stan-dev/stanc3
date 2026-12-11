@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../reduction_decrement.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../reduction_decrement.stan : [exit 0] */
 input_vars {
   int N;
   vector[N] a; }
@@ -17,9 +17,7 @@ log_prob {
   {
     real neg7;
     neg7 = promote(0, real, var);
-    for(n in 1:N) {
-      neg7 = (neg7 - a[n]);
-    }
+    neg7 = (neg7 - sum(a));
     target += neg7;
   } }
 
@@ -27,9 +25,7 @@ rev_log_prob {
   {
     real neg7;
     neg7 = promote(0, real, var);
-    for(n in 1:N) {
-      neg7 = (neg7 - a[n]);
-    }
+    neg7 = (neg7 - sum(a));
     target += neg7;
   } }
 

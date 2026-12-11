@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../reduction_invariant_counter.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../reduction_invariant_counter.stan : [exit 0] */
 input_vars {
   int N; }
 
@@ -14,9 +14,7 @@ log_prob {
   {
     int count5;
     count5 = 0;
-    for(n in 1:N) {
-      count5 = (count5 + 1);
-    }
+    count5 = fma((N - 0), 1, count5);
     target += (promote(count5, real, data) * alpha);
   } }
 
@@ -27,9 +25,7 @@ rev_log_prob {
   {
     int count5;
     count5 = 0;
-    for(n in 1:N) {
-      count5 = (count5 + 1);
-    }
+    count5 = fma((N - 0), 1, count5);
     target += (promote(count5, real, data) * alpha);
   } }
 

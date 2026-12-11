@@ -2923,6 +2923,45 @@ model {
         parameters real phi_u; //real
       } |}]
 
+let%expect_test
+    "partial evaluation: reassigned size keeps the required rhs slice" =
+  (* [M] is assigned after [y] is declared with size [M], so [y[1:M]] may be
+     shorter than [y]. [z] is declared with the current [M], so [z[1:M]] is all
+     of [z]. *)
+  let mir =
+    reset_and_mir_of_string
+      {|
+      data {
+        int<lower=1> N;
+        vector[N] x;
+      }
+      model {
+        int M = N;
+        vector[M] y = x;
+        M = N - 1;
+        vector[M] z;
+        z[1:M] = y[1:M];
+        print(z);
+      }
+      |}
+  in
+  print_log_prob (partial_evaluation mir);
+  [%expect
+    {|
+    {
+      int M;
+      M = N;
+      FnValidateSize__("y", "M", M);
+      vector[M] y;
+      y = x;
+      M = (N - 1);
+      FnValidateSize__("z", "M", M);
+      vector[M] z;
+      z[:] = y[1:M];
+      FnPrint__(z);
+    }
+    |}]
+
 let%expect_test "lazy code motion" =
   let mir =
     reset_and_mir_of_string
@@ -4079,105 +4118,3 @@ let%expect_test "Mapping acts recursively" =
   let s' = expr_subst_stmt_base m s in
   Fmt.str "@[<v>%a@]" Stmt.Located.pp (unpattern s') |> print_endline;
   [%expect {| (FnWriteParam(unconstrain_opt())(var y))__(y); |}]
-
-(* ---- partial evaluation: known sizes of vectorized slices ---- *)
-
-let print_vectorized_then_partial_eval s =
-  let mir = vectorize_loops (reset_and_mir_of_string s) |> partial_evaluation in
-  List.iter mir.functions_block ~f:(fun fd ->
-      Fmt.str "@[<v>%a@]" (Program.pp_fun_def Stmt.Located.pp) fd
-      |> print_endline);
-  Fmt.str "@[<v>%a@]" (Fmt.list ~sep:Fmt.cut Stmt.Located.pp) mir.log_prob
-  |> print_endline
-
-let%expect_test "partial evaluation: transformed data sizes are trusted" =
-  (* Declared sizes never change at runtime, so a transformed data vector
-     spanning the range appears bare. *)
-  print_vectorized_then_partial_eval
-    {|
-      data {
-        int<lower=0> N;
-      }
-      transformed data {
-        vector[N] w;
-        w = rep_vector(1.5, N);
-      }
-      parameters {
-        real mu;
-        real<lower=0> sigma;
-      }
-      model {
-        for (n in 1 : N) {
-          target += normal_lpdf(w[n] | mu, sigma);
-        }
-      }
-      |};
-  [%expect
-    {|
-    real mu;
-    real sigma;
-    {
-      target += normal_lpdf(w, mu, sigma);
-    }
-    |}]
-
-let%expect_test
-    "partial evaluation: generated quantity names are not trusted sizes" =
-  (* A generated quantity is not in scope in the model block, so a model local
-     may reuse its name at another size. The local x has three elements and the
-     loop covers two, so the slice form is required. *)
-  print_vectorized_then_partial_eval
-    {|
-      model {
-        vector[3] x = rep_vector(1.0, 3);
-        for (i in 1 : 2) {
-          x[i] ~ std_normal();
-        }
-      }
-      generated quantities {
-        vector[2] x;
-      }
-      |};
-  [%expect
-    {|
-    {
-      vector[3] x;
-      x = rep_vector(1.0, 3);
-      target += std_normal_lupdf(x[1:2]);
-    }
-    |}]
-
-let%expect_test
-    "partial evaluation: reassigned size keeps the required rhs slice" =
-  print_vectorized_then_partial_eval
-    {|
-      data {
-        int<lower=1> N;
-        vector[N] x;
-      }
-      model {
-        int M = N;
-        vector[M] y = x;
-        M = N - 1;
-        vector[M] z;
-        for (i in 1 : M) {
-          z[i] = y[i];
-        }
-        print(z);
-      }
-      |};
-  [%expect
-    {|
-    {
-      int M;
-      M = N;
-      FnValidateSize__("y", "M", M);
-      vector[M] y;
-      y = x;
-      M = (N - 1);
-      FnValidateSize__("z", "M", M);
-      vector[M] z;
-      z[:] = y[1:M];
-      FnPrint__(z);
-    }
-    |}]

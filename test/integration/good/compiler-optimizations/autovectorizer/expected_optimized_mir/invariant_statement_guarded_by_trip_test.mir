@@ -1,0 +1,42 @@
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../invariant_statement_guarded_by_trip_test.stan : [exit 0] */
+input_vars {
+  int N;
+  vector[3] y; }
+
+prepare_data {
+  data int pos__;
+  pos__ = 1;
+  data int N;
+  FnReadData__(N, context__, "N");
+  (FnCheck(trans(Lower 0))(var_name N)(var N))__(0);
+  data vector[3] y;
+  FnReadData__(y, context__, "y"); }
+
+log_prob {
+  {
+    vector[3] z;
+    z = rep_vector(promote(0, real, data), 3);
+    if((1 <= N)) {
+      z = (promote(2, real, data) * y);
+    }
+    target += normal_lpdf(z, promote(0, real, data), promote(1, real, data));
+  } }
+
+rev_log_prob {
+  {
+    vector[3] z;
+    z = rep_vector(promote(0, real, data), 3);
+    if((1 <= N)) {
+      z = (promote(2, real, data) * y);
+    }
+    target += normal_lpdf(z, promote(0, real, data), promote(1, real, data));
+  } }
+
+generate_quantities {
+  if(!(emit_transformed_parameters__ || emit_generated_quantities__)) {
+    return;
+  }
+  if(!(emit_generated_quantities__)) {
+    return;
+  } }
+

@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../reduction_density_in_model_local.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../reduction_density_in_model_local.stan : [exit 0] */
 input_vars {
   int N;
   vector[N] x;
@@ -28,9 +28,7 @@ log_prob {
   {
     real lp2;
     lp2 = promote(0, real, var);
-    for(n in 1:N) {
-      lp2 = (lp2 + normal_lpdf(y[n], (alpha + (beta * x[n])), sigma));
-    }
+    lp2 = (lp2 + normal_lpdf(y, fma(beta, x, alpha), sigma));
     target += lp2;
   } }
 
@@ -45,9 +43,7 @@ rev_log_prob {
   {
     real lp2;
     lp2 = promote(0, real, var);
-    for(n in 1:N) {
-      lp2 = (lp2 + normal_lpdf(y[n], (alpha + (beta * x[n])), sigma));
-    }
+    lp2 = (lp2 + normal_lpdf(y, fma(beta, x, alpha), sigma));
     target += lp2;
   } }
 

@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../eq_deps_three_vector_statements.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../eq_deps_three_vector_statements.stan : [exit 0] */
 
 input_vars {
   int N;
@@ -48,11 +48,9 @@ log_prob {
     vector[N] mu1;
     FnValidateSize__("muj1", "N", N);
     vector[N] muj1;
-    for(n in 1:N) {
-      muj1[n] = (alpha[county_idx[n]] + (log_uppm[n] * beta[1]));
-      mu1[n] = (muj1[n] + (floor_measure[n] * beta[2]));
-      target += normal_lpdf(log_radon[n], mu1[n], sigma_y);
-    }
+    muj1[:] = fma(log_uppm, beta[1], alpha[county_idx]);
+    mu1[:] = fma(floor_measure, beta[2], muj1);
+    target += normal_lpdf(log_radon, mu1, sigma_y);
   } }
 
 rev_log_prob {
@@ -70,11 +68,9 @@ rev_log_prob {
     vector[N] mu1;
     FnValidateSize__("muj1", "N", N);
     vector[N] muj1;
-    for(n in 1:N) {
-      muj1[n] = (alpha[county_idx[n]] + (log_uppm[n] * beta[1]));
-      mu1[n] = (muj1[n] + (floor_measure[n] * beta[2]));
-      target += normal_lpdf(log_radon[n], mu1[n], sigma_y);
-    }
+    muj1[:] = fma(log_uppm, beta[1], alpha[county_idx]);
+    mu1[:] = fma(floor_measure, beta[2], muj1);
+    target += normal_lpdf(log_radon, mu1, sigma_y);
   } }
 
 generate_quantities {

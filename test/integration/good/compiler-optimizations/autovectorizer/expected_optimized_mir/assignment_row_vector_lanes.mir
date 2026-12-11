@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../assignment_row_vector_lanes.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../assignment_row_vector_lanes.stan : [exit 0] */
 input_vars {
   int N;
   row_vector[N] r; }
@@ -20,7 +20,7 @@ log_prob {
   {
     FnValidateSize__("v", "N", N);
     row_vector[N] v;
-    v[1:N] = (r[1:N] * promote(2, real, data));
+    v[:] = (r * promote(2, real, data));
     target += normal_lpdf(v, promote(0, real, data), sigma);
   } }
 
@@ -31,7 +31,7 @@ rev_log_prob {
   {
     FnValidateSize__("v", "N", N);
     row_vector[N] v;
-    v[1:N] = (r[1:N] * promote(2, real, data));
+    v[:] = (r * promote(2, real, data));
     target += normal_lpdf(v, promote(0, real, data), sigma);
   } }
 

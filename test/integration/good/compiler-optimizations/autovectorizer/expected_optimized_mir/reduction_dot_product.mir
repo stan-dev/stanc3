@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../reduction_dot_product.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../reduction_dot_product.stan : [exit 0] */
 input_vars {
   int N;
   vector[N] a;
@@ -24,9 +24,7 @@ log_prob {
   {
     real dot4;
     dot4 = promote(0, real, var);
-    for(n in 1:N) {
-      dot4 = (dot4 + (a[n] * b[n]));
-    }
+    dot4 = (dot4 + sum((a .* b)));
     target += (dot4 * alpha);
   } }
 
@@ -37,9 +35,7 @@ rev_log_prob {
   {
     real dot4;
     dot4 = promote(0, real, var);
-    for(n in 1:N) {
-      dot4 = (dot4 + (a[n] * b[n]));
-    }
+    dot4 = (dot4 + sum((a .* b)));
     target += (dot4 * alpha);
   } }
 

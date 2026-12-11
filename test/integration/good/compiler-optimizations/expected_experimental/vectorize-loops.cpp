@@ -5,7 +5,7 @@ namespace vectorize_loops_model_namespace {
 using stan::model::model_base_crtp;
 using namespace stan::math;
 stan::math::profile_map profiles__;
-static constexpr std::array<const char*, 52> locations_array__ =
+static constexpr std::array<const char*, 54> locations_array__ =
   {" (found before start of program)",
   " (in '../vectorize-loops.stan', line 19, column 2 to column 13)",
   " (in '../vectorize-loops.stan', line 20, column 2 to column 12)",
@@ -25,14 +25,14 @@ static constexpr std::array<const char*, 52> locations_array__ =
   " (in '../vectorize-loops.stan', line 37, column 4 to column 47)",
   " (in '../vectorize-loops.stan', line 40, column 4 to column 35)",
   " (in '../vectorize-loops.stan', line 43, column 4 to column 32)",
+  " (in '../vectorize-loops.stan', line 42, column 19 to line 44, column 3)",
+  " (in '../vectorize-loops.stan', line 42, column 2 to line 44, column 3)",
   " (in '../vectorize-loops.stan', line 46, column 4 to column 39)",
-  " (in '../vectorize-loops.stan', line 49, column 4 to column 32)",
   " (in '../vectorize-loops.stan', line 50, column 4 to column 26)",
   " (in '../vectorize-loops.stan', line 54, column 6 to column 39)",
   " (in '../vectorize-loops.stan', line 53, column 4 to line 55, column 5)",
   " (in '../vectorize-loops.stan', line 58, column 4 to column 32)",
   " (in '../vectorize-loops.stan', line 59, column 4 to column 52)",
-  " (in '../vectorize-loops.stan', line 57, column 19 to line 60, column 3)",
   " (in '../vectorize-loops.stan', line 62, column 4 to column 35)",
   " (in '../vectorize-loops.stan', line 61, column 19 to line 63, column 3)",
   " (in '../vectorize-loops.stan', line 61, column 2 to line 63, column 3)",
@@ -56,12 +56,16 @@ static constexpr std::array<const char*, 52> locations_array__ =
   " (in '../vectorize-loops.stan', line 13, column 9 to column 10)",
   " (in '../vectorize-loops.stan', line 13, column 2 to column 20)",
   " (in '../vectorize-loops.stan', line 15, column 4 to column 27)",
+  " (in '../vectorize-loops.stan', line 14, column 19 to line 16, column 3)",
+  " (in '../vectorize-loops.stan', line 14, column 2 to line 16, column 3)",
   " (in '../vectorize-loops.stan', line 22, column 9 to column 10)",
   " (in '../vectorize-loops.stan', line 23, column 9 to column 10)"};
 class vectorize_loops_model final : public model_base_crtp<vectorize_loops_model> {
  private:
-  Eigen::Matrix<double,-1,1> lcm44___data__;
-  int lcm43__;
+  double lcm44__;
+  double lcm43__;
+  int lcm42__;
+  int lcm41__;
   int N;
   int J;
   Eigen::Matrix<double,-1,1> x_data__;
@@ -71,7 +75,6 @@ class vectorize_loops_model final : public model_base_crtp<vectorize_loops_model
   int M;
   Eigen::Matrix<double,-1,1> copied_data__;
   Eigen::Matrix<double,-1,1> shorter_data__;
-  Eigen::Map<Eigen::Matrix<double,-1,1>> lcm44__{nullptr, 0};
   Eigen::Map<Eigen::Matrix<double,-1,1>> x{nullptr, 0};
   Eigen::Map<Eigen::Matrix<double,-1,1>> y{nullptr, 0};
   Eigen::Map<Eigen::Matrix<double,-1,1>> copied{nullptr, 0};
@@ -170,23 +173,32 @@ class vectorize_loops_model final : public model_base_crtp<vectorize_loops_model
         Eigen::Map<Eigen::Matrix<double,-1,1>>(copied_data__.data(), N);
       current_statement__ = 46;
       stan::model::assign(copied, x, "assigning variable copied");
-      lcm43__ = (N - 1);
-      M = lcm43__;
+      lcm41__ = (N - 1);
+      M = lcm41__;
       current_statement__ = 47;
-      stan::math::validate_non_negative_index("shorter", "M", lcm43__);
+      stan::math::validate_non_negative_index("shorter", "M", lcm41__);
       current_statement__ = 48;
-      shorter_data__ = Eigen::Matrix<double,-1,1>::Constant(lcm43__,
+      shorter_data__ = Eigen::Matrix<double,-1,1>::Constant(lcm41__,
                          std::numeric_limits<double>::quiet_NaN());
       new (&shorter)
         Eigen::Map<Eigen::Matrix<double,-1,1>>(shorter_data__.data(),
-        lcm43__);
-      current_statement__ = 49;
-      stan::model::assign(shorter,
-        stan::model::rvalue(x, "x", stan::model::index_min_max(1, lcm43__)),
-        "assigning variable shorter");
-      current_statement__ = 50;
-      stan::math::validate_non_negative_index("eta", "N", N);
+        lcm41__);
       current_statement__ = 51;
+      if (stan::math::logical_gte(lcm41__, 1)) {
+        current_statement__ = 49;
+        stan::model::assign(shorter,
+          stan::model::rvalue(x, "x", stan::model::index_uni(1)),
+          "assigning variable shorter", stan::model::index_uni(1));
+        for (int n = 2; n <= lcm41__; ++n) {
+          current_statement__ = 49;
+          stan::model::assign(shorter,
+            stan::model::rvalue(x, "x", stan::model::index_uni(n)),
+            "assigning variable shorter", stan::model::index_uni(n));
+        }
+      }
+      current_statement__ = 52;
+      stan::math::validate_non_negative_index("eta", "N", N);
+      current_statement__ = 53;
       stan::math::validate_non_negative_index("a", "J", J);
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
@@ -224,7 +236,7 @@ class vectorize_loops_model final : public model_base_crtp<vectorize_loops_model
     // suppress unused var warning
     (void) function__;
     try {
-      int lcm41__;
+      Eigen::Matrix<local_scalar_t__,-1,1> lcm33__;
       current_statement__ = 1;
       auto alpha = in__.template read<local_scalar_t__>();
       current_statement__ = 2;
@@ -267,52 +279,40 @@ class vectorize_loops_model final : public model_base_crtp<vectorize_loops_model
         lp_accum__.add(stan::math::normal_lpdf<false>(y, mu, sigma));
         current_statement__ = 17;
         lp_accum__.add(stan::math::bernoulli_logit_lpmf<propto__>(z, eta));
-        current_statement__ = 18;
-        lp_accum__.add(stan::math::normal_lpdf<propto__>(
-                         stan::model::rvalue(y, "y",
-                           stan::model::index_min(3)), alpha, sigma));
-        current_statement__ = 19;
+        current_statement__ = 20;
+        if (stan::math::logical_gte(N, 3)) {
+          current_statement__ = 18;
+          lp_accum__.add(stan::math::normal_lpdf<propto__>(
+                           stan::model::rvalue(y, "y",
+                             stan::model::index_uni(3)), alpha, sigma));
+          for (int n = 4; n <= N; ++n) {
+            current_statement__ = 18;
+            lp_accum__.add(stan::math::normal_lpdf<propto__>(
+                             stan::model::rvalue(y, "y",
+                               stan::model::index_uni(n)), alpha, sigma));
+          }
+        }
+        current_statement__ = 21;
         lp_accum__.add(stan::math::normal_lpdf<propto__>(y,
                          stan::model::rvalue(a, "a",
                            stan::model::index_multi(county)), sigma));
-        current_statement__ = 20;
-        stan::model::assign(scratch, stan::math::add(alpha, eta),
-          "assigning variable scratch");
-        current_statement__ = 21;
+        stan::model::assign(lcm33__, stan::math::add(alpha, eta),
+          "assigning variable lcm33__");
+        stan::model::assign(scratch, lcm33__, "assigning variable scratch");
+        current_statement__ = 22;
         stan::model::assign(walk, stan::math::multiply(beta, x),
           "assigning variable walk");
-        current_statement__ = 23;
+        current_statement__ = 24;
         {
           stan::math::profile<local_scalar_t__> profile__("vectorized",
             const_cast<stan::math::profile_map&>(profiles__));
-          current_statement__ = 22;
+          current_statement__ = 23;
           lp_accum__.add(stan::math::normal_lpdf<propto__>(y, scratch, sigma));
         }
-        lcm41__ = stan::math::logical_gte(N, 1);
-        if (lcm41__) {
-          current_statement__ = 24;
-          stan::model::assign(scratch, (alpha +
-            stan::model::rvalue(eta, "eta", stan::model::index_uni(1))),
-            "assigning variable scratch", stan::model::index_uni(1));
-          current_statement__ = 25;
-          lp_accum__.add(stan::math::normal_lpdf<false>(
-                           stan::model::rvalue(y, "y",
-                             stan::model::index_uni(1)),
-                           stan::model::rvalue(scratch, "scratch",
-                             stan::model::index_uni(1)), sigma));
-          for (int n = 2; n <= N; ++n) {
-            current_statement__ = 24;
-            stan::model::assign(scratch, (alpha +
-              stan::model::rvalue(eta, "eta", stan::model::index_uni(n))),
-              "assigning variable scratch", stan::model::index_uni(n));
-            current_statement__ = 25;
-            lp_accum__.add(stan::math::normal_lpdf<false>(
-                             stan::model::rvalue(y, "y",
-                               stan::model::index_uni(n)),
-                             stan::model::rvalue(scratch, "scratch",
-                               stan::model::index_uni(n)), sigma));
-          }
-        }
+        current_statement__ = 25;
+        stan::model::assign(scratch, lcm33__, "assigning variable scratch");
+        current_statement__ = 26;
+        lp_accum__.add(stan::math::normal_lpdf<false>(y, scratch, sigma));
         current_statement__ = 29;
         if (stan::math::logical_gte(N, 2)) {
           current_statement__ = 27;
@@ -330,7 +330,7 @@ class vectorize_loops_model final : public model_base_crtp<vectorize_loops_model
           }
         }
         current_statement__ = 32;
-        if (lcm41__) {
+        if (stan::math::logical_gte(N, 1)) {
           current_statement__ = 30;
           lp_accum__.add(stan::math::normal_lpdf<false>(
                            stan::model::rvalue(y, "y",
@@ -375,7 +375,7 @@ class vectorize_loops_model final : public model_base_crtp<vectorize_loops_model
     // suppress unused var warning
     (void) function__;
     try {
-      int lcm21__;
+      Eigen::Matrix<local_scalar_t__,-1,1> lcm14__;
       current_statement__ = 1;
       auto alpha = in__.template read<local_scalar_t__>();
       current_statement__ = 2;
@@ -422,52 +422,40 @@ class vectorize_loops_model final : public model_base_crtp<vectorize_loops_model
         lp_accum__.add(stan::math::normal_lpdf<false>(y, mu, sigma));
         current_statement__ = 17;
         lp_accum__.add(stan::math::bernoulli_logit_lpmf<propto__>(z, eta));
-        current_statement__ = 18;
-        lp_accum__.add(stan::math::normal_lpdf<propto__>(
-                         stan::model::rvalue(y, "y",
-                           stan::model::index_min(3)), alpha, sigma));
-        current_statement__ = 19;
+        current_statement__ = 20;
+        if (stan::math::logical_gte(N, 3)) {
+          current_statement__ = 18;
+          lp_accum__.add(stan::math::normal_lpdf<propto__>(
+                           stan::model::rvalue(y, "y",
+                             stan::model::index_uni(3)), alpha, sigma));
+          for (int n = 4; n <= N; ++n) {
+            current_statement__ = 18;
+            lp_accum__.add(stan::math::normal_lpdf<propto__>(
+                             stan::model::rvalue(y, "y",
+                               stan::model::index_uni(n)), alpha, sigma));
+          }
+        }
+        current_statement__ = 21;
         lp_accum__.add(stan::math::normal_lpdf<propto__>(y,
                          stan::model::rvalue(a, "a",
                            stan::model::index_multi(county)), sigma));
-        current_statement__ = 20;
-        stan::model::assign(scratch, stan::math::add(alpha, eta),
-          "assigning variable scratch");
-        current_statement__ = 21;
+        stan::model::assign(lcm14__, stan::math::add(alpha, eta),
+          "assigning variable lcm14__");
+        stan::model::assign(scratch, lcm14__, "assigning variable scratch");
+        current_statement__ = 22;
         stan::model::assign(walk, stan::math::multiply(beta, x),
           "assigning variable walk");
-        current_statement__ = 23;
+        current_statement__ = 24;
         {
           stan::math::profile<local_scalar_t__> profile__("vectorized",
             const_cast<stan::math::profile_map&>(profiles__));
-          current_statement__ = 22;
+          current_statement__ = 23;
           lp_accum__.add(stan::math::normal_lpdf<propto__>(y, scratch, sigma));
         }
-        lcm21__ = stan::math::logical_gte(N, 1);
-        if (lcm21__) {
-          current_statement__ = 24;
-          stan::model::assign(scratch, (alpha +
-            stan::model::rvalue(eta, "eta", stan::model::index_uni(1))),
-            "assigning variable scratch", stan::model::index_uni(1));
-          current_statement__ = 25;
-          lp_accum__.add(stan::math::normal_lpdf<false>(
-                           stan::model::rvalue(y, "y",
-                             stan::model::index_uni(1)),
-                           stan::model::rvalue(scratch, "scratch",
-                             stan::model::index_uni(1)), sigma));
-          for (int n = 2; n <= N; ++n) {
-            current_statement__ = 24;
-            stan::model::assign(scratch, (alpha +
-              stan::model::rvalue(eta, "eta", stan::model::index_uni(n))),
-              "assigning variable scratch", stan::model::index_uni(n));
-            current_statement__ = 25;
-            lp_accum__.add(stan::math::normal_lpdf<false>(
-                             stan::model::rvalue(y, "y",
-                               stan::model::index_uni(n)),
-                             stan::model::rvalue(scratch, "scratch",
-                               stan::model::index_uni(n)), sigma));
-          }
-        }
+        current_statement__ = 25;
+        stan::model::assign(scratch, lcm14__, "assigning variable scratch");
+        current_statement__ = 26;
+        lp_accum__.add(stan::math::normal_lpdf<false>(y, scratch, sigma));
         current_statement__ = 29;
         if (stan::math::logical_gte(N, 2)) {
           current_statement__ = 27;
@@ -485,7 +473,7 @@ class vectorize_loops_model final : public model_base_crtp<vectorize_loops_model
           }
         }
         current_statement__ = 32;
-        if (lcm21__) {
+        if (stan::math::logical_gte(N, 1)) {
           current_statement__ = 30;
           lp_accum__.add(stan::math::normal_lpdf<false>(
                            stan::model::rvalue(y, "y",

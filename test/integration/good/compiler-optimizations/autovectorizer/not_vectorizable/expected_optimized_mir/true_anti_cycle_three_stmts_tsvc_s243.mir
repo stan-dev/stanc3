@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../true_anti_cycle_three_stmts_tsvc_s243.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../true_anti_cycle_three_stmts_tsvc_s243.stan : [exit 0] */
 
 input_vars {
   int N;
@@ -44,9 +44,9 @@ log_prob {
     vector[N] d3;
     d3 = d0;
     for(n in 1:N) {
-      a3[n] = (b3[n] + (c[n] .* d3[n]));
-      b3[n] = (a3[n] + (d3[n] .* e[n]));
-      a3[n] = (b3[n] + (a3[(n + 1)] .* d3[n]));
+      a3[n] = fma(c[n], d3[n], b3[n]);
+      b3[n] = fma(d3[n], e[n], a3[n]);
+      a3[n] = fma(a3[(n + 1)], d3[n], b3[n]);
     }
     target += sum(a3);
     target += sum(b3);
@@ -65,9 +65,9 @@ rev_log_prob {
     vector[N] d3;
     d3 = d0;
     for(n in 1:N) {
-      a3[n] = (b3[n] + (c[n] .* d3[n]));
-      b3[n] = (a3[n] + (d3[n] .* e[n]));
-      a3[n] = (b3[n] + (a3[(n + 1)] .* d3[n]));
+      a3[n] = fma(c[n], d3[n], b3[n]);
+      b3[n] = fma(d3[n], e[n], a3[n]);
+      a3[n] = fma(a3[(n + 1)], d3[n], b3[n]);
     }
     target += sum(a3);
     target += sum(b3);

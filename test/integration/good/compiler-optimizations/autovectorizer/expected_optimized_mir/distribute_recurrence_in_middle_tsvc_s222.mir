@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../distribute_recurrence_in_middle_tsvc_s222.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../distribute_recurrence_in_middle_tsvc_s222.stan : [exit 0] */
 input_vars {
   int N;
   vector[N] a0;
@@ -36,10 +36,10 @@ log_prob {
     FnValidateSize__("e2", "N", N);
     vector[N] e2;
     e2 = e0;
+    a2[2:] = fma(b2[2:], c[2:], a2[2:]);
+    a2[2:] = (a2[2:] - (b2[2:] .* c[2:]));
     for(n in 2:N) {
-      a2[n] = (a2[n] + (b2[n] .* c[n]));
       e2[n] = (e2[(n - 1)] * e2[(n - 1)]);
-      a2[n] = (a2[n] - (b2[n] .* c[n]));
     }
     target += sum(a2);
     target += sum(e2);
@@ -56,10 +56,10 @@ rev_log_prob {
     FnValidateSize__("e2", "N", N);
     vector[N] e2;
     e2 = e0;
+    a2[2:] = fma(b2[2:], c[2:], a2[2:]);
+    a2[2:] = (a2[2:] - (b2[2:] .* c[2:]));
     for(n in 2:N) {
-      a2[n] = (a2[n] + (b2[n] .* c[n]));
       e2[n] = (e2[(n - 1)] * e2[(n - 1)]);
-      a2[n] = (a2[n] - (b2[n] .* c[n]));
     }
     target += sum(a2);
     target += sum(e2);

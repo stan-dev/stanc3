@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../reduction_two_increments_with_hoistable.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../reduction_two_increments_with_hoistable.stan : [exit 0] */
 input_vars {
   int N;
   vector[N] x;
@@ -28,11 +28,9 @@ log_prob {
     vector[N] mu6;
     real s6;
     s6 = promote(0, real, var);
-    for(n in 1:N) {
-      mu6[n] = (alpha + (beta * x[n]));
-      s6 = (s6 + mu6[n]);
-      s6 = (s6 + w[n]);
-    }
+    mu6[:] = fma(beta, x, alpha);
+    s6 = (s6 + sum(mu6));
+    s6 = (s6 + sum(w));
     target += s6;
   } }
 
@@ -46,11 +44,9 @@ rev_log_prob {
     vector[N] mu6;
     real s6;
     s6 = promote(0, real, var);
-    for(n in 1:N) {
-      mu6[n] = (alpha + (beta * x[n]));
-      s6 = (s6 + mu6[n]);
-      s6 = (s6 + w[n]);
-    }
+    mu6[:] = fma(beta, x, alpha);
+    s6 = (s6 + sum(mu6));
+    s6 = (s6 + sum(w));
     target += s6;
   } }
 

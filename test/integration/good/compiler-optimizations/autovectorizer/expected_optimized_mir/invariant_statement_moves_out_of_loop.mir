@@ -1,0 +1,39 @@
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../invariant_statement_moves_out_of_loop.stan : [exit 0] */
+input_vars {
+  int N;
+  vector[N] x; }
+
+prepare_data {
+  data int pos__;
+  pos__ = 1;
+  data int N;
+  FnReadData__(N, context__, "N");
+  (FnCheck(trans(Lower 1))(var_name N)(var N))__(1);
+  FnValidateSize__("x", "N", N);
+  data vector[N] x;
+  FnReadData__(x, context__, "x"); }
+
+log_prob {
+  {
+    FnValidateSize__("mu", "N", N);
+    vector[N] mu;
+    mu[:] = (promote(2, real, data) * x);
+    target += normal_lpdf(mu, promote(0, real, data), promote(1, real, data));
+  } }
+
+rev_log_prob {
+  {
+    FnValidateSize__("mu", "N", N);
+    vector[N] mu;
+    mu[:] = (promote(2, real, data) * x);
+    target += normal_lpdf(mu, promote(0, real, data), promote(1, real, data));
+  } }
+
+generate_quantities {
+  if(!(emit_transformed_parameters__ || emit_generated_quantities__)) {
+    return;
+  }
+  if(!(emit_generated_quantities__)) {
+    return;
+  } }
+

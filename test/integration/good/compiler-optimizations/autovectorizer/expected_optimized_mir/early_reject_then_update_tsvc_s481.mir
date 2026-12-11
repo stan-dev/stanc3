@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../early_reject_then_update_tsvc_s481.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../early_reject_then_update_tsvc_s481.stan : [exit 0] */
 input_vars {
   int N;
   vector[N] a0;
@@ -30,11 +30,11 @@ log_prob {
     FnValidateSize__("a2", "N", N);
     vector[N] a2;
     a2 = a0;
+    a2[:] = fma(b0, c, a2);
     for(n in 1:N) {
       if((d[n] < 0)) {
         FnReject__("neg");
       }
-      a2[n] = (a2[n] + (b0[n] .* c[n]));
     }
     target += sum(a2);
   } }
@@ -44,11 +44,11 @@ rev_log_prob {
     FnValidateSize__("a2", "N", N);
     vector[N] a2;
     a2 = a0;
+    a2[:] = fma(b0, c, a2);
     for(n in 1:N) {
       if((d[n] < 0)) {
         FnReject__("neg");
       }
-      a2[n] = (a2[n] + (b0[n] .* c[n]));
     }
     target += sum(a2);
   } }

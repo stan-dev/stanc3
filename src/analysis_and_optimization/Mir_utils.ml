@@ -37,7 +37,34 @@ let cannot_duplicate_expr ?(preserve_stability = false) (e : Expr.Typed.t) =
     || (preserve_stability && UnsizedType.is_autodiffable e.meta.type_) in
   expr_any pred e
 
+let can_duplicate_expr (e : Expr.Typed.t) = not (cannot_duplicate_expr e)
 let cannot_remove_expr (e : Expr.Typed.t) = expr_any can_side_effect_top_expr e
+
+let expr_reads_target =
+  expr_any (function
+    | { pattern= FunApp ((UserDefined (_, FnTarget) | StanLib (_, FnTarget)), _)
+      ; _ } ->
+        true
+    | _ -> false)
+
+let rec contains_top_break_or_continue Stmt.{pattern; _} =
+  match pattern with
+  | Break | Continue -> true
+  | Assignment (_, _, _)
+   |TargetPE _ | JacobianPE _
+   |NRFunApp (_, _)
+   |Return _ | Decl _
+   |While (_, _)
+   |For _ | Skip ->
+      false
+  | Profile (_, l) | Block l | SList l ->
+      List.exists l ~f:contains_top_break_or_continue
+  | IfElse (_, b1, b2) -> (
+      contains_top_break_or_continue b1
+      ||
+      match b2 with
+      | None -> false
+      | Some b -> contains_top_break_or_continue b)
 
 let rec fold_expr ~take_expr ~(init : 'c) (expr : Expr.Typed.t) : 'c =
   Expr.Pattern.fold

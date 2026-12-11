@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../multi_index_lane_with_invariant_trailing_indices.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../multi_index_lane_with_invariant_trailing_indices.stan : [exit 0] */
 input_vars {
   int N;
   array[int, N] x; }
@@ -15,14 +15,14 @@ log_prob {
   {
     FnValidateSize__("a", "N", N);
     array[array[array[int, 2], 2], N] a;
-    a[1:N, 1, 1] = x[1:N];
+    a[:, 1, 1] = x;
   } }
 
 rev_log_prob {
   {
     FnValidateSize__("a", "N", N);
     array[array[array[int, 2], 2], N] a;
-    a[1:N, 1, 1] = x[1:N];
+    a[:, 1, 1] = x;
   } }
 
 generate_quantities {

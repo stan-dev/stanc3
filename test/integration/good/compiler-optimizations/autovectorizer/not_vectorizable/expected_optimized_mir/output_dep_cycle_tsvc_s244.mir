@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../output_dep_cycle_tsvc_s244.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../output_dep_cycle_tsvc_s244.stan : [exit 0] */
 input_vars {
   int N;
   vector[(N + 1)] a0;
@@ -39,9 +39,9 @@ log_prob {
     vector[N] d4;
     d4 = d0;
     for(n in 1:N) {
-      a4[n] = (b4[n] + (c[n] .* d4[n]));
+      a4[n] = fma(c[n], d4[n], b4[n]);
       b4[n] = (c[n] + b4[n]);
-      a4[(n + 1)] = (b4[n] + (a4[(n + 1)] .* d4[n]));
+      a4[(n + 1)] = fma(a4[(n + 1)], d4[n], b4[n]);
     }
     target += sum(a4);
     target += sum(b4);
@@ -60,9 +60,9 @@ rev_log_prob {
     vector[N] d4;
     d4 = d0;
     for(n in 1:N) {
-      a4[n] = (b4[n] + (c[n] .* d4[n]));
+      a4[n] = fma(c[n], d4[n], b4[n]);
       b4[n] = (c[n] + b4[n]);
-      a4[(n + 1)] = (b4[n] + (a4[(n + 1)] .* d4[n]));
+      a4[(n + 1)] = fma(a4[(n + 1)], d4[n], b4[n]);
     }
     target += sum(a4);
     target += sum(b4);

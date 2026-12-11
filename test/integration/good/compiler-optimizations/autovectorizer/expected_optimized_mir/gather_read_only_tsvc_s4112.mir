@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../gather_read_only_tsvc_s4112.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../gather_read_only_tsvc_s4112.stan : [exit 0] */
 input_vars {
   int N;
   array[int, N] ip;
@@ -31,9 +31,7 @@ log_prob {
     FnValidateSize__("a1", "N", N);
     vector[N] a1;
     a1 = a0;
-    for(n in 1:N) {
-      a1[n] = (a1[n] + (b[ip[n]] * s));
-    }
+    a1[:] = fma(b[ip], s, a1);
     target += sum(a1);
   } }
 
@@ -42,9 +40,7 @@ rev_log_prob {
     FnValidateSize__("a1", "N", N);
     vector[N] a1;
     a1 = a0;
-    for(n in 1:N) {
-      a1[n] = (a1[n] + (b[ip[n]] * s));
-    }
+    a1[:] = fma(b[ip], s, a1);
     target += sum(a1);
   } }
 

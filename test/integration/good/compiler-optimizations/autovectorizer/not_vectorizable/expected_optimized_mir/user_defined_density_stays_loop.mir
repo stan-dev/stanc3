@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../user_defined_density_stays_loop.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../user_defined_density_stays_loop.stan : [exit 0] */
 functions {
   real foo_lpdf(real y, real mu) {
     {

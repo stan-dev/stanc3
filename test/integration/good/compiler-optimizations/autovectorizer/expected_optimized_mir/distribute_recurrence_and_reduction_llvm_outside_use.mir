@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../distribute_recurrence_and_reduction_llvm_outside_use.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../distribute_recurrence_and_reduction_llvm_outside_use.stan : [exit 0] */
 input_vars {
   int N;
   vector[N] b;
@@ -24,9 +24,9 @@ log_prob {
     vector[a4_1dim__] a4;
     real total4;
     total4 = promote(0, real, var);
+    total4 = (total4 + sum(d));
     for(n in 1:N) {
       a4[(n + 1)] = (a4[n] * b[n]);
-      total4 = (total4 + d[n]);
     }
     target += (sum(a4) + total4);
   } }
@@ -38,9 +38,9 @@ rev_log_prob {
     vector[a4_1dim__] a4;
     real total4;
     total4 = promote(0, real, var);
+    total4 = (total4 + sum(d));
     for(n in 1:N) {
       a4[(n + 1)] = (a4[n] * b[n]);
-      total4 = (total4 + d[n]);
     }
     target += (sum(a4) + total4);
   } }

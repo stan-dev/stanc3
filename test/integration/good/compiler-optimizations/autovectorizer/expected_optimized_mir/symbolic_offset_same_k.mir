@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../symbolic_offset_same_k.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../symbolic_offset_same_k.stan : [exit 0] */
 input_vars {
   int N;
   int k;

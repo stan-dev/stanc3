@@ -1,35 +1,38 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../profile_block_write_then_read_stays_loop.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../trip_count_outer_bounds_written_inner_stays_loop.stan : [exit 0] */
 input_vars {
   int N;
-  vector[N] x;
-  vector[N] y; }
+  vector[N] x; }
 
 prepare_data {
   data int pos__;
   pos__ = 1;
   data int N;
   FnReadData__(N, context__, "N");
-  (FnCheck(trans(Lower 0))(var_name N)(var N))__(0);
+  (FnCheck(trans(Lower 1))(var_name N)(var N))__(1);
   FnValidateSize__("x", "N", N);
   data vector[N] x;
-  FnReadData__(x, context__, "x");
-  FnValidateSize__("y", "N", N);
-  data vector[N] y;
-  FnReadData__(y, context__, "y"); }
+  FnReadData__(x, context__, "x"); }
 
 log_prob {
   real
     sigma = (FnReadParam(constrain(Lower 0))(dims())(mem_pattern AoS))__(
     );
   {
-    FnValidateSize__("v", "N", N);
-    vector[N] v;
-    for(n in 1:N) {
-      profile("mu"){
-        v[n] = (x[n] + promote(1, real, data));
+    int first;
+    first = 1;
+    int last;
+    last = N;
+    FnValidateSize__("y", "N", N);
+    vector[N] y;
+    y = rep_vector(promote(0, real, data), N);
+    for(i in first:last) {
+      first = 1;
+      last = N;
+      for(j in i:last) {
+        y[j] = x[j];
       }
-      target += normal_lpdf(y[n], v[n], sigma);
     }
+    target += normal_lpdf(y, promote(0, real, data), sigma);
   } }
 
 rev_log_prob {
@@ -37,14 +40,21 @@ rev_log_prob {
     sigma = (FnReadParam(constrain(Lower 0))(dims())(mem_pattern AoS))__(
     );
   {
-    FnValidateSize__("v", "N", N);
-    vector[N] v;
-    for(n in 1:N) {
-      profile("mu"){
-        v[n] = (x[n] + promote(1, real, data));
+    int first;
+    first = 1;
+    int last;
+    last = N;
+    FnValidateSize__("y", "N", N);
+    vector[N] y;
+    y = rep_vector(promote(0, real, data), N);
+    for(i in first:last) {
+      first = 1;
+      last = N;
+      for(j in i:last) {
+        y[j] = x[j];
       }
-      target += normal_lpdf(y[n], v[n], sigma);
     }
+    target += normal_lpdf(y, promote(0, real, data), sigma);
   } }
 
 generate_quantities {

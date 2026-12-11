@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../assignment_elementwise_divide.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../assignment_elementwise_divide.stan : [exit 0] */
 input_vars {
   int N;
   vector[N] x;
@@ -25,7 +25,7 @@ log_prob {
   {
     FnValidateSize__("v", "N", N);
     vector[N] v;
-    v[1:N] = ((x[1:N] .* w[1:N]) ./ mu[1:N]);
+    v[:] = ((x .* w) ./ mu);
     target += normal_lpdf(v, promote(0, real, data), promote(1, real, data));
   } }
 
@@ -36,7 +36,7 @@ rev_log_prob {
   {
     FnValidateSize__("v", "N", N);
     vector[N] v;
-    v[1:N] = ((x[1:N] .* w[1:N]) ./ mu[1:N]);
+    v[:] = ((x .* w) ./ mu);
     target += normal_lpdf(v, promote(0, real, data), promote(1, real, data));
   } }
 
