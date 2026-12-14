@@ -140,8 +140,7 @@ class function_in_function_inline_model final : public model_base_crtp<function_
     try {
       local_scalar_t__ ret = DUMMY_VAR__;
       current_statement__ = 1;
-      ret = stan::math::promote_scalar<local_scalar_t__>(
-              outer_lpdf<false>(phi, pstream__));
+      ret = outer_lpdf<false>(phi, pstream__);
       current_statement__ = 2;
       lp_accum__.add(ret);
     } catch (const std::exception& e) {
@@ -176,8 +175,7 @@ class function_in_function_inline_model final : public model_base_crtp<function_
     try {
       local_scalar_t__ ret = DUMMY_VAR__;
       current_statement__ = 1;
-      ret = stan::math::promote_scalar<local_scalar_t__>(
-              outer_lpdf<false>(phi, pstream__));
+      ret = outer_lpdf<false>(phi, pstream__);
       current_statement__ = 2;
       lp_accum__.add(ret);
     } catch (const std::exception& e) {

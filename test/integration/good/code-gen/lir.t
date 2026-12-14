@@ -3139,11 +3139,7 @@
                          (FunCall stan::model::index_uni () ((Var idx1__)))
                          (FunCall stan::model::index_uni () ((Var idx2__)))))))
                      (Expression (Assign (Var current_statement__) (Literal 664)))
-                     (Expression
-                      (Assign (Var z)
-                       (FunCall stan::math::promote_scalar ((TypeLiteral local_scalar_t__))
-                        ((Literal 0)))))
-                     Break))))))
+                     (Expression (Assign (Var z) (Literal 0))) Break))))))
                (Expression (Assign (Var current_statement__) (Literal 666)))
                (For
                 ((static false) (constexpr false) (type_ Int) (name idx1__)
@@ -3174,11 +3170,7 @@
                          (FunCall stan::model::index_uni () ((Var idx1__)))
                          (FunCall stan::model::index_uni () ((Var idx2__)))))))
                      (Expression (Assign (Var current_statement__) (Literal 667)))
-                     (Expression
-                      (Assign (Var z)
-                       (FunCall stan::math::promote_scalar ((TypeLiteral local_scalar_t__))
-                        ((Literal 3.1)))))
-                     Continue)))))))))
+                     (Expression (Assign (Var z) (Literal 3.1))) Continue)))))))))
             (Expression (Assign (Var current_statement__) (Literal 680)))
             (While (Literal 1)
              (Block
@@ -3208,11 +3200,7 @@
                    (Assign (Var v)
                     (Subscript (Var vs) (Parens (BinOp (Var idx1__) Subtract (Literal 1))))))
                   (Expression (Assign (Var current_statement__) (Literal 674)))
-                  (Expression
-                   (Assign (Var z)
-                    (FunCall stan::math::promote_scalar ((TypeLiteral local_scalar_t__))
-                     ((Literal 0)))))
-                  Break)))
+                  (Expression (Assign (Var z) (Literal 0))) Break)))
                (Expression (Assign (Var current_statement__) (Literal 676)))
                (For
                 ((static false) (constexpr false) (type_ Int) (name idx1__)
@@ -3228,11 +3216,7 @@
                    (Assign (Var v)
                     (Subscript (Var vs) (Parens (BinOp (Var idx1__) Subtract (Literal 1))))))
                   (Expression (Assign (Var current_statement__) (Literal 677)))
-                  (Expression
-                   (Assign (Var z)
-                    (FunCall stan::math::promote_scalar ((TypeLiteral local_scalar_t__))
-                     ((Literal 3.2)))))
-                  Continue))))))
+                  (Expression (Assign (Var z) (Literal 3.2))) Continue))))))
             (Expression (Assign (Var current_statement__) (Literal 690)))
             (While (Literal 1)
              (Block
@@ -3262,11 +3246,7 @@
                    (Assign (Var v)
                     (Subscript (Var vs) (Parens (BinOp (Var idx1__) Subtract (Literal 1))))))
                   (Expression (Assign (Var current_statement__) (Literal 684)))
-                  (Expression
-                   (Assign (Var z)
-                    (FunCall stan::math::promote_scalar ((TypeLiteral local_scalar_t__))
-                     ((Literal 0)))))
-                  Break)))
+                  (Expression (Assign (Var z) (Literal 0))) Break)))
                (Expression (Assign (Var current_statement__) (Literal 686)))
                (For
                 ((static false) (constexpr false) (type_ Int) (name idx1__)
@@ -3282,11 +3262,7 @@
                    (Assign (Var v)
                     (Subscript (Var vs) (Parens (BinOp (Var idx1__) Subtract (Literal 1))))))
                   (Expression (Assign (Var current_statement__) (Literal 687)))
-                  (Expression
-                   (Assign (Var z)
-                    (FunCall stan::math::promote_scalar ((TypeLiteral local_scalar_t__))
-                     ((Literal 3.3)))))
-                  Continue))))))
+                  (Expression (Assign (Var z) (Literal 3.3))) Continue))))))
             (Expression (Assign (Var current_statement__) (Literal 698)))
             (While (Literal 1)
              (Block
@@ -7273,9 +7249,7 @@
                     (name r2) (init (Assignment (Var DUMMY_VAR__)))))
                   (Expression (Assign (Var current_statement__) (Literal 157)))
                   (Expression
-                   (Assign (Var r2)
-                    (FunCall stan::math::promote_scalar ((TypeLiteral local_scalar_t__))
-                     ((FunCall foo_bar1 () ((Var J) (Var pstream__)))))))
+                   (Assign (Var r2) (FunCall foo_bar1 () ((Var J) (Var pstream__)))))
                   (Expression (Assign (Var current_statement__) (Literal 158)))
                   (Expression
                    (MethodCall (Var lp_accum__) add ()
@@ -8248,9 +8222,7 @@
                     (name r2) (init (Assignment (Var DUMMY_VAR__)))))
                   (Expression (Assign (Var current_statement__) (Literal 157)))
                   (Expression
-                   (Assign (Var r2)
-                    (FunCall stan::math::promote_scalar ((TypeLiteral local_scalar_t__))
-                     ((FunCall foo_bar1 () ((Var J) (Var pstream__)))))))
+                   (Assign (Var r2) (FunCall foo_bar1 () ((Var J) (Var pstream__)))))
                   (Expression (Assign (Var current_statement__) (Literal 158)))
                   (Expression
                    (MethodCall (Var lp_accum__) add ()
@@ -17736,8 +17708,7 @@
                     (Subscript (Var blocked_tdata_vs)
                      (Parens (BinOp (Var idx1__) Subtract (Literal 1))))))
                   (Expression (Assign (Var current_statement__) (Literal 352)))
-                  (Expression
-                   (Assign (Var z) (FunCall static_cast (Double) ((Literal 0))))))))
+                  (Expression (Assign (Var z) (Literal 0))))))
                (VariableDefn
                 ((static false) (constexpr false) (type_ (StdVector Int)) 
                  (name indices)
@@ -17780,7 +17751,7 @@
                       (Subscript (Var tmp1__)
                        (Parens (BinOp (Var idx1__) Subtract (Literal 1))))))
                     (Expression (Assign (Var current_statement__) (Literal 356)))
-                    (Expression (Assign (Var z) (FunCall static_cast (Double) ((Var i))))))))))))
+                    (Expression (Assign (Var z) (Var i))))))))))
              (Expression (Assign (Var current_statement__) (Literal 358)))
              (Expression
               (FunCall stan::model::assign ()

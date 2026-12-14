@@ -118,12 +118,8 @@ class nested_unpacking_model final : public model_base_crtp<nested_unpacking_mod
             std::vector<local_scalar_t__>>,
           int> unpack1__;
         current_statement__ = 6;
-        stan::model::assign(unpack1__,
-          stan::math::promote_scalar<
-            std::tuple<local_scalar_t__,
-              std::tuple<local_scalar_t__, local_scalar_t__,
-                local_scalar_t__>,
-              int>>(complicated), "assigning variable unpack1__");
+        stan::model::assign(unpack1__, complicated,
+          "assigning variable unpack1__");
         current_statement__ = 7;
         stan::model::assign(x, std::get<0>(unpack1__), "assigning variable x");
         {
@@ -188,12 +184,8 @@ class nested_unpacking_model final : public model_base_crtp<nested_unpacking_mod
             std::vector<local_scalar_t__>>,
           int> unpack1__;
         current_statement__ = 6;
-        stan::model::assign(unpack1__,
-          stan::math::promote_scalar<
-            std::tuple<local_scalar_t__,
-              std::tuple<local_scalar_t__, local_scalar_t__,
-                local_scalar_t__>,
-              int>>(complicated), "assigning variable unpack1__");
+        stan::model::assign(unpack1__, complicated,
+          "assigning variable unpack1__");
         current_statement__ = 7;
         stan::model::assign(x, std::get<0>(unpack1__), "assigning variable x");
         {

@@ -89,13 +89,13 @@ class unenforce_initialize_model final : public model_base_crtp<unenforce_initia
       local_scalar_t__ no_init_if = DUMMY_VAR__;
       {
         current_statement__ = 8;
-        no_init_if = stan::math::promote_scalar<local_scalar_t__>(1.0);
+        no_init_if = 1.0;
       }
       local_scalar_t__ for_loop_var = DUMMY_VAR__;
       current_statement__ = 12;
       for (int i = 1; i <= 10; ++i) {
         current_statement__ = 10;
-        for_loop_var = stan::math::promote_scalar<local_scalar_t__>(1);
+        for_loop_var = 1;
       }
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
@@ -142,13 +142,13 @@ class unenforce_initialize_model final : public model_base_crtp<unenforce_initia
       local_scalar_t__ no_init_if = DUMMY_VAR__;
       {
         current_statement__ = 8;
-        no_init_if = stan::math::promote_scalar<local_scalar_t__>(1.0);
+        no_init_if = 1.0;
       }
       local_scalar_t__ for_loop_var = DUMMY_VAR__;
       current_statement__ = 12;
       for (int i = 1; i <= 10; ++i) {
         current_statement__ = 10;
-        for_loop_var = stan::math::promote_scalar<local_scalar_t__>(1);
+        for_loop_var = 1;
       }
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
@@ -213,12 +213,12 @@ class unenforce_initialize_model final : public model_base_crtp<unenforce_initia
       // self-assignment omitted: used_on_lhs
       {
         current_statement__ = 8;
-        no_init_if = stan::math::promote_scalar<local_scalar_t__>(1.0);
+        no_init_if = 1.0;
       }
       current_statement__ = 12;
       for (int i = 1; i <= 10; ++i) {
         current_statement__ = 10;
-        for_loop_var = stan::math::promote_scalar<local_scalar_t__>(1);
+        for_loop_var = 1;
       }
       if (emit_transformed_parameters__) {
         out__.write(no_init);

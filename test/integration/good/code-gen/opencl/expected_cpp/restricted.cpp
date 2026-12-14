@@ -197,9 +197,8 @@ class restricted_model final : public model_base_crtp<restricted_model> {
       auto y_p = in__.template read<local_scalar_t__>();
       local_scalar_t__ transformed_param_real = DUMMY_VAR__;
       current_statement__ = 8;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::bernoulli_lpmf<false>(
-                                   d_int_array, d_real));
+      transformed_param_real = stan::math::bernoulli_lpmf<false>(d_int_array,
+                                 d_real);
       current_statement__ = 9;
       transformed_param_real = stan::math::bernoulli_lpmf<false>(d_int_array,
                                  p_real);
@@ -224,20 +223,17 @@ class restricted_model final : public model_base_crtp<restricted_model> {
       transformed_param_real = stan::math::uniform_lpdf<false>(p_vector,
                                  p_real, p_real);
       current_statement__ = 17;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::exponential_lpdf<false>(
-                                   d_vector_opencl__, d_real));
+      transformed_param_real = stan::math::exponential_lpdf<false>(
+                                 d_vector_opencl__, d_real);
       current_statement__ = 18;
       transformed_param_real = stan::math::exponential_lpdf<false>(
                                  d_vector_opencl__, p_real);
       current_statement__ = 19;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::std_normal_lpdf<false>(
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::std_normal_lpdf<false>(
+                                 d_vector_opencl__);
       current_statement__ = 20;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::uniform_lpdf<false>(
-                                   d_vector_opencl__, d_real, d_real));
+      transformed_param_real = stan::math::uniform_lpdf<false>(
+                                 d_vector_opencl__, d_real, d_real);
       current_statement__ = 21;
       transformed_param_real = stan::math::uniform_lpdf<false>(
                                  d_vector_opencl__, d_real, p_real);
@@ -302,9 +298,8 @@ class restricted_model final : public model_base_crtp<restricted_model> {
       auto y_p = in__.template read<local_scalar_t__>();
       local_scalar_t__ transformed_param_real = DUMMY_VAR__;
       current_statement__ = 8;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::bernoulli_lpmf<false>(
-                                   d_int_array, d_real));
+      transformed_param_real = stan::math::bernoulli_lpmf<false>(d_int_array,
+                                 d_real);
       current_statement__ = 9;
       transformed_param_real = stan::math::bernoulli_lpmf<false>(d_int_array,
                                  p_real);
@@ -329,20 +324,17 @@ class restricted_model final : public model_base_crtp<restricted_model> {
       transformed_param_real = stan::math::uniform_lpdf<false>(p_vector,
                                  p_real, p_real);
       current_statement__ = 17;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::exponential_lpdf<false>(
-                                   d_vector_opencl__, d_real));
+      transformed_param_real = stan::math::exponential_lpdf<false>(
+                                 d_vector_opencl__, d_real);
       current_statement__ = 18;
       transformed_param_real = stan::math::exponential_lpdf<false>(
                                  d_vector_opencl__, p_real);
       current_statement__ = 19;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::std_normal_lpdf<false>(
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::std_normal_lpdf<false>(
+                                 d_vector_opencl__);
       current_statement__ = 20;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::uniform_lpdf<false>(
-                                   d_vector_opencl__, d_real, d_real));
+      transformed_param_real = stan::math::uniform_lpdf<false>(
+                                 d_vector_opencl__, d_real, d_real);
       current_statement__ = 21;
       transformed_param_real = stan::math::uniform_lpdf<false>(
                                  d_vector_opencl__, d_real, p_real);
@@ -430,9 +422,8 @@ class restricted_model final : public model_base_crtp<restricted_model> {
         return ;
       }
       current_statement__ = 8;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::bernoulli_lpmf<false>(
-                                   d_int_array, d_real));
+      transformed_param_real = stan::math::bernoulli_lpmf<false>(d_int_array,
+                                 d_real);
       current_statement__ = 9;
       transformed_param_real = stan::math::bernoulli_lpmf<false>(d_int_array,
                                  p_real);
@@ -457,20 +448,17 @@ class restricted_model final : public model_base_crtp<restricted_model> {
       transformed_param_real = stan::math::uniform_lpdf<false>(p_vector,
                                  p_real, p_real);
       current_statement__ = 17;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::exponential_lpdf<false>(
-                                   d_vector_opencl__, d_real));
+      transformed_param_real = stan::math::exponential_lpdf<false>(
+                                 d_vector_opencl__, d_real);
       current_statement__ = 18;
       transformed_param_real = stan::math::exponential_lpdf<false>(
                                  d_vector_opencl__, p_real);
       current_statement__ = 19;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::std_normal_lpdf<false>(
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::std_normal_lpdf<false>(
+                                 d_vector_opencl__);
       current_statement__ = 20;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::uniform_lpdf<false>(
-                                   d_vector_opencl__, d_real, d_real));
+      transformed_param_real = stan::math::uniform_lpdf<false>(
+                                 d_vector_opencl__, d_real, d_real);
       current_statement__ = 21;
       transformed_param_real = stan::math::uniform_lpdf<false>(
                                  d_vector_opencl__, d_real, p_real);

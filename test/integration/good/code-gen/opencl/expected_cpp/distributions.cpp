@@ -934,104 +934,87 @@ class distributions_model final : public model_base_crtp<distributions_model> {
       auto y_p = in__.template read<local_scalar_t__>();
       local_scalar_t__ transformed_param_real = DUMMY_VAR__;
       current_statement__ = 8;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::bernoulli_logit_lpmf<false>(
-                                   d_int, static_cast<double>(d_int)));
+      transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(d_int,
+                                 static_cast<double>(d_int));
       current_statement__ = 9;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::bernoulli_logit_lpmf<false>(
-                                   d_int, d_real));
+      transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(d_int,
+                                 d_real);
       current_statement__ = 10;
       transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(d_int,
                                  p_real);
       current_statement__ = 11;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::bernoulli_logit_lpmf<false>(
-                                   d_int, d_vector_opencl__));
+      transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(d_int,
+                                 d_vector_opencl__);
       current_statement__ = 12;
       transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(d_int,
                                  stan::math::to_matrix_cl(p_vector));
       current_statement__ = 13;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::bernoulli_logit_lpmf<false>(
-                                   d_int, d_row_vector_opencl__));
+      transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(d_int,
+                                 d_row_vector_opencl__);
       current_statement__ = 14;
       transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(d_int,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 15;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::bernoulli_logit_lpmf<false>(
-                                   d_int, d_real_array_opencl__));
+      transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(d_int,
+                                 d_real_array_opencl__);
       current_statement__ = 16;
       transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(d_int,
                                  stan::math::to_matrix_cl(p_real_array));
       current_statement__ = 17;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::bernoulli_logit_lpmf<false>(
-                                   d_int_array_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(
+                                 d_int_array_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 18;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::bernoulli_logit_lpmf<false>(
-                                   d_int_array_opencl__, d_real));
+      transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(
+                                 d_int_array_opencl__, d_real);
       current_statement__ = 19;
       transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(
                                  d_int_array_opencl__, p_real);
       current_statement__ = 20;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::bernoulli_logit_lpmf<false>(
-                                   d_int_array_opencl__, d_vector_opencl__));
+      transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(
+                                 d_int_array_opencl__, d_vector_opencl__);
       current_statement__ = 21;
       transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(
                                  d_int_array_opencl__,
                                  stan::math::to_matrix_cl(p_vector));
       current_statement__ = 22;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::bernoulli_logit_lpmf<false>(
-                                   d_int_array_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(
+                                 d_int_array_opencl__, d_row_vector_opencl__);
       current_statement__ = 23;
       transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(
                                  d_int_array_opencl__,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 24;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::bernoulli_logit_lpmf<false>(
-                                   d_int_array_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(
+                                 d_int_array_opencl__, d_real_array_opencl__);
       current_statement__ = 25;
       transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(
                                  d_int_array_opencl__,
                                  stan::math::to_matrix_cl(p_real_array));
       current_statement__ = 26;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   static_cast<double>(d_int),
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 static_cast<double>(d_int),
+                                 static_cast<double>(d_int));
       current_statement__ = 27;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   static_cast<double>(d_int), d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 static_cast<double>(d_int), d_real);
       current_statement__ = 28;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   static_cast<double>(d_int),
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 static_cast<double>(d_int),
+                                 d_real_array_opencl__);
       current_statement__ = 29;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   static_cast<double>(d_int),
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 static_cast<double>(d_int),
+                                 d_vector_opencl__);
       current_statement__ = 30;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   static_cast<double>(d_int),
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 static_cast<double>(d_int),
+                                 d_row_vector_opencl__);
       current_statement__ = 31;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  static_cast<double>(d_int),
@@ -1052,29 +1035,24 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  static_cast<double>(d_int),
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 35;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int), d_real,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int), d_real,
+                                 static_cast<double>(d_int));
       current_statement__ = 36;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int), d_real, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int), d_real, d_real);
       current_statement__ = 37;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int), d_real,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int), d_real,
+                                 d_real_array_opencl__);
       current_statement__ = 38;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int), d_real,
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int), d_real,
+                                 d_vector_opencl__);
       current_statement__ = 39;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int), d_real,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int), d_real,
+                                 d_row_vector_opencl__);
       current_statement__ = 40;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  static_cast<double>(d_int), d_real, p_real);
@@ -1091,33 +1069,26 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  static_cast<double>(d_int), d_real,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 44;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_real_array_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_real_array_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 45;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_real_array_opencl__, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_real_array_opencl__, d_real);
       current_statement__ = 46;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_real_array_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_real_array_opencl__, d_real_array_opencl__);
       current_statement__ = 47;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_real_array_opencl__, d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_real_array_opencl__, d_vector_opencl__);
       current_statement__ = 48;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_real_array_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_real_array_opencl__, d_row_vector_opencl__);
       current_statement__ = 49;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  static_cast<double>(d_int),
@@ -1138,31 +1109,26 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_real_array_opencl__,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 53;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_vector_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_vector_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 54;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_vector_opencl__, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_vector_opencl__, d_real);
       current_statement__ = 55;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_vector_opencl__, d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_vector_opencl__, d_real_array_opencl__);
       current_statement__ = 56;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_vector_opencl__, d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_vector_opencl__, d_vector_opencl__);
       current_statement__ = 57;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_vector_opencl__, d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_vector_opencl__, d_row_vector_opencl__);
       current_statement__ = 58;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  static_cast<double>(d_int),
@@ -1183,33 +1149,26 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_vector_opencl__,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 62;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_row_vector_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_row_vector_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 63;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_row_vector_opencl__, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_row_vector_opencl__, d_real);
       current_statement__ = 64;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_row_vector_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_row_vector_opencl__, d_real_array_opencl__);
       current_statement__ = 65;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_row_vector_opencl__, d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_row_vector_opencl__, d_vector_opencl__);
       current_statement__ = 66;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_row_vector_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_row_vector_opencl__, d_row_vector_opencl__);
       current_statement__ = 67;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  static_cast<double>(d_int),
@@ -1397,29 +1356,24 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  stan::math::to_matrix_cl(p_row_vector),
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 107;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   static_cast<double>(d_int),
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 static_cast<double>(d_int),
+                                 static_cast<double>(d_int));
       current_statement__ = 108;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   static_cast<double>(d_int), d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 static_cast<double>(d_int), d_real);
       current_statement__ = 109;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   static_cast<double>(d_int),
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 static_cast<double>(d_int),
+                                 d_real_array_opencl__);
       current_statement__ = 110;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   static_cast<double>(d_int),
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 static_cast<double>(d_int),
+                                 d_vector_opencl__);
       current_statement__ = 111;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   static_cast<double>(d_int),
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 static_cast<double>(d_int),
+                                 d_row_vector_opencl__);
       current_statement__ = 112;
       transformed_param_real = stan::math::normal_lpdf<false>(d_real,
                                  static_cast<double>(d_int), p_real);
@@ -1436,25 +1390,20 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  static_cast<double>(d_int),
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 116;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_real, static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real, d_real,
+                                 static_cast<double>(d_int));
       current_statement__ = 117;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_real, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real, d_real,
+                                 d_real);
       current_statement__ = 118;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_real, d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real, d_real,
+                                 d_real_array_opencl__);
       current_statement__ = 119;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_real, d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real, d_real,
+                                 d_vector_opencl__);
       current_statement__ = 120;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_real, d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real, d_real,
+                                 d_row_vector_opencl__);
       current_statement__ = 121;
       transformed_param_real = stan::math::normal_lpdf<false>(d_real, d_real,
                                  p_real);
@@ -1468,28 +1417,21 @@ class distributions_model final : public model_base_crtp<distributions_model> {
       transformed_param_real = stan::math::normal_lpdf<false>(d_real, d_real,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 125;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_real_array_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_real_array_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 126;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_real_array_opencl__, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_real_array_opencl__, d_real);
       current_statement__ = 127;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_real_array_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_real_array_opencl__, d_real_array_opencl__);
       current_statement__ = 128;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_real_array_opencl__, d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_real_array_opencl__, d_vector_opencl__);
       current_statement__ = 129;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_real_array_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_real_array_opencl__, d_row_vector_opencl__);
       current_statement__ = 130;
       transformed_param_real = stan::math::normal_lpdf<false>(d_real,
                                  d_real_array_opencl__, p_real);
@@ -1506,26 +1448,21 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_real_array_opencl__,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 134;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_vector_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_vector_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 135;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_vector_opencl__, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_vector_opencl__, d_real);
       current_statement__ = 136;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_vector_opencl__, d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_vector_opencl__, d_real_array_opencl__);
       current_statement__ = 137;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_vector_opencl__, d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_vector_opencl__, d_vector_opencl__);
       current_statement__ = 138;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_vector_opencl__, d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_vector_opencl__, d_row_vector_opencl__);
       current_statement__ = 139;
       transformed_param_real = stan::math::normal_lpdf<false>(d_real,
                                  d_vector_opencl__, p_real);
@@ -1542,28 +1479,21 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_vector_opencl__,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 143;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_row_vector_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_row_vector_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 144;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_row_vector_opencl__, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_row_vector_opencl__, d_real);
       current_statement__ = 145;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_row_vector_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_row_vector_opencl__, d_real_array_opencl__);
       current_statement__ = 146;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_row_vector_opencl__, d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_row_vector_opencl__, d_vector_opencl__);
       current_statement__ = 147;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_row_vector_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_row_vector_opencl__, d_row_vector_opencl__);
       current_statement__ = 148;
       transformed_param_real = stan::math::normal_lpdf<false>(d_real,
                                  d_row_vector_opencl__, p_real);
@@ -1713,34 +1643,29 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  stan::math::to_matrix_cl(p_row_vector),
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 188;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   static_cast<double>(d_int),
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 static_cast<double>(d_int),
+                                 static_cast<double>(d_int));
       current_statement__ = 189;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   static_cast<double>(d_int), d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 static_cast<double>(d_int), d_real);
       current_statement__ = 190;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   static_cast<double>(d_int),
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 static_cast<double>(d_int),
+                                 d_real_array_opencl__);
       current_statement__ = 191;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   static_cast<double>(d_int),
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 static_cast<double>(d_int),
+                                 d_vector_opencl__);
       current_statement__ = 192;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   static_cast<double>(d_int),
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 static_cast<double>(d_int),
+                                 d_row_vector_opencl__);
       current_statement__ = 193;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_real_array_opencl__,
@@ -1761,29 +1686,24 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  static_cast<double>(d_int),
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 197;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__, d_real,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__, d_real,
+                                 static_cast<double>(d_int));
       current_statement__ = 198;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__, d_real, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__, d_real, d_real);
       current_statement__ = 199;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__, d_real,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__, d_real,
+                                 d_real_array_opencl__);
       current_statement__ = 200;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__, d_real,
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__, d_real,
+                                 d_vector_opencl__);
       current_statement__ = 201;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__, d_real,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__, d_real,
+                                 d_row_vector_opencl__);
       current_statement__ = 202;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_real_array_opencl__, d_real, p_real);
@@ -1800,33 +1720,26 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_real_array_opencl__, d_real,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 206;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   d_real_array_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 d_real_array_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 207;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   d_real_array_opencl__, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 d_real_array_opencl__, d_real);
       current_statement__ = 208;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   d_real_array_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 d_real_array_opencl__, d_real_array_opencl__);
       current_statement__ = 209;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   d_real_array_opencl__, d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 d_real_array_opencl__, d_vector_opencl__);
       current_statement__ = 210;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   d_real_array_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 d_real_array_opencl__, d_row_vector_opencl__);
       current_statement__ = 211;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_real_array_opencl__,
@@ -1847,30 +1760,25 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_real_array_opencl__,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 215;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__, d_vector_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__, d_vector_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 216;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__, d_vector_opencl__,
-                                   d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__, d_vector_opencl__,
+                                 d_real);
       current_statement__ = 217;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__, d_vector_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__, d_vector_opencl__,
+                                 d_real_array_opencl__);
       current_statement__ = 218;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__, d_vector_opencl__,
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__, d_vector_opencl__,
+                                 d_vector_opencl__);
       current_statement__ = 219;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__, d_vector_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__, d_vector_opencl__,
+                                 d_row_vector_opencl__);
       current_statement__ = 220;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_real_array_opencl__, d_vector_opencl__,
@@ -1888,33 +1796,26 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_real_array_opencl__, d_vector_opencl__,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 224;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   d_row_vector_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 d_row_vector_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 225;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   d_row_vector_opencl__, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 d_row_vector_opencl__, d_real);
       current_statement__ = 226;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   d_row_vector_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 d_row_vector_opencl__, d_real_array_opencl__);
       current_statement__ = 227;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   d_row_vector_opencl__, d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 d_row_vector_opencl__, d_vector_opencl__);
       current_statement__ = 228;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   d_row_vector_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 d_row_vector_opencl__, d_row_vector_opencl__);
       current_statement__ = 229;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_real_array_opencl__,
@@ -2102,34 +2003,29 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  stan::math::to_matrix_cl(p_row_vector),
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 269;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__,
-                                   static_cast<double>(d_int),
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__,
+                                 static_cast<double>(d_int),
+                                 static_cast<double>(d_int));
       current_statement__ = 270;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__,
-                                   static_cast<double>(d_int), d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__,
+                                 static_cast<double>(d_int), d_real);
       current_statement__ = 271;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__,
-                                   static_cast<double>(d_int),
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__,
+                                 static_cast<double>(d_int),
+                                 d_real_array_opencl__);
       current_statement__ = 272;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__,
-                                   static_cast<double>(d_int),
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__,
+                                 static_cast<double>(d_int),
+                                 d_vector_opencl__);
       current_statement__ = 273;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__,
-                                   static_cast<double>(d_int),
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__,
+                                 static_cast<double>(d_int),
+                                 d_row_vector_opencl__);
       current_statement__ = 274;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_vector_opencl__,
@@ -2150,29 +2046,23 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  static_cast<double>(d_int),
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 278;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_real,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_real,
+                                 static_cast<double>(d_int));
       current_statement__ = 279;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_real, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_real, d_real);
       current_statement__ = 280;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_real,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_real,
+                                 d_real_array_opencl__);
       current_statement__ = 281;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_real,
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_real, d_vector_opencl__);
       current_statement__ = 282;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_real,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_real,
+                                 d_row_vector_opencl__);
       current_statement__ = 283;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_vector_opencl__, d_real, p_real);
@@ -2189,30 +2079,25 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_vector_opencl__, d_real,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 287;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_real_array_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_real_array_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 288;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_real_array_opencl__,
-                                   d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_real_array_opencl__,
+                                 d_real);
       current_statement__ = 289;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_real_array_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_real_array_opencl__,
+                                 d_real_array_opencl__);
       current_statement__ = 290;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_real_array_opencl__,
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_real_array_opencl__,
+                                 d_vector_opencl__);
       current_statement__ = 291;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_real_array_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_real_array_opencl__,
+                                 d_row_vector_opencl__);
       current_statement__ = 292;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_vector_opencl__, d_real_array_opencl__,
@@ -2230,30 +2115,24 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_vector_opencl__, d_real_array_opencl__,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 296;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_vector_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_vector_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 297;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_vector_opencl__,
-                                   d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_vector_opencl__, d_real);
       current_statement__ = 298;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_vector_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_vector_opencl__,
+                                 d_real_array_opencl__);
       current_statement__ = 299;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_vector_opencl__,
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_vector_opencl__,
+                                 d_vector_opencl__);
       current_statement__ = 300;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_vector_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_vector_opencl__,
+                                 d_row_vector_opencl__);
       current_statement__ = 301;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_vector_opencl__, d_vector_opencl__, p_real);
@@ -2270,30 +2149,25 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_vector_opencl__, d_vector_opencl__,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 305;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_row_vector_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_row_vector_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 306;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_row_vector_opencl__,
-                                   d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_row_vector_opencl__,
+                                 d_real);
       current_statement__ = 307;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_row_vector_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_row_vector_opencl__,
+                                 d_real_array_opencl__);
       current_statement__ = 308;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_row_vector_opencl__,
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_row_vector_opencl__,
+                                 d_vector_opencl__);
       current_statement__ = 309;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_row_vector_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_row_vector_opencl__,
+                                 d_row_vector_opencl__);
       current_statement__ = 310;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_vector_opencl__, d_row_vector_opencl__,
@@ -2477,34 +2351,29 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  stan::math::to_matrix_cl(p_row_vector),
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 350;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   static_cast<double>(d_int),
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 static_cast<double>(d_int),
+                                 static_cast<double>(d_int));
       current_statement__ = 351;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   static_cast<double>(d_int), d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 static_cast<double>(d_int), d_real);
       current_statement__ = 352;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   static_cast<double>(d_int),
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 static_cast<double>(d_int),
+                                 d_real_array_opencl__);
       current_statement__ = 353;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   static_cast<double>(d_int),
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 static_cast<double>(d_int),
+                                 d_vector_opencl__);
       current_statement__ = 354;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   static_cast<double>(d_int),
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 static_cast<double>(d_int),
+                                 d_row_vector_opencl__);
       current_statement__ = 355;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_row_vector_opencl__,
@@ -2525,29 +2394,24 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  static_cast<double>(d_int),
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 359;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__, d_real,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__, d_real,
+                                 static_cast<double>(d_int));
       current_statement__ = 360;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__, d_real, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__, d_real, d_real);
       current_statement__ = 361;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__, d_real,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__, d_real,
+                                 d_real_array_opencl__);
       current_statement__ = 362;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__, d_real,
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__, d_real,
+                                 d_vector_opencl__);
       current_statement__ = 363;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__, d_real,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__, d_real,
+                                 d_row_vector_opencl__);
       current_statement__ = 364;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_row_vector_opencl__, d_real, p_real);
@@ -2564,33 +2428,26 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_row_vector_opencl__, d_real,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 368;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   d_real_array_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 d_real_array_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 369;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   d_real_array_opencl__, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 d_real_array_opencl__, d_real);
       current_statement__ = 370;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   d_real_array_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 d_real_array_opencl__, d_real_array_opencl__);
       current_statement__ = 371;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   d_real_array_opencl__, d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 d_real_array_opencl__, d_vector_opencl__);
       current_statement__ = 372;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   d_real_array_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 d_real_array_opencl__, d_row_vector_opencl__);
       current_statement__ = 373;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_row_vector_opencl__,
@@ -2611,30 +2468,25 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_real_array_opencl__,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 377;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__, d_vector_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__, d_vector_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 378;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__, d_vector_opencl__,
-                                   d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__, d_vector_opencl__,
+                                 d_real);
       current_statement__ = 379;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__, d_vector_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__, d_vector_opencl__,
+                                 d_real_array_opencl__);
       current_statement__ = 380;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__, d_vector_opencl__,
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__, d_vector_opencl__,
+                                 d_vector_opencl__);
       current_statement__ = 381;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__, d_vector_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__, d_vector_opencl__,
+                                 d_row_vector_opencl__);
       current_statement__ = 382;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_row_vector_opencl__, d_vector_opencl__,
@@ -2652,33 +2504,26 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_row_vector_opencl__, d_vector_opencl__,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 386;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   d_row_vector_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 d_row_vector_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 387;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   d_row_vector_opencl__, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 d_row_vector_opencl__, d_real);
       current_statement__ = 388;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   d_row_vector_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 d_row_vector_opencl__, d_real_array_opencl__);
       current_statement__ = 389;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   d_row_vector_opencl__, d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 d_row_vector_opencl__, d_vector_opencl__);
       current_statement__ = 390;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   d_row_vector_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 d_row_vector_opencl__, d_row_vector_opencl__);
       current_statement__ = 391;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_row_vector_opencl__,
@@ -4322,104 +4167,87 @@ class distributions_model final : public model_base_crtp<distributions_model> {
       auto y_p = in__.template read<local_scalar_t__>();
       local_scalar_t__ transformed_param_real = DUMMY_VAR__;
       current_statement__ = 8;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::bernoulli_logit_lpmf<false>(
-                                   d_int, static_cast<double>(d_int)));
+      transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(d_int,
+                                 static_cast<double>(d_int));
       current_statement__ = 9;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::bernoulli_logit_lpmf<false>(
-                                   d_int, d_real));
+      transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(d_int,
+                                 d_real);
       current_statement__ = 10;
       transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(d_int,
                                  p_real);
       current_statement__ = 11;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::bernoulli_logit_lpmf<false>(
-                                   d_int, d_vector_opencl__));
+      transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(d_int,
+                                 d_vector_opencl__);
       current_statement__ = 12;
       transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(d_int,
                                  stan::math::to_matrix_cl(p_vector));
       current_statement__ = 13;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::bernoulli_logit_lpmf<false>(
-                                   d_int, d_row_vector_opencl__));
+      transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(d_int,
+                                 d_row_vector_opencl__);
       current_statement__ = 14;
       transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(d_int,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 15;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::bernoulli_logit_lpmf<false>(
-                                   d_int, d_real_array_opencl__));
+      transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(d_int,
+                                 d_real_array_opencl__);
       current_statement__ = 16;
       transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(d_int,
                                  stan::math::to_matrix_cl(p_real_array));
       current_statement__ = 17;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::bernoulli_logit_lpmf<false>(
-                                   d_int_array_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(
+                                 d_int_array_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 18;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::bernoulli_logit_lpmf<false>(
-                                   d_int_array_opencl__, d_real));
+      transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(
+                                 d_int_array_opencl__, d_real);
       current_statement__ = 19;
       transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(
                                  d_int_array_opencl__, p_real);
       current_statement__ = 20;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::bernoulli_logit_lpmf<false>(
-                                   d_int_array_opencl__, d_vector_opencl__));
+      transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(
+                                 d_int_array_opencl__, d_vector_opencl__);
       current_statement__ = 21;
       transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(
                                  d_int_array_opencl__,
                                  stan::math::to_matrix_cl(p_vector));
       current_statement__ = 22;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::bernoulli_logit_lpmf<false>(
-                                   d_int_array_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(
+                                 d_int_array_opencl__, d_row_vector_opencl__);
       current_statement__ = 23;
       transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(
                                  d_int_array_opencl__,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 24;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::bernoulli_logit_lpmf<false>(
-                                   d_int_array_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(
+                                 d_int_array_opencl__, d_real_array_opencl__);
       current_statement__ = 25;
       transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(
                                  d_int_array_opencl__,
                                  stan::math::to_matrix_cl(p_real_array));
       current_statement__ = 26;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   static_cast<double>(d_int),
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 static_cast<double>(d_int),
+                                 static_cast<double>(d_int));
       current_statement__ = 27;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   static_cast<double>(d_int), d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 static_cast<double>(d_int), d_real);
       current_statement__ = 28;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   static_cast<double>(d_int),
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 static_cast<double>(d_int),
+                                 d_real_array_opencl__);
       current_statement__ = 29;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   static_cast<double>(d_int),
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 static_cast<double>(d_int),
+                                 d_vector_opencl__);
       current_statement__ = 30;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   static_cast<double>(d_int),
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 static_cast<double>(d_int),
+                                 d_row_vector_opencl__);
       current_statement__ = 31;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  static_cast<double>(d_int),
@@ -4440,29 +4268,24 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  static_cast<double>(d_int),
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 35;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int), d_real,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int), d_real,
+                                 static_cast<double>(d_int));
       current_statement__ = 36;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int), d_real, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int), d_real, d_real);
       current_statement__ = 37;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int), d_real,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int), d_real,
+                                 d_real_array_opencl__);
       current_statement__ = 38;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int), d_real,
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int), d_real,
+                                 d_vector_opencl__);
       current_statement__ = 39;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int), d_real,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int), d_real,
+                                 d_row_vector_opencl__);
       current_statement__ = 40;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  static_cast<double>(d_int), d_real, p_real);
@@ -4479,33 +4302,26 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  static_cast<double>(d_int), d_real,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 44;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_real_array_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_real_array_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 45;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_real_array_opencl__, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_real_array_opencl__, d_real);
       current_statement__ = 46;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_real_array_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_real_array_opencl__, d_real_array_opencl__);
       current_statement__ = 47;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_real_array_opencl__, d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_real_array_opencl__, d_vector_opencl__);
       current_statement__ = 48;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_real_array_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_real_array_opencl__, d_row_vector_opencl__);
       current_statement__ = 49;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  static_cast<double>(d_int),
@@ -4526,31 +4342,26 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_real_array_opencl__,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 53;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_vector_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_vector_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 54;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_vector_opencl__, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_vector_opencl__, d_real);
       current_statement__ = 55;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_vector_opencl__, d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_vector_opencl__, d_real_array_opencl__);
       current_statement__ = 56;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_vector_opencl__, d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_vector_opencl__, d_vector_opencl__);
       current_statement__ = 57;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_vector_opencl__, d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_vector_opencl__, d_row_vector_opencl__);
       current_statement__ = 58;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  static_cast<double>(d_int),
@@ -4571,33 +4382,26 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_vector_opencl__,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 62;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_row_vector_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_row_vector_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 63;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_row_vector_opencl__, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_row_vector_opencl__, d_real);
       current_statement__ = 64;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_row_vector_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_row_vector_opencl__, d_real_array_opencl__);
       current_statement__ = 65;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_row_vector_opencl__, d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_row_vector_opencl__, d_vector_opencl__);
       current_statement__ = 66;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_row_vector_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_row_vector_opencl__, d_row_vector_opencl__);
       current_statement__ = 67;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  static_cast<double>(d_int),
@@ -4785,29 +4589,24 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  stan::math::to_matrix_cl(p_row_vector),
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 107;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   static_cast<double>(d_int),
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 static_cast<double>(d_int),
+                                 static_cast<double>(d_int));
       current_statement__ = 108;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   static_cast<double>(d_int), d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 static_cast<double>(d_int), d_real);
       current_statement__ = 109;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   static_cast<double>(d_int),
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 static_cast<double>(d_int),
+                                 d_real_array_opencl__);
       current_statement__ = 110;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   static_cast<double>(d_int),
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 static_cast<double>(d_int),
+                                 d_vector_opencl__);
       current_statement__ = 111;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   static_cast<double>(d_int),
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 static_cast<double>(d_int),
+                                 d_row_vector_opencl__);
       current_statement__ = 112;
       transformed_param_real = stan::math::normal_lpdf<false>(d_real,
                                  static_cast<double>(d_int), p_real);
@@ -4824,25 +4623,20 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  static_cast<double>(d_int),
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 116;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_real, static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real, d_real,
+                                 static_cast<double>(d_int));
       current_statement__ = 117;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_real, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real, d_real,
+                                 d_real);
       current_statement__ = 118;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_real, d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real, d_real,
+                                 d_real_array_opencl__);
       current_statement__ = 119;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_real, d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real, d_real,
+                                 d_vector_opencl__);
       current_statement__ = 120;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_real, d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real, d_real,
+                                 d_row_vector_opencl__);
       current_statement__ = 121;
       transformed_param_real = stan::math::normal_lpdf<false>(d_real, d_real,
                                  p_real);
@@ -4856,28 +4650,21 @@ class distributions_model final : public model_base_crtp<distributions_model> {
       transformed_param_real = stan::math::normal_lpdf<false>(d_real, d_real,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 125;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_real_array_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_real_array_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 126;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_real_array_opencl__, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_real_array_opencl__, d_real);
       current_statement__ = 127;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_real_array_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_real_array_opencl__, d_real_array_opencl__);
       current_statement__ = 128;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_real_array_opencl__, d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_real_array_opencl__, d_vector_opencl__);
       current_statement__ = 129;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_real_array_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_real_array_opencl__, d_row_vector_opencl__);
       current_statement__ = 130;
       transformed_param_real = stan::math::normal_lpdf<false>(d_real,
                                  d_real_array_opencl__, p_real);
@@ -4894,26 +4681,21 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_real_array_opencl__,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 134;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_vector_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_vector_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 135;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_vector_opencl__, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_vector_opencl__, d_real);
       current_statement__ = 136;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_vector_opencl__, d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_vector_opencl__, d_real_array_opencl__);
       current_statement__ = 137;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_vector_opencl__, d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_vector_opencl__, d_vector_opencl__);
       current_statement__ = 138;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_vector_opencl__, d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_vector_opencl__, d_row_vector_opencl__);
       current_statement__ = 139;
       transformed_param_real = stan::math::normal_lpdf<false>(d_real,
                                  d_vector_opencl__, p_real);
@@ -4930,28 +4712,21 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_vector_opencl__,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 143;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_row_vector_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_row_vector_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 144;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_row_vector_opencl__, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_row_vector_opencl__, d_real);
       current_statement__ = 145;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_row_vector_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_row_vector_opencl__, d_real_array_opencl__);
       current_statement__ = 146;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_row_vector_opencl__, d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_row_vector_opencl__, d_vector_opencl__);
       current_statement__ = 147;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_row_vector_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_row_vector_opencl__, d_row_vector_opencl__);
       current_statement__ = 148;
       transformed_param_real = stan::math::normal_lpdf<false>(d_real,
                                  d_row_vector_opencl__, p_real);
@@ -5101,34 +4876,29 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  stan::math::to_matrix_cl(p_row_vector),
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 188;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   static_cast<double>(d_int),
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 static_cast<double>(d_int),
+                                 static_cast<double>(d_int));
       current_statement__ = 189;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   static_cast<double>(d_int), d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 static_cast<double>(d_int), d_real);
       current_statement__ = 190;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   static_cast<double>(d_int),
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 static_cast<double>(d_int),
+                                 d_real_array_opencl__);
       current_statement__ = 191;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   static_cast<double>(d_int),
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 static_cast<double>(d_int),
+                                 d_vector_opencl__);
       current_statement__ = 192;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   static_cast<double>(d_int),
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 static_cast<double>(d_int),
+                                 d_row_vector_opencl__);
       current_statement__ = 193;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_real_array_opencl__,
@@ -5149,29 +4919,24 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  static_cast<double>(d_int),
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 197;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__, d_real,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__, d_real,
+                                 static_cast<double>(d_int));
       current_statement__ = 198;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__, d_real, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__, d_real, d_real);
       current_statement__ = 199;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__, d_real,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__, d_real,
+                                 d_real_array_opencl__);
       current_statement__ = 200;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__, d_real,
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__, d_real,
+                                 d_vector_opencl__);
       current_statement__ = 201;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__, d_real,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__, d_real,
+                                 d_row_vector_opencl__);
       current_statement__ = 202;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_real_array_opencl__, d_real, p_real);
@@ -5188,33 +4953,26 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_real_array_opencl__, d_real,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 206;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   d_real_array_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 d_real_array_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 207;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   d_real_array_opencl__, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 d_real_array_opencl__, d_real);
       current_statement__ = 208;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   d_real_array_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 d_real_array_opencl__, d_real_array_opencl__);
       current_statement__ = 209;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   d_real_array_opencl__, d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 d_real_array_opencl__, d_vector_opencl__);
       current_statement__ = 210;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   d_real_array_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 d_real_array_opencl__, d_row_vector_opencl__);
       current_statement__ = 211;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_real_array_opencl__,
@@ -5235,30 +4993,25 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_real_array_opencl__,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 215;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__, d_vector_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__, d_vector_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 216;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__, d_vector_opencl__,
-                                   d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__, d_vector_opencl__,
+                                 d_real);
       current_statement__ = 217;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__, d_vector_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__, d_vector_opencl__,
+                                 d_real_array_opencl__);
       current_statement__ = 218;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__, d_vector_opencl__,
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__, d_vector_opencl__,
+                                 d_vector_opencl__);
       current_statement__ = 219;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__, d_vector_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__, d_vector_opencl__,
+                                 d_row_vector_opencl__);
       current_statement__ = 220;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_real_array_opencl__, d_vector_opencl__,
@@ -5276,33 +5029,26 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_real_array_opencl__, d_vector_opencl__,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 224;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   d_row_vector_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 d_row_vector_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 225;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   d_row_vector_opencl__, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 d_row_vector_opencl__, d_real);
       current_statement__ = 226;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   d_row_vector_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 d_row_vector_opencl__, d_real_array_opencl__);
       current_statement__ = 227;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   d_row_vector_opencl__, d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 d_row_vector_opencl__, d_vector_opencl__);
       current_statement__ = 228;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   d_row_vector_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 d_row_vector_opencl__, d_row_vector_opencl__);
       current_statement__ = 229;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_real_array_opencl__,
@@ -5490,34 +5236,29 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  stan::math::to_matrix_cl(p_row_vector),
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 269;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__,
-                                   static_cast<double>(d_int),
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__,
+                                 static_cast<double>(d_int),
+                                 static_cast<double>(d_int));
       current_statement__ = 270;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__,
-                                   static_cast<double>(d_int), d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__,
+                                 static_cast<double>(d_int), d_real);
       current_statement__ = 271;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__,
-                                   static_cast<double>(d_int),
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__,
+                                 static_cast<double>(d_int),
+                                 d_real_array_opencl__);
       current_statement__ = 272;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__,
-                                   static_cast<double>(d_int),
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__,
+                                 static_cast<double>(d_int),
+                                 d_vector_opencl__);
       current_statement__ = 273;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__,
-                                   static_cast<double>(d_int),
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__,
+                                 static_cast<double>(d_int),
+                                 d_row_vector_opencl__);
       current_statement__ = 274;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_vector_opencl__,
@@ -5538,29 +5279,23 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  static_cast<double>(d_int),
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 278;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_real,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_real,
+                                 static_cast<double>(d_int));
       current_statement__ = 279;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_real, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_real, d_real);
       current_statement__ = 280;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_real,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_real,
+                                 d_real_array_opencl__);
       current_statement__ = 281;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_real,
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_real, d_vector_opencl__);
       current_statement__ = 282;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_real,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_real,
+                                 d_row_vector_opencl__);
       current_statement__ = 283;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_vector_opencl__, d_real, p_real);
@@ -5577,30 +5312,25 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_vector_opencl__, d_real,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 287;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_real_array_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_real_array_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 288;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_real_array_opencl__,
-                                   d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_real_array_opencl__,
+                                 d_real);
       current_statement__ = 289;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_real_array_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_real_array_opencl__,
+                                 d_real_array_opencl__);
       current_statement__ = 290;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_real_array_opencl__,
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_real_array_opencl__,
+                                 d_vector_opencl__);
       current_statement__ = 291;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_real_array_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_real_array_opencl__,
+                                 d_row_vector_opencl__);
       current_statement__ = 292;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_vector_opencl__, d_real_array_opencl__,
@@ -5618,30 +5348,24 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_vector_opencl__, d_real_array_opencl__,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 296;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_vector_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_vector_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 297;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_vector_opencl__,
-                                   d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_vector_opencl__, d_real);
       current_statement__ = 298;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_vector_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_vector_opencl__,
+                                 d_real_array_opencl__);
       current_statement__ = 299;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_vector_opencl__,
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_vector_opencl__,
+                                 d_vector_opencl__);
       current_statement__ = 300;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_vector_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_vector_opencl__,
+                                 d_row_vector_opencl__);
       current_statement__ = 301;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_vector_opencl__, d_vector_opencl__, p_real);
@@ -5658,30 +5382,25 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_vector_opencl__, d_vector_opencl__,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 305;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_row_vector_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_row_vector_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 306;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_row_vector_opencl__,
-                                   d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_row_vector_opencl__,
+                                 d_real);
       current_statement__ = 307;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_row_vector_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_row_vector_opencl__,
+                                 d_real_array_opencl__);
       current_statement__ = 308;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_row_vector_opencl__,
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_row_vector_opencl__,
+                                 d_vector_opencl__);
       current_statement__ = 309;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_row_vector_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_row_vector_opencl__,
+                                 d_row_vector_opencl__);
       current_statement__ = 310;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_vector_opencl__, d_row_vector_opencl__,
@@ -5865,34 +5584,29 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  stan::math::to_matrix_cl(p_row_vector),
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 350;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   static_cast<double>(d_int),
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 static_cast<double>(d_int),
+                                 static_cast<double>(d_int));
       current_statement__ = 351;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   static_cast<double>(d_int), d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 static_cast<double>(d_int), d_real);
       current_statement__ = 352;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   static_cast<double>(d_int),
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 static_cast<double>(d_int),
+                                 d_real_array_opencl__);
       current_statement__ = 353;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   static_cast<double>(d_int),
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 static_cast<double>(d_int),
+                                 d_vector_opencl__);
       current_statement__ = 354;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   static_cast<double>(d_int),
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 static_cast<double>(d_int),
+                                 d_row_vector_opencl__);
       current_statement__ = 355;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_row_vector_opencl__,
@@ -5913,29 +5627,24 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  static_cast<double>(d_int),
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 359;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__, d_real,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__, d_real,
+                                 static_cast<double>(d_int));
       current_statement__ = 360;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__, d_real, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__, d_real, d_real);
       current_statement__ = 361;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__, d_real,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__, d_real,
+                                 d_real_array_opencl__);
       current_statement__ = 362;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__, d_real,
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__, d_real,
+                                 d_vector_opencl__);
       current_statement__ = 363;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__, d_real,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__, d_real,
+                                 d_row_vector_opencl__);
       current_statement__ = 364;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_row_vector_opencl__, d_real, p_real);
@@ -5952,33 +5661,26 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_row_vector_opencl__, d_real,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 368;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   d_real_array_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 d_real_array_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 369;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   d_real_array_opencl__, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 d_real_array_opencl__, d_real);
       current_statement__ = 370;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   d_real_array_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 d_real_array_opencl__, d_real_array_opencl__);
       current_statement__ = 371;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   d_real_array_opencl__, d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 d_real_array_opencl__, d_vector_opencl__);
       current_statement__ = 372;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   d_real_array_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 d_real_array_opencl__, d_row_vector_opencl__);
       current_statement__ = 373;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_row_vector_opencl__,
@@ -5999,30 +5701,25 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_real_array_opencl__,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 377;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__, d_vector_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__, d_vector_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 378;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__, d_vector_opencl__,
-                                   d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__, d_vector_opencl__,
+                                 d_real);
       current_statement__ = 379;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__, d_vector_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__, d_vector_opencl__,
+                                 d_real_array_opencl__);
       current_statement__ = 380;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__, d_vector_opencl__,
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__, d_vector_opencl__,
+                                 d_vector_opencl__);
       current_statement__ = 381;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__, d_vector_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__, d_vector_opencl__,
+                                 d_row_vector_opencl__);
       current_statement__ = 382;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_row_vector_opencl__, d_vector_opencl__,
@@ -6040,33 +5737,26 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_row_vector_opencl__, d_vector_opencl__,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 386;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   d_row_vector_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 d_row_vector_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 387;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   d_row_vector_opencl__, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 d_row_vector_opencl__, d_real);
       current_statement__ = 388;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   d_row_vector_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 d_row_vector_opencl__, d_real_array_opencl__);
       current_statement__ = 389;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   d_row_vector_opencl__, d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 d_row_vector_opencl__, d_vector_opencl__);
       current_statement__ = 390;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   d_row_vector_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 d_row_vector_opencl__, d_row_vector_opencl__);
       current_statement__ = 391;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_row_vector_opencl__,
@@ -7733,104 +7423,87 @@ class distributions_model final : public model_base_crtp<distributions_model> {
         return ;
       }
       current_statement__ = 8;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::bernoulli_logit_lpmf<false>(
-                                   d_int, static_cast<double>(d_int)));
+      transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(d_int,
+                                 static_cast<double>(d_int));
       current_statement__ = 9;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::bernoulli_logit_lpmf<false>(
-                                   d_int, d_real));
+      transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(d_int,
+                                 d_real);
       current_statement__ = 10;
       transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(d_int,
                                  p_real);
       current_statement__ = 11;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::bernoulli_logit_lpmf<false>(
-                                   d_int, d_vector_opencl__));
+      transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(d_int,
+                                 d_vector_opencl__);
       current_statement__ = 12;
       transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(d_int,
                                  stan::math::to_matrix_cl(p_vector));
       current_statement__ = 13;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::bernoulli_logit_lpmf<false>(
-                                   d_int, d_row_vector_opencl__));
+      transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(d_int,
+                                 d_row_vector_opencl__);
       current_statement__ = 14;
       transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(d_int,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 15;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::bernoulli_logit_lpmf<false>(
-                                   d_int, d_real_array_opencl__));
+      transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(d_int,
+                                 d_real_array_opencl__);
       current_statement__ = 16;
       transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(d_int,
                                  stan::math::to_matrix_cl(p_real_array));
       current_statement__ = 17;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::bernoulli_logit_lpmf<false>(
-                                   d_int_array_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(
+                                 d_int_array_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 18;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::bernoulli_logit_lpmf<false>(
-                                   d_int_array_opencl__, d_real));
+      transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(
+                                 d_int_array_opencl__, d_real);
       current_statement__ = 19;
       transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(
                                  d_int_array_opencl__, p_real);
       current_statement__ = 20;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::bernoulli_logit_lpmf<false>(
-                                   d_int_array_opencl__, d_vector_opencl__));
+      transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(
+                                 d_int_array_opencl__, d_vector_opencl__);
       current_statement__ = 21;
       transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(
                                  d_int_array_opencl__,
                                  stan::math::to_matrix_cl(p_vector));
       current_statement__ = 22;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::bernoulli_logit_lpmf<false>(
-                                   d_int_array_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(
+                                 d_int_array_opencl__, d_row_vector_opencl__);
       current_statement__ = 23;
       transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(
                                  d_int_array_opencl__,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 24;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::bernoulli_logit_lpmf<false>(
-                                   d_int_array_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(
+                                 d_int_array_opencl__, d_real_array_opencl__);
       current_statement__ = 25;
       transformed_param_real = stan::math::bernoulli_logit_lpmf<false>(
                                  d_int_array_opencl__,
                                  stan::math::to_matrix_cl(p_real_array));
       current_statement__ = 26;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   static_cast<double>(d_int),
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 static_cast<double>(d_int),
+                                 static_cast<double>(d_int));
       current_statement__ = 27;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   static_cast<double>(d_int), d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 static_cast<double>(d_int), d_real);
       current_statement__ = 28;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   static_cast<double>(d_int),
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 static_cast<double>(d_int),
+                                 d_real_array_opencl__);
       current_statement__ = 29;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   static_cast<double>(d_int),
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 static_cast<double>(d_int),
+                                 d_vector_opencl__);
       current_statement__ = 30;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   static_cast<double>(d_int),
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 static_cast<double>(d_int),
+                                 d_row_vector_opencl__);
       current_statement__ = 31;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  static_cast<double>(d_int),
@@ -7851,29 +7524,24 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  static_cast<double>(d_int),
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 35;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int), d_real,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int), d_real,
+                                 static_cast<double>(d_int));
       current_statement__ = 36;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int), d_real, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int), d_real, d_real);
       current_statement__ = 37;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int), d_real,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int), d_real,
+                                 d_real_array_opencl__);
       current_statement__ = 38;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int), d_real,
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int), d_real,
+                                 d_vector_opencl__);
       current_statement__ = 39;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int), d_real,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int), d_real,
+                                 d_row_vector_opencl__);
       current_statement__ = 40;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  static_cast<double>(d_int), d_real, p_real);
@@ -7890,33 +7558,26 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  static_cast<double>(d_int), d_real,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 44;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_real_array_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_real_array_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 45;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_real_array_opencl__, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_real_array_opencl__, d_real);
       current_statement__ = 46;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_real_array_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_real_array_opencl__, d_real_array_opencl__);
       current_statement__ = 47;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_real_array_opencl__, d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_real_array_opencl__, d_vector_opencl__);
       current_statement__ = 48;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_real_array_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_real_array_opencl__, d_row_vector_opencl__);
       current_statement__ = 49;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  static_cast<double>(d_int),
@@ -7937,31 +7598,26 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_real_array_opencl__,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 53;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_vector_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_vector_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 54;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_vector_opencl__, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_vector_opencl__, d_real);
       current_statement__ = 55;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_vector_opencl__, d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_vector_opencl__, d_real_array_opencl__);
       current_statement__ = 56;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_vector_opencl__, d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_vector_opencl__, d_vector_opencl__);
       current_statement__ = 57;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_vector_opencl__, d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_vector_opencl__, d_row_vector_opencl__);
       current_statement__ = 58;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  static_cast<double>(d_int),
@@ -7982,33 +7638,26 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_vector_opencl__,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 62;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_row_vector_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_row_vector_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 63;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_row_vector_opencl__, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_row_vector_opencl__, d_real);
       current_statement__ = 64;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_row_vector_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_row_vector_opencl__, d_real_array_opencl__);
       current_statement__ = 65;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_row_vector_opencl__, d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_row_vector_opencl__, d_vector_opencl__);
       current_statement__ = 66;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   static_cast<double>(d_int),
-                                   d_row_vector_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 static_cast<double>(d_int),
+                                 d_row_vector_opencl__, d_row_vector_opencl__);
       current_statement__ = 67;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  static_cast<double>(d_int),
@@ -8196,29 +7845,24 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  stan::math::to_matrix_cl(p_row_vector),
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 107;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   static_cast<double>(d_int),
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 static_cast<double>(d_int),
+                                 static_cast<double>(d_int));
       current_statement__ = 108;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   static_cast<double>(d_int), d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 static_cast<double>(d_int), d_real);
       current_statement__ = 109;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   static_cast<double>(d_int),
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 static_cast<double>(d_int),
+                                 d_real_array_opencl__);
       current_statement__ = 110;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   static_cast<double>(d_int),
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 static_cast<double>(d_int),
+                                 d_vector_opencl__);
       current_statement__ = 111;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   static_cast<double>(d_int),
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 static_cast<double>(d_int),
+                                 d_row_vector_opencl__);
       current_statement__ = 112;
       transformed_param_real = stan::math::normal_lpdf<false>(d_real,
                                  static_cast<double>(d_int), p_real);
@@ -8235,25 +7879,20 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  static_cast<double>(d_int),
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 116;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_real, static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real, d_real,
+                                 static_cast<double>(d_int));
       current_statement__ = 117;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_real, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real, d_real,
+                                 d_real);
       current_statement__ = 118;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_real, d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real, d_real,
+                                 d_real_array_opencl__);
       current_statement__ = 119;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_real, d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real, d_real,
+                                 d_vector_opencl__);
       current_statement__ = 120;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_real, d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real, d_real,
+                                 d_row_vector_opencl__);
       current_statement__ = 121;
       transformed_param_real = stan::math::normal_lpdf<false>(d_real, d_real,
                                  p_real);
@@ -8267,28 +7906,21 @@ class distributions_model final : public model_base_crtp<distributions_model> {
       transformed_param_real = stan::math::normal_lpdf<false>(d_real, d_real,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 125;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_real_array_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_real_array_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 126;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_real_array_opencl__, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_real_array_opencl__, d_real);
       current_statement__ = 127;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_real_array_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_real_array_opencl__, d_real_array_opencl__);
       current_statement__ = 128;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_real_array_opencl__, d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_real_array_opencl__, d_vector_opencl__);
       current_statement__ = 129;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_real_array_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_real_array_opencl__, d_row_vector_opencl__);
       current_statement__ = 130;
       transformed_param_real = stan::math::normal_lpdf<false>(d_real,
                                  d_real_array_opencl__, p_real);
@@ -8305,26 +7937,21 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_real_array_opencl__,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 134;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_vector_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_vector_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 135;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_vector_opencl__, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_vector_opencl__, d_real);
       current_statement__ = 136;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_vector_opencl__, d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_vector_opencl__, d_real_array_opencl__);
       current_statement__ = 137;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_vector_opencl__, d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_vector_opencl__, d_vector_opencl__);
       current_statement__ = 138;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_vector_opencl__, d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_vector_opencl__, d_row_vector_opencl__);
       current_statement__ = 139;
       transformed_param_real = stan::math::normal_lpdf<false>(d_real,
                                  d_vector_opencl__, p_real);
@@ -8341,28 +7968,21 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_vector_opencl__,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 143;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_row_vector_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_row_vector_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 144;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_row_vector_opencl__, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_row_vector_opencl__, d_real);
       current_statement__ = 145;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_row_vector_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_row_vector_opencl__, d_real_array_opencl__);
       current_statement__ = 146;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_row_vector_opencl__, d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_row_vector_opencl__, d_vector_opencl__);
       current_statement__ = 147;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(d_real,
-                                   d_row_vector_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(d_real,
+                                 d_row_vector_opencl__, d_row_vector_opencl__);
       current_statement__ = 148;
       transformed_param_real = stan::math::normal_lpdf<false>(d_real,
                                  d_row_vector_opencl__, p_real);
@@ -8512,34 +8132,29 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  stan::math::to_matrix_cl(p_row_vector),
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 188;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   static_cast<double>(d_int),
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 static_cast<double>(d_int),
+                                 static_cast<double>(d_int));
       current_statement__ = 189;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   static_cast<double>(d_int), d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 static_cast<double>(d_int), d_real);
       current_statement__ = 190;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   static_cast<double>(d_int),
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 static_cast<double>(d_int),
+                                 d_real_array_opencl__);
       current_statement__ = 191;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   static_cast<double>(d_int),
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 static_cast<double>(d_int),
+                                 d_vector_opencl__);
       current_statement__ = 192;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   static_cast<double>(d_int),
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 static_cast<double>(d_int),
+                                 d_row_vector_opencl__);
       current_statement__ = 193;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_real_array_opencl__,
@@ -8560,29 +8175,24 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  static_cast<double>(d_int),
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 197;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__, d_real,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__, d_real,
+                                 static_cast<double>(d_int));
       current_statement__ = 198;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__, d_real, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__, d_real, d_real);
       current_statement__ = 199;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__, d_real,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__, d_real,
+                                 d_real_array_opencl__);
       current_statement__ = 200;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__, d_real,
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__, d_real,
+                                 d_vector_opencl__);
       current_statement__ = 201;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__, d_real,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__, d_real,
+                                 d_row_vector_opencl__);
       current_statement__ = 202;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_real_array_opencl__, d_real, p_real);
@@ -8599,33 +8209,26 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_real_array_opencl__, d_real,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 206;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   d_real_array_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 d_real_array_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 207;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   d_real_array_opencl__, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 d_real_array_opencl__, d_real);
       current_statement__ = 208;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   d_real_array_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 d_real_array_opencl__, d_real_array_opencl__);
       current_statement__ = 209;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   d_real_array_opencl__, d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 d_real_array_opencl__, d_vector_opencl__);
       current_statement__ = 210;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   d_real_array_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 d_real_array_opencl__, d_row_vector_opencl__);
       current_statement__ = 211;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_real_array_opencl__,
@@ -8646,30 +8249,25 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_real_array_opencl__,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 215;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__, d_vector_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__, d_vector_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 216;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__, d_vector_opencl__,
-                                   d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__, d_vector_opencl__,
+                                 d_real);
       current_statement__ = 217;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__, d_vector_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__, d_vector_opencl__,
+                                 d_real_array_opencl__);
       current_statement__ = 218;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__, d_vector_opencl__,
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__, d_vector_opencl__,
+                                 d_vector_opencl__);
       current_statement__ = 219;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__, d_vector_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__, d_vector_opencl__,
+                                 d_row_vector_opencl__);
       current_statement__ = 220;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_real_array_opencl__, d_vector_opencl__,
@@ -8687,33 +8285,26 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_real_array_opencl__, d_vector_opencl__,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 224;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   d_row_vector_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 d_row_vector_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 225;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   d_row_vector_opencl__, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 d_row_vector_opencl__, d_real);
       current_statement__ = 226;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   d_row_vector_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 d_row_vector_opencl__, d_real_array_opencl__);
       current_statement__ = 227;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   d_row_vector_opencl__, d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 d_row_vector_opencl__, d_vector_opencl__);
       current_statement__ = 228;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_real_array_opencl__,
-                                   d_row_vector_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_real_array_opencl__,
+                                 d_row_vector_opencl__, d_row_vector_opencl__);
       current_statement__ = 229;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_real_array_opencl__,
@@ -8901,34 +8492,29 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  stan::math::to_matrix_cl(p_row_vector),
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 269;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__,
-                                   static_cast<double>(d_int),
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__,
+                                 static_cast<double>(d_int),
+                                 static_cast<double>(d_int));
       current_statement__ = 270;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__,
-                                   static_cast<double>(d_int), d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__,
+                                 static_cast<double>(d_int), d_real);
       current_statement__ = 271;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__,
-                                   static_cast<double>(d_int),
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__,
+                                 static_cast<double>(d_int),
+                                 d_real_array_opencl__);
       current_statement__ = 272;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__,
-                                   static_cast<double>(d_int),
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__,
+                                 static_cast<double>(d_int),
+                                 d_vector_opencl__);
       current_statement__ = 273;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__,
-                                   static_cast<double>(d_int),
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__,
+                                 static_cast<double>(d_int),
+                                 d_row_vector_opencl__);
       current_statement__ = 274;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_vector_opencl__,
@@ -8949,29 +8535,23 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  static_cast<double>(d_int),
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 278;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_real,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_real,
+                                 static_cast<double>(d_int));
       current_statement__ = 279;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_real, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_real, d_real);
       current_statement__ = 280;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_real,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_real,
+                                 d_real_array_opencl__);
       current_statement__ = 281;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_real,
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_real, d_vector_opencl__);
       current_statement__ = 282;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_real,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_real,
+                                 d_row_vector_opencl__);
       current_statement__ = 283;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_vector_opencl__, d_real, p_real);
@@ -8988,30 +8568,25 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_vector_opencl__, d_real,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 287;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_real_array_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_real_array_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 288;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_real_array_opencl__,
-                                   d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_real_array_opencl__,
+                                 d_real);
       current_statement__ = 289;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_real_array_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_real_array_opencl__,
+                                 d_real_array_opencl__);
       current_statement__ = 290;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_real_array_opencl__,
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_real_array_opencl__,
+                                 d_vector_opencl__);
       current_statement__ = 291;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_real_array_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_real_array_opencl__,
+                                 d_row_vector_opencl__);
       current_statement__ = 292;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_vector_opencl__, d_real_array_opencl__,
@@ -9029,30 +8604,24 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_vector_opencl__, d_real_array_opencl__,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 296;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_vector_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_vector_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 297;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_vector_opencl__,
-                                   d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_vector_opencl__, d_real);
       current_statement__ = 298;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_vector_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_vector_opencl__,
+                                 d_real_array_opencl__);
       current_statement__ = 299;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_vector_opencl__,
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_vector_opencl__,
+                                 d_vector_opencl__);
       current_statement__ = 300;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_vector_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_vector_opencl__,
+                                 d_row_vector_opencl__);
       current_statement__ = 301;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_vector_opencl__, d_vector_opencl__, p_real);
@@ -9069,30 +8638,25 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_vector_opencl__, d_vector_opencl__,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 305;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_row_vector_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_row_vector_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 306;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_row_vector_opencl__,
-                                   d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_row_vector_opencl__,
+                                 d_real);
       current_statement__ = 307;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_row_vector_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_row_vector_opencl__,
+                                 d_real_array_opencl__);
       current_statement__ = 308;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_row_vector_opencl__,
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_row_vector_opencl__,
+                                 d_vector_opencl__);
       current_statement__ = 309;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_vector_opencl__, d_row_vector_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_vector_opencl__, d_row_vector_opencl__,
+                                 d_row_vector_opencl__);
       current_statement__ = 310;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_vector_opencl__, d_row_vector_opencl__,
@@ -9276,34 +8840,29 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  stan::math::to_matrix_cl(p_row_vector),
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 350;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   static_cast<double>(d_int),
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 static_cast<double>(d_int),
+                                 static_cast<double>(d_int));
       current_statement__ = 351;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   static_cast<double>(d_int), d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 static_cast<double>(d_int), d_real);
       current_statement__ = 352;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   static_cast<double>(d_int),
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 static_cast<double>(d_int),
+                                 d_real_array_opencl__);
       current_statement__ = 353;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   static_cast<double>(d_int),
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 static_cast<double>(d_int),
+                                 d_vector_opencl__);
       current_statement__ = 354;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   static_cast<double>(d_int),
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 static_cast<double>(d_int),
+                                 d_row_vector_opencl__);
       current_statement__ = 355;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_row_vector_opencl__,
@@ -9324,29 +8883,24 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  static_cast<double>(d_int),
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 359;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__, d_real,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__, d_real,
+                                 static_cast<double>(d_int));
       current_statement__ = 360;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__, d_real, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__, d_real, d_real);
       current_statement__ = 361;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__, d_real,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__, d_real,
+                                 d_real_array_opencl__);
       current_statement__ = 362;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__, d_real,
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__, d_real,
+                                 d_vector_opencl__);
       current_statement__ = 363;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__, d_real,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__, d_real,
+                                 d_row_vector_opencl__);
       current_statement__ = 364;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_row_vector_opencl__, d_real, p_real);
@@ -9363,33 +8917,26 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_row_vector_opencl__, d_real,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 368;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   d_real_array_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 d_real_array_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 369;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   d_real_array_opencl__, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 d_real_array_opencl__, d_real);
       current_statement__ = 370;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   d_real_array_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 d_real_array_opencl__, d_real_array_opencl__);
       current_statement__ = 371;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   d_real_array_opencl__, d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 d_real_array_opencl__, d_vector_opencl__);
       current_statement__ = 372;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   d_real_array_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 d_real_array_opencl__, d_row_vector_opencl__);
       current_statement__ = 373;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_row_vector_opencl__,
@@ -9410,30 +8957,25 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_real_array_opencl__,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 377;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__, d_vector_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__, d_vector_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 378;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__, d_vector_opencl__,
-                                   d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__, d_vector_opencl__,
+                                 d_real);
       current_statement__ = 379;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__, d_vector_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__, d_vector_opencl__,
+                                 d_real_array_opencl__);
       current_statement__ = 380;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__, d_vector_opencl__,
-                                   d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__, d_vector_opencl__,
+                                 d_vector_opencl__);
       current_statement__ = 381;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__, d_vector_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__, d_vector_opencl__,
+                                 d_row_vector_opencl__);
       current_statement__ = 382;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_row_vector_opencl__, d_vector_opencl__,
@@ -9451,33 +8993,26 @@ class distributions_model final : public model_base_crtp<distributions_model> {
                                  d_row_vector_opencl__, d_vector_opencl__,
                                  stan::math::to_matrix_cl(p_row_vector));
       current_statement__ = 386;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   d_row_vector_opencl__,
-                                   static_cast<double>(d_int)));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 d_row_vector_opencl__,
+                                 static_cast<double>(d_int));
       current_statement__ = 387;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   d_row_vector_opencl__, d_real));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 d_row_vector_opencl__, d_real);
       current_statement__ = 388;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   d_row_vector_opencl__,
-                                   d_real_array_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 d_row_vector_opencl__, d_real_array_opencl__);
       current_statement__ = 389;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   d_row_vector_opencl__, d_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 d_row_vector_opencl__, d_vector_opencl__);
       current_statement__ = 390;
-      transformed_param_real = stan::math::promote_scalar<local_scalar_t__>(
-                                 stan::math::normal_lpdf<false>(
-                                   d_row_vector_opencl__,
-                                   d_row_vector_opencl__,
-                                   d_row_vector_opencl__));
+      transformed_param_real = stan::math::normal_lpdf<false>(
+                                 d_row_vector_opencl__,
+                                 d_row_vector_opencl__, d_row_vector_opencl__);
       current_statement__ = 391;
       transformed_param_real = stan::math::normal_lpdf<false>(
                                  d_row_vector_opencl__,

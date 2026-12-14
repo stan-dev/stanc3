@@ -801,14 +801,13 @@ class motherHOF_model final : public model_base_crtp<motherHOF_model> {
       auto x_r = in__.template read<local_scalar_t__>();
       local_scalar_t__ abc1_p = DUMMY_VAR__;
       current_statement__ = 8;
-      abc1_p = stan::math::promote_scalar<local_scalar_t__>(3);
+      abc1_p = 3;
       local_scalar_t__ abc2_p = DUMMY_VAR__;
       current_statement__ = 9;
       abc2_p = map_rectfake(abc1_p, pstream__);
       local_scalar_t__ abc3_p = DUMMY_VAR__;
       current_statement__ = 10;
-      abc3_p = stan::math::promote_scalar<local_scalar_t__>(
-                 map_rectfake(static_cast<double>(12), pstream__));
+      abc3_p = map_rectfake(static_cast<double>(12), pstream__);
       Eigen::Matrix<local_scalar_t__,-1,1> y_hat_tp1 =
         Eigen::Matrix<local_scalar_t__,-1,1>::Constant(3, DUMMY_VAR__);
       current_statement__ = 11;
@@ -1116,14 +1115,13 @@ class motherHOF_model final : public model_base_crtp<motherHOF_model> {
       auto x_r = in__.template read<local_scalar_t__>();
       local_scalar_t__ abc1_p = DUMMY_VAR__;
       current_statement__ = 8;
-      abc1_p = stan::math::promote_scalar<local_scalar_t__>(3);
+      abc1_p = 3;
       local_scalar_t__ abc2_p = DUMMY_VAR__;
       current_statement__ = 9;
       abc2_p = map_rectfake(abc1_p, pstream__);
       local_scalar_t__ abc3_p = DUMMY_VAR__;
       current_statement__ = 10;
-      abc3_p = stan::math::promote_scalar<local_scalar_t__>(
-                 map_rectfake(static_cast<double>(12), pstream__));
+      abc3_p = map_rectfake(static_cast<double>(12), pstream__);
       Eigen::Matrix<local_scalar_t__,-1,1> y_hat_tp1 =
         Eigen::Matrix<local_scalar_t__,-1,1>::Constant(3, DUMMY_VAR__);
       current_statement__ = 11;
@@ -1479,12 +1477,11 @@ class motherHOF_model final : public model_base_crtp<motherHOF_model> {
         return ;
       }
       current_statement__ = 8;
-      abc1_p = stan::math::promote_scalar<local_scalar_t__>(3);
+      abc1_p = 3;
       current_statement__ = 9;
       abc2_p = map_rectfake(abc1_p, pstream__);
       current_statement__ = 10;
-      abc3_p = stan::math::promote_scalar<local_scalar_t__>(
-                 map_rectfake(static_cast<double>(12), pstream__));
+      abc3_p = map_rectfake(static_cast<double>(12), pstream__);
       current_statement__ = 11;
       stan::model::assign(y_hat_tp1,
         stan::math::map_rect<1, foo_functor__>(shared_params_p, job_params_d,

@@ -970,7 +970,7 @@ class complex_scalar_model final : public model_base_crtp<complex_scalar_model> 
         "assigning variable td_complex_array_2d", stan::model::index_uni(1),
         stan::model::index_uni(1));
       current_statement__ = 376;
-      stan::model::assign(td_complex_array_2d, 1,
+      stan::model::assign(td_complex_array_2d, stan::math::to_complex(1, 0),
         "assigning variable td_complex_array_2d", stan::model::index_uni(1),
         stan::model::index_uni(1));
       current_statement__ = 377;
@@ -1109,7 +1109,7 @@ class complex_scalar_model final : public model_base_crtp<complex_scalar_model> 
           std::vector<std::vector<std::complex<local_scalar_t__>>>>(2, 3);
       local_scalar_t__ tp_r = DUMMY_VAR__;
       current_statement__ = 5;
-      tp_r = stan::math::promote_scalar<local_scalar_t__>(1.1);
+      tp_r = 1.1;
       std::complex<local_scalar_t__> tp_complex =
         std::complex<local_scalar_t__>(DUMMY_VAR__, DUMMY_VAR__);
       std::vector<std::complex<local_scalar_t__>> tp_complex_array =
@@ -1139,46 +1139,30 @@ class complex_scalar_model final : public model_base_crtp<complex_scalar_model> 
       tp_complex = stan::math::promote_scalar<
                      std::complex<local_scalar_t__>>(1.1);
       current_statement__ = 27;
-      tp_complex = stan::math::promote_scalar<
-                     std::complex<local_scalar_t__>>(d_complex);
+      tp_complex = d_complex;
       current_statement__ = 28;
-      tp_complex = stan::math::promote_scalar<
-                     std::complex<local_scalar_t__>>(
-                     stan::model::rvalue(d_complex_array, "d_complex_array",
-                       stan::model::index_uni(1)));
+      tp_complex = stan::model::rvalue(d_complex_array, "d_complex_array",
+                     stan::model::index_uni(1));
       current_statement__ = 29;
       tp_complex = p_complex;
       current_statement__ = 30;
       tp_complex = stan::model::rvalue(p_complex_array, "p_complex_array",
                      stan::model::index_uni(1));
       current_statement__ = 31;
-      tp_complex = stan::math::promote_scalar<
-                     std::complex<local_scalar_t__>>(stan::math::to_complex());
+      tp_complex = stan::math::to_complex();
       current_statement__ = 32;
-      tp_complex = stan::math::promote_scalar<
-                     std::complex<local_scalar_t__>>(
-                     stan::math::to_complex(static_cast<double>(1)));
+      tp_complex = stan::math::to_complex(static_cast<double>(1));
       current_statement__ = 33;
-      tp_complex = stan::math::promote_scalar<
-                     std::complex<local_scalar_t__>>(
-                     stan::math::to_complex(1.2));
+      tp_complex = stan::math::to_complex(1.2);
       current_statement__ = 34;
-      tp_complex = stan::math::promote_scalar<
-                     std::complex<local_scalar_t__>>(
-                     stan::math::to_complex(static_cast<double>(1),
-                       static_cast<double>(2)));
+      tp_complex = stan::math::to_complex(static_cast<double>(1),
+                     static_cast<double>(2));
       current_statement__ = 35;
-      tp_complex = stan::math::promote_scalar<
-                     std::complex<local_scalar_t__>>(
-                     stan::math::to_complex(1.1, static_cast<double>(2)));
+      tp_complex = stan::math::to_complex(1.1, static_cast<double>(2));
       current_statement__ = 36;
-      tp_complex = stan::math::promote_scalar<
-                     std::complex<local_scalar_t__>>(
-                     stan::math::to_complex(static_cast<double>(1), 2.2));
+      tp_complex = stan::math::to_complex(static_cast<double>(1), 2.2);
       current_statement__ = 37;
-      tp_complex = stan::math::promote_scalar<
-                     std::complex<local_scalar_t__>>(
-                     stan::math::to_complex(1.1, 2.2));
+      tp_complex = stan::math::to_complex(1.1, 2.2);
       current_statement__ = 38;
       stan::model::assign(tp_complex_array, d_complex_array,
         "assigning variable tp_complex_array");
@@ -1229,7 +1213,8 @@ class complex_scalar_model final : public model_base_crtp<complex_scalar_model> 
         "assigning variable tp_complex_array_2d", stan::model::index_uni(1),
         stan::model::index_uni(1));
       current_statement__ = 46;
-      stan::model::assign(tp_complex_array_2d, 1,
+      stan::model::assign(tp_complex_array_2d,
+        stan::math::promote_scalar<std::complex<local_scalar_t__>>(1),
         "assigning variable tp_complex_array_2d", stan::model::index_uni(1),
         stan::model::index_uni(1));
       current_statement__ = 47;
@@ -1293,8 +1278,7 @@ class complex_scalar_model final : public model_base_crtp<complex_scalar_model> 
                  "tp_complex_array_2d", stan::model::index_uni(1),
                  stan::model::index_uni(1)));
       current_statement__ = 63;
-      tp_complex = stan::math::promote_scalar<
-                     std::complex<local_scalar_t__>>(foo(pstream__));
+      tp_complex = foo(pstream__);
       current_statement__ = 64;
       tp_r = foo1(tp_complex, pstream__);
       current_statement__ = 65;
@@ -1381,7 +1365,7 @@ class complex_scalar_model final : public model_base_crtp<complex_scalar_model> 
           std::vector<std::vector<std::complex<local_scalar_t__>>>>(2, 3);
       local_scalar_t__ tp_r = DUMMY_VAR__;
       current_statement__ = 5;
-      tp_r = stan::math::promote_scalar<local_scalar_t__>(1.1);
+      tp_r = 1.1;
       std::complex<local_scalar_t__> tp_complex =
         std::complex<local_scalar_t__>(DUMMY_VAR__, DUMMY_VAR__);
       std::vector<std::complex<local_scalar_t__>> tp_complex_array =
@@ -1411,46 +1395,30 @@ class complex_scalar_model final : public model_base_crtp<complex_scalar_model> 
       tp_complex = stan::math::promote_scalar<
                      std::complex<local_scalar_t__>>(1.1);
       current_statement__ = 27;
-      tp_complex = stan::math::promote_scalar<
-                     std::complex<local_scalar_t__>>(d_complex);
+      tp_complex = d_complex;
       current_statement__ = 28;
-      tp_complex = stan::math::promote_scalar<
-                     std::complex<local_scalar_t__>>(
-                     stan::model::rvalue(d_complex_array, "d_complex_array",
-                       stan::model::index_uni(1)));
+      tp_complex = stan::model::rvalue(d_complex_array, "d_complex_array",
+                     stan::model::index_uni(1));
       current_statement__ = 29;
       tp_complex = p_complex;
       current_statement__ = 30;
       tp_complex = stan::model::rvalue(p_complex_array, "p_complex_array",
                      stan::model::index_uni(1));
       current_statement__ = 31;
-      tp_complex = stan::math::promote_scalar<
-                     std::complex<local_scalar_t__>>(stan::math::to_complex());
+      tp_complex = stan::math::to_complex();
       current_statement__ = 32;
-      tp_complex = stan::math::promote_scalar<
-                     std::complex<local_scalar_t__>>(
-                     stan::math::to_complex(static_cast<double>(1)));
+      tp_complex = stan::math::to_complex(static_cast<double>(1));
       current_statement__ = 33;
-      tp_complex = stan::math::promote_scalar<
-                     std::complex<local_scalar_t__>>(
-                     stan::math::to_complex(1.2));
+      tp_complex = stan::math::to_complex(1.2);
       current_statement__ = 34;
-      tp_complex = stan::math::promote_scalar<
-                     std::complex<local_scalar_t__>>(
-                     stan::math::to_complex(static_cast<double>(1),
-                       static_cast<double>(2)));
+      tp_complex = stan::math::to_complex(static_cast<double>(1),
+                     static_cast<double>(2));
       current_statement__ = 35;
-      tp_complex = stan::math::promote_scalar<
-                     std::complex<local_scalar_t__>>(
-                     stan::math::to_complex(1.1, static_cast<double>(2)));
+      tp_complex = stan::math::to_complex(1.1, static_cast<double>(2));
       current_statement__ = 36;
-      tp_complex = stan::math::promote_scalar<
-                     std::complex<local_scalar_t__>>(
-                     stan::math::to_complex(static_cast<double>(1), 2.2));
+      tp_complex = stan::math::to_complex(static_cast<double>(1), 2.2);
       current_statement__ = 37;
-      tp_complex = stan::math::promote_scalar<
-                     std::complex<local_scalar_t__>>(
-                     stan::math::to_complex(1.1, 2.2));
+      tp_complex = stan::math::to_complex(1.1, 2.2);
       current_statement__ = 38;
       stan::model::assign(tp_complex_array, d_complex_array,
         "assigning variable tp_complex_array");
@@ -1501,7 +1469,8 @@ class complex_scalar_model final : public model_base_crtp<complex_scalar_model> 
         "assigning variable tp_complex_array_2d", stan::model::index_uni(1),
         stan::model::index_uni(1));
       current_statement__ = 46;
-      stan::model::assign(tp_complex_array_2d, 1,
+      stan::model::assign(tp_complex_array_2d,
+        stan::math::promote_scalar<std::complex<local_scalar_t__>>(1),
         "assigning variable tp_complex_array_2d", stan::model::index_uni(1),
         stan::model::index_uni(1));
       current_statement__ = 47;
@@ -1565,8 +1534,7 @@ class complex_scalar_model final : public model_base_crtp<complex_scalar_model> 
                  "tp_complex_array_2d", stan::model::index_uni(1),
                  stan::model::index_uni(1)));
       current_statement__ = 63;
-      tp_complex = stan::math::promote_scalar<
-                     std::complex<local_scalar_t__>>(foo(pstream__));
+      tp_complex = foo(pstream__);
       current_statement__ = 64;
       tp_r = foo1(tp_complex, pstream__);
       current_statement__ = 65;
@@ -1693,7 +1661,7 @@ class complex_scalar_model final : public model_base_crtp<complex_scalar_model> 
         return ;
       }
       current_statement__ = 5;
-      tp_r = stan::math::promote_scalar<local_scalar_t__>(1.1);
+      tp_r = 1.1;
       current_statement__ = 21;
       tp_complex = stan::math::promote_scalar<
                      std::complex<local_scalar_t__>>(tp_r);
@@ -1713,46 +1681,30 @@ class complex_scalar_model final : public model_base_crtp<complex_scalar_model> 
       tp_complex = stan::math::promote_scalar<
                      std::complex<local_scalar_t__>>(1.1);
       current_statement__ = 27;
-      tp_complex = stan::math::promote_scalar<
-                     std::complex<local_scalar_t__>>(d_complex);
+      tp_complex = d_complex;
       current_statement__ = 28;
-      tp_complex = stan::math::promote_scalar<
-                     std::complex<local_scalar_t__>>(
-                     stan::model::rvalue(d_complex_array, "d_complex_array",
-                       stan::model::index_uni(1)));
+      tp_complex = stan::model::rvalue(d_complex_array, "d_complex_array",
+                     stan::model::index_uni(1));
       current_statement__ = 29;
       tp_complex = p_complex;
       current_statement__ = 30;
       tp_complex = stan::model::rvalue(p_complex_array, "p_complex_array",
                      stan::model::index_uni(1));
       current_statement__ = 31;
-      tp_complex = stan::math::promote_scalar<
-                     std::complex<local_scalar_t__>>(stan::math::to_complex());
+      tp_complex = stan::math::to_complex();
       current_statement__ = 32;
-      tp_complex = stan::math::promote_scalar<
-                     std::complex<local_scalar_t__>>(
-                     stan::math::to_complex(static_cast<double>(1)));
+      tp_complex = stan::math::to_complex(static_cast<double>(1));
       current_statement__ = 33;
-      tp_complex = stan::math::promote_scalar<
-                     std::complex<local_scalar_t__>>(
-                     stan::math::to_complex(1.2));
+      tp_complex = stan::math::to_complex(1.2);
       current_statement__ = 34;
-      tp_complex = stan::math::promote_scalar<
-                     std::complex<local_scalar_t__>>(
-                     stan::math::to_complex(static_cast<double>(1),
-                       static_cast<double>(2)));
+      tp_complex = stan::math::to_complex(static_cast<double>(1),
+                     static_cast<double>(2));
       current_statement__ = 35;
-      tp_complex = stan::math::promote_scalar<
-                     std::complex<local_scalar_t__>>(
-                     stan::math::to_complex(1.1, static_cast<double>(2)));
+      tp_complex = stan::math::to_complex(1.1, static_cast<double>(2));
       current_statement__ = 36;
-      tp_complex = stan::math::promote_scalar<
-                     std::complex<local_scalar_t__>>(
-                     stan::math::to_complex(static_cast<double>(1), 2.2));
+      tp_complex = stan::math::to_complex(static_cast<double>(1), 2.2);
       current_statement__ = 37;
-      tp_complex = stan::math::promote_scalar<
-                     std::complex<local_scalar_t__>>(
-                     stan::math::to_complex(1.1, 2.2));
+      tp_complex = stan::math::to_complex(1.1, 2.2);
       current_statement__ = 38;
       stan::model::assign(tp_complex_array, d_complex_array,
         "assigning variable tp_complex_array");
@@ -1803,7 +1755,8 @@ class complex_scalar_model final : public model_base_crtp<complex_scalar_model> 
         "assigning variable tp_complex_array_2d", stan::model::index_uni(1),
         stan::model::index_uni(1));
       current_statement__ = 46;
-      stan::model::assign(tp_complex_array_2d, 1,
+      stan::model::assign(tp_complex_array_2d,
+        stan::math::promote_scalar<std::complex<local_scalar_t__>>(1),
         "assigning variable tp_complex_array_2d", stan::model::index_uni(1),
         stan::model::index_uni(1));
       current_statement__ = 47;
@@ -1867,8 +1820,7 @@ class complex_scalar_model final : public model_base_crtp<complex_scalar_model> 
                  "tp_complex_array_2d", stan::model::index_uni(1),
                  stan::model::index_uni(1)));
       current_statement__ = 63;
-      tp_complex = stan::math::promote_scalar<
-                     std::complex<local_scalar_t__>>(foo(pstream__));
+      tp_complex = foo(pstream__);
       current_statement__ = 64;
       tp_r = foo1(tp_complex, pstream__);
       current_statement__ = 65;
@@ -2010,7 +1962,7 @@ class complex_scalar_model final : public model_base_crtp<complex_scalar_model> 
         "assigning variable gq_complex_array_2d", stan::model::index_uni(1),
         stan::model::index_uni(1));
       current_statement__ = 100;
-      stan::model::assign(gq_complex_array_2d, 1,
+      stan::model::assign(gq_complex_array_2d, stan::math::to_complex(1, 0),
         "assigning variable gq_complex_array_2d", stan::model::index_uni(1),
         stan::model::index_uni(1));
       current_statement__ = 101;

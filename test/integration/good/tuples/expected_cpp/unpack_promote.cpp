@@ -172,10 +172,7 @@ class unpack_promote_model final : public model_base_crtp<unpack_promote_model> 
           std::tuple<std::vector<local_scalar_t__>,
             Eigen::Matrix<std::complex<local_scalar_t__>,-1,1>> unpack1__;
           current_statement__ = 9;
-          stan::model::assign(unpack1__,
-            stan::math::promote_scalar<
-              std::tuple<local_scalar_t__, std::complex<local_scalar_t__>>>(
-              td), "assigning variable unpack1__");
+          stan::model::assign(unpack1__, td, "assigning variable unpack1__");
           current_statement__ = 10;
           stan::model::assign(r, std::get<0>(unpack1__),
             "assigning variable r");
@@ -327,10 +324,7 @@ class unpack_promote_model final : public model_base_crtp<unpack_promote_model> 
           std::tuple<std::vector<local_scalar_t__>,
             Eigen::Matrix<std::complex<local_scalar_t__>,-1,1>> unpack1__;
           current_statement__ = 9;
-          stan::model::assign(unpack1__,
-            stan::math::promote_scalar<
-              std::tuple<local_scalar_t__, std::complex<local_scalar_t__>>>(
-              td), "assigning variable unpack1__");
+          stan::model::assign(unpack1__, td, "assigning variable unpack1__");
           current_statement__ = 10;
           stan::model::assign(r, std::get<0>(unpack1__),
             "assigning variable r");

@@ -71,7 +71,7 @@ class partial_eval_tuple_model final : public model_base_crtp<partial_eval_tuple
           Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(10, 10,
             DUMMY_VAR__)};
       current_statement__ = 2;
-      std::get<0>(x) = stan::math::promote_scalar<local_scalar_t__>(0.4);
+      std::get<0>(x) = 0.4;
       {
         current_statement__ = 3;
         lp_accum__.add(0.3);
@@ -113,7 +113,7 @@ class partial_eval_tuple_model final : public model_base_crtp<partial_eval_tuple
           Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(10, 10,
             DUMMY_VAR__)};
       current_statement__ = 2;
-      std::get<0>(x) = stan::math::promote_scalar<local_scalar_t__>(0.4);
+      std::get<0>(x) = 0.4;
       {
         current_statement__ = 3;
         lp_accum__.add(0.3);
@@ -172,7 +172,7 @@ class partial_eval_tuple_model final : public model_base_crtp<partial_eval_tuple
         return ;
       }
       current_statement__ = 2;
-      std::get<0>(x) = stan::math::promote_scalar<local_scalar_t__>(0.4);
+      std::get<0>(x) = 0.4;
       if (emit_transformed_parameters__) {
         out__.write(std::get<0>(x));
         out__.write(std::get<1>(x));

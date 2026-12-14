@@ -155,8 +155,7 @@ class funcall_type_promotion_model final : public model_base_crtp<funcall_type_p
     try {
       local_scalar_t__ x2 = DUMMY_VAR__;
       current_statement__ = 1;
-      x2 = stan::math::promote_scalar<local_scalar_t__>(
-             foo(static_cast<double>(1), static_cast<double>(2), pstream__));
+      x2 = foo(static_cast<double>(1), static_cast<double>(2), pstream__);
       current_statement__ = 2;
       if (pstream__) {
         stan::math::stan_print(pstream__, "x2 = ");
@@ -197,8 +196,7 @@ class funcall_type_promotion_model final : public model_base_crtp<funcall_type_p
     try {
       local_scalar_t__ x2 = DUMMY_VAR__;
       current_statement__ = 1;
-      x2 = stan::math::promote_scalar<local_scalar_t__>(
-             foo(static_cast<double>(1), static_cast<double>(2), pstream__));
+      x2 = foo(static_cast<double>(1), static_cast<double>(2), pstream__);
       current_statement__ = 2;
       if (pstream__) {
         stan::math::stan_print(pstream__, "x2 = ");

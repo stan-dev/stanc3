@@ -78,7 +78,7 @@ summer(const T0__& et_arg__, std::ostream* pstream__) {
       lcm1__ = stan::math::size(et);
       N = lcm1__;
       local_scalar_t__ running_sum;
-      running_sum = static_cast<double>(0);
+      running_sum = 0;
       current_statement__ = 6;
       if (stan::math::logical_gte(lcm1__, 1)) {
         current_statement__ = 4;
@@ -178,7 +178,7 @@ class function_in_function_loops_model final : public model_base_crtp<function_i
         {
           lcm16__ = stan::math::size(lcm23__);
           double inline_summer_running_sum11__;
-          inline_summer_running_sum11__ = static_cast<double>(0);
+          inline_summer_running_sum11__ = 0;
           current_statement__ = 6;
           if (stan::math::logical_gte(lcm16__, 1)) {
             current_statement__ = 4;
@@ -245,7 +245,7 @@ class function_in_function_loops_model final : public model_base_crtp<function_i
         {
           lcm8__ = stan::math::size(lcm15__);
           double inline_summer_running_sum3__;
-          inline_summer_running_sum3__ = static_cast<double>(0);
+          inline_summer_running_sum3__ = 0;
           current_statement__ = 6;
           if (stan::math::logical_gte(lcm8__, 1)) {
             current_statement__ = 4;

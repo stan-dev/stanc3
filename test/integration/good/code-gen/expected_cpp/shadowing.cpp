@@ -271,13 +271,10 @@ class shadowing_model final : public model_base_crtp<shadowing_model> {
       auto ode_bdf_tol = in__.template read<local_scalar_t__>();
       local_scalar_t__ mu = DUMMY_VAR__;
       current_statement__ = 38;
-      mu = stan::math::promote_scalar<local_scalar_t__>(
-             ((((((((stan::math::e() + stan::math::pi()) +
-             stan::math::log2()) + stan::math::log10()) +
-             stan::math::sqrt2()) + stan::math::not_a_number()) +
-             stan::math::positive_infinity()) +
-             stan::math::negative_infinity()) +
-             stan::math::machine_precision()));
+      mu = ((((((((stan::math::e() + stan::math::pi()) + stan::math::log2())
+        + stan::math::log10()) + stan::math::sqrt2()) +
+        stan::math::not_a_number()) + stan::math::positive_infinity()) +
+        stan::math::negative_infinity()) + stan::math::machine_precision());
       current_statement__ = 39;
       mu = (mu + ((logit + bernoulli_logit_glm_lpmf) + reduce_sum));
       current_statement__ = 40;
@@ -424,13 +421,10 @@ class shadowing_model final : public model_base_crtp<shadowing_model> {
       auto ode_bdf_tol = in__.template read<local_scalar_t__>();
       local_scalar_t__ mu = DUMMY_VAR__;
       current_statement__ = 38;
-      mu = stan::math::promote_scalar<local_scalar_t__>(
-             ((((((((stan::math::e() + stan::math::pi()) +
-             stan::math::log2()) + stan::math::log10()) +
-             stan::math::sqrt2()) + stan::math::not_a_number()) +
-             stan::math::positive_infinity()) +
-             stan::math::negative_infinity()) +
-             stan::math::machine_precision()));
+      mu = ((((((((stan::math::e() + stan::math::pi()) + stan::math::log2())
+        + stan::math::log10()) + stan::math::sqrt2()) +
+        stan::math::not_a_number()) + stan::math::positive_infinity()) +
+        stan::math::negative_infinity()) + stan::math::machine_precision());
       current_statement__ = 39;
       mu = (mu + ((logit + bernoulli_logit_glm_lpmf) + reduce_sum));
       current_statement__ = 40;
@@ -634,13 +628,10 @@ class shadowing_model final : public model_base_crtp<shadowing_model> {
         return ;
       }
       current_statement__ = 38;
-      mu = stan::math::promote_scalar<local_scalar_t__>(
-             ((((((((stan::math::e() + stan::math::pi()) +
-             stan::math::log2()) + stan::math::log10()) +
-             stan::math::sqrt2()) + stan::math::not_a_number()) +
-             stan::math::positive_infinity()) +
-             stan::math::negative_infinity()) +
-             stan::math::machine_precision()));
+      mu = ((((((((stan::math::e() + stan::math::pi()) + stan::math::log2())
+        + stan::math::log10()) + stan::math::sqrt2()) +
+        stan::math::not_a_number()) + stan::math::positive_infinity()) +
+        stan::math::negative_infinity()) + stan::math::machine_precision());
       current_statement__ = 39;
       mu = (mu + ((logit + bernoulli_logit_glm_lpmf) + reduce_sum));
       current_statement__ = 40;

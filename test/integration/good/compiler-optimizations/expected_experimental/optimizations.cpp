@@ -589,25 +589,25 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
           current_statement__ = 37;
           lp_accum__.add(2);
         }
-        x = static_cast<double>(3);
+        x = 3;
         current_statement__ = 40;
         lp_accum__.add(static_cast<double>(3));
         current_statement__ = 42;
         if (stan::math::logical_gt(theta, 2)) {
           current_statement__ = 41;
-          x = static_cast<double>(2);
+          x = 2;
         }
         current_statement__ = 43;
         lp_accum__.add(x);
         current_statement__ = 44;
         lp_accum__.add(static_cast<double>(247));
-        x = static_cast<double>(576);
+        x = 576;
         current_statement__ = 45;
         lp_accum__.add(static_cast<double>(576));
         lcm42__ = stan::math::logical_gt(theta, 46);
         if (lcm42__) {
           current_statement__ = 46;
-          x = static_cast<double>(5880);
+          x = 5880;
         }
         current_statement__ = 47;
         lp_accum__.add(x);
@@ -715,7 +715,7 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
         }
         double dataonlyvar;
         current_statement__ = 86;
-        dataonlyvar = static_cast<double>(3);
+        dataonlyvar = 3;
         current_statement__ = 87;
         lp_accum__.add(dataonlyvar);
         local_scalar_t__ paramvar = DUMMY_VAR__;
@@ -1106,25 +1106,25 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
           current_statement__ = 37;
           lp_accum__.add(2);
         }
-        x = static_cast<double>(3);
+        x = 3;
         current_statement__ = 40;
         lp_accum__.add(static_cast<double>(3));
         current_statement__ = 42;
         if (stan::math::logical_gt(theta, 2)) {
           current_statement__ = 41;
-          x = static_cast<double>(2);
+          x = 2;
         }
         current_statement__ = 43;
         lp_accum__.add(x);
         current_statement__ = 44;
         lp_accum__.add(static_cast<double>(247));
-        x = static_cast<double>(576);
+        x = 576;
         current_statement__ = 45;
         lp_accum__.add(static_cast<double>(576));
         lcm16__ = stan::math::logical_gt(theta, 46);
         if (lcm16__) {
           current_statement__ = 46;
-          x = static_cast<double>(5880);
+          x = 5880;
         }
         current_statement__ = 47;
         lp_accum__.add(x);
@@ -1232,7 +1232,7 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
         }
         double dataonlyvar;
         current_statement__ = 86;
-        dataonlyvar = static_cast<double>(3);
+        dataonlyvar = 3;
         current_statement__ = 87;
         lp_accum__.add(dataonlyvar);
         local_scalar_t__ paramvar = DUMMY_VAR__;

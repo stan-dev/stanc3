@@ -150,8 +150,7 @@ class function_in_function_inline_model final : public model_base_crtp<function_
         inline_outer_lpdf_return5__ = inline_inner_lpdf_return6__;
       }
       current_statement__ = 1;
-      ret = stan::math::promote_scalar<local_scalar_t__>(
-              inline_outer_lpdf_return5__);
+      ret = inline_outer_lpdf_return5__;
       current_statement__ = 4;
       lp_accum__.add(ret);
     } catch (const std::exception& e) {
@@ -196,8 +195,7 @@ class function_in_function_inline_model final : public model_base_crtp<function_
         inline_outer_lpdf_return1__ = inline_inner_lpdf_return2__;
       }
       current_statement__ = 1;
-      ret = stan::math::promote_scalar<local_scalar_t__>(
-              inline_outer_lpdf_return1__);
+      ret = inline_outer_lpdf_return1__;
       current_statement__ = 4;
       lp_accum__.add(ret);
     } catch (const std::exception& e) {

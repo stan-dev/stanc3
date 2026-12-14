@@ -49,7 +49,7 @@ class lcm_experiment_model final : public model_base_crtp<lcm_experiment_model> 
       current_statement__ = 2;
       z = std::numeric_limits<double>::quiet_NaN();
       current_statement__ = 2;
-      z = static_cast<double>(1);
+      z = 1;
       current_statement__ = 3;
       x = std::numeric_limits<double>::quiet_NaN();
       {
