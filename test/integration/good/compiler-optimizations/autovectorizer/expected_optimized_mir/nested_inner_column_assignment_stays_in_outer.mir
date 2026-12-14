@@ -28,10 +28,8 @@ log_prob {
     FnValidateSize__("m", "N", N);
     matrix[M, N] m;
     for(i in 1:N) {
-      for(j in 1:M) {
-        a[j] = promote(b[j], real, var);
-        m[j, i] = promote(b[j], real, var);
-      }
+      a[:] = promote(b, real, var);
+      m[:, i] = promote(b, real, var);
     }
     target += normal_lpdf(a, promote(0, real, data), sigma);
     target += normal_lpdf(to_vector(m), promote(0, real, data), sigma);
@@ -48,10 +46,8 @@ rev_log_prob {
     FnValidateSize__("m", "N", N);
     matrix[M, N] m;
     for(i in 1:N) {
-      for(j in 1:M) {
-        a[j] = promote(b[j], real, var);
-        m[j, i] = promote(b[j], real, var);
-      }
+      a[:] = promote(b, real, var);
+      m[:, i] = promote(b, real, var);
     }
     target += normal_lpdf(a, promote(0, real, data), sigma);
     target += normal_lpdf(to_vector(m), promote(0, real, data), sigma);

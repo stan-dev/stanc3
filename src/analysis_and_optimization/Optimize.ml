@@ -855,6 +855,14 @@ let vectorized_for (meta : Stmt.Located.Meta.t) (conflict_info : conflicts)
     | _ -> Error
   and widen_inner e =
     match e.pattern with
+    | Promotion (inner, ty, ad) -> (
+        match widen_inner inner with
+        | Scalar i -> Scalar {e with pattern= Promotion (i, ty, ad)}
+        | Widened i ->
+            Widened
+              { pattern= Promotion (i, ty, ad)
+              ; meta= {i.meta with adlevel= e.meta.adlevel} }
+        | Error -> Error)
     | Indexed (base, idcs) when is_loop_invariant_expr base -> (
         match widen_indices idcs with
         | None -> Error

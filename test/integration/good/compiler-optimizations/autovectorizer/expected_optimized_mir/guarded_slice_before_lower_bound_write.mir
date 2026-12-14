@@ -27,9 +27,9 @@ log_prob {
     FnValidateSize__("y", "N", N);
     vector[N] y;
     y = promote(rep_vector(promote(0, real, data), N), real, var);
+    y[start:] = promote((promote(2, real, data) * x[start:]), real, var);
     for(n in start:N) {
       start = N;
-      y[n] = promote((promote(2, real, data) * x[n]), real, var);
     }
     target += (dot_product(y, x) * alpha);
   } }
@@ -44,9 +44,9 @@ rev_log_prob {
     FnValidateSize__("y", "N", N);
     vector[N] y;
     y = promote(rep_vector(promote(0, real, data), N), real, var);
+    y[start:] = promote((promote(2, real, data) * x[start:]), real, var);
     for(n in start:N) {
       start = N;
-      y[n] = promote((promote(2, real, data) * x[n]), real, var);
     }
     target += (dot_product(y, x) * alpha);
   } }
