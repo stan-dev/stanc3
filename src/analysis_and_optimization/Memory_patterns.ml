@@ -747,7 +747,7 @@ let rec modify_stmt_pattern
         if was_unsized then Stmt.Pattern.Uninit
         else if Set.Poly.mem decl_id modifiable_set then
           match initialize with
-          | Stmt.Pattern.Assign e -> Assign (mod_expr false e)
+          | Stmt.Pattern.Assign e -> Assign (mod_expr true e)
           | Default -> Default
           | Uninit -> Uninit
         else initialize in

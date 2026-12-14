@@ -238,8 +238,7 @@ class inline_expression_soa_model final : public model_base_crtp<inline_expressi
         local_scalar_t__ inline_sum_sq_return4__;
         current_statement__ = 5;
         Eigen::Matrix<local_scalar_t__,-1,1> inline_sum_sq_x_arg5__ =
-          stan::math::rep_vector<
-            stan::math::var_value<Eigen::Matrix<double,-1,1>>>(mu11, 2);
+          stan::math::rep_vector(mu11, 2);
         {
           local_scalar_t__ inline_sum_sq_s6__;
           current_statement__ = 6;
