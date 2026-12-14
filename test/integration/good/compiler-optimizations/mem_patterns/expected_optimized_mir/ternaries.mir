@@ -1,7 +1,40 @@
 /* $ stanc -fsoa --debug-optimized-mir --debug-mem-patterns ../ternaries.stan : [exit 0] */
 vector[2] v: AoS
 vector[2] w: AoS
-((functions_block ())
+vector[2] u: SoA
+vector[2] x: SoA
+vector[2] y: SoA
+vector[2] z: SoA
+((functions_block
+  (((fdrt (ReturnType UVector)) (fdname f) (fdsuffix FnPlain)
+    (fdargs ((AutoDiffable a UVector) (AutoDiffable b UReal))) (fdannotations ())
+    (fdbody
+     (((pattern
+        (Block
+         (((pattern
+            (Return
+             (((pattern
+                (FunApp (Operator Times)
+                 (((pattern (Var a))
+                   (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable))))
+                  ((pattern (Var b))
+                   (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable)))))))
+               (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable)))))))
+           (meta <opaque>)))))
+       (meta <opaque>))))
+    (fdloc <opaque>))
+   ((fdrt (ReturnType UVector)) (fdname f) (fdsuffix FnPlain)
+    (fdargs ((AutoDiffable a UVector))) (fdannotations ())
+    (fdbody
+     (((pattern
+        (Block
+         (((pattern
+            (Return
+             (((pattern (Var a))
+               (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable)))))))
+           (meta <opaque>)))))
+       (meta <opaque>))))
+    (fdloc <opaque>))))
  (input_vars
   ((dv <opaque>
     (SVector AoS
@@ -117,6 +150,26 @@ vector[2] w: AoS
       (decl_annotations ())))
     (meta <opaque>))
    ((pattern
+     (Decl (decl_adtype AutoDiffable) (decl_id u)
+      (decl_type
+       (Sized
+        (SVector AoS
+         ((pattern (Lit Int 2)) (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+      (initialize
+       (Assign
+        ((pattern
+          (FunApp
+           (CompilerInternal
+            (FnReadParam (constrain Identity)
+             (dims
+              (((pattern (Lit Int 2))
+                (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))))
+             (mem_pattern AoS)))
+           ()))
+         (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable))))))
+      (decl_annotations ())))
+    (meta <opaque>))
+   ((pattern
      (Block
       (((pattern
          (TargetPE
@@ -177,6 +230,141 @@ vector[2] w: AoS
                      ((Single
                        ((pattern (Lit Int 2))
                         (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))))))
+                   (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable)))))))
+               (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable)))))))
+           (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))))
+        (meta <opaque>))
+       ((pattern
+         (Decl (decl_adtype AutoDiffable) (decl_id x)
+          (decl_type
+           (Sized
+            (SVector AoS
+             ((pattern (Lit Int 2))
+              (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+          (initialize Default) (decl_annotations ())))
+        (meta <opaque>))
+       ((pattern
+         (Assignment ((LVariable x) ()) UVector
+          ((pattern
+            (TernaryIf
+             ((pattern (Var c)) (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
+             ((pattern
+               (Promotion
+                ((pattern (Var dv))
+                 (meta ((type_ UVector) (loc <opaque>) (adlevel DataOnly))))
+                UReal AutoDiffable))
+              (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable))))
+             ((pattern
+               (FunApp (UserDefined f FnPlain)
+                (((pattern (Var dv))
+                  (meta ((type_ UVector) (loc <opaque>) (adlevel DataOnly))))
+                 ((pattern (Var mu))
+                  (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable)))))))
+              (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable))))))
+           (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable))))))
+        (meta <opaque>))
+       ((pattern
+         (Decl (decl_adtype AutoDiffable) (decl_id y)
+          (decl_type
+           (Sized
+            (SVector AoS
+             ((pattern (Lit Int 2))
+              (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+          (initialize Default) (decl_annotations ())))
+        (meta <opaque>))
+       ((pattern
+         (Assignment ((LVariable y) ()) UVector
+          ((pattern
+            (FunApp (Operator Times)
+             (((pattern
+                (TernaryIf
+                 ((pattern (Var c))
+                  (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
+                 ((pattern
+                   (Promotion
+                    ((pattern (Var dv))
+                     (meta ((type_ UVector) (loc <opaque>) (adlevel DataOnly))))
+                    UReal AutoDiffable))
+                  (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable))))
+                 ((pattern
+                   (FunApp (StanLib rep_vector FnPlain)
+                    (((pattern (Var mu))
+                      (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))
+                     ((pattern (Lit Int 2))
+                      (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+                  (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable))))))
+               (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable))))
+              ((pattern
+                (Promotion
+                 ((pattern (Lit Int 2))
+                  (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
+                 UReal DataOnly))
+               (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly)))))))
+           (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable))))))
+        (meta <opaque>))
+       ((pattern
+         (Decl (decl_adtype AutoDiffable) (decl_id z)
+          (decl_type
+           (Sized
+            (SVector AoS
+             ((pattern (Lit Int 2))
+              (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+          (initialize Default) (decl_annotations ())))
+        (meta <opaque>))
+       ((pattern
+         (Assignment ((LVariable z) ()) UVector
+          ((pattern
+            (FunApp (Operator Plus)
+             (((pattern (Var u))
+               (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable))))
+              ((pattern
+                (TernaryIf
+                 ((pattern (Var c))
+                  (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
+                 ((pattern
+                   (Promotion
+                    ((pattern (Var dv))
+                     (meta ((type_ UVector) (loc <opaque>) (adlevel DataOnly))))
+                    UReal AutoDiffable))
+                  (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable))))
+                 ((pattern
+                   (FunApp (StanLib rep_vector FnPlain)
+                    (((pattern (Var mu))
+                      (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))
+                     ((pattern (Lit Int 2))
+                      (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+                  (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable))))))
+               (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable)))))))
+           (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable))))))
+        (meta <opaque>))
+       ((pattern
+         (TargetPE
+          ((pattern
+            (FunApp (Operator Times)
+             (((pattern
+                (FunApp (Operator PMinus)
+                 (((pattern (Lit Real 0.5))
+                   (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly)))))))
+               (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
+              ((pattern
+                (FunApp (Operator Plus)
+                 (((pattern
+                    (FunApp (Operator Plus)
+                     (((pattern
+                        (FunApp (StanLib dot_self FnPlain)
+                         (((pattern (Var x))
+                           (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable)))))))
+                       (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))
+                      ((pattern
+                        (FunApp (StanLib dot_self FnPlain)
+                         (((pattern (Var y))
+                           (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable)))))))
+                       (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable)))))))
+                   (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))
+                  ((pattern
+                    (FunApp (StanLib dot_self FnPlain)
+                     (((pattern (Var z))
+                       (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable)))))))
                    (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable)))))))
                (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable)))))))
            (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))))
@@ -256,6 +444,26 @@ vector[2] w: AoS
       (decl_annotations ())))
     (meta <opaque>))
    ((pattern
+     (Decl (decl_adtype AutoDiffable) (decl_id u)
+      (decl_type
+       (Sized
+        (SVector SoA
+         ((pattern (Lit Int 2)) (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+      (initialize
+       (Assign
+        ((pattern
+          (FunApp
+           (CompilerInternal
+            (FnReadParam (constrain Identity)
+             (dims
+              (((pattern (Lit Int 2))
+                (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))))
+             (mem_pattern SoA)))
+           ()))
+         (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable))))))
+      (decl_annotations ())))
+    (meta <opaque>))
+   ((pattern
      (Block
       (((pattern
          (TargetPE
@@ -316,6 +524,141 @@ vector[2] w: AoS
                      ((Single
                        ((pattern (Lit Int 2))
                         (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))))))
+                   (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable)))))))
+               (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable)))))))
+           (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))))
+        (meta <opaque>))
+       ((pattern
+         (Decl (decl_adtype AutoDiffable) (decl_id x)
+          (decl_type
+           (Sized
+            (SVector SoA
+             ((pattern (Lit Int 2))
+              (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+          (initialize Default) (decl_annotations ())))
+        (meta <opaque>))
+       ((pattern
+         (Assignment ((LVariable x) ()) UVector
+          ((pattern
+            (TernaryIf
+             ((pattern (Var c)) (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
+             ((pattern
+               (Promotion
+                ((pattern (Var dv))
+                 (meta ((type_ UVector) (loc <opaque>) (adlevel DataOnly))))
+                UReal AutoDiffable))
+              (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable))))
+             ((pattern
+               (FunApp (UserDefined f FnPlain)
+                (((pattern (Var dv))
+                  (meta ((type_ UVector) (loc <opaque>) (adlevel DataOnly))))
+                 ((pattern (Var mu))
+                  (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable)))))))
+              (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable))))))
+           (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable))))))
+        (meta <opaque>))
+       ((pattern
+         (Decl (decl_adtype AutoDiffable) (decl_id y)
+          (decl_type
+           (Sized
+            (SVector SoA
+             ((pattern (Lit Int 2))
+              (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+          (initialize Default) (decl_annotations ())))
+        (meta <opaque>))
+       ((pattern
+         (Assignment ((LVariable y) ()) UVector
+          ((pattern
+            (FunApp (Operator Times)
+             (((pattern
+                (TernaryIf
+                 ((pattern (Var c))
+                  (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
+                 ((pattern
+                   (Promotion
+                    ((pattern (Var dv))
+                     (meta ((type_ UVector) (loc <opaque>) (adlevel DataOnly))))
+                    UReal AutoDiffable))
+                  (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable))))
+                 ((pattern
+                   (FunApp (StanLib rep_vector FnPlain)
+                    (((pattern (Var mu))
+                      (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))
+                     ((pattern (Lit Int 2))
+                      (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+                  (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable))))))
+               (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable))))
+              ((pattern
+                (Promotion
+                 ((pattern (Lit Int 2))
+                  (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
+                 UReal DataOnly))
+               (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly)))))))
+           (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable))))))
+        (meta <opaque>))
+       ((pattern
+         (Decl (decl_adtype AutoDiffable) (decl_id z)
+          (decl_type
+           (Sized
+            (SVector SoA
+             ((pattern (Lit Int 2))
+              (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+          (initialize Default) (decl_annotations ())))
+        (meta <opaque>))
+       ((pattern
+         (Assignment ((LVariable z) ()) UVector
+          ((pattern
+            (FunApp (Operator Plus)
+             (((pattern (Var u))
+               (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable))))
+              ((pattern
+                (TernaryIf
+                 ((pattern (Var c))
+                  (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
+                 ((pattern
+                   (Promotion
+                    ((pattern (Var dv))
+                     (meta ((type_ UVector) (loc <opaque>) (adlevel DataOnly))))
+                    UReal AutoDiffable))
+                  (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable))))
+                 ((pattern
+                   (FunApp (StanLib rep_vector FnPlain)
+                    (((pattern (Var mu))
+                      (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))
+                     ((pattern (Lit Int 2))
+                      (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+                  (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable))))))
+               (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable)))))))
+           (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable))))))
+        (meta <opaque>))
+       ((pattern
+         (TargetPE
+          ((pattern
+            (FunApp (Operator Times)
+             (((pattern
+                (FunApp (Operator PMinus)
+                 (((pattern (Lit Real 0.5))
+                   (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly)))))))
+               (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
+              ((pattern
+                (FunApp (Operator Plus)
+                 (((pattern
+                    (FunApp (Operator Plus)
+                     (((pattern
+                        (FunApp (StanLib dot_self FnPlain)
+                         (((pattern (Var x))
+                           (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable)))))))
+                       (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))
+                      ((pattern
+                        (FunApp (StanLib dot_self FnPlain)
+                         (((pattern (Var y))
+                           (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable)))))))
+                       (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable)))))))
+                   (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))
+                  ((pattern
+                    (FunApp (StanLib dot_self FnPlain)
+                     (((pattern (Var z))
+                       (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable)))))))
                    (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable)))))))
                (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable)))))))
            (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))))
@@ -395,6 +738,26 @@ vector[2] w: AoS
       (decl_annotations ())))
     (meta <opaque>))
    ((pattern
+     (Decl (decl_adtype DataOnly) (decl_id u)
+      (decl_type
+       (Sized
+        (SVector AoS
+         ((pattern (Lit Int 2)) (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+      (initialize
+       (Assign
+        ((pattern
+          (FunApp
+           (CompilerInternal
+            (FnReadParam (constrain Identity)
+             (dims
+              (((pattern (Lit Int 2))
+                (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))))
+             (mem_pattern AoS)))
+           ()))
+         (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable))))))
+      (decl_annotations ())))
+    (meta <opaque>))
+   ((pattern
      (NRFunApp
       (CompilerInternal
        (FnWriteParam (unconstrain_opt ())
@@ -425,6 +788,14 @@ vector[2] w: AoS
         (var
          ((pattern (Var pa))
           (meta ((type_ (UArray UReal)) (loc <opaque>) (adlevel DataOnly)))))))
+      ()))
+    (meta <opaque>))
+   ((pattern
+     (NRFunApp
+      (CompilerInternal
+       (FnWriteParam (unconstrain_opt ())
+        (var
+         ((pattern (Var u)) (meta ((type_ UVector) (loc <opaque>) (adlevel DataOnly)))))))
       ()))
     (meta <opaque>))
    ((pattern
@@ -549,6 +920,29 @@ vector[2] w: AoS
          ((pattern (Var pa))
           (meta ((type_ (UArray UReal)) (loc <opaque>) (adlevel DataOnly)))))))
       ()))
+    (meta <opaque>))
+   ((pattern
+     (Decl (decl_adtype AutoDiffable) (decl_id u)
+      (decl_type
+       (Sized
+        (SVector AoS
+         ((pattern (Lit Int 2)) (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+      (initialize Default) (decl_annotations ())))
+    (meta <opaque>))
+   ((pattern
+     (NRFunApp (CompilerInternal FnReadData)
+      (((pattern (Var u)) (meta ((type_ UVector) (loc <opaque>) (adlevel DataOnly))))
+       ((pattern (Var context__))
+        (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
+       ((pattern (Lit Str u)) (meta ((type_ UVector) (loc <opaque>) (adlevel DataOnly)))))))
+    (meta <opaque>))
+   ((pattern
+     (NRFunApp
+      (CompilerInternal
+       (FnWriteParam (unconstrain_opt (Identity))
+        (var
+         ((pattern (Var u)) (meta ((type_ UVector) (loc <opaque>) (adlevel DataOnly)))))))
+      ()))
     (meta <opaque>))))
  (unconstrain_array
   (((pattern
@@ -637,6 +1031,29 @@ vector[2] w: AoS
          ((pattern (Var pa))
           (meta ((type_ (UArray UReal)) (loc <opaque>) (adlevel DataOnly)))))))
       ()))
+    (meta <opaque>))
+   ((pattern
+     (Decl (decl_adtype AutoDiffable) (decl_id u)
+      (decl_type
+       (Sized
+        (SVector AoS
+         ((pattern (Lit Int 2)) (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+      (initialize Default) (decl_annotations ())))
+    (meta <opaque>))
+   ((pattern
+     (Assignment ((LVariable u) ()) UVector
+      ((pattern
+        (FunApp (CompilerInternal FnReadDeserializer)
+         (((pattern (Lit Int 2)) (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+       (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable))))))
+    (meta <opaque>))
+   ((pattern
+     (NRFunApp
+      (CompilerInternal
+       (FnWriteParam (unconstrain_opt (Identity))
+        (var
+         ((pattern (Var u)) (meta ((type_ UVector) (loc <opaque>) (adlevel DataOnly)))))))
+      ()))
     (meta <opaque>))))
  (output_vars
   ((mu <opaque>
@@ -665,9 +1082,17 @@ vector[2] w: AoS
      (out_constrained_st
       (SArray SReal
        ((pattern (Lit Int 2)) (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))))
+     (out_block Parameters) (out_trans Identity) (out_annotations ())))
+   (u <opaque>
+    ((out_unconstrained_st
+      (SVector AoS
+       ((pattern (Lit Int 2)) (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))))
+     (out_constrained_st
+      (SVector AoS
+       ((pattern (Lit Int 2)) (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))))
      (out_block Parameters) (out_trans Identity) (out_annotations ())))))
  (prog_name ternaries_model) (prog_path ../ternaries.stan))
 /*
-../ternaries.stan:12:3: warning: Optimization hazard (SoA): Used in a ternary operator which is not allowed: v
-../ternaries.stan:13:3: warning: Optimization hazard (SoA): Passed to unsupported function 'to_array_1d': w
+../ternaries.stan:21:3: warning: Optimization hazard (SoA): Used in a ternary operator which is not allowed: v
+../ternaries.stan:22:3: warning: Optimization hazard (SoA): Passed to unsupported function 'to_array_1d': w
 */

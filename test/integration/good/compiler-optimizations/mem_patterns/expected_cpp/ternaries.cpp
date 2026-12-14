@@ -5,16 +5,90 @@ namespace ternaries_model_namespace {
 using stan::model::model_base_crtp;
 using namespace stan::math;
 stan::math::profile_map profiles__;
-static constexpr std::array<const char*, 9> locations_array__ =
+static constexpr std::array<const char*, 21> locations_array__ =
   {" (found before start of program)",
-  " (in '../ternaries.stan', line 6, column 2 to column 10)",
-  " (in '../ternaries.stan', line 7, column 2 to column 14)",
-  " (in '../ternaries.stan', line 8, column 2 to column 14)",
-  " (in '../ternaries.stan', line 9, column 2 to column 19)",
-  " (in '../ternaries.stan', line 12, column 2 to column 48)",
-  " (in '../ternaries.stan', line 13, column 2 to column 56)",
-  " (in '../ternaries.stan', line 2, column 2 to column 15)",
-  " (in '../ternaries.stan', line 3, column 2 to column 8)"};
+  " (in '../ternaries.stan', line 14, column 2 to column 10)",
+  " (in '../ternaries.stan', line 15, column 2 to column 14)",
+  " (in '../ternaries.stan', line 16, column 2 to column 14)",
+  " (in '../ternaries.stan', line 17, column 2 to column 19)",
+  " (in '../ternaries.stan', line 18, column 2 to column 14)",
+  " (in '../ternaries.stan', line 21, column 2 to column 48)",
+  " (in '../ternaries.stan', line 22, column 2 to column 56)",
+  " (in '../ternaries.stan', line 24, column 2 to column 14)",
+  " (in '../ternaries.stan', line 25, column 2 to column 25)",
+  " (in '../ternaries.stan', line 26, column 2 to column 14)",
+  " (in '../ternaries.stan', line 27, column 2 to column 39)",
+  " (in '../ternaries.stan', line 28, column 2 to column 14)",
+  " (in '../ternaries.stan', line 29, column 2 to column 39)",
+  " (in '../ternaries.stan', line 30, column 2 to column 61)",
+  " (in '../ternaries.stan', line 10, column 2 to column 15)",
+  " (in '../ternaries.stan', line 11, column 2 to column 8)",
+  " (in '../ternaries.stan', line 3, column 4 to column 17)",
+  " (in '../ternaries.stan', line 2, column 29 to line 4, column 3)",
+  " (in '../ternaries.stan', line 6, column 4 to column 13)",
+  " (in '../ternaries.stan', line 5, column 21 to line 7, column 3)"};
+template <typename T0__, typename T1__,
+          stan::require_all_t<stan::is_col_vector<T0__>,
+                              stan::is_vt_not_complex<T0__>,
+                              stan::math::disjunction<stan::is_autodiff_scalar<T1__>,
+                                stan::is_floating_point<T1__>>>* = nullptr>
+Eigen::Matrix<stan::return_type_t<stan::base_type_t<T0__>, T1__>,-1,1>
+f(const T0__& a_arg__, const T1__& b, std::ostream* pstream__);
+template <typename T0__,
+          stan::require_all_t<stan::is_col_vector<T0__>,
+                              stan::is_vt_not_complex<T0__>>* = nullptr>
+Eigen::Matrix<stan::return_type_t<stan::base_type_t<T0__>>,-1,1>
+f(const T0__& a_arg__, std::ostream* pstream__);
+// vector f(vector, real)
+template <typename T0__, typename T1__,
+          stan::require_all_t<stan::is_col_vector<T0__>,
+                              stan::is_vt_not_complex<T0__>,
+                              stan::math::disjunction<stan::is_autodiff_scalar<T1__>,
+                                stan::is_floating_point<T1__>>>*>
+Eigen::Matrix<stan::return_type_t<stan::base_type_t<T0__>, T1__>,-1,1>
+f(const T0__& a_arg__, const T1__& b, std::ostream* pstream__) {
+  using local_scalar_t__ = stan::return_type_t<stan::base_type_t<T0__>, T1__>;
+  int current_statement__ = 0;
+  // suppress unused var warning
+  (void) current_statement__;
+  decltype(auto) a = stan::math::to_ref(a_arg__);
+  static constexpr bool propto__ = true;
+  // suppress unused var warning
+  (void) propto__;
+  local_scalar_t__ DUMMY_VAR__(std::numeric_limits<double>::quiet_NaN());
+  // suppress unused var warning
+  (void) DUMMY_VAR__;
+  try {
+    current_statement__ = 17;
+    return stan::math::multiply(a, b);
+  } catch (const std::exception& e) {
+    stan::lang::rethrow_located(e, locations_array__[current_statement__]);
+  }
+}
+// vector f(vector)
+template <typename T0__,
+          stan::require_all_t<stan::is_col_vector<T0__>,
+                              stan::is_vt_not_complex<T0__>>*>
+Eigen::Matrix<stan::return_type_t<stan::base_type_t<T0__>>,-1,1>
+f(const T0__& a_arg__, std::ostream* pstream__) {
+  using local_scalar_t__ = stan::return_type_t<stan::base_type_t<T0__>>;
+  int current_statement__ = 0;
+  // suppress unused var warning
+  (void) current_statement__;
+  decltype(auto) a = stan::math::to_ref(a_arg__);
+  static constexpr bool propto__ = true;
+  // suppress unused var warning
+  (void) propto__;
+  local_scalar_t__ DUMMY_VAR__(std::numeric_limits<double>::quiet_NaN());
+  // suppress unused var warning
+  (void) DUMMY_VAR__;
+  try {
+    current_statement__ = 19;
+    return a;
+  } catch (const std::exception& e) {
+    stan::lang::rethrow_located(e, locations_array__[current_statement__]);
+  }
+}
 class ternaries_model final : public model_base_crtp<ternaries_model> {
  private:
   Eigen::Matrix<double,-1,1> dv_data__;
@@ -42,24 +116,24 @@ class ternaries_model final : public model_base_crtp<ternaries_model> {
     try {
       int pos__ = std::numeric_limits<int>::min();
       pos__ = 1;
-      current_statement__ = 7;
+      current_statement__ = 15;
       context__.validate_dims("data initialization", "dv", "double",
         std::vector<size_t>{static_cast<size_t>(2)});
       dv_data__ = Eigen::Matrix<double,-1,1>::Constant(2,
                     std::numeric_limits<double>::quiet_NaN());
       new (&dv) Eigen::Map<Eigen::Matrix<double,-1,1>>(dv_data__.data(), 2);
-      current_statement__ = 7;
+      current_statement__ = 15;
       stan::io::read_from_context(dv, context__, "dv");
-      current_statement__ = 8;
+      current_statement__ = 16;
       context__.validate_dims("data initialization", "c", "int",
         std::vector<size_t>{});
       c = std::numeric_limits<int>::min();
-      current_statement__ = 8;
+      current_statement__ = 16;
       stan::io::read_from_context(c, context__, "c");
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
     }
-    num_params_r__ = 1 + 2 + 2 + 2;
+    num_params_r__ = 1 + 2 + 2 + 2 + 2;
   }
   inline std::string model_name() const final {
     return "ternaries_model";
@@ -100,18 +174,48 @@ class ternaries_model final : public model_base_crtp<ternaries_model> {
       auto w = in__.template read<Eigen::Matrix<local_scalar_t__,-1,1>>(2);
       current_statement__ = 4;
       auto pa = in__.template read<std::vector<local_scalar_t__>>(2);
+      current_statement__ = 5;
+      auto u = in__.template read<Eigen::Matrix<local_scalar_t__,-1,1>>(2);
       {
-        current_statement__ = 5;
+        current_statement__ = 6;
         lp_accum__.add((c ? mu : stan::math::dot_product(
                                    (c ? stan::math::eval(v) : stan::math::eval(
                                                                 stan::math::promote_scalar<
                                                                   local_scalar_t__>(
                                                                   dv))), v)));
-        current_statement__ = 6;
+        current_statement__ = 7;
         lp_accum__.add((-(0.5) *
           stan::math::square(
             stan::model::rvalue((c ? stan::math::to_array_1d(w) : pa),
               "(c ? to_array_1d(w) : pa)", stan::model::index_uni(2)))));
+        Eigen::Matrix<local_scalar_t__,-1,1> x =
+          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(2, DUMMY_VAR__);
+        current_statement__ = 9;
+        stan::model::assign(x,
+          (c ? stan::math::eval(
+                 stan::math::promote_scalar<local_scalar_t__>(dv)) : 
+          stan::math::eval(f(dv, mu, pstream__))), "assigning variable x");
+        Eigen::Matrix<local_scalar_t__,-1,1> y =
+          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(2, DUMMY_VAR__);
+        current_statement__ = 11;
+        stan::model::assign(y,
+          stan::math::multiply(
+            (c ? stan::math::eval(
+                   stan::math::promote_scalar<local_scalar_t__>(dv)) : 
+            stan::math::eval(stan::math::rep_vector(mu, 2))),
+            static_cast<double>(2)), "assigning variable y");
+        Eigen::Matrix<local_scalar_t__,-1,1> z =
+          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(2, DUMMY_VAR__);
+        current_statement__ = 13;
+        stan::model::assign(z,
+          stan::math::add(u,
+            (c ? stan::math::eval(
+                   stan::math::promote_scalar<local_scalar_t__>(dv)) : 
+            stan::math::eval(stan::math::rep_vector(mu, 2)))),
+          "assigning variable z");
+        current_statement__ = 14;
+        lp_accum__.add((-(0.5) * ((stan::math::dot_self(x) +
+          stan::math::dot_self(y)) + stan::math::dot_self(z))));
       }
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
@@ -151,18 +255,56 @@ class ternaries_model final : public model_base_crtp<ternaries_model> {
       auto w = in__.template read<Eigen::Matrix<local_scalar_t__,-1,1>>(2);
       current_statement__ = 4;
       auto pa = in__.template read<std::vector<local_scalar_t__>>(2);
+      current_statement__ = 5;
+      auto u =
+        in__.template read<
+          stan::math::var_value<Eigen::Matrix<double,-1,1>>>(2);
       {
-        current_statement__ = 5;
+        current_statement__ = 6;
         lp_accum__.add((c ? mu : stan::math::dot_product(
                                    (c ? stan::math::eval(v) : stan::math::eval(
                                                                 stan::math::promote_scalar<
                                                                   local_scalar_t__>(
                                                                   dv))), v)));
-        current_statement__ = 6;
+        current_statement__ = 7;
         lp_accum__.add((-(0.5) *
           stan::math::square(
             stan::model::rvalue((c ? stan::math::to_array_1d(w) : pa),
               "(c ? to_array_1d(w) : pa)", stan::model::index_uni(2)))));
+        stan::math::var_value<Eigen::Matrix<double,-1,1>> x =
+          stan::math::var_value<Eigen::Matrix<double,-1,1>>(Eigen::Matrix<double,-1,1>::Constant(2,
+                                                              std::numeric_limits<double>::quiet_NaN(
+                                                                )));
+        current_statement__ = 9;
+        stan::model::assign(x,
+          (c ? stan::math::eval(
+                 stan::math::promote_scalar<local_scalar_t__>(dv)) : 
+          stan::math::eval(f(dv, mu, pstream__))), "assigning variable x");
+        stan::math::var_value<Eigen::Matrix<double,-1,1>> y =
+          stan::math::var_value<Eigen::Matrix<double,-1,1>>(Eigen::Matrix<double,-1,1>::Constant(2,
+                                                              std::numeric_limits<double>::quiet_NaN(
+                                                                )));
+        current_statement__ = 11;
+        stan::model::assign(y,
+          stan::math::multiply(
+            (c ? stan::math::eval(
+                   stan::math::promote_scalar<local_scalar_t__>(dv)) : 
+            stan::math::eval(stan::math::rep_vector(mu, 2))),
+            static_cast<double>(2)), "assigning variable y");
+        stan::math::var_value<Eigen::Matrix<double,-1,1>> z =
+          stan::math::var_value<Eigen::Matrix<double,-1,1>>(Eigen::Matrix<double,-1,1>::Constant(2,
+                                                              std::numeric_limits<double>::quiet_NaN(
+                                                                )));
+        current_statement__ = 13;
+        stan::model::assign(z,
+          stan::math::add(u,
+            (c ? stan::math::eval(
+                   stan::math::promote_scalar<local_scalar_t__>(dv)) : 
+            stan::math::eval(stan::math::rep_vector(mu, 2)))),
+          "assigning variable z");
+        current_statement__ = 14;
+        lp_accum__.add((-(0.5) * ((stan::math::dot_self(x) +
+          stan::math::dot_self(y)) + stan::math::dot_self(z))));
       }
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
@@ -213,10 +355,13 @@ class ternaries_model final : public model_base_crtp<ternaries_model> {
       auto w = in__.template read<Eigen::Matrix<local_scalar_t__,-1,1>>(2);
       current_statement__ = 4;
       auto pa = in__.template read<std::vector<local_scalar_t__>>(2);
+      current_statement__ = 5;
+      auto u = in__.template read<Eigen::Matrix<local_scalar_t__,-1,1>>(2);
       out__.write(mu);
       out__.write(v);
       out__.write(w);
       out__.write(pa);
+      out__.write(u);
       if (stan::math::logical_negation(
             (stan::math::primitive_value(emit_transformed_parameters__) ||
             stan::math::primitive_value(emit_generated_quantities__)))) {
@@ -269,6 +414,13 @@ class ternaries_model final : public model_base_crtp<ternaries_model> {
       stan::model::assign(pa, in__.read<std::vector<local_scalar_t__>>(2),
         "assigning variable pa");
       out__.write(pa);
+      Eigen::Matrix<local_scalar_t__,-1,1> u =
+        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(2, DUMMY_VAR__);
+      current_statement__ = 5;
+      stan::model::assign(u,
+        in__.read<Eigen::Matrix<local_scalar_t__,-1,1>>(2),
+        "assigning variable u");
+      out__.write(u);
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
     }
@@ -298,6 +450,9 @@ class ternaries_model final : public model_base_crtp<ternaries_model> {
       current_statement__ = 4;
       context__.validate_dims("parameter initialization", "pa", "double",
         std::vector<size_t>{static_cast<size_t>(2)});
+      current_statement__ = 5;
+      context__.validate_dims("parameter initialization", "u", "double",
+        std::vector<size_t>{static_cast<size_t>(2)});
       int pos__ = std::numeric_limits<int>::min();
       pos__ = 1;
       local_scalar_t__ mu = DUMMY_VAR__;
@@ -319,6 +474,11 @@ class ternaries_model final : public model_base_crtp<ternaries_model> {
       current_statement__ = 4;
       stan::io::read_from_context(pa, context__, "pa");
       out__.write(pa);
+      Eigen::Matrix<local_scalar_t__,-1,1> u =
+        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(2, DUMMY_VAR__);
+      current_statement__ = 5;
+      stan::io::read_from_context(u, context__, "u");
+      out__.write(u);
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
     }
@@ -327,7 +487,7 @@ class ternaries_model final : public model_base_crtp<ternaries_model> {
   get_param_names(std::vector<std::string>& names__, const bool
                   emit_transformed_parameters__ = true, const bool
                   emit_generated_quantities__ = true) const {
-    names__ = std::vector<std::string>{"mu", "v", "w", "pa"};
+    names__ = std::vector<std::string>{"mu", "v", "w", "pa", "u"};
     if (emit_transformed_parameters__) {}
     if (emit_generated_quantities__) {}
   }
@@ -336,6 +496,7 @@ class ternaries_model final : public model_base_crtp<ternaries_model> {
            emit_transformed_parameters__ = true, const bool
            emit_generated_quantities__ = true) const {
     dimss__ = std::vector<std::vector<size_t>>{std::vector<size_t>{},
+                std::vector<size_t>{static_cast<size_t>(2)},
                 std::vector<size_t>{static_cast<size_t>(2)},
                 std::vector<size_t>{static_cast<size_t>(2)},
                 std::vector<size_t>{static_cast<size_t>(2)}};
@@ -359,6 +520,10 @@ class ternaries_model final : public model_base_crtp<ternaries_model> {
       param_names__.emplace_back(std::string() + "pa" + '.' +
         std::to_string(idx1__));
     }
+    for (int idx1__ = 1; idx1__ <= 2; ++idx1__) {
+      param_names__.emplace_back(std::string() + "u" + '.' +
+        std::to_string(idx1__));
+    }
     if (emit_transformed_parameters__) {}
     if (emit_generated_quantities__) {}
   }
@@ -379,14 +544,18 @@ class ternaries_model final : public model_base_crtp<ternaries_model> {
       param_names__.emplace_back(std::string() + "pa" + '.' +
         std::to_string(idx1__));
     }
+    for (int idx1__ = 1; idx1__ <= 2; ++idx1__) {
+      param_names__.emplace_back(std::string() + "u" + '.' +
+        std::to_string(idx1__));
+    }
     if (emit_transformed_parameters__) {}
     if (emit_generated_quantities__) {}
   }
   inline std::string get_constrained_sizedtypes() const {
-    return std::string("[{\"name\":\"mu\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"v\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(2) + "},\"block\":\"parameters\"},{\"name\":\"w\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(2) + "},\"block\":\"parameters\"},{\"name\":\"pa\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(2) + ",\"element_type\":{\"name\":\"real\"}},\"block\":\"parameters\"}]");
+    return std::string("[{\"name\":\"mu\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"v\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(2) + "},\"block\":\"parameters\"},{\"name\":\"w\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(2) + "},\"block\":\"parameters\"},{\"name\":\"pa\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(2) + ",\"element_type\":{\"name\":\"real\"}},\"block\":\"parameters\"},{\"name\":\"u\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(2) + "},\"block\":\"parameters\"}]");
   }
   inline std::string get_unconstrained_sizedtypes() const {
-    return std::string("[{\"name\":\"mu\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"v\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(2) + "},\"block\":\"parameters\"},{\"name\":\"w\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(2) + "},\"block\":\"parameters\"},{\"name\":\"pa\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(2) + ",\"element_type\":{\"name\":\"real\"}},\"block\":\"parameters\"}]");
+    return std::string("[{\"name\":\"mu\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"v\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(2) + "},\"block\":\"parameters\"},{\"name\":\"w\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(2) + "},\"block\":\"parameters\"},{\"name\":\"pa\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(2) + ",\"element_type\":{\"name\":\"real\"}},\"block\":\"parameters\"},{\"name\":\"u\",\"type\":{\"name\":\"vector\",\"length\":" + std::to_string(2) + "},\"block\":\"parameters\"}]");
   }
   inline void write_transformed_data_json(std::ostream* json_stream__) const {
     *(json_stream__) << "{";
@@ -399,7 +568,7 @@ class ternaries_model final : public model_base_crtp<ternaries_model> {
               emit_transformed_parameters = true, const bool
               emit_generated_quantities = true, std::ostream*
               pstream = nullptr) const {
-    const size_t num_params__ = 1 + 2 + 2 + 2;
+    const size_t num_params__ = 1 + 2 + 2 + 2 + 2;
     const size_t num_transformed = emit_transformed_parameters * (0U);
     const size_t num_gen_quantities = emit_generated_quantities * (0U);
     const size_t num_to_write = num_params__ + num_transformed +
@@ -416,7 +585,7 @@ class ternaries_model final : public model_base_crtp<ternaries_model> {
               emit_transformed_parameters = true, bool
               emit_generated_quantities = true, std::ostream*
               pstream = nullptr) const {
-    const size_t num_params__ = 1 + 2 + 2 + 2;
+    const size_t num_params__ = 1 + 2 + 2 + 2 + 2;
     const size_t num_transformed = emit_transformed_parameters * (0U);
     const size_t num_gen_quantities = emit_generated_quantities * (0U);
     const size_t num_to_write = num_params__ + num_transformed +
