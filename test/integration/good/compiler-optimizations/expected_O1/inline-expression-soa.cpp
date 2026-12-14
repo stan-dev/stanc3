@@ -5,17 +5,30 @@ namespace inline_expression_soa_model_namespace {
 using stan::model::model_base_crtp;
 using namespace stan::math;
 stan::math::profile_map profiles__;
-static constexpr std::array<const char*, 5> locations_array__ =
+static constexpr std::array<const char*, 13> locations_array__ =
   {" (found before start of program)",
-  " (in '../inline-expression-soa.stan', line 7, column 2 to column 19)",
-  " (in '../inline-expression-soa.stan', line 10, column 2 to column 39)",
+  " (in '../inline-expression-soa.stan', line 14, column 2 to column 19)",
+  " (in '../inline-expression-soa.stan', line 15, column 2 to column 12)",
+  " (in '../inline-expression-soa.stan', line 18, column 2 to column 39)",
   " (in '../inline-expression-soa.stan', line 3, column 4 to column 17)",
-  " (in '../inline-expression-soa.stan', line 2, column 23 to line 4, column 3)"};
+  " (in '../inline-expression-soa.stan', line 19, column 2 to column 47)",
+  " (in '../inline-expression-soa.stan', line 6, column 4 to column 15)",
+  " (in '../inline-expression-soa.stan', line 8, column 6 to column 20)",
+  " (in '../inline-expression-soa.stan', line 7, column 21 to line 9, column 5)",
+  " (in '../inline-expression-soa.stan', line 7, column 4 to line 9, column 5)",
+  " (in '../inline-expression-soa.stan', line 10, column 4 to column 13)",
+  " (in '../inline-expression-soa.stan', line 2, column 23 to line 4, column 3)",
+  " (in '../inline-expression-soa.stan', line 5, column 24 to line 11, column 3)"};
 template <typename T0__,
           stan::require_all_t<stan::is_eigen_matrix_dynamic<T0__>,
                               stan::is_vt_not_complex<T0__>>* = nullptr>
 Eigen::Matrix<stan::return_type_t<stan::base_type_t<T0__>>,-1,-1>
 foo(const T0__& i_arg__, std::ostream* pstream__);
+template <typename T0__,
+          stan::require_all_t<stan::is_col_vector<T0__>,
+                              stan::is_vt_not_complex<T0__>>* = nullptr>
+stan::return_type_t<stan::base_type_t<T0__>>
+sum_sq(const T0__& x_arg__, std::ostream* pstream__);
 // matrix foo(matrix)
 template <typename T0__,
           stan::require_all_t<stan::is_eigen_matrix_dynamic<T0__>,
@@ -34,8 +47,42 @@ foo(const T0__& i_arg__, std::ostream* pstream__) {
   // suppress unused var warning
   (void) DUMMY_VAR__;
   try {
-    current_statement__ = 3;
+    current_statement__ = 4;
     return stan::math::multiply(i, i);
+  } catch (const std::exception& e) {
+    stan::lang::rethrow_located(e, locations_array__[current_statement__]);
+  }
+}
+// real sum_sq(vector)
+template <typename T0__,
+          stan::require_all_t<stan::is_col_vector<T0__>,
+                              stan::is_vt_not_complex<T0__>>*>
+stan::return_type_t<stan::base_type_t<T0__>>
+sum_sq(const T0__& x_arg__, std::ostream* pstream__) {
+  using local_scalar_t__ = stan::return_type_t<stan::base_type_t<T0__>>;
+  int current_statement__ = 0;
+  // suppress unused var warning
+  (void) current_statement__;
+  decltype(auto) x = stan::math::to_ref(x_arg__);
+  static constexpr bool propto__ = true;
+  // suppress unused var warning
+  (void) propto__;
+  local_scalar_t__ DUMMY_VAR__(std::numeric_limits<double>::quiet_NaN());
+  // suppress unused var warning
+  (void) DUMMY_VAR__;
+  try {
+    local_scalar_t__ s;
+    current_statement__ = 6;
+    s = stan::math::promote_scalar<local_scalar_t__>(0);
+    current_statement__ = 9;
+    for (int i = 1; i <= 2; ++i) {
+      current_statement__ = 7;
+      s = (s +
+        stan::math::pow(
+          stan::model::rvalue(x, "x", stan::model::index_uni(i)), 2));
+    }
+    current_statement__ = 10;
+    return s;
   } catch (const std::exception& e) {
     stan::lang::rethrow_located(e, locations_array__[current_statement__]);
   }
@@ -62,7 +109,7 @@ class inline_expression_soa_model final : public model_base_crtp<inline_expressi
     local_scalar_t__ DUMMY_VAR__(std::numeric_limits<double>::quiet_NaN());
     // suppress unused var warning
     (void) DUMMY_VAR__;
-    num_params_r__ = (10 * 10);
+    num_params_r__ = (10 * 10) + 1;
   }
   inline std::string model_name() const final {
     return "inline_expression_soa_model";
@@ -98,20 +145,44 @@ class inline_expression_soa_model final : public model_base_crtp<inline_expressi
       current_statement__ = 1;
       auto p =
         in__.template read<Eigen::Matrix<local_scalar_t__,-1,-1>>(10, 10);
+      current_statement__ = 2;
+      auto mu11 = in__.template read<local_scalar_t__>();
       {
-        Eigen::Matrix<local_scalar_t__,-1,-1> inline_foo_return4__;
-        current_statement__ = 2;
-        Eigen::Matrix<local_scalar_t__,-1,-1> inline_foo_i_arg5__ =
+        Eigen::Matrix<local_scalar_t__,-1,-1> inline_foo_return9__;
+        current_statement__ = 3;
+        Eigen::Matrix<local_scalar_t__,-1,-1> inline_foo_i_arg10__ =
           stan::math::add(p, p);
         {
-          current_statement__ = 3;
-          stan::model::assign(inline_foo_return4__,
-            stan::math::multiply(inline_foo_i_arg5__, inline_foo_i_arg5__),
-            "assigning variable inline_foo_return4__");
+          current_statement__ = 4;
+          stan::model::assign(inline_foo_return9__,
+            stan::math::multiply(inline_foo_i_arg10__, inline_foo_i_arg10__),
+            "assigning variable inline_foo_return9__");
         }
-        current_statement__ = 2;
+        current_statement__ = 3;
         lp_accum__.add(stan::math::std_normal_lpdf<propto__>(
-                         stan::math::to_vector(inline_foo_return4__)));
+                         stan::math::to_vector(inline_foo_return9__)));
+        local_scalar_t__ inline_sum_sq_return12__;
+        current_statement__ = 5;
+        Eigen::Matrix<local_scalar_t__,-1,1> inline_sum_sq_x_arg13__ =
+          stan::math::rep_vector(mu11, 2);
+        {
+          local_scalar_t__ inline_sum_sq_s14__;
+          current_statement__ = 6;
+          inline_sum_sq_s14__ = stan::math::promote_scalar<local_scalar_t__>(
+                                  0);
+          current_statement__ = 9;
+          for (int inline_sum_sq_i15__ = 1; inline_sum_sq_i15__ <=
+               2; ++inline_sum_sq_i15__) {
+            current_statement__ = 7;
+            inline_sum_sq_s14__ = (inline_sum_sq_s14__ +
+              stan::math::pow(inline_sum_sq_x_arg13__[(inline_sum_sq_i15__ -
+                1)], 2));
+          }
+          current_statement__ = 10;
+          inline_sum_sq_return12__ = inline_sum_sq_s14__;
+        }
+        current_statement__ = 5;
+        lp_accum__.add((-0.5 * inline_sum_sq_return12__));
       }
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
@@ -147,21 +218,45 @@ class inline_expression_soa_model final : public model_base_crtp<inline_expressi
       auto p =
         in__.template read<
           stan::math::var_value<Eigen::Matrix<double,-1,-1>>>(10, 10);
+      current_statement__ = 2;
+      auto mu11 = in__.template read<local_scalar_t__>();
       {
         stan::math::var_value<Eigen::Matrix<double,-1,-1>>
           inline_foo_return1__;
-        current_statement__ = 2;
+        current_statement__ = 3;
         stan::math::var_value<Eigen::Matrix<double,-1,-1>>
           inline_foo_i_arg2__ = stan::math::add(p, p);
         {
-          current_statement__ = 3;
+          current_statement__ = 4;
           stan::model::assign(inline_foo_return1__,
             stan::math::multiply(inline_foo_i_arg2__, inline_foo_i_arg2__),
             "assigning variable inline_foo_return1__");
         }
-        current_statement__ = 2;
+        current_statement__ = 3;
         lp_accum__.add(stan::math::std_normal_lpdf<propto__>(
                          stan::math::to_vector(inline_foo_return1__)));
+        local_scalar_t__ inline_sum_sq_return4__;
+        current_statement__ = 5;
+        Eigen::Matrix<local_scalar_t__,-1,1> inline_sum_sq_x_arg5__ =
+          stan::math::rep_vector<
+            stan::math::var_value<Eigen::Matrix<double,-1,1>>>(mu11, 2);
+        {
+          local_scalar_t__ inline_sum_sq_s6__;
+          current_statement__ = 6;
+          inline_sum_sq_s6__ = stan::math::promote_scalar<local_scalar_t__>(0);
+          current_statement__ = 9;
+          for (int inline_sum_sq_i7__ = 1; inline_sum_sq_i7__ <=
+               2; ++inline_sum_sq_i7__) {
+            current_statement__ = 7;
+            inline_sum_sq_s6__ = (inline_sum_sq_s6__ +
+              stan::math::pow(inline_sum_sq_x_arg5__[(inline_sum_sq_i7__ -
+                1)], 2));
+          }
+          current_statement__ = 10;
+          inline_sum_sq_return4__ = inline_sum_sq_s6__;
+        }
+        current_statement__ = 5;
+        lp_accum__.add((-0.5 * inline_sum_sq_return4__));
       }
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
@@ -207,7 +302,10 @@ class inline_expression_soa_model final : public model_base_crtp<inline_expressi
       current_statement__ = 1;
       auto p =
         in__.template read<Eigen::Matrix<local_scalar_t__,-1,-1>>(10, 10);
+      current_statement__ = 2;
+      auto mu11 = in__.template read<local_scalar_t__>();
       out__.write(p);
+      out__.write(mu11);
       if (stan::math::logical_negation(
             (stan::math::primitive_value(emit_transformed_parameters__) ||
             stan::math::primitive_value(emit_generated_quantities__)))) {
@@ -242,6 +340,10 @@ class inline_expression_soa_model final : public model_base_crtp<inline_expressi
         in__.read<Eigen::Matrix<local_scalar_t__,-1,-1>>(10, 10),
         "assigning variable p");
       out__.write(p);
+      local_scalar_t__ mu11;
+      current_statement__ = 2;
+      mu11 = in__.read<local_scalar_t__>();
+      out__.write(mu11);
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
     }
@@ -262,11 +364,18 @@ class inline_expression_soa_model final : public model_base_crtp<inline_expressi
       current_statement__ = 1;
       context__.validate_dims("parameter initialization", "p", "double",
         std::vector<size_t>{static_cast<size_t>(10), static_cast<size_t>(10)});
+      current_statement__ = 2;
+      context__.validate_dims("parameter initialization", "mu11", "double",
+        std::vector<size_t>{});
       Eigen::Matrix<local_scalar_t__,-1,-1> p =
         Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(10, 10, DUMMY_VAR__);
       current_statement__ = 1;
       stan::io::read_from_context(p, context__, "p");
       out__.write(p);
+      local_scalar_t__ mu11 = DUMMY_VAR__;
+      current_statement__ = 2;
+      stan::io::read_from_context(mu11, context__, "mu11");
+      out__.write(mu11);
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
     }
@@ -275,7 +384,7 @@ class inline_expression_soa_model final : public model_base_crtp<inline_expressi
   get_param_names(std::vector<std::string>& names__, const bool
                   emit_transformed_parameters__ = true, const bool
                   emit_generated_quantities__ = true) const {
-    names__ = std::vector<std::string>{"p"};
+    names__ = std::vector<std::string>{"p", "mu11"};
     if (emit_transformed_parameters__) {}
     if (emit_generated_quantities__) {}
   }
@@ -286,7 +395,8 @@ class inline_expression_soa_model final : public model_base_crtp<inline_expressi
     dimss__ = std::vector<std::vector<size_t>>{std::vector<size_t>{static_cast<
                                                                     size_t>(
                                                                     10),
-                                                 static_cast<size_t>(10)}};
+                                                 static_cast<size_t>(10)},
+                std::vector<size_t>{}};
     if (emit_transformed_parameters__) {}
     if (emit_generated_quantities__) {}
   }
@@ -300,6 +410,7 @@ class inline_expression_soa_model final : public model_base_crtp<inline_expressi
           std::to_string(idx2__) + '.' + std::to_string(idx1__));
       }
     }
+    param_names__.emplace_back(std::string() + "mu11");
     if (emit_transformed_parameters__) {}
     if (emit_generated_quantities__) {}
   }
@@ -313,14 +424,15 @@ class inline_expression_soa_model final : public model_base_crtp<inline_expressi
           std::to_string(idx2__) + '.' + std::to_string(idx1__));
       }
     }
+    param_names__.emplace_back(std::string() + "mu11");
     if (emit_transformed_parameters__) {}
     if (emit_generated_quantities__) {}
   }
   inline std::string get_constrained_sizedtypes() const {
-    return std::string("[{\"name\":\"p\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(10) + ",\"cols\":" + std::to_string(10) + "},\"block\":\"parameters\"}]");
+    return std::string("[{\"name\":\"p\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(10) + ",\"cols\":" + std::to_string(10) + "},\"block\":\"parameters\"},{\"name\":\"mu11\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"}]");
   }
   inline std::string get_unconstrained_sizedtypes() const {
-    return std::string("[{\"name\":\"p\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(10) + ",\"cols\":" + std::to_string(10) + "},\"block\":\"parameters\"}]");
+    return std::string("[{\"name\":\"p\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(10) + ",\"cols\":" + std::to_string(10) + "},\"block\":\"parameters\"},{\"name\":\"mu11\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"}]");
   }
   inline void write_transformed_data_json(std::ostream* json_stream__) const {
     *(json_stream__) << "{";
@@ -333,7 +445,7 @@ class inline_expression_soa_model final : public model_base_crtp<inline_expressi
               emit_transformed_parameters = true, const bool
               emit_generated_quantities = true, std::ostream*
               pstream = nullptr) const {
-    const size_t num_params__ = (10 * 10);
+    const size_t num_params__ = (10 * 10) + 1;
     const size_t num_transformed = emit_transformed_parameters * (0U);
     const size_t num_gen_quantities = emit_generated_quantities * (0U);
     const size_t num_to_write = num_params__ + num_transformed +
@@ -350,7 +462,7 @@ class inline_expression_soa_model final : public model_base_crtp<inline_expressi
               emit_transformed_parameters = true, bool
               emit_generated_quantities = true, std::ostream*
               pstream = nullptr) const {
-    const size_t num_params__ = (10 * 10);
+    const size_t num_params__ = (10 * 10) + 1;
     const size_t num_transformed = emit_transformed_parameters * (0U);
     const size_t num_gen_quantities = emit_generated_quantities * (0U);
     const size_t num_to_write = num_params__ + num_transformed +
