@@ -1014,8 +1014,8 @@ class cpp_reserved_words_model final : public model_base_crtp<cpp_reserved_words
     param_names__.emplace_back(std::string() + "namespace");
     param_names__.emplace_back(std::string() + "new");
     param_names__.emplace_back(std::string() + "noexcept");
-    param_names__.emplace_back(std::string() + "_stan_not" + '.' + "real");
-    param_names__.emplace_back(std::string() + "_stan_not" + '.' + "imag");
+    param_names__.emplace_back(std::string() + "not" + '.' + "real");
+    param_names__.emplace_back(std::string() + "not" + '.' + "imag");
     param_names__.emplace_back(std::string() + "not_eq");
     param_names__.emplace_back(std::string() + "nullptr");
     param_names__.emplace_back(std::string() + "operator");
@@ -1065,8 +1065,8 @@ class cpp_reserved_words_model final : public model_base_crtp<cpp_reserved_words
     param_names__.emplace_back(std::string() + "namespace");
     param_names__.emplace_back(std::string() + "new");
     param_names__.emplace_back(std::string() + "noexcept");
-    param_names__.emplace_back(std::string() + "_stan_not" + '.' + "real");
-    param_names__.emplace_back(std::string() + "_stan_not" + '.' + "imag");
+    param_names__.emplace_back(std::string() + "not" + '.' + "real");
+    param_names__.emplace_back(std::string() + "not" + '.' + "imag");
     param_names__.emplace_back(std::string() + "not_eq");
     param_names__.emplace_back(std::string() + "nullptr");
     param_names__.emplace_back(std::string() + "operator");

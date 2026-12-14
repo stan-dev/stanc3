@@ -525,6 +525,7 @@ let rec gen_param_names ?(outer_idcs = []) (decl_id, st) =
         gen_param_names ~outer_idcs:idcs
           (name, fst (SizedType.get_array_dims st))
     | _ when SizedType.is_complex_type st ->
+        let name = Mangle.remove_prefix name in
         [ emplace_name_stmt name
             (idcs_vars @ [(`Array, Exprs.literal_string "real")])
         ; emplace_name_stmt name
