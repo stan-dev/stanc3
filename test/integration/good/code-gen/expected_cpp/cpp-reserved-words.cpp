@@ -17,7 +17,7 @@ static constexpr std::array<const char*, 90> locations_array__ =
   " (in '../cpp-reserved-words.stan', line 64, column 2 to column 17)",
   " (in '../cpp-reserved-words.stan', line 65, column 2 to column 11)",
   " (in '../cpp-reserved-words.stan', line 66, column 2 to column 16)",
-  " (in '../cpp-reserved-words.stan', line 67, column 2 to column 11)",
+  " (in '../cpp-reserved-words.stan', line 67, column 2 to column 14)",
   " (in '../cpp-reserved-words.stan', line 68, column 2 to column 14)",
   " (in '../cpp-reserved-words.stan', line 69, column 2 to column 15)",
   " (in '../cpp-reserved-words.stan', line 70, column 2 to column 16)",
@@ -419,7 +419,7 @@ class cpp_reserved_words_model final : public model_base_crtp<cpp_reserved_words
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
     }
-    num_params_r__ = 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 +
+    num_params_r__ = 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 2 + 1 + 1 + 1 +
       1;
   }
   inline std::string model_name() const final {
@@ -474,7 +474,7 @@ class cpp_reserved_words_model final : public model_base_crtp<cpp_reserved_words
       current_statement__ = 10;
       auto _stan_noexcept = in__.template read<local_scalar_t__>();
       current_statement__ = 11;
-      auto _stan_not = in__.template read<local_scalar_t__>();
+      auto _stan_not = in__.template read<std::complex<local_scalar_t__>>();
       current_statement__ = 12;
       auto _stan_not_eq = in__.template read<local_scalar_t__>();
       current_statement__ = 13;
@@ -551,7 +551,7 @@ class cpp_reserved_words_model final : public model_base_crtp<cpp_reserved_words
       current_statement__ = 10;
       auto _stan_noexcept = in__.template read<local_scalar_t__>();
       current_statement__ = 11;
-      auto _stan_not = in__.template read<local_scalar_t__>();
+      auto _stan_not = in__.template read<std::complex<local_scalar_t__>>();
       current_statement__ = 12;
       auto _stan_not_eq = in__.template read<local_scalar_t__>();
       current_statement__ = 13;
@@ -639,7 +639,7 @@ class cpp_reserved_words_model final : public model_base_crtp<cpp_reserved_words
       current_statement__ = 10;
       auto _stan_noexcept = in__.template read<local_scalar_t__>();
       current_statement__ = 11;
-      auto _stan_not = in__.template read<local_scalar_t__>();
+      auto _stan_not = in__.template read<std::complex<local_scalar_t__>>();
       current_statement__ = 12;
       auto _stan_not_eq = in__.template read<local_scalar_t__>();
       current_statement__ = 13;
@@ -799,9 +799,10 @@ class cpp_reserved_words_model final : public model_base_crtp<cpp_reserved_words
       current_statement__ = 10;
       _stan_noexcept = in__.read<local_scalar_t__>();
       out__.write(_stan_noexcept);
-      local_scalar_t__ _stan_not = DUMMY_VAR__;
+      std::complex<local_scalar_t__> _stan_not =
+        std::complex<local_scalar_t__>(DUMMY_VAR__, DUMMY_VAR__);
       current_statement__ = 11;
-      _stan_not = in__.read<local_scalar_t__>();
+      _stan_not = in__.read<std::complex<local_scalar_t__>>();
       out__.write(_stan_not);
       local_scalar_t__ _stan_not_eq = DUMMY_VAR__;
       current_statement__ = 12;
@@ -868,7 +869,7 @@ class cpp_reserved_words_model final : public model_base_crtp<cpp_reserved_words
         "double", std::vector<size_t>{});
       current_statement__ = 11;
       context__.validate_dims("parameter initialization", "not", "double",
-        std::vector<size_t>{});
+        std::vector<size_t>{static_cast<size_t>(2)});
       current_statement__ = 12;
       context__.validate_dims("parameter initialization", "not_eq", "double",
         std::vector<size_t>{});
@@ -921,7 +922,8 @@ class cpp_reserved_words_model final : public model_base_crtp<cpp_reserved_words
       current_statement__ = 10;
       stan::io::read_from_context(_stan_noexcept, context__, "noexcept");
       out__.write(_stan_noexcept);
-      local_scalar_t__ _stan_not = DUMMY_VAR__;
+      std::complex<local_scalar_t__> _stan_not =
+        std::complex<local_scalar_t__>(DUMMY_VAR__, DUMMY_VAR__);
       current_statement__ = 11;
       stan::io::read_from_context(_stan_not, context__, "not");
       out__.write(_stan_not);
@@ -973,7 +975,8 @@ class cpp_reserved_words_model final : public model_base_crtp<cpp_reserved_words
                 std::vector<size_t>{}, std::vector<size_t>{},
                 std::vector<size_t>{}, std::vector<size_t>{},
                 std::vector<size_t>{}, std::vector<size_t>{},
-                std::vector<size_t>{}, std::vector<size_t>{},
+                std::vector<size_t>{},
+                std::vector<size_t>{static_cast<size_t>(2)},
                 std::vector<size_t>{}, std::vector<size_t>{},
                 std::vector<size_t>{}, std::vector<size_t>{}};
     if (emit_transformed_parameters__) {}
@@ -1011,7 +1014,8 @@ class cpp_reserved_words_model final : public model_base_crtp<cpp_reserved_words
     param_names__.emplace_back(std::string() + "namespace");
     param_names__.emplace_back(std::string() + "new");
     param_names__.emplace_back(std::string() + "noexcept");
-    param_names__.emplace_back(std::string() + "not");
+    param_names__.emplace_back(std::string() + "_stan_not" + '.' + "real");
+    param_names__.emplace_back(std::string() + "_stan_not" + '.' + "imag");
     param_names__.emplace_back(std::string() + "not_eq");
     param_names__.emplace_back(std::string() + "nullptr");
     param_names__.emplace_back(std::string() + "operator");
@@ -1061,7 +1065,8 @@ class cpp_reserved_words_model final : public model_base_crtp<cpp_reserved_words
     param_names__.emplace_back(std::string() + "namespace");
     param_names__.emplace_back(std::string() + "new");
     param_names__.emplace_back(std::string() + "noexcept");
-    param_names__.emplace_back(std::string() + "not");
+    param_names__.emplace_back(std::string() + "_stan_not" + '.' + "real");
+    param_names__.emplace_back(std::string() + "_stan_not" + '.' + "imag");
     param_names__.emplace_back(std::string() + "not_eq");
     param_names__.emplace_back(std::string() + "nullptr");
     param_names__.emplace_back(std::string() + "operator");
@@ -1098,10 +1103,10 @@ class cpp_reserved_words_model final : public model_base_crtp<cpp_reserved_words
     }
   }
   inline std::string get_constrained_sizedtypes() const {
-    return std::string("[{\"name\":\"explicit\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"float\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"friend\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"goto\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"inline\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"long\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"mutable\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"namespace\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"new\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"noexcept\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"not\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"not_eq\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"nullptr\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"operator\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"or\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"throw\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"try\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"typeid\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"typename\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"union\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"unsigned\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"using\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"virtual\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"volatile\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"wchar_t\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"xor\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"xor_eq\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"fvar\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"STAN_MATH_MAJOR\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"STAN_MATH_MINOR\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"STAN_MATH_PATCH\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"BSD\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"BSD4_2\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"BSD4_3\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"BSD4_4\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"EMSCRIPTEN\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"hpux\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"sun\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"linux\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"VMS\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"i386\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"mips\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"}]");
+    return std::string("[{\"name\":\"explicit\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"float\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"friend\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"goto\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"inline\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"long\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"mutable\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"namespace\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"new\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"noexcept\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"not\",\"type\":{\"name\":\"complex\"},\"block\":\"parameters\"},{\"name\":\"not_eq\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"nullptr\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"operator\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"or\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"throw\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"try\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"typeid\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"typename\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"union\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"unsigned\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"using\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"virtual\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"volatile\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"wchar_t\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"xor\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"xor_eq\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"fvar\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"STAN_MATH_MAJOR\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"STAN_MATH_MINOR\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"STAN_MATH_PATCH\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"BSD\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"BSD4_2\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"BSD4_3\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"BSD4_4\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"EMSCRIPTEN\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"hpux\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"sun\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"linux\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"VMS\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"i386\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"mips\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"}]");
   }
   inline std::string get_unconstrained_sizedtypes() const {
-    return std::string("[{\"name\":\"explicit\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"float\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"friend\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"goto\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"inline\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"long\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"mutable\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"namespace\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"new\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"noexcept\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"not\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"not_eq\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"nullptr\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"operator\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"or\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"throw\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"try\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"typeid\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"typename\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"union\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"unsigned\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"using\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"virtual\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"volatile\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"wchar_t\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"xor\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"xor_eq\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"fvar\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"STAN_MATH_MAJOR\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"STAN_MATH_MINOR\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"STAN_MATH_PATCH\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"BSD\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"BSD4_2\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"BSD4_3\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"BSD4_4\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"EMSCRIPTEN\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"hpux\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"sun\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"linux\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"VMS\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"i386\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"mips\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"}]");
+    return std::string("[{\"name\":\"explicit\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"float\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"friend\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"goto\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"inline\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"long\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"mutable\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"namespace\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"new\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"noexcept\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"not\",\"type\":{\"name\":\"complex\"},\"block\":\"parameters\"},{\"name\":\"not_eq\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"nullptr\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"operator\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"or\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"throw\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"try\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"typeid\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"typename\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"union\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"unsigned\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"using\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"virtual\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"volatile\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"wchar_t\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"xor\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"xor_eq\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"fvar\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"STAN_MATH_MAJOR\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"STAN_MATH_MINOR\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"STAN_MATH_PATCH\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"BSD\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"BSD4_2\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"BSD4_3\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"BSD4_4\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"EMSCRIPTEN\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"hpux\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"sun\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"linux\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"VMS\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"i386\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"mips\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"}]");
   }
   inline void write_transformed_data_json(std::ostream* json_stream__) const {
     *(json_stream__) << "{";
@@ -1114,7 +1119,7 @@ class cpp_reserved_words_model final : public model_base_crtp<cpp_reserved_words
               emit_transformed_parameters = true, const bool
               emit_generated_quantities = true, std::ostream*
               pstream = nullptr) const {
-    const size_t num_params__ = 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1
+    const size_t num_params__ = 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 2 + 1
       + 1 + 1 + 1;
     const size_t num_transformed = emit_transformed_parameters * (0U);
     const size_t num_gen_quantities = emit_generated_quantities * (1 + 1 + 1
@@ -1134,7 +1139,7 @@ class cpp_reserved_words_model final : public model_base_crtp<cpp_reserved_words
               emit_transformed_parameters = true, bool
               emit_generated_quantities = true, std::ostream*
               pstream = nullptr) const {
-    const size_t num_params__ = 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1
+    const size_t num_params__ = 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 2 + 1
       + 1 + 1 + 1;
     const size_t num_transformed = emit_transformed_parameters * (0U);
     const size_t num_gen_quantities = emit_generated_quantities * (1 + 1 + 1

@@ -64,7 +64,7 @@ parameters {
   real namespace;
   real new;
   real noexcept;
-  real not;
+  complex not;
   real not_eq;
   real nullptr;
   real operator;
