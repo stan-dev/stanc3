@@ -175,9 +175,7 @@ class containers_model final : public model_base_crtp<containers_model> {
             Eigen::Matrix<local_scalar_t__,-1,1>::Constant(2, DUMMY_VAR__)};
         current_statement__ = 3;
         stan::model::assign(x,
-          std::forward_as_tuple(d,
-            stan::math::rep_vector<
-              stan::math::var_value<Eigen::Matrix<double,-1,1>>>(mu, 2)),
+          std::forward_as_tuple(d, stan::math::rep_vector(mu, 2)),
           "assigning variable x");
         std::tuple<local_scalar_t__, Eigen::Matrix<local_scalar_t__,-1,-1>>
           y =
@@ -187,10 +185,8 @@ class containers_model final : public model_base_crtp<containers_model> {
         current_statement__ = 4;
         stan::model::assign(y,
           std::forward_as_tuple(d,
-            stan::math::multiply(
-              stan::math::rep_matrix<
-                stan::math::var_value<Eigen::Matrix<double,-1,-1>>>(mu, 2, 2),
-              dm)), "assigning variable y");
+            stan::math::multiply(stan::math::rep_matrix(mu, 2, 2), dm)),
+          "assigning variable y");
         current_statement__ = 5;
         lp_accum__.add(((-(0.5) * stan::math::dot_self(std::get<1>(x))) -
           stan::math::sum(std::get<1>(y))));
@@ -199,13 +195,12 @@ class containers_model final : public model_base_crtp<containers_model> {
           stan::math::square(
             stan::model::rvalue(
               stan::model::rvalue(
-                std::vector<Eigen::Matrix<local_scalar_t__,-1,1>>{stan::math::rep_vector<
-                                                                    stan::math::var_value<Eigen::Matrix<double,-1,1>>>(
+                std::vector<Eigen::Matrix<local_scalar_t__,-1,1>>{stan::math::rep_vector(
                                                                     mu, 2),
                   stan::model::rvalue(pav, "pav", stan::model::index_uni(1))},
-                "FnMakeArray__((FnReturnSoA rep_vector)__(mu, 2), pav[1])",
+                "FnMakeArray__(rep_vector(mu, 2), pav[1])",
                 stan::model::index_uni(2)),
-              "FnMakeArray__((FnReturnSoA rep_vector)__(mu, 2), pav[1])[2]",
+              "FnMakeArray__(rep_vector(mu, 2), pav[1])[2]",
               stan::model::index_uni(1)))));
       }
     } catch (const std::exception& e) {

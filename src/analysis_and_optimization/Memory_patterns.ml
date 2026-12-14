@@ -621,6 +621,8 @@ let rec modify_kind ?force_demotion:(force = false)
         )
   | UserDefined _ as udf ->
       (udf, List.map ~f:(modify_expr ~force_demotion:force modifiable_set) exprs)
+  | CompilerInternal (FnMakeArray | FnMakeRowVec | FnMakeTuple) ->
+      (kind, List.map ~f:(modify_expr ~force_demotion:true modifiable_set) exprs)
   | (_ : 'a Fun_kind.t) ->
       ( kind
       , List.map ~f:(modify_expr ~force_demotion:force modifiable_set) exprs )
