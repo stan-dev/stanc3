@@ -28,7 +28,7 @@ log_prob {
     data int v_1dim__ = (N + 1);
     FnValidateSize__("v", "N + 1", v_1dim__);
     vector[v_1dim__] v;
-    v = v0;
+    v = promote(v0, real, var);
     for(i in 1:N) {
       v[keys[1, 1]] = v[(keys[1, 1] + 1)];
       keys[2, i] = abs(keys[2, i]);
@@ -44,7 +44,7 @@ rev_log_prob {
     data int v_1dim__ = (N + 1);
     FnValidateSize__("v", "N + 1", v_1dim__);
     vector[v_1dim__] v;
-    v = v0;
+    v = promote(v0, real, var);
     for(i in 1:N) {
       v[keys[1, 1]] = v[(keys[1, 1] + 1)];
       keys[2, i] = abs(keys[2, i]);

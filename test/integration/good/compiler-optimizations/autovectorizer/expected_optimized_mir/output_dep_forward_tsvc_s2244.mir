@@ -31,10 +31,10 @@ log_prob {
     data int a1_1dim__ = (N + 1);
     FnValidateSize__("a1", "N + 1", a1_1dim__);
     vector[a1_1dim__] a1;
-    a1 = a0;
+    a1 = promote(a0, real, var);
     FnValidateSize__("b1", "N", N);
     vector[N] b1;
-    b1 = b0;
+    b1 = promote(b0, real, var);
     for(n in 1:N) {
       a1[(n + 1)] = (b1[n] + e[n]);
       a1[n] = (b1[n] + c[n]);
@@ -47,10 +47,10 @@ rev_log_prob {
     data int a1_1dim__ = (N + 1);
     FnValidateSize__("a1", "N + 1", a1_1dim__);
     vector[a1_1dim__] a1;
-    a1 = a0;
+    a1 = promote(a0, real, var);
     FnValidateSize__("b1", "N", N);
     vector[N] b1;
-    b1 = b0;
+    b1 = promote(b0, real, var);
     for(n in 1:N) {
       a1[(n + 1)] = (b1[n] + e[n]);
       a1[n] = (b1[n] + c[n]);

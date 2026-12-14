@@ -115,7 +115,8 @@ class ternary_if_model final : public model_base_crtp<ternary_if_model> {
       std::complex<local_scalar_t__> z =
         std::complex<local_scalar_t__>(DUMMY_VAR__, DUMMY_VAR__);
       current_statement__ = 7;
-      z = (1 ? stan::math::to_complex(0, 3) : stan::math::to_complex(2, 0));
+      z = stan::math::promote_scalar<std::complex<local_scalar_t__>>(
+            (1 ? stan::math::to_complex(0, 3) : stan::math::to_complex(2, 0)));
       {
         std::complex<local_scalar_t__> z2 =
           std::complex<local_scalar_t__>(DUMMY_VAR__, DUMMY_VAR__);
@@ -189,7 +190,8 @@ class ternary_if_model final : public model_base_crtp<ternary_if_model> {
       std::complex<local_scalar_t__> z =
         std::complex<local_scalar_t__>(DUMMY_VAR__, DUMMY_VAR__);
       current_statement__ = 7;
-      z = (1 ? stan::math::to_complex(0, 3) : stan::math::to_complex(2, 0));
+      z = stan::math::promote_scalar<std::complex<local_scalar_t__>>(
+            (1 ? stan::math::to_complex(0, 3) : stan::math::to_complex(2, 0)));
       {
         std::complex<local_scalar_t__> z2 =
           std::complex<local_scalar_t__>(DUMMY_VAR__, DUMMY_VAR__);
@@ -286,7 +288,8 @@ class ternary_if_model final : public model_base_crtp<ternary_if_model> {
         stan::math::eval(stan::math::multiply(static_cast<double>(2), a))),
         "assigning variable d");
       current_statement__ = 7;
-      z = (1 ? stan::math::to_complex(0, 3) : stan::math::to_complex(2, 0));
+      z = stan::math::promote_scalar<std::complex<local_scalar_t__>>(
+            (1 ? stan::math::to_complex(0, 3) : stan::math::to_complex(2, 0)));
       if (emit_transformed_parameters__) {
         out__.write(c);
         out__.write(d);

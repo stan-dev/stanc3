@@ -112,7 +112,20 @@
            ((pattern
              (Assignment ((LVariable unpack1__) ())
               (UTuple ((UArray UReal) (UTuple (UReal UVector (UArray UReal))) UInt))
-              ((pattern (Var complicated))
+              ((pattern
+                (Promotion
+                 ((pattern (Var complicated))
+                  (meta
+                   ((type_
+                     (UTuple
+                      ((UArray UReal) (UTuple (UReal UVector (UArray UReal))) UInt)))
+                    (loc <opaque>)
+                    (adlevel
+                     (TupleAD (DataOnly (TupleAD (DataOnly DataOnly DataOnly)) DataOnly))))))
+                 (UTuple (UReal (UTuple (UReal UReal UReal)) UInt))
+                 (TupleAD
+                  (AutoDiffable (TupleAD (AutoDiffable AutoDiffable AutoDiffable))
+                   DataOnly))))
                (meta
                 ((type_
                   (UTuple ((UArray UReal) (UTuple (UReal UVector (UArray UReal))) UInt)))
@@ -291,7 +304,20 @@
            ((pattern
              (Assignment ((LVariable unpack1__) ())
               (UTuple ((UArray UReal) (UTuple (UReal UVector (UArray UReal))) UInt))
-              ((pattern (Var complicated))
+              ((pattern
+                (Promotion
+                 ((pattern (Var complicated))
+                  (meta
+                   ((type_
+                     (UTuple
+                      ((UArray UReal) (UTuple (UReal UVector (UArray UReal))) UInt)))
+                    (loc <opaque>)
+                    (adlevel
+                     (TupleAD (DataOnly (TupleAD (DataOnly DataOnly DataOnly)) DataOnly))))))
+                 (UTuple (UReal (UTuple (UReal UReal UReal)) UInt))
+                 (TupleAD
+                  (AutoDiffable (TupleAD (AutoDiffable AutoDiffable AutoDiffable))
+                   DataOnly))))
                (meta
                 ((type_
                   (UTuple ((UArray UReal) (UTuple (UReal UVector (UArray UReal))) UInt)))

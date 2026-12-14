@@ -21,12 +21,12 @@ log_prob {
   {
     FnValidateSize__("v7", "N", N);
     vector[N] v7;
-    v7 = v0;
+    v7 = promote(v0, real, var);
     FnValidateSize__("y7", "N", N);
     vector[N] y7;
-    y7 = v0;
+    y7 = promote(v0, real, var);
     for(n in 2:N) {
-      v7[n] = x[n];
+      v7[n] = promote(x[n], real, var);
       y7[n] = v7[(n - 1)];
     }
     target += (sum(v7) + sum(y7));
@@ -36,12 +36,12 @@ rev_log_prob {
   {
     FnValidateSize__("v7", "N", N);
     vector[N] v7;
-    v7 = v0;
+    v7 = promote(v0, real, var);
     FnValidateSize__("y7", "N", N);
     vector[N] y7;
-    y7 = v0;
+    y7 = promote(v0, real, var);
     for(n in 2:N) {
-      v7[n] = x[n];
+      v7[n] = promote(x[n], real, var);
       y7[n] = v7[(n - 1)];
     }
     target += (sum(v7) + sum(y7));

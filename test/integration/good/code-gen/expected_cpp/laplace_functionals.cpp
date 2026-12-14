@@ -476,10 +476,12 @@ class laplace_functionals_model final : public model_base_crtp<laplace_functiona
               DUMMY_VAR__)};
         current_statement__ = 16;
         stan::model::assign(mean_chol,
-          stan::math::laplace_latent_solve(ll_function_functor__(),
-            std::forward_as_tuple(1.0, log_ye, y), hessian_block_size,
-            K_function_functor__(),
-            std::forward_as_tuple(x, n_obs, 1.0, 1.0), pstream__),
+          stan::math::promote_scalar<
+            std::tuple<local_scalar_t__, local_scalar_t__>>(
+            stan::math::laplace_latent_solve(ll_function_functor__(),
+              std::forward_as_tuple(1.0, log_ye, y), hessian_block_size,
+              K_function_functor__(),
+              std::forward_as_tuple(x, n_obs, 1.0, 1.0), pstream__)),
           "assigning variable mean_chol");
         current_statement__ = 17;
         stan::math::validate_non_negative_index("mean_chol_tol.1", "n_obs",
@@ -499,12 +501,14 @@ class laplace_functionals_model final : public model_base_crtp<laplace_functiona
               DUMMY_VAR__)};
         current_statement__ = 20;
         stan::model::assign(mean_chol_tol,
-          stan::math::laplace_latent_solve_tol(ll_function_functor__(),
-            std::forward_as_tuple(1.0, log_ye, y), hessian_block_size,
-            K_function_functor__(),
-            std::forward_as_tuple(x, n_obs, 1.0, 1.0),
-            std::forward_as_tuple(theta_0, tolerance, max_num_steps, solver,
-              max_steps_line_search, allow_fallthrough), pstream__),
+          stan::math::promote_scalar<
+            std::tuple<local_scalar_t__, local_scalar_t__>>(
+            stan::math::laplace_latent_solve_tol(ll_function_functor__(),
+              std::forward_as_tuple(1.0, log_ye, y), hessian_block_size,
+              K_function_functor__(),
+              std::forward_as_tuple(x, n_obs, 1.0, 1.0),
+              std::forward_as_tuple(theta_0, tolerance, max_num_steps,
+                solver, max_steps_line_search, allow_fallthrough), pstream__)),
           "assigning variable mean_chol_tol");
       }
     } catch (const std::exception& e) {
@@ -589,10 +593,12 @@ class laplace_functionals_model final : public model_base_crtp<laplace_functiona
               DUMMY_VAR__)};
         current_statement__ = 16;
         stan::model::assign(mean_chol,
-          stan::math::laplace_latent_solve(ll_function_functor__(),
-            std::forward_as_tuple(1.0, log_ye, y), hessian_block_size,
-            K_function_functor__(),
-            std::forward_as_tuple(x, n_obs, 1.0, 1.0), pstream__),
+          stan::math::promote_scalar<
+            std::tuple<local_scalar_t__, local_scalar_t__>>(
+            stan::math::laplace_latent_solve(ll_function_functor__(),
+              std::forward_as_tuple(1.0, log_ye, y), hessian_block_size,
+              K_function_functor__(),
+              std::forward_as_tuple(x, n_obs, 1.0, 1.0), pstream__)),
           "assigning variable mean_chol");
         current_statement__ = 17;
         stan::math::validate_non_negative_index("mean_chol_tol.1", "n_obs",
@@ -612,12 +618,14 @@ class laplace_functionals_model final : public model_base_crtp<laplace_functiona
               DUMMY_VAR__)};
         current_statement__ = 20;
         stan::model::assign(mean_chol_tol,
-          stan::math::laplace_latent_solve_tol(ll_function_functor__(),
-            std::forward_as_tuple(1.0, log_ye, y), hessian_block_size,
-            K_function_functor__(),
-            std::forward_as_tuple(x, n_obs, 1.0, 1.0),
-            std::forward_as_tuple(theta_0, tolerance, max_num_steps, solver,
-              max_steps_line_search, allow_fallthrough), pstream__),
+          stan::math::promote_scalar<
+            std::tuple<local_scalar_t__, local_scalar_t__>>(
+            stan::math::laplace_latent_solve_tol(ll_function_functor__(),
+              std::forward_as_tuple(1.0, log_ye, y), hessian_block_size,
+              K_function_functor__(),
+              std::forward_as_tuple(x, n_obs, 1.0, 1.0),
+              std::forward_as_tuple(theta_0, tolerance, max_num_steps,
+                solver, max_steps_line_search, allow_fallthrough), pstream__)),
           "assigning variable mean_chol_tol");
       }
     } catch (const std::exception& e) {

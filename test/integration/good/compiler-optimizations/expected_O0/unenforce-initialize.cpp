@@ -91,7 +91,7 @@ class unenforce_initialize_model final : public model_base_crtp<unenforce_initia
       current_statement__ = 10;
       if (stan::math::logical_eq(1, 1)) {
         current_statement__ = 8;
-        no_init_if = 1.0;
+        no_init_if = stan::math::promote_scalar<local_scalar_t__>(1.0);
       }
       local_scalar_t__ for_loop_var = DUMMY_VAR__;
       current_statement__ = 13;
@@ -145,7 +145,7 @@ class unenforce_initialize_model final : public model_base_crtp<unenforce_initia
       current_statement__ = 10;
       if (stan::math::logical_eq(1, 1)) {
         current_statement__ = 8;
-        no_init_if = 1.0;
+        no_init_if = stan::math::promote_scalar<local_scalar_t__>(1.0);
       }
       local_scalar_t__ for_loop_var = DUMMY_VAR__;
       current_statement__ = 13;
@@ -217,7 +217,7 @@ class unenforce_initialize_model final : public model_base_crtp<unenforce_initia
       current_statement__ = 10;
       if (stan::math::logical_eq(1, 1)) {
         current_statement__ = 8;
-        no_init_if = 1.0;
+        no_init_if = stan::math::promote_scalar<local_scalar_t__>(1.0);
       }
       current_statement__ = 13;
       for (int i = 1; i <= 10; ++i) {

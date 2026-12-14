@@ -3081,7 +3081,7 @@ class reduce_sum_m3_model final : public model_base_crtp<reduce_sum_m3_model> {
                y16d, y17);
         local_scalar_t__ tt = DUMMY_VAR__;
         current_statement__ = 66;
-        tt = r(pstream__);
+        tt = stan::math::promote_scalar<local_scalar_t__>(r(pstream__));
       }
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
@@ -3242,7 +3242,7 @@ class reduce_sum_m3_model final : public model_base_crtp<reduce_sum_m3_model> {
                y16d, y17);
         local_scalar_t__ tt = DUMMY_VAR__;
         current_statement__ = 66;
-        tt = r(pstream__);
+        tt = stan::math::promote_scalar<local_scalar_t__>(r(pstream__));
       }
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);

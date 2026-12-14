@@ -21,12 +21,12 @@ log_prob {
   {
     FnValidateSize__("a3", "N", N);
     vector[N] a3;
-    a3 = a0;
+    a3 = promote(a0, real, var);
     real x3;
     x3 = promote(0, real, var);
     for(n in 1:N) {
       a3[n] = ((b[n] + x3) * 0.5);
-      x3 = b[n];
+      x3 = promote(b[n], real, var);
     }
     target += (sum(a3) + x3);
   } }
@@ -35,12 +35,12 @@ rev_log_prob {
   {
     FnValidateSize__("a3", "N", N);
     vector[N] a3;
-    a3 = a0;
+    a3 = promote(a0, real, var);
     real x3;
     x3 = promote(0, real, var);
     for(n in 1:N) {
       a3[n] = ((b[n] + x3) * 0.5);
-      x3 = b[n];
+      x3 = promote(b[n], real, var);
     }
     target += (sum(a3) + x3);
   } }

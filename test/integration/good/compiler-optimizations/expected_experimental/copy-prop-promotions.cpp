@@ -103,26 +103,30 @@ class copy_prop_promotions_model final : public model_base_crtp<copy_prop_promot
     // suppress unused var warning
     (void) function__;
     try {
+      Eigen::Matrix<double,-1,1> lcm10__;
+      Eigen::Matrix<double,-1,1> lcm9__;
       current_statement__ = 1;
       auto v9 = in__.template read<Eigen::Matrix<local_scalar_t__,-1,1>>(2);
       {
+        stan::model::assign(lcm10__, dv9, "assigning variable lcm10__");
         current_statement__ = 2;
         lp_accum__.add(stan::math::normal_lpdf<false>(
                          (c ? stan::math::eval(
                                 stan::math::promote_scalar<local_scalar_t__>(
                                   stan::math::promote_scalar<
-                                    local_scalar_t__>(dv9))) : stan::math::eval(
-                                                                 v9)),
+                                    local_scalar_t__>(lcm10__))) : stan::math::eval(
+                                                                    v9)),
                          static_cast<double>(0), static_cast<double>(1)));
         current_statement__ = 3;
         lp_accum__.add(dv9);
+        stan::model::assign(lcm9__, dv10, "assigning variable lcm9__");
         current_statement__ = 4;
         lp_accum__.add(stan::math::normal_lpdf<false>(
                          (c ? stan::math::eval(
                                 stan::math::promote_scalar<local_scalar_t__>(
                                   stan::math::promote_scalar<
-                                    local_scalar_t__>(dv10))) : stan::math::eval(
-                                                                  v9)),
+                                    local_scalar_t__>(lcm9__))) : stan::math::eval(
+                                                                    v9)),
                          static_cast<double>(0), static_cast<double>(1)));
       }
     } catch (const std::exception& e) {
@@ -155,26 +159,30 @@ class copy_prop_promotions_model final : public model_base_crtp<copy_prop_promot
     // suppress unused var warning
     (void) function__;
     try {
+      Eigen::Matrix<double,-1,1> lcm6__;
+      Eigen::Matrix<double,-1,1> lcm5__;
       current_statement__ = 1;
       auto v9 = in__.template read<Eigen::Matrix<local_scalar_t__,-1,1>>(2);
       {
+        stan::model::assign(lcm6__, dv9, "assigning variable lcm6__");
         current_statement__ = 2;
         lp_accum__.add(stan::math::normal_lpdf<false>(
                          (c ? stan::math::eval(
                                 stan::math::promote_scalar<local_scalar_t__>(
                                   stan::math::promote_scalar<
-                                    local_scalar_t__>(dv9))) : stan::math::eval(
-                                                                 v9)),
+                                    local_scalar_t__>(lcm6__))) : stan::math::eval(
+                                                                    v9)),
                          static_cast<double>(0), static_cast<double>(1)));
         current_statement__ = 3;
         lp_accum__.add(dv9);
+        stan::model::assign(lcm5__, dv10, "assigning variable lcm5__");
         current_statement__ = 4;
         lp_accum__.add(stan::math::normal_lpdf<false>(
                          (c ? stan::math::eval(
                                 stan::math::promote_scalar<local_scalar_t__>(
                                   stan::math::promote_scalar<
-                                    local_scalar_t__>(dv10))) : stan::math::eval(
-                                                                  v9)),
+                                    local_scalar_t__>(lcm5__))) : stan::math::eval(
+                                                                    v9)),
                          static_cast<double>(0), static_cast<double>(1)));
       }
     } catch (const std::exception& e) {

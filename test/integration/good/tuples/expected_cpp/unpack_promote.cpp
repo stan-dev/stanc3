@@ -190,13 +190,15 @@ class unpack_promote_model final : public model_base_crtp<unpack_promote_model> 
           *(pstream__) << std::endl;
         }
         {
-          std::tuple<std::vector<double>, std::vector<std::complex<double>>,
-            Eigen::Matrix<std::complex<double>,-1,1>> unpack1__;
+          std::tuple<std::vector<local_scalar_t__>,
+            std::vector<std::complex<local_scalar_t__>>,
+            Eigen::Matrix<std::complex<local_scalar_t__>,-1,1>> unpack1__;
           current_statement__ = 12;
           stan::model::assign(unpack1__,
-            std::forward_as_tuple(stan::math::promote_scalar<double>(y),
-              stan::math::promote_scalar<std::complex<double>>(y),
-              stan::math::promote_scalar<std::complex<double>>(x)),
+            std::forward_as_tuple(
+              stan::math::promote_scalar<local_scalar_t__>(y),
+              stan::math::promote_scalar<std::complex<local_scalar_t__>>(y),
+              stan::math::promote_scalar<std::complex<local_scalar_t__>>(x)),
             "assigning variable unpack1__");
           current_statement__ = 13;
           stan::model::assign(r, std::get<0>(unpack1__),
@@ -343,13 +345,15 @@ class unpack_promote_model final : public model_base_crtp<unpack_promote_model> 
           *(pstream__) << std::endl;
         }
         {
-          std::tuple<std::vector<double>, std::vector<std::complex<double>>,
-            Eigen::Matrix<std::complex<double>,-1,1>> unpack1__;
+          std::tuple<std::vector<local_scalar_t__>,
+            std::vector<std::complex<local_scalar_t__>>,
+            Eigen::Matrix<std::complex<local_scalar_t__>,-1,1>> unpack1__;
           current_statement__ = 12;
           stan::model::assign(unpack1__,
-            std::forward_as_tuple(stan::math::promote_scalar<double>(y),
-              stan::math::promote_scalar<std::complex<double>>(y),
-              stan::math::promote_scalar<std::complex<double>>(x)),
+            std::forward_as_tuple(
+              stan::math::promote_scalar<local_scalar_t__>(y),
+              stan::math::promote_scalar<std::complex<local_scalar_t__>>(y),
+              stan::math::promote_scalar<std::complex<local_scalar_t__>>(x)),
             "assigning variable unpack1__");
           current_statement__ = 13;
           stan::model::assign(r, std::get<0>(unpack1__),

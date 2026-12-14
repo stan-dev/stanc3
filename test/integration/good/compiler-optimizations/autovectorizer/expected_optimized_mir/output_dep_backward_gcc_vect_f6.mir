@@ -23,8 +23,8 @@ log_prob {
     FnValidateSize__("ia4", "N + 1", ia4_1dim__);
     vector[ia4_1dim__] ia4;
     for(n in 1:N) {
-      ia4[n] = x[n];
-      ia4[(n + 1)] = z[n];
+      ia4[n] = promote(x[n], real, var);
+      ia4[(n + 1)] = promote(z[n], real, var);
     }
     target += sum(ia4);
   } }
@@ -35,8 +35,8 @@ rev_log_prob {
     FnValidateSize__("ia4", "N + 1", ia4_1dim__);
     vector[ia4_1dim__] ia4;
     for(n in 1:N) {
-      ia4[n] = x[n];
-      ia4[(n + 1)] = z[n];
+      ia4[n] = promote(x[n], real, var);
+      ia4[(n + 1)] = promote(z[n], real, var);
     }
     target += sum(ia4);
   } }

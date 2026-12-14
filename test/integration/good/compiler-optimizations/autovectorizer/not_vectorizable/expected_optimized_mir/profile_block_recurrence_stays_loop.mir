@@ -20,7 +20,7 @@ log_prob {
   {
     FnValidateSize__("y", "N", N);
     vector[N] y;
-    y = rep_vector(promote(0, real, data), N);
+    y = promote(rep_vector(promote(0, real, data), N), real, var);
     for(n in 2:N) {
       profile("recurrence"){
         y[n] = (y[(n - 1)] + x[n]);
@@ -36,7 +36,7 @@ rev_log_prob {
   {
     FnValidateSize__("y", "N", N);
     vector[N] y;
-    y = rep_vector(promote(0, real, data), N);
+    y = promote(rep_vector(promote(0, real, data), N), real, var);
     for(n in 2:N) {
       profile("recurrence"){
         y[n] = (y[(n - 1)] + x[n]);

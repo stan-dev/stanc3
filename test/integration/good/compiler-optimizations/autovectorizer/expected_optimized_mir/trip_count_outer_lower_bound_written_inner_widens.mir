@@ -22,10 +22,12 @@ log_prob {
     first = 1;
     FnValidateSize__("y", "N", N);
     vector[N] y;
-    y = rep_vector(promote(0, real, data), N);
+    y = promote(rep_vector(promote(0, real, data), N), real, var);
     for(i in first:N) {
       first = 1;
-      y[i:] = x[i:];
+      for(j in i:N) {
+        y[j] = promote(x[j], real, var);
+      }
     }
     target += normal_lpdf(y, promote(0, real, data), sigma);
   } }
@@ -39,10 +41,12 @@ rev_log_prob {
     first = 1;
     FnValidateSize__("y", "N", N);
     vector[N] y;
-    y = rep_vector(promote(0, real, data), N);
+    y = promote(rep_vector(promote(0, real, data), N), real, var);
     for(i in first:N) {
       first = 1;
-      y[i:] = x[i:];
+      for(j in i:N) {
+        y[j] = promote(x[j], real, var);
+      }
     }
     target += normal_lpdf(y, promote(0, real, data), sigma);
   } }

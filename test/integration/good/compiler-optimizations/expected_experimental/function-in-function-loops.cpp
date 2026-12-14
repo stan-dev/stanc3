@@ -167,32 +167,32 @@ class function_in_function_loops_model final : public model_base_crtp<function_i
     // suppress unused var warning
     (void) function__;
     try {
-      int lcm17__;
-      Eigen::Matrix<double,-1,1> lcm16__;
+      Eigen::Matrix<double,-1,1> lcm23__;
+      int lcm16__;
       {
         current_statement__ = 1;
         stan::math::validate_non_negative_index("eta", "N", N);
-        stan::model::assign(lcm16__, stan::math::rep_vector(0.0, N),
-          "assigning variable lcm16__");
+        stan::model::assign(lcm23__, stan::math::rep_vector(0.0, N),
+          "assigning variable lcm23__");
         double inline_summer_return9__;
         {
-          lcm17__ = stan::math::size(lcm16__);
+          lcm16__ = stan::math::size(lcm23__);
           double inline_summer_running_sum11__;
           inline_summer_running_sum11__ = static_cast<double>(0);
           current_statement__ = 6;
-          if (stan::math::logical_gte(lcm17__, 1)) {
+          if (stan::math::logical_gte(lcm16__, 1)) {
             current_statement__ = 4;
             double inline_do_something_x_arg14__ =
-              stan::model::rvalue(lcm16__, "lcm16__",
+              stan::model::rvalue(lcm23__, "lcm23__",
                 stan::model::index_uni(1));
             current_statement__ = 4;
             inline_summer_running_sum11__ = (0 +
               inline_do_something_x_arg14__);
             for (int inline_summer_n12__ = 2; inline_summer_n12__ <=
-                 lcm17__; ++inline_summer_n12__) {
+                 lcm16__; ++inline_summer_n12__) {
               current_statement__ = 4;
               double inline_do_something_x_arg14__ =
-                lcm16__[(inline_summer_n12__ - 1)];
+                lcm23__[(inline_summer_n12__ - 1)];
               current_statement__ = 4;
               inline_summer_running_sum11__ = (inline_summer_running_sum11__
                 + inline_do_something_x_arg14__);
@@ -234,31 +234,32 @@ class function_in_function_loops_model final : public model_base_crtp<function_i
     // suppress unused var warning
     (void) function__;
     try {
-      int lcm9__;
-      Eigen::Matrix<double,-1,1> lcm8__;
+      Eigen::Matrix<double,-1,1> lcm15__;
+      int lcm8__;
       {
         current_statement__ = 1;
         stan::math::validate_non_negative_index("eta", "N", N);
-        stan::model::assign(lcm8__, stan::math::rep_vector(0.0, N),
-          "assigning variable lcm8__");
+        stan::model::assign(lcm15__, stan::math::rep_vector(0.0, N),
+          "assigning variable lcm15__");
         double inline_summer_return1__;
         {
-          lcm9__ = stan::math::size(lcm8__);
+          lcm8__ = stan::math::size(lcm15__);
           double inline_summer_running_sum3__;
           inline_summer_running_sum3__ = static_cast<double>(0);
           current_statement__ = 6;
-          if (stan::math::logical_gte(lcm9__, 1)) {
+          if (stan::math::logical_gte(lcm8__, 1)) {
             current_statement__ = 4;
             double inline_do_something_x_arg6__ =
-              stan::model::rvalue(lcm8__, "lcm8__", stan::model::index_uni(1));
+              stan::model::rvalue(lcm15__, "lcm15__",
+                stan::model::index_uni(1));
             current_statement__ = 4;
             inline_summer_running_sum3__ = (0 +
               inline_do_something_x_arg6__);
             for (int inline_summer_n4__ = 2; inline_summer_n4__ <=
-                 lcm9__; ++inline_summer_n4__) {
+                 lcm8__; ++inline_summer_n4__) {
               current_statement__ = 4;
               double inline_do_something_x_arg6__ =
-                lcm8__[(inline_summer_n4__ - 1)];
+                lcm15__[(inline_summer_n4__ - 1)];
               current_statement__ = 4;
               inline_summer_running_sum3__ = (inline_summer_running_sum3__ +
                 inline_do_something_x_arg6__);

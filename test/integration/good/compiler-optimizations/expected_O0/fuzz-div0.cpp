@@ -75,7 +75,10 @@ class fuzz_div0_model final : public model_base_crtp<fuzz_div0_model> {
       std::vector<local_scalar_t__> T2 =
         std::vector<local_scalar_t__>(4, DUMMY_VAR__);
       current_statement__ = 2;
-      stan::model::assign(T2, std::vector<double>{(0 / 0.), (1 / 0.)},
+      stan::model::assign(T2,
+        std::vector<local_scalar_t__>{stan::math::promote_scalar<
+                                        local_scalar_t__>((0 / 0.)),
+          stan::math::promote_scalar<local_scalar_t__>((1 / 0.))},
         "assigning variable T2");
       current_statement__ = 3;
       if (pstream__) {
@@ -122,7 +125,10 @@ class fuzz_div0_model final : public model_base_crtp<fuzz_div0_model> {
       std::vector<local_scalar_t__> T2 =
         std::vector<local_scalar_t__>(4, DUMMY_VAR__);
       current_statement__ = 2;
-      stan::model::assign(T2, std::vector<double>{(0 / 0.), (1 / 0.)},
+      stan::model::assign(T2,
+        std::vector<local_scalar_t__>{stan::math::promote_scalar<
+                                        local_scalar_t__>((0 / 0.)),
+          stan::math::promote_scalar<local_scalar_t__>((1 / 0.))},
         "assigning variable T2");
       current_statement__ = 3;
       if (pstream__) {

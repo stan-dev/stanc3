@@ -244,7 +244,7 @@ let%expect_test "only the invariant assignment before the break is hoisted" =
       vector[N] y;
       for(i in 1:N) {
         ran = 1;
-        y[i] = x[i];
+        y[i] = promote(x[i], real, var);
         target += 2.0;
         if((i == 2)) {
           break;
@@ -2985,194 +2985,243 @@ model {
   Fmt.str "@[<v>%a@]" Program.Typed.pp mir |> print_endline;
   [%expect
     {|
-      log_prob {
-        matrix[3, 2] x_matrix;
-        matrix[2, 4] y_matrix;
-        matrix[4, 2] z_matrix;
-        vector[2] x_vector;
-        vector[3] y_vector;
-        matrix[2, 2] x_cov;
-        real theta_u;
-        real phi_u;
-        {
-          real theta;
-          theta = 34.;
-          real phi;
-          phi = 5.;
-          real x;
-          int i;
-          i = 23;
-          int j;
-          j = 32;
-          array[int, 3] y_arr;
-          y_arr = FnMakeArray__(32, 2, 35);
-          target += 23;
-          target += -23;
-          target += 0;
-          target += 34.;
-          target += -34.;
-          target += 55;
-          target += -9;
-          target += 736;
-          target += 0;
-          target += 0;
-          target += 1;
-          target += 1;
-          target += 1;
-          target += 0;
-          target += 0;
-          target += 1;
-          target += 1;
-          target += 39.;
-          target += 29.;
-          target += 170.;
-          target += 6.8;
-          target += 0;
-          target += 1;
-          target += 0;
-          target += 0;
-          target += 1;
-          target += 1;
-          target += 1;
-          target += 1;
-          target += bernoulli_logit_glm_lpmf(y_arr, x_matrix, 34., x_vector);
-          target += bernoulli_logit_glm_lpmf(y_arr, x_matrix, 34., x_vector);
-          target += bernoulli_logit_glm_lpmf(y_arr, x_matrix, 0, x_vector);
-          target += bernoulli_logit_glm_lupmf(y_arr, x_matrix, 34., x_vector);
-          target += bernoulli_logit_glm_lupmf(y_arr, x_matrix, 34., x_vector);
-          target += bernoulli_logit_glm_lupmf(y_arr, x_matrix, 0, x_vector);
-          target += bernoulli_logit_glm_lpmf(y_arr, x_matrix, 34., x_vector);
-          target += bernoulli_logit_glm_lpmf(y_arr, x_matrix, 34., x_vector);
-          target += bernoulli_logit_glm_lpmf(y_arr, x_matrix, 0, x_vector);
-          target += bernoulli_logit_glm_lupmf(y_arr, x_matrix, 34., x_vector);
-          target += bernoulli_logit_glm_lupmf(y_arr, x_matrix, 34., x_vector);
-          target += bernoulli_logit_glm_lupmf(y_arr, x_matrix, 0, x_vector);
-          target += bernoulli_logit_lpmf(y_arr, x_vector);
-          target += bernoulli_logit_lupmf(y_arr, x_vector);
-          target += binomial_logit_lpmf(y_arr, 32, x_vector);
-          target += binomial_logit_lupmf(y_arr, 32, x_vector);
-          target += categorical_logit_lpmf(y_arr, x_vector);
-          target += categorical_logit_lupmf(y_arr, x_vector);
-          target += columns_dot_self(x_matrix);
-          target += dot_self(x_vector);
-          target += inv_sqrt(x_vector);
-          target += inv_square(x_vector);
-          target += log1m_exp(x_vector);
-          target += log1m_inv_logit(x_vector);
-          target += log1m(x_matrix);
-          target += log1m_exp(x_vector);
-          target += log1m_inv_logit(x_vector);
-          target += log1m(x_matrix);
-          target += log1p_exp(x_vector);
-          target += log1p(x_matrix);
-          target += log_determinant(x_matrix);
-          target += log_diff_exp(34., 34.);
-          target += log_falling_factorial(5., 23);
-          target += log_rising_factorial(5., 23);
-          target += log_inv_logit(34.);
-          target += log_softmax(x_vector);
-          target += log_sum_exp(x_vector);
-          target += log_sum_exp(theta_u, phi_u);
-          target += multi_normal_prec_lpdf(x_vector, x_vector, x_cov);
-          target += multi_normal_prec_lupdf(x_vector, x_vector, x_cov);
-          target += neg_binomial_2_log_glm_lpmf(y_arr, x_matrix, 34., x_vector, 5.);
-          target += neg_binomial_2_log_glm_lpmf(y_arr, x_matrix, 34., x_vector, 5.);
-          target += neg_binomial_2_log_glm_lpmf(y_arr, x_matrix, 0, x_vector, 5.);
-          target += neg_binomial_2_log_glm_lupmf(y_arr, x_matrix, 34., x_vector, 5.);
-          target += neg_binomial_2_log_glm_lupmf(y_arr, x_matrix, 34., x_vector, 5.);
-          target += neg_binomial_2_log_glm_lupmf(y_arr, x_matrix, 0, x_vector, 5.);
-          target += neg_binomial_2_log_glm_lpmf(y_arr, x_matrix, 34., x_vector, 5.);
-          target += neg_binomial_2_log_glm_lpmf(y_arr, x_matrix, 34., x_vector, 5.);
-          target += neg_binomial_2_log_glm_lpmf(y_arr, x_matrix, 0, x_vector, 5.);
-          target += neg_binomial_2_log_glm_lupmf(y_arr, x_matrix, 34., x_vector, 5.);
-          target += neg_binomial_2_log_glm_lupmf(y_arr, x_matrix, 34., x_vector, 5.);
-          target += neg_binomial_2_log_glm_lupmf(y_arr, x_matrix, 0, x_vector, 5.);
-          target += neg_binomial_2_log_lpmf(y_arr, 34., 5.);
-          target += neg_binomial_2_log_lupmf(y_arr, 34., 5.);
-          target += normal_id_glm_lpdf(y_vector, x_matrix, 34., x_vector, 5.);
-          target += normal_id_glm_lpdf(y_vector, x_matrix, 34., x_vector, 5.);
-          target += normal_id_glm_lpdf(y_vector, x_matrix, 0, x_vector, 5.);
-          target += normal_id_glm_lupdf(y_vector, x_matrix, 34., x_vector, 5.);
-          target += normal_id_glm_lupdf(y_vector, x_matrix, 34., x_vector, 5.);
-          target += normal_id_glm_lupdf(y_vector, x_matrix, 0, x_vector, 5.);
-          target += poisson_log_glm_lpmf(y_arr, x_matrix, 34., x_vector);
-          target += poisson_log_glm_lpmf(y_arr, x_matrix, 34., x_vector);
-          target += poisson_log_glm_lpmf(y_arr, x_matrix, 0, x_vector);
-          target += poisson_log_glm_lupmf(y_arr, x_matrix, 34., x_vector);
-          target += poisson_log_glm_lupmf(y_arr, x_matrix, 34., x_vector);
-          target += poisson_log_glm_lupmf(y_arr, x_matrix, 0, x_vector);
-          target += poisson_log_glm_lpmf(y_arr, x_matrix, 34., x_vector);
-          target += poisson_log_glm_lpmf(y_arr, x_matrix, 34., x_vector);
-          target += poisson_log_glm_lpmf(y_arr, x_matrix, 0, x_vector);
-          target += poisson_log_glm_lupmf(y_arr, x_matrix, 34., x_vector);
-          target += poisson_log_glm_lupmf(y_arr, x_matrix, 34., x_vector);
-          target += poisson_log_glm_lupmf(y_arr, x_matrix, 0, x_vector);
-          target += poisson_log_lpmf(y_arr, x_vector);
-          target += poisson_log_lupmf(y_arr, x_vector);
-          target += exp2(34.);
-          target += square(34.);
-          target += sqrt(34.);
-          target += sqrt(34.);
-          target += sqrt(34.);
-          target += sqrt(34.);
-          target += pow(34., 0);
-          target += variance(x_vector);
-          target += sqrt2();
-          target += squared_distance(x_vector, y_vector);
-          target += trace(x_matrix);
-          target += trace_gen_quad_form(x_matrix, z_matrix, y_matrix);
-          target += trace_quad_form(y_matrix, z_matrix);
-          target += erfc(x_vector);
-          target += erfc(x_vector);
-          target += erf(x_vector);
-          target += erf(x_vector);
-          target += expm1(x_vector);
-          target += expm1(x_vector);
-          target += gamma_q(34., 5.);
-          target += gamma_q(34., 5.);
-          target += gamma_p(34., 5.);
-          target += gamma_p(34., 5.);
-          target += scale_matrix_exp_multiply(34., x_matrix, y_matrix);
-          target += scale_matrix_exp_multiply(34., x_matrix, y_matrix);
-          target += matrix_exp_multiply(x_matrix, y_matrix);
-          target += lmultiply(5., 34.);
-          target += lmultiply(5., 34.);
-          target += quad_form_diag(x_cov, x_vector);
-          target += quad_form_diag(x_cov, x_vector);
-          target += quad_form(x_cov, x_vector);
-          target += quad_form(x_cov, x_vector);
-          target += diag_pre_multiply(x_vector, x_cov);
-          target += diag_post_multiply(x_cov, x_vector);
-          target += y_vector;
-          target += x_vector;
-        }
+    log_prob {
+      matrix[3, 2] x_matrix;
+      matrix[2, 4] y_matrix;
+      matrix[4, 2] z_matrix;
+      vector[2] x_vector;
+      vector[3] y_vector;
+      matrix[2, 2] x_cov;
+      real theta_u;
+      real phi_u;
+      {
+        real theta;
+        theta = promote(34., real, var);
+        real phi;
+        phi = promote(5., real, var);
+        real x;
+        int i;
+        i = 23;
+        int j;
+        j = 32;
+        array[int, 3] y_arr;
+        y_arr = FnMakeArray__(32, 2, 35);
+        target += 23;
+        target += -23;
+        target += 0;
+        target += +(promote(34., real, var));
+        target += -(promote(34., real, var));
+        target += 55;
+        target += -9;
+        target += 736;
+        target += 0;
+        target += 0;
+        target += 1;
+        target += 1;
+        target += 1;
+        target += 0;
+        target += 0;
+        target += 1;
+        target += 1;
+        target += (promote(34., real, var) + promote(5., real, var));
+        target += (promote(34., real, var) - promote(5., real, var));
+        target += (promote(34., real, var) * promote(5., real, var));
+        target += (promote(34., real, var) / promote(5., real, var));
+        target += (promote(34., real, var) == promote(5., real, var));
+        target += (promote(34., real, var) != promote(5., real, var));
+        target += (promote(34., real, var) <= promote(5., real, var));
+        target += (promote(34., real, var) < promote(5., real, var));
+        target += (promote(34., real, var) > promote(5., real, var));
+        target += (promote(34., real, var) >= promote(5., real, var));
+        target += (promote(34., real, var) != 0) && (promote(5., real, var) != 0);
+        target += (promote(34., real, var) != 0) || (promote(5., real, var) != 0);
+        target += bernoulli_logit_glm_lpmf(y_arr, x_matrix,
+                                           promote(34., real, var), x_vector);
+        target += bernoulli_logit_glm_lpmf(y_arr, x_matrix,
+                                           promote(34., real, var), x_vector);
+        target += bernoulli_logit_glm_lpmf(y_arr, x_matrix, 0, x_vector);
+        target += bernoulli_logit_glm_lupmf(y_arr, x_matrix,
+                                            promote(34., real, var), x_vector);
+        target += bernoulli_logit_glm_lupmf(y_arr, x_matrix,
+                                            promote(34., real, var), x_vector);
+        target += bernoulli_logit_glm_lupmf(y_arr, x_matrix, 0, x_vector);
+        target += bernoulli_logit_glm_lpmf(y_arr, x_matrix,
+                                           promote(34., real, var), x_vector);
+        target += bernoulli_logit_glm_lpmf(y_arr, x_matrix,
+                                           promote(34., real, var), x_vector);
+        target += bernoulli_logit_glm_lpmf(y_arr, x_matrix, 0, x_vector);
+        target += bernoulli_logit_glm_lupmf(y_arr, x_matrix,
+                                            promote(34., real, var), x_vector);
+        target += bernoulli_logit_glm_lupmf(y_arr, x_matrix,
+                                            promote(34., real, var), x_vector);
+        target += bernoulli_logit_glm_lupmf(y_arr, x_matrix, 0, x_vector);
+        target += bernoulli_logit_lpmf(y_arr, x_vector);
+        target += bernoulli_logit_lupmf(y_arr, x_vector);
+        target += binomial_logit_lpmf(y_arr, 32, x_vector);
+        target += binomial_logit_lupmf(y_arr, 32, x_vector);
+        target += categorical_logit_lpmf(y_arr, x_vector);
+        target += categorical_logit_lupmf(y_arr, x_vector);
+        target += columns_dot_self(x_matrix);
+        target += dot_self(x_vector);
+        target += inv_sqrt(x_vector);
+        target += inv_square(x_vector);
+        target += log1m_exp(x_vector);
+        target += log1m_inv_logit(x_vector);
+        target += log1m(x_matrix);
+        target += log1m_exp(x_vector);
+        target += log1m_inv_logit(x_vector);
+        target += log1m(x_matrix);
+        target += log1p_exp(x_vector);
+        target += log1p(x_matrix);
+        target += log_determinant(x_matrix);
+        target += log_diff_exp(promote(34., real, var), promote(34., real, var));
+        target += log_falling_factorial(promote(5., real, var), 23);
+        target += log_rising_factorial(promote(5., real, var), 23);
+        target += log_inv_logit(promote(34., real, var));
+        target += log_softmax(x_vector);
+        target += log_sum_exp(x_vector);
+        target += log_sum_exp(theta_u, phi_u);
+        target += multi_normal_prec_lpdf(x_vector, x_vector, x_cov);
+        target += multi_normal_prec_lupdf(x_vector, x_vector, x_cov);
+        target += neg_binomial_2_log_glm_lpmf(y_arr, x_matrix,
+                                              promote(34., real, var), x_vector,
+                                              promote(5., real, var));
+        target += neg_binomial_2_log_glm_lpmf(y_arr, x_matrix,
+                                              promote(34., real, var), x_vector,
+                                              promote(5., real, var));
+        target += neg_binomial_2_log_glm_lpmf(y_arr, x_matrix, 0, x_vector,
+                                              promote(5., real, var));
+        target += neg_binomial_2_log_glm_lupmf(y_arr, x_matrix,
+                                               promote(34., real, var), x_vector,
+                                               promote(5., real, var));
+        target += neg_binomial_2_log_glm_lupmf(y_arr, x_matrix,
+                                               promote(34., real, var), x_vector,
+                                               promote(5., real, var));
+        target += neg_binomial_2_log_glm_lupmf(y_arr, x_matrix, 0, x_vector,
+                                               promote(5., real, var));
+        target += neg_binomial_2_log_glm_lpmf(y_arr, x_matrix,
+                                              promote(34., real, var), x_vector,
+                                              promote(5., real, var));
+        target += neg_binomial_2_log_glm_lpmf(y_arr, x_matrix,
+                                              promote(34., real, var), x_vector,
+                                              promote(5., real, var));
+        target += neg_binomial_2_log_glm_lpmf(y_arr, x_matrix, 0, x_vector,
+                                              promote(5., real, var));
+        target += neg_binomial_2_log_glm_lupmf(y_arr, x_matrix,
+                                               promote(34., real, var), x_vector,
+                                               promote(5., real, var));
+        target += neg_binomial_2_log_glm_lupmf(y_arr, x_matrix,
+                                               promote(34., real, var), x_vector,
+                                               promote(5., real, var));
+        target += neg_binomial_2_log_glm_lupmf(y_arr, x_matrix, 0, x_vector,
+                                               promote(5., real, var));
+        target += neg_binomial_2_log_lpmf(y_arr, promote(34., real, var),
+                                          promote(5., real, var));
+        target += neg_binomial_2_log_lupmf(y_arr, promote(34., real, var),
+                                           promote(5., real, var));
+        target += normal_id_glm_lpdf(y_vector, x_matrix, promote(34., real, var),
+                                     x_vector, promote(5., real, var));
+        target += normal_id_glm_lpdf(y_vector, x_matrix, promote(34., real, var),
+                                     x_vector, promote(5., real, var));
+        target += normal_id_glm_lpdf(y_vector, x_matrix, 0, x_vector,
+                                     promote(5., real, var));
+        target += normal_id_glm_lupdf(y_vector, x_matrix,
+                                      promote(34., real, var), x_vector,
+                                      promote(5., real, var));
+        target += normal_id_glm_lupdf(y_vector, x_matrix,
+                                      promote(34., real, var), x_vector,
+                                      promote(5., real, var));
+        target += normal_id_glm_lupdf(y_vector, x_matrix, 0, x_vector,
+                                      promote(5., real, var));
+        target += poisson_log_glm_lpmf(y_arr, x_matrix, promote(34., real, var),
+                                       x_vector);
+        target += poisson_log_glm_lpmf(y_arr, x_matrix, promote(34., real, var),
+                                       x_vector);
+        target += poisson_log_glm_lpmf(y_arr, x_matrix, 0, x_vector);
+        target += poisson_log_glm_lupmf(y_arr, x_matrix, promote(34., real, var),
+                                        x_vector);
+        target += poisson_log_glm_lupmf(y_arr, x_matrix, promote(34., real, var),
+                                        x_vector);
+        target += poisson_log_glm_lupmf(y_arr, x_matrix, 0, x_vector);
+        target += poisson_log_glm_lpmf(y_arr, x_matrix, promote(34., real, var),
+                                       x_vector);
+        target += poisson_log_glm_lpmf(y_arr, x_matrix, promote(34., real, var),
+                                       x_vector);
+        target += poisson_log_glm_lpmf(y_arr, x_matrix, 0, x_vector);
+        target += poisson_log_glm_lupmf(y_arr, x_matrix, promote(34., real, var),
+                                        x_vector);
+        target += poisson_log_glm_lupmf(y_arr, x_matrix, promote(34., real, var),
+                                        x_vector);
+        target += poisson_log_glm_lupmf(y_arr, x_matrix, 0, x_vector);
+        target += poisson_log_lpmf(y_arr, x_vector);
+        target += poisson_log_lupmf(y_arr, x_vector);
+        target += exp2(promote(34., real, var));
+        target += square(promote(34., real, var));
+        target += sqrt(promote(34., real, var));
+        target += sqrt(promote(34., real, var));
+        target += sqrt(promote(34., real, var));
+        target += sqrt(promote(34., real, var));
+        target += pow(promote(34., real, var), 0);
+        target += variance(x_vector);
+        target += sqrt2();
+        target += squared_distance(x_vector, y_vector);
+        target += trace(x_matrix);
+        target += trace_gen_quad_form(x_matrix, z_matrix, y_matrix);
+        target += trace_quad_form(y_matrix, z_matrix);
+        target += erfc(x_vector);
+        target += erfc(x_vector);
+        target += erf(x_vector);
+        target += erf(x_vector);
+        target += expm1(x_vector);
+        target += expm1(x_vector);
+        target += gamma_q(promote(34., real, var), promote(5., real, var));
+        target += gamma_q(promote(34., real, var), promote(5., real, var));
+        target += gamma_p(promote(34., real, var), promote(5., real, var));
+        target += gamma_p(promote(34., real, var), promote(5., real, var));
+        target += scale_matrix_exp_multiply(promote(34., real, var), x_matrix,
+                                            y_matrix);
+        target += scale_matrix_exp_multiply(promote(34., real, var), x_matrix,
+                                            y_matrix);
+        target += matrix_exp_multiply(x_matrix, y_matrix);
+        target += lmultiply(promote(5., real, var), promote(34., real, var));
+        target += lmultiply(promote(5., real, var), promote(34., real, var));
+        target += quad_form_diag(x_cov, x_vector);
+        target += quad_form_diag(x_cov, x_vector);
+        target += quad_form(x_cov, x_vector);
+        target += quad_form(x_cov, x_vector);
+        target += diag_pre_multiply(x_vector, x_cov);
+        target += diag_post_multiply(x_cov, x_vector);
+        target += y_vector;
+        target += x_vector;
       }
+    }
 
 
-      generate_quantities {
-        data matrix[3, 2] x_matrix;
-        data matrix[2, 4] y_matrix;
-        data matrix[4, 2] z_matrix;
-        data vector[2] x_vector;
-        data vector[3] y_vector;
-        data matrix[2, 2] x_cov;
-        data real theta_u;
-        data real phi_u;
-        if(!(emit_transformed_parameters__ || emit_generated_quantities__)) return;
-        if(!(emit_generated_quantities__)) return;
-      }
+    generate_quantities {
+      data matrix[3, 2] x_matrix;
+      data matrix[2, 4] y_matrix;
+      data matrix[4, 2] z_matrix;
+      data vector[2] x_vector;
+      data vector[3] y_vector;
+      data matrix[2, 2] x_cov;
+      data real theta_u;
+      data real phi_u;
+      if(!(emit_transformed_parameters__ || emit_generated_quantities__)) return;
+      if(!(emit_generated_quantities__)) return;
+    }
 
 
-      output_vars {
-        parameters matrix[3, 2] x_matrix; //matrix[3, 2]
-        parameters matrix[2, 4] y_matrix; //matrix[2, 4]
-        parameters matrix[4, 2] z_matrix; //matrix[4, 2]
-        parameters vector[2] x_vector; //vector[2]
-        parameters vector[3] y_vector; //vector[3]
-        parameters matrix[2, 2] x_cov; //vector[3]
-        parameters real theta_u; //real
-        parameters real phi_u; //real
-      } |}]
+    output_vars {
+      parameters matrix[3, 2] x_matrix; //matrix[3, 2]
+      parameters matrix[2, 4] y_matrix; //matrix[2, 4]
+      parameters matrix[4, 2] z_matrix; //matrix[4, 2]
+      parameters vector[2] x_vector; //vector[2]
+      parameters vector[3] y_vector; //vector[3]
+      parameters matrix[2, 2] x_cov; //vector[3]
+      parameters real theta_u; //real
+      parameters real phi_u; //real
+    }
+    |}]
 
 let%expect_test
     "partial evaluation: reassigned size keeps the required rhs slice" =
@@ -3204,7 +3253,7 @@ let%expect_test
       M = N;
       FnValidateSize__("y", "M", M);
       vector[M] y;
-      y = x;
+      y = promote(x, real, var);
       M = (N - 1);
       FnValidateSize__("z", "M", M);
       vector[M] z;

@@ -264,14 +264,22 @@
          (Assignment ((LVariable temp) ()) (UTuple (UMatrix UMatrix))
           ((pattern
             (FunApp (CompilerInternal FnMakeTuple)
-             (((pattern (Var x))
-               (meta ((type_ UMatrix) (loc <opaque>) (adlevel DataOnly))))
+             (((pattern
+                (Promotion
+                 ((pattern (Var x))
+                  (meta ((type_ UMatrix) (loc <opaque>) (adlevel DataOnly))))
+                 UReal AutoDiffable))
+               (meta ((type_ UMatrix) (loc <opaque>) (adlevel AutoDiffable))))
               ((pattern
-                (FunApp (Operator Times)
-                 (((pattern (Var m1))
-                   (meta ((type_ UMatrix) (loc <opaque>) (adlevel AutoDiffable))))
-                  ((pattern (Var m2))
-                   (meta ((type_ UMatrix) (loc <opaque>) (adlevel AutoDiffable)))))))
+                (Promotion
+                 ((pattern
+                   (FunApp (Operator Times)
+                    (((pattern (Var m1))
+                      (meta ((type_ UMatrix) (loc <opaque>) (adlevel AutoDiffable))))
+                     ((pattern (Var m2))
+                      (meta ((type_ UMatrix) (loc <opaque>) (adlevel AutoDiffable)))))))
+                  (meta ((type_ UMatrix) (loc <opaque>) (adlevel AutoDiffable))))
+                 UReal AutoDiffable))
                (meta ((type_ UMatrix) (loc <opaque>) (adlevel AutoDiffable)))))))
            (meta
             ((type_ (UTuple (UMatrix UMatrix))) (loc <opaque>)
@@ -323,16 +331,24 @@
           ((pattern
             (FunApp (CompilerInternal FnMakeTuple)
              (((pattern
-                (FunApp (Operator Plus)
-                 (((pattern (Var m1))
-                   (meta ((type_ UMatrix) (loc <opaque>) (adlevel AutoDiffable))))
-                  ((pattern (Var m2))
-                   (meta ((type_ UMatrix) (loc <opaque>) (adlevel AutoDiffable)))))))
+                (Promotion
+                 ((pattern
+                   (FunApp (Operator Plus)
+                    (((pattern (Var m1))
+                      (meta ((type_ UMatrix) (loc <opaque>) (adlevel AutoDiffable))))
+                     ((pattern (Var m2))
+                      (meta ((type_ UMatrix) (loc <opaque>) (adlevel AutoDiffable)))))))
+                  (meta ((type_ UMatrix) (loc <opaque>) (adlevel AutoDiffable))))
+                 UReal AutoDiffable))
                (meta ((type_ UMatrix) (loc <opaque>) (adlevel AutoDiffable))))
               ((pattern (Lit Int 1))
                (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
-              ((pattern (Var y))
-               (meta ((type_ (UArray UReal)) (loc <opaque>) (adlevel DataOnly)))))))
+              ((pattern
+                (Promotion
+                 ((pattern (Var y))
+                  (meta ((type_ (UArray UReal)) (loc <opaque>) (adlevel DataOnly))))
+                 UReal AutoDiffable))
+               (meta ((type_ (UArray UReal)) (loc <opaque>) (adlevel AutoDiffable)))))))
            (meta
             ((type_ (UTuple (UMatrix UInt (UArray UReal)))) (loc <opaque>)
              (adlevel (TupleAD (AutoDiffable DataOnly AutoDiffable))))))))
@@ -391,15 +407,22 @@
                 (Promotion
                  ((pattern (Lit Int 1))
                   (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
-                 UReal DataOnly))
-               (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
-              ((pattern (Var data_tuple))
+                 UReal AutoDiffable))
+               (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))
+              ((pattern
+                (Promotion
+                 ((pattern (Var data_tuple))
+                  (meta
+                   ((type_ (UTuple (UMatrix (UArray UReal)))) (loc <opaque>)
+                    (adlevel (TupleAD (DataOnly DataOnly))))))
+                 (UTuple (UReal UReal)) (TupleAD (AutoDiffable AutoDiffable))))
                (meta
                 ((type_ (UTuple (UMatrix (UArray UReal)))) (loc <opaque>)
-                 (adlevel (TupleAD (DataOnly DataOnly)))))))))
+                 (adlevel (TupleAD (AutoDiffable AutoDiffable)))))))))
            (meta
             ((type_ (UTuple (UReal (UTuple (UMatrix (UArray UReal)))))) 
-             (loc <opaque>) (adlevel (TupleAD (DataOnly (TupleAD (DataOnly DataOnly))))))))))
+             (loc <opaque>)
+             (adlevel (TupleAD (AutoDiffable (TupleAD (AutoDiffable AutoDiffable))))))))))
         (meta <opaque>))
        ((pattern
          (NRFunApp (UserDefined h FnPlain)
@@ -523,14 +546,22 @@
          (Assignment ((LVariable temp) ()) (UTuple (UMatrix UMatrix))
           ((pattern
             (FunApp (CompilerInternal FnMakeTuple)
-             (((pattern (Var x))
-               (meta ((type_ UMatrix) (loc <opaque>) (adlevel DataOnly))))
+             (((pattern
+                (Promotion
+                 ((pattern (Var x))
+                  (meta ((type_ UMatrix) (loc <opaque>) (adlevel DataOnly))))
+                 UReal AutoDiffable))
+               (meta ((type_ UMatrix) (loc <opaque>) (adlevel AutoDiffable))))
               ((pattern
-                (FunApp (Operator Times)
-                 (((pattern (Var m1))
-                   (meta ((type_ UMatrix) (loc <opaque>) (adlevel AutoDiffable))))
-                  ((pattern (Var m2))
-                   (meta ((type_ UMatrix) (loc <opaque>) (adlevel AutoDiffable)))))))
+                (Promotion
+                 ((pattern
+                   (FunApp (Operator Times)
+                    (((pattern (Var m1))
+                      (meta ((type_ UMatrix) (loc <opaque>) (adlevel AutoDiffable))))
+                     ((pattern (Var m2))
+                      (meta ((type_ UMatrix) (loc <opaque>) (adlevel AutoDiffable)))))))
+                  (meta ((type_ UMatrix) (loc <opaque>) (adlevel AutoDiffable))))
+                 UReal AutoDiffable))
                (meta ((type_ UMatrix) (loc <opaque>) (adlevel AutoDiffable)))))))
            (meta
             ((type_ (UTuple (UMatrix UMatrix))) (loc <opaque>)
@@ -582,16 +613,24 @@
           ((pattern
             (FunApp (CompilerInternal FnMakeTuple)
              (((pattern
-                (FunApp (Operator Plus)
-                 (((pattern (Var m1))
-                   (meta ((type_ UMatrix) (loc <opaque>) (adlevel AutoDiffable))))
-                  ((pattern (Var m2))
-                   (meta ((type_ UMatrix) (loc <opaque>) (adlevel AutoDiffable)))))))
+                (Promotion
+                 ((pattern
+                   (FunApp (Operator Plus)
+                    (((pattern (Var m1))
+                      (meta ((type_ UMatrix) (loc <opaque>) (adlevel AutoDiffable))))
+                     ((pattern (Var m2))
+                      (meta ((type_ UMatrix) (loc <opaque>) (adlevel AutoDiffable)))))))
+                  (meta ((type_ UMatrix) (loc <opaque>) (adlevel AutoDiffable))))
+                 UReal AutoDiffable))
                (meta ((type_ UMatrix) (loc <opaque>) (adlevel AutoDiffable))))
               ((pattern (Lit Int 1))
                (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
-              ((pattern (Var y))
-               (meta ((type_ (UArray UReal)) (loc <opaque>) (adlevel DataOnly)))))))
+              ((pattern
+                (Promotion
+                 ((pattern (Var y))
+                  (meta ((type_ (UArray UReal)) (loc <opaque>) (adlevel DataOnly))))
+                 UReal AutoDiffable))
+               (meta ((type_ (UArray UReal)) (loc <opaque>) (adlevel AutoDiffable)))))))
            (meta
             ((type_ (UTuple (UMatrix UInt (UArray UReal)))) (loc <opaque>)
              (adlevel (TupleAD (AutoDiffable DataOnly AutoDiffable))))))))
@@ -650,15 +689,22 @@
                 (Promotion
                  ((pattern (Lit Int 1))
                   (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
-                 UReal DataOnly))
-               (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
-              ((pattern (Var data_tuple))
+                 UReal AutoDiffable))
+               (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))
+              ((pattern
+                (Promotion
+                 ((pattern (Var data_tuple))
+                  (meta
+                   ((type_ (UTuple (UMatrix (UArray UReal)))) (loc <opaque>)
+                    (adlevel (TupleAD (DataOnly DataOnly))))))
+                 (UTuple (UReal UReal)) (TupleAD (AutoDiffable AutoDiffable))))
                (meta
                 ((type_ (UTuple (UMatrix (UArray UReal)))) (loc <opaque>)
-                 (adlevel (TupleAD (DataOnly DataOnly)))))))))
+                 (adlevel (TupleAD (AutoDiffable AutoDiffable)))))))))
            (meta
             ((type_ (UTuple (UReal (UTuple (UMatrix (UArray UReal)))))) 
-             (loc <opaque>) (adlevel (TupleAD (DataOnly (TupleAD (DataOnly DataOnly))))))))))
+             (loc <opaque>)
+             (adlevel (TupleAD (AutoDiffable (TupleAD (AutoDiffable AutoDiffable))))))))))
         (meta <opaque>))
        ((pattern
          (NRFunApp (UserDefined h FnPlain)

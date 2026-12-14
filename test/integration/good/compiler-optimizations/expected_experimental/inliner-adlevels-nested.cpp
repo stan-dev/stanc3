@@ -5,10 +5,11 @@ namespace inliner_adlevels_nested_model_namespace {
 using stan::model::model_base_crtp;
 using namespace stan::math;
 stan::math::profile_map profiles__;
-static constexpr std::array<const char*, 11> locations_array__ =
+static constexpr std::array<const char*, 12> locations_array__ =
   {" (found before start of program)",
   " (in '../inliner-adlevels-nested.stan', line 16, column 2 to column 10)",
   " (in '../inliner-adlevels-nested.stan', line 19, column 2 to column 45)",
+  " (in '../inliner-adlevels-nested.stan', line 20, column 2 to column 30)",
   " (in '../inliner-adlevels-nested.stan', line 21, column 2 to column 27)",
   " (in '../inliner-adlevels-nested.stan', line 13, column 2 to column 15)",
   " (in '../inliner-adlevels-nested.stan', line 3, column 4 to column 17)",
@@ -52,7 +53,7 @@ fv(const T0__& a_arg__, std::ostream* pstream__) {
   // suppress unused var warning
   (void) DUMMY_VAR__;
   try {
-    current_statement__ = 5;
+    current_statement__ = 6;
     return stan::math::multiply(static_cast<double>(2), a);
   } catch (const std::exception& e) {
     stan::lang::rethrow_located(e, locations_array__[current_statement__]);
@@ -77,7 +78,7 @@ fr(const T0__& a, const T1__& b, std::ostream* pstream__) {
   // suppress unused var warning
   (void) DUMMY_VAR__;
   try {
-    current_statement__ = 7;
+    current_statement__ = 8;
     return (a * b);
   } catch (const std::exception& e) {
     stan::lang::rethrow_located(e, locations_array__[current_statement__]);
@@ -100,7 +101,7 @@ f(const T0__& a, std::ostream* pstream__) {
   // suppress unused var warning
   (void) DUMMY_VAR__;
   try {
-    current_statement__ = 9;
+    current_statement__ = 10;
     return std::forward_as_tuple(a, a);
   } catch (const std::exception& e) {
     stan::lang::rethrow_located(e, locations_array__[current_statement__]);
@@ -132,13 +133,13 @@ class inliner_adlevels_nested_model final : public model_base_crtp<inliner_adlev
     try {
       int pos__;
       pos__ = 1;
-      current_statement__ = 4;
+      current_statement__ = 5;
       context__.validate_dims("data initialization", "dv", "double",
         std::vector<size_t>{static_cast<size_t>(2)});
       dv_data__ = Eigen::Matrix<double,-1,1>::Constant(2,
                     std::numeric_limits<double>::quiet_NaN());
       new (&dv) Eigen::Map<Eigen::Matrix<double,-1,1>>(dv_data__.data(), 2);
-      current_statement__ = 4;
+      current_statement__ = 5;
       stan::io::read_from_context(dv, context__, "dv");
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
@@ -176,26 +177,33 @@ class inliner_adlevels_nested_model final : public model_base_crtp<inliner_adlev
     // suppress unused var warning
     (void) function__;
     try {
-      Eigen::Matrix<double,-1,1> lcm15__;
-      local_scalar_t__ lcm12__;
+      std::tuple<local_scalar_t__, local_scalar_t__> lcm19__;
+      std::tuple<local_scalar_t__, local_scalar_t__> lcm17__;
+      Eigen::Matrix<double,-1,1> lcm16__;
+      local_scalar_t__ lcm13__;
       current_statement__ = 1;
       auto mu = in__.template read<local_scalar_t__>();
       {
         {
-          stan::model::assign(lcm15__,
+          stan::model::assign(lcm16__,
             stan::math::multiply(static_cast<double>(2), dv),
-            "assigning variable lcm15__");
+            "assigning variable lcm16__");
         }
         current_statement__ = 2;
         double inline_fr_b_arg11__ =
-          stan::model::rvalue(lcm15__, "lcm15__", stan::model::index_uni(1));
+          stan::model::rvalue(lcm16__, "lcm16__", stan::model::index_uni(1));
         {
-          lcm12__ = (mu * inline_fr_b_arg11__);
+          lcm13__ = (mu * inline_fr_b_arg11__);
         }
         current_statement__ = 2;
-        lp_accum__.add((-0.5 * stan::math::square(lcm12__)));
-        current_statement__ = 3;
-        lp_accum__.add((-0.5 * stan::math::pow(mu, 2)));
+        lp_accum__.add((-0.5 * stan::math::square(lcm13__)));
+        {
+          stan::model::assign(lcm17__, std::forward_as_tuple(mu, mu),
+            "assigning variable lcm17__");
+        }
+        stan::model::assign(lcm19__, lcm17__, "assigning variable lcm19__");
+        current_statement__ = 4;
+        lp_accum__.add((-0.5 * stan::math::pow(std::get<1>(lcm19__), 2)));
       }
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
@@ -227,6 +235,8 @@ class inliner_adlevels_nested_model final : public model_base_crtp<inliner_adlev
     // suppress unused var warning
     (void) function__;
     try {
+      std::tuple<local_scalar_t__, local_scalar_t__> lcm12__;
+      std::tuple<local_scalar_t__, local_scalar_t__> lcm10__;
       Eigen::Matrix<double,-1,1> lcm9__;
       local_scalar_t__ lcm6__;
       current_statement__ = 1;
@@ -245,8 +255,13 @@ class inliner_adlevels_nested_model final : public model_base_crtp<inliner_adlev
         }
         current_statement__ = 2;
         lp_accum__.add((-0.5 * stan::math::square(lcm6__)));
-        current_statement__ = 3;
-        lp_accum__.add((-0.5 * stan::math::pow(mu, 2)));
+        {
+          stan::model::assign(lcm10__, std::forward_as_tuple(mu, mu),
+            "assigning variable lcm10__");
+        }
+        stan::model::assign(lcm12__, lcm10__, "assigning variable lcm12__");
+        current_statement__ = 4;
+        lp_accum__.add((-0.5 * stan::math::pow(std::get<1>(lcm12__), 2)));
       }
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);

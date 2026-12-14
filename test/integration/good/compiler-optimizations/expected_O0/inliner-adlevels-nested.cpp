@@ -190,7 +190,10 @@ class inliner_adlevels_nested_model final : public model_base_crtp<inliner_adlev
           std::tuple<local_scalar_t__, local_scalar_t__>{DUMMY_VAR__,
             DUMMY_VAR__};
         current_statement__ = 3;
-        stan::model::assign(t, f(mu, pstream__), "assigning variable t");
+        stan::model::assign(t,
+          stan::math::promote_scalar<
+            std::tuple<local_scalar_t__, local_scalar_t__>>(f(mu, pstream__)),
+          "assigning variable t");
         current_statement__ = 4;
         lp_accum__.add((-(0.5) * stan::math::pow(std::get<1>(t), 2)));
       }
@@ -237,7 +240,10 @@ class inliner_adlevels_nested_model final : public model_base_crtp<inliner_adlev
           std::tuple<local_scalar_t__, local_scalar_t__>{DUMMY_VAR__,
             DUMMY_VAR__};
         current_statement__ = 3;
-        stan::model::assign(t, f(mu, pstream__), "assigning variable t");
+        stan::model::assign(t,
+          stan::math::promote_scalar<
+            std::tuple<local_scalar_t__, local_scalar_t__>>(f(mu, pstream__)),
+          "assigning variable t");
         current_statement__ = 4;
         lp_accum__.add((-(0.5) * stan::math::pow(std::get<1>(t), 2)));
       }

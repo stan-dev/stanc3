@@ -5,13 +5,15 @@ namespace copy_prop_promotions_model_namespace {
 using stan::model::model_base_crtp;
 using namespace stan::math;
 stan::math::profile_map profiles__;
-static constexpr std::array<const char*, 9> locations_array__ =
+static constexpr std::array<const char*, 11> locations_array__ =
   {" (found before start of program)",
   " (in '../copy-prop-promotions.stan', line 7, column 2 to column 15)",
-  " (in '../copy-prop-promotions.stan', line 11, column 2 to column 44)",
-  " (in '../copy-prop-promotions.stan', line 14, column 2 to column 16)",
-  " (in '../copy-prop-promotions.stan', line 16, column 2 to column 45)",
   " (in '../copy-prop-promotions.stan', line 10, column 2 to column 21)",
+  " (in '../copy-prop-promotions.stan', line 11, column 2 to column 44)",
+  " (in '../copy-prop-promotions.stan', line 13, column 2 to column 16)",
+  " (in '../copy-prop-promotions.stan', line 14, column 2 to column 16)",
+  " (in '../copy-prop-promotions.stan', line 15, column 2 to column 13)",
+  " (in '../copy-prop-promotions.stan', line 16, column 2 to column 45)",
   " (in '../copy-prop-promotions.stan', line 2, column 2 to column 8)",
   " (in '../copy-prop-promotions.stan', line 3, column 2 to column 16)",
   " (in '../copy-prop-promotions.stan', line 4, column 2 to column 17)"};
@@ -44,28 +46,28 @@ class copy_prop_promotions_model final : public model_base_crtp<copy_prop_promot
     try {
       int pos__;
       pos__ = 1;
-      current_statement__ = 6;
+      current_statement__ = 8;
       context__.validate_dims("data initialization", "c", "int",
         std::vector<size_t>{});
       c = std::numeric_limits<int>::min();
-      current_statement__ = 6;
+      current_statement__ = 8;
       stan::io::read_from_context(c, context__, "c");
-      current_statement__ = 7;
+      current_statement__ = 9;
       context__.validate_dims("data initialization", "dv9", "double",
         std::vector<size_t>{static_cast<size_t>(2)});
       dv9_data__ = Eigen::Matrix<double,-1,1>::Constant(2,
                      std::numeric_limits<double>::quiet_NaN());
       new (&dv9) Eigen::Map<Eigen::Matrix<double,-1,1>>(dv9_data__.data(), 2);
-      current_statement__ = 7;
+      current_statement__ = 9;
       stan::io::read_from_context(dv9, context__, "dv9");
-      current_statement__ = 8;
+      current_statement__ = 10;
       context__.validate_dims("data initialization", "dv10", "double",
         std::vector<size_t>{static_cast<size_t>(2)});
       dv10_data__ = Eigen::Matrix<double,-1,1>::Constant(2,
                       std::numeric_limits<double>::quiet_NaN());
       new (&dv10) Eigen::Map<Eigen::Matrix<double,-1,1>>(dv10_data__.data(),
         2);
-      current_statement__ = 8;
+      current_statement__ = 10;
       stan::io::read_from_context(dv10, context__, "dv10");
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
@@ -106,15 +108,22 @@ class copy_prop_promotions_model final : public model_base_crtp<copy_prop_promot
       current_statement__ = 1;
       auto v9 = in__.template read<Eigen::Matrix<local_scalar_t__,-1,1>>(2);
       {
+        Eigen::Matrix<local_scalar_t__,-1,1> x9;
         current_statement__ = 2;
-        lp_accum__.add(stan::math::normal_lpdf<false>(
-                         (c ? stan::math::eval(dv9) : stan::math::eval(v9)),
-                         static_cast<double>(0), static_cast<double>(1)));
+        stan::model::assign(x9, dv9, "assigning variable x9");
         current_statement__ = 3;
-        lp_accum__.add(dv9);
-        current_statement__ = 4;
         lp_accum__.add(stan::math::normal_lpdf<false>(
-                         (c ? stan::math::eval(dv10) : stan::math::eval(v9)),
+                         (c ? stan::math::eval(x9) : stan::math::eval(v9)),
+                         static_cast<double>(0), static_cast<double>(1)));
+        Eigen::Matrix<local_scalar_t__,-1,1> x10 =
+          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(2, DUMMY_VAR__);
+        current_statement__ = 5;
+        lp_accum__.add(dv9);
+        current_statement__ = 6;
+        stan::model::assign(x10, dv10, "assigning variable x10");
+        current_statement__ = 7;
+        lp_accum__.add(stan::math::normal_lpdf<false>(
+                         (c ? stan::math::eval(x10) : stan::math::eval(v9)),
                          static_cast<double>(0), static_cast<double>(1)));
       }
     } catch (const std::exception& e) {
@@ -150,15 +159,22 @@ class copy_prop_promotions_model final : public model_base_crtp<copy_prop_promot
       current_statement__ = 1;
       auto v9 = in__.template read<Eigen::Matrix<local_scalar_t__,-1,1>>(2);
       {
+        Eigen::Matrix<local_scalar_t__,-1,1> x9;
         current_statement__ = 2;
-        lp_accum__.add(stan::math::normal_lpdf<false>(
-                         (c ? stan::math::eval(dv9) : stan::math::eval(v9)),
-                         static_cast<double>(0), static_cast<double>(1)));
+        stan::model::assign(x9, dv9, "assigning variable x9");
         current_statement__ = 3;
-        lp_accum__.add(dv9);
-        current_statement__ = 4;
         lp_accum__.add(stan::math::normal_lpdf<false>(
-                         (c ? stan::math::eval(dv10) : stan::math::eval(v9)),
+                         (c ? stan::math::eval(x9) : stan::math::eval(v9)),
+                         static_cast<double>(0), static_cast<double>(1)));
+        Eigen::Matrix<local_scalar_t__,-1,1> x10 =
+          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(2, DUMMY_VAR__);
+        current_statement__ = 5;
+        lp_accum__.add(dv9);
+        current_statement__ = 6;
+        stan::model::assign(x10, dv10, "assigning variable x10");
+        current_statement__ = 7;
+        lp_accum__.add(stan::math::normal_lpdf<false>(
+                         (c ? stan::math::eval(x10) : stan::math::eval(v9)),
                          static_cast<double>(0), static_cast<double>(1)));
       }
     } catch (const std::exception& e) {

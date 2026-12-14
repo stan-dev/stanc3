@@ -24,7 +24,9 @@ log_prob {
   {
     FnValidateSize__("v", "N", N);
     vector[N] v;
-    v[:] = (x ^ w);
+    for(n in 1:N) {
+      v[n] = promote((x[n] ^ w[n]), real, var);
+    }
     target += normal_lpdf(v, promote(0, real, data), sigma);
   } }
 
@@ -35,7 +37,9 @@ rev_log_prob {
   {
     FnValidateSize__("v", "N", N);
     vector[N] v;
-    v[:] = (x ^ w);
+    for(n in 1:N) {
+      v[n] = promote((x[n] ^ w[n]), real, var);
+    }
     target += normal_lpdf(v, promote(0, real, data), sigma);
   } }
 

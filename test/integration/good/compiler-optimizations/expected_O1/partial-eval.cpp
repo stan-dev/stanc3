@@ -222,14 +222,16 @@ class partial_eval_model final : public model_base_crtp<partial_eval_model> {
         lp_accum__.add(stan::math::normal_lpdf<propto__>(y, y_hat, sigma_y));
         std::complex<local_scalar_t__> z;
         current_statement__ = 13;
-        z = stan::math::to_complex(7, 5);
+        z = stan::math::promote_scalar<std::complex<local_scalar_t__>>(
+              stan::math::to_complex(7, 5));
         current_statement__ = 14;
         if (pstream__) {
           stan::math::stan_print(pstream__, z);
           *(pstream__) << std::endl;
         }
         current_statement__ = 15;
-        z = stan::math::to_complex(5, 4);
+        z = stan::math::promote_scalar<std::complex<local_scalar_t__>>(
+              stan::math::to_complex(5, 4));
         current_statement__ = 16;
         lp_accum__.add(stan::math::get_real(z));
         current_statement__ = 17;
@@ -316,14 +318,16 @@ class partial_eval_model final : public model_base_crtp<partial_eval_model> {
         lp_accum__.add(stan::math::normal_lpdf<propto__>(y, y_hat, sigma_y));
         std::complex<local_scalar_t__> z;
         current_statement__ = 13;
-        z = stan::math::to_complex(7, 5);
+        z = stan::math::promote_scalar<std::complex<local_scalar_t__>>(
+              stan::math::to_complex(7, 5));
         current_statement__ = 14;
         if (pstream__) {
           stan::math::stan_print(pstream__, z);
           *(pstream__) << std::endl;
         }
         current_statement__ = 15;
-        z = stan::math::to_complex(5, 4);
+        z = stan::math::promote_scalar<std::complex<local_scalar_t__>>(
+              stan::math::to_complex(5, 4));
         current_statement__ = 16;
         lp_accum__.add(stan::math::get_real(z));
         current_statement__ = 17;

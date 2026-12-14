@@ -23,7 +23,9 @@ log_prob {
     for(i in 1:N) {
       FnValidateSize__("g", "M", M);
       vector[M] g;
-      g[:] = x[1:M];
+      for(j in 1:M) {
+        g[j] = promote(x[j], real, var);
+      }
       FnPrint__(g);
     }
   } }
@@ -33,7 +35,9 @@ rev_log_prob {
     for(i in 1:N) {
       FnValidateSize__("g", "M", M);
       vector[M] g;
-      g[:] = x[1:M];
+      for(j in 1:M) {
+        g[j] = promote(x[j], real, var);
+      }
       FnPrint__(g);
     }
   } }

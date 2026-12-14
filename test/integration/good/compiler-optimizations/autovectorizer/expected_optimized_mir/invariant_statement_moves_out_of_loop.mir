@@ -18,7 +18,9 @@ log_prob {
     FnValidateSize__("mu", "N", N);
     vector[N] mu;
     for(i in 1:N) {
-      mu[:] = (promote(2, real, data) * x);
+      for(n in 1:N) {
+        mu[n] = promote((promote(2, real, data) * x[n]), real, var);
+      }
     }
     target += normal_lpdf(mu, promote(0, real, data), promote(1, real, data));
   } }
@@ -28,7 +30,9 @@ rev_log_prob {
     FnValidateSize__("mu", "N", N);
     vector[N] mu;
     for(i in 1:N) {
-      mu[:] = (promote(2, real, data) * x);
+      for(n in 1:N) {
+        mu[n] = promote((promote(2, real, data) * x[n]), real, var);
+      }
     }
     target += normal_lpdf(mu, promote(0, real, data), promote(1, real, data));
   } }

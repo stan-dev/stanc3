@@ -137,7 +137,7 @@
            (meta
             ((type_ (UTuple (UReal (UArray UInt)))) (loc <opaque>)
              (adlevel (TupleAD (DataOnly DataOnly)))))))))
-       (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))))
+       (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))))
     (meta <opaque>))
    ((pattern
      (NRFunApp (CompilerInternal FnValidateSize)

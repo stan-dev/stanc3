@@ -31,8 +31,10 @@ log_prob {
   {
     FnValidateSize__("a2", "N", N);
     vector[N] a2;
-    a2 = a0;
-    a2[ip] = (b[ip] + c);
+    a2 = promote(a0, real, var);
+    for(n in 1:N) {
+      a2[ip[n]] = promote((b[ip[n]] + c[n]), real, var);
+    }
     target += sum(a2);
   } }
 
@@ -40,8 +42,10 @@ rev_log_prob {
   {
     FnValidateSize__("a2", "N", N);
     vector[N] a2;
-    a2 = a0;
-    a2[ip] = (b[ip] + c);
+    a2 = promote(a0, real, var);
+    for(n in 1:N) {
+      a2[ip[n]] = promote((b[ip[n]] + c[n]), real, var);
+    }
     target += sum(a2);
   } }
 

@@ -710,7 +710,7 @@ g2(const T0__& y_slice, const T1__& start, const T2__& end, std::ostream*
   try {
     local_scalar_t__ sum_lpdf = DUMMY_VAR__;
     current_statement__ = 78;
-    sum_lpdf = 0.0;
+    sum_lpdf = stan::math::promote_scalar<local_scalar_t__>(0.0);
     current_statement__ = 81;
     for (int n = 1; n <= stan::math::size(y_slice); ++n) {
       current_statement__ = 79;
@@ -748,7 +748,7 @@ g3(const T0__& y_slice, const T1__& start, const T2__& end, std::ostream*
   try {
     local_scalar_t__ sum_lpdf = DUMMY_VAR__;
     current_statement__ = 84;
-    sum_lpdf = 0.0;
+    sum_lpdf = stan::math::promote_scalar<local_scalar_t__>(0.0);
     current_statement__ = 87;
     for (int n = 1; n <= stan::math::size(y_slice); ++n) {
       current_statement__ = 85;
@@ -786,7 +786,7 @@ g4(const T0__& y_slice, const T1__& start, const T2__& end, std::ostream*
   try {
     local_scalar_t__ sum_lpdf = DUMMY_VAR__;
     current_statement__ = 90;
-    sum_lpdf = 0.0;
+    sum_lpdf = stan::math::promote_scalar<local_scalar_t__>(0.0);
     current_statement__ = 93;
     for (int n = 1; n <= stan::math::size(y_slice); ++n) {
       current_statement__ = 91;
@@ -829,7 +829,7 @@ g5(const T0__& y_slice, const T1__& start, const T2__& end, std::ostream*
   try {
     local_scalar_t__ sum_lpdf = DUMMY_VAR__;
     current_statement__ = 96;
-    sum_lpdf = 0.0;
+    sum_lpdf = stan::math::promote_scalar<local_scalar_t__>(0.0);
     current_statement__ = 101;
     for (int n = 1; n <= stan::math::size(y_slice); ++n) {
       current_statement__ = 99;
@@ -877,7 +877,7 @@ g6(const T0__& y_slice, const T1__& start, const T2__& end, std::ostream*
   try {
     local_scalar_t__ sum_lpdf = DUMMY_VAR__;
     current_statement__ = 104;
-    sum_lpdf = 0.0;
+    sum_lpdf = stan::math::promote_scalar<local_scalar_t__>(0.0);
     current_statement__ = 109;
     for (int n = 1; n <= stan::math::size(y_slice); ++n) {
       current_statement__ = 107;
@@ -926,7 +926,7 @@ g7(const T0__& y_slice, const T1__& start, const T2__& end, std::ostream*
   try {
     local_scalar_t__ sum_lpdf = DUMMY_VAR__;
     current_statement__ = 112;
-    sum_lpdf = 0.0;
+    sum_lpdf = stan::math::promote_scalar<local_scalar_t__>(0.0);
     current_statement__ = 117;
     for (int n = 1; n <= stan::math::size(y_slice); ++n) {
       current_statement__ = 115;
@@ -975,7 +975,7 @@ g8(const T0__& y_slice, const T1__& start, const T2__& end, std::ostream*
   try {
     local_scalar_t__ sum_lpdf = DUMMY_VAR__;
     current_statement__ = 120;
-    sum_lpdf = 0.0;
+    sum_lpdf = stan::math::promote_scalar<local_scalar_t__>(0.0);
     current_statement__ = 125;
     for (int n = 1; n <= stan::math::size(y_slice); ++n) {
       current_statement__ = 123;
@@ -1062,7 +1062,7 @@ h2(const T0__& y, const T1__& start, const T2__& end, const T3__& a,
   try {
     local_scalar_t__ sum_lpdf = DUMMY_VAR__;
     current_statement__ = 130;
-    sum_lpdf = 0.0;
+    sum_lpdf = stan::math::promote_scalar<local_scalar_t__>(0.0);
     current_statement__ = 133;
     for (int n = start; n <= end; ++n) {
       current_statement__ = 131;
@@ -1105,7 +1105,7 @@ h3(const T0__& y, const T1__& start, const T2__& end, const T3__& a,
   try {
     local_scalar_t__ sum_lpdf = DUMMY_VAR__;
     current_statement__ = 136;
-    sum_lpdf = 0.0;
+    sum_lpdf = stan::math::promote_scalar<local_scalar_t__>(0.0);
     current_statement__ = 139;
     for (int n = start; n <= end; ++n) {
       current_statement__ = 137;
@@ -1148,7 +1148,7 @@ h4(const T0__& y, const T1__& start, const T2__& end, const T3__& a,
   try {
     local_scalar_t__ sum_lpdf = DUMMY_VAR__;
     current_statement__ = 142;
-    sum_lpdf = 0.0;
+    sum_lpdf = stan::math::promote_scalar<local_scalar_t__>(0.0);
     current_statement__ = 145;
     for (int n = start; n <= end; ++n) {
       current_statement__ = 143;
@@ -1196,7 +1196,7 @@ h5(const T0__& y, const T1__& start, const T2__& end, const T3__& a,
   try {
     local_scalar_t__ sum_lpdf = DUMMY_VAR__;
     current_statement__ = 148;
-    sum_lpdf = 0.0;
+    sum_lpdf = stan::math::promote_scalar<local_scalar_t__>(0.0);
     current_statement__ = 153;
     for (int n = start; n <= end; ++n) {
       current_statement__ = 151;
@@ -1248,7 +1248,7 @@ h6(const T0__& y, const T1__& start, const T2__& end, const T3__& a,
   try {
     local_scalar_t__ sum_lpdf = DUMMY_VAR__;
     current_statement__ = 156;
-    sum_lpdf = 0.0;
+    sum_lpdf = stan::math::promote_scalar<local_scalar_t__>(0.0);
     current_statement__ = 161;
     for (int n = start; n <= end; ++n) {
       current_statement__ = 159;
@@ -1301,7 +1301,7 @@ h7(const T0__& y, const T1__& start, const T2__& end, const T3__& a,
   try {
     local_scalar_t__ sum_lpdf = DUMMY_VAR__;
     current_statement__ = 164;
-    sum_lpdf = 0.0;
+    sum_lpdf = stan::math::promote_scalar<local_scalar_t__>(0.0);
     current_statement__ = 169;
     for (int n = start; n <= end; ++n) {
       current_statement__ = 167;
@@ -1354,7 +1354,7 @@ h8(const T0__& y, const T1__& start, const T2__& end, const T3__& a,
   try {
     local_scalar_t__ sum_lpdf = DUMMY_VAR__;
     current_statement__ = 172;
-    sum_lpdf = 0.0;
+    sum_lpdf = stan::math::promote_scalar<local_scalar_t__>(0.0);
     current_statement__ = 177;
     for (int n = start; n <= end; ++n) {
       current_statement__ = 175;
