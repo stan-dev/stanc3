@@ -5,7 +5,7 @@ namespace cpp_reserved_words_model_namespace {
 using stan::model::model_base_crtp;
 using namespace stan::math;
 stan::math::profile_map profiles__;
-static constexpr std::array<const char*, 90> locations_array__ =
+static constexpr std::array<const char*, 92> locations_array__ =
   {" (found before start of program)",
   " (in '../cpp-reserved-words.stan', line 57, column 2 to column 16)",
   " (in '../cpp-reserved-words.stan', line 58, column 2 to column 13)",
@@ -18,10 +18,10 @@ static constexpr std::array<const char*, 90> locations_array__ =
   " (in '../cpp-reserved-words.stan', line 65, column 2 to column 11)",
   " (in '../cpp-reserved-words.stan', line 66, column 2 to column 16)",
   " (in '../cpp-reserved-words.stan', line 67, column 2 to column 14)",
-  " (in '../cpp-reserved-words.stan', line 68, column 2 to column 14)",
-  " (in '../cpp-reserved-words.stan', line 69, column 2 to column 15)",
-  " (in '../cpp-reserved-words.stan', line 70, column 2 to column 16)",
-  " (in '../cpp-reserved-words.stan', line 71, column 2 to column 10)",
+  " (in '../cpp-reserved-words.stan', line 68, column 2 to column 23)",
+  " (in '../cpp-reserved-words.stan', line 69, column 2 to column 28)",
+  " (in '../cpp-reserved-words.stan', line 70, column 2 to column 32)",
+  " (in '../cpp-reserved-words.stan', line 71, column 2 to column 44)",
   " (in '../cpp-reserved-words.stan', line 91, column 2 to column 13)",
   " (in '../cpp-reserved-words.stan', line 92, column 2 to column 11)",
   " (in '../cpp-reserved-words.stan', line 93, column 2 to column 14)",
@@ -70,18 +70,20 @@ static constexpr std::array<const char*, 90> locations_array__ =
   " (in '../cpp-reserved-words.stan', line 86, column 2 to column 16)",
   " (in '../cpp-reserved-words.stan', line 87, column 2 to column 12)",
   " (in '../cpp-reserved-words.stan', line 88, column 2 to column 20)",
-  " (in '../cpp-reserved-words.stan', line 43, column 2 to column 13)",
+  " (in '../cpp-reserved-words.stan', line 43, column 2 to column 12)",
   " (in '../cpp-reserved-words.stan', line 44, column 2 to column 13)",
   " (in '../cpp-reserved-words.stan', line 45, column 2 to column 13)",
-  " (in '../cpp-reserved-words.stan', line 46, column 2 to column 17)",
+  " (in '../cpp-reserved-words.stan', line 46, column 2 to column 16)",
   " (in '../cpp-reserved-words.stan', line 47, column 2 to column 18)",
   " (in '../cpp-reserved-words.stan', line 48, column 2 to column 16)",
   " (in '../cpp-reserved-words.stan', line 49, column 2 to column 15)",
-  " (in '../cpp-reserved-words.stan', line 50, column 2 to column 14)",
-  " (in '../cpp-reserved-words.stan', line 51, column 2 to column 10)",
-  " (in '../cpp-reserved-words.stan', line 52, column 2 to column 14)",
-  " (in '../cpp-reserved-words.stan', line 53, column 2 to column 20)",
-  " (in '../cpp-reserved-words.stan', line 54, column 2 to column 12)",
+  " (in '../cpp-reserved-words.stan', line 50, column 2 to column 17)",
+  " (in '../cpp-reserved-words.stan', line 51, column 8 to column 13)",
+  " (in '../cpp-reserved-words.stan', line 51, column 2 to column 23)",
+  " (in '../cpp-reserved-words.stan', line 52, column 2 to column 27)",
+  " (in '../cpp-reserved-words.stan', line 53, column 2 to column 36)",
+  " (in '../cpp-reserved-words.stan', line 54, column 23 to column 32)",
+  " (in '../cpp-reserved-words.stan', line 54, column 2 to column 54)",
   " (in '../cpp-reserved-words.stan', line 2, column 24 to line 4, column 3)",
   " (in '../cpp-reserved-words.stan', line 5, column 25 to line 7, column 3)",
   " (in '../cpp-reserved-words.stan', line 9, column 4 to column 22)",
@@ -165,7 +167,7 @@ _stan_and(const T0__& _stan_STAN_MAJOR, std::ostream* pstream__) {
   // suppress unused var warning
   (void) DUMMY_VAR__;
   try {
-    current_statement__ = 78;
+    current_statement__ = 80;
     return _stan_STAN_MAJOR;
   } catch (const std::exception& e) {
     stan::lang::rethrow_located(e, locations_array__[current_statement__]);
@@ -311,18 +313,21 @@ void _stan_char32_t(std::ostream* pstream__) {
 }
 class cpp_reserved_words_model final : public model_base_crtp<cpp_reserved_words_model> {
  private:
-  double _stan_class;
+  int _stan_class;
   double _stan_compl;
   double _stan_const;
-  double _stan_constexpr;
+  int _stan_constexpr;
   double _stan_const_cast;
   double _stan_decltype;
   double _stan_default;
-  double _stan_delete;
-  double _stan_do;
-  double _stan_double;
-  double _stan_dynamic_cast;
-  double _stan_enum;
+  std::complex<double> _stan_delete;
+  std::vector<double> _stan_do;
+  Eigen::Matrix<std::complex<double>,-1,1> _stan_double_data__;
+  std::tuple<double, std::complex<double>> _stan_dynamic_cast;
+  std::vector<std::tuple<std::vector<double>, std::complex<double>>>
+    _stan_enum;
+  Eigen::Map<Eigen::Matrix<std::complex<double>,-1,1>>
+    _stan_double{nullptr, 0};
  public:
   ~cpp_reserved_words_model() {}
   cpp_reserved_words_model(stan::io::var_context& context__, unsigned int
@@ -343,10 +348,12 @@ class cpp_reserved_words_model final : public model_base_crtp<cpp_reserved_words
     // suppress unused var warning
     (void) DUMMY_VAR__;
     try {
+      int pos__ = std::numeric_limits<int>::min();
+      pos__ = 1;
       current_statement__ = 64;
-      context__.validate_dims("data initialization", "class", "double",
+      context__.validate_dims("data initialization", "class", "int",
         std::vector<size_t>{});
-      _stan_class = std::numeric_limits<double>::quiet_NaN();
+      _stan_class = std::numeric_limits<int>::min();
       current_statement__ = 64;
       stan::io::read_from_context(_stan_class, context__, "class");
       current_statement__ = 65;
@@ -362,9 +369,9 @@ class cpp_reserved_words_model final : public model_base_crtp<cpp_reserved_words
       current_statement__ = 66;
       stan::io::read_from_context(_stan_const, context__, "const");
       current_statement__ = 67;
-      context__.validate_dims("data initialization", "constexpr", "double",
+      context__.validate_dims("data initialization", "constexpr", "int",
         std::vector<size_t>{});
-      _stan_constexpr = std::numeric_limits<double>::quiet_NaN();
+      _stan_constexpr = std::numeric_limits<int>::min();
       current_statement__ = 67;
       stan::io::read_from_context(_stan_constexpr, context__, "constexpr");
       current_statement__ = 68;
@@ -387,40 +394,70 @@ class cpp_reserved_words_model final : public model_base_crtp<cpp_reserved_words
       stan::io::read_from_context(_stan_default, context__, "default");
       current_statement__ = 71;
       context__.validate_dims("data initialization", "delete", "double",
-        std::vector<size_t>{});
-      _stan_delete = std::numeric_limits<double>::quiet_NaN();
+        std::vector<size_t>{static_cast<size_t>(2)});
+      _stan_delete = std::complex<double>(std::numeric_limits<double>::quiet_NaN(
+                                            ),
+                       std::numeric_limits<double>::quiet_NaN());
       current_statement__ = 71;
       stan::io::read_from_context(_stan_delete, context__, "delete");
       current_statement__ = 72;
+      stan::math::validate_non_negative_index("do", "class", _stan_class);
+      current_statement__ = 73;
       context__.validate_dims("data initialization", "do", "double",
-        std::vector<size_t>{});
-      _stan_do = std::numeric_limits<double>::quiet_NaN();
-      current_statement__ = 72;
+        std::vector<size_t>{static_cast<size_t>(_stan_class)});
+      _stan_do = std::vector<double>(_stan_class,
+                   std::numeric_limits<double>::quiet_NaN());
+      current_statement__ = 73;
       stan::io::read_from_context(_stan_do, context__, "do");
-      current_statement__ = 73;
+      current_statement__ = 74;
       context__.validate_dims("data initialization", "double", "double",
-        std::vector<size_t>{});
-      _stan_double = std::numeric_limits<double>::quiet_NaN();
-      current_statement__ = 73;
+        std::vector<size_t>{static_cast<size_t>(2), static_cast<size_t>(2)});
+      _stan_double_data__ = Eigen::Matrix<std::complex<double>,-1,1>::Constant(2,
+                              std::complex<double>(std::numeric_limits<double>::quiet_NaN(
+                                                     ),
+                                std::numeric_limits<double>::quiet_NaN()));
+      new (&_stan_double)
+        Eigen::Map<Eigen::Matrix<std::complex<double>,-1,1>>(_stan_double_data__.data(),
+        2);
+      current_statement__ = 74;
       stan::io::read_from_context(_stan_double, context__, "double");
-      current_statement__ = 74;
-      context__.validate_dims("data initialization", "dynamic_cast",
+      current_statement__ = 75;
+      context__.validate_dims("data initialization", "dynamic_cast.1",
         "double", std::vector<size_t>{});
-      _stan_dynamic_cast = std::numeric_limits<double>::quiet_NaN();
-      current_statement__ = 74;
+      context__.validate_dims("data initialization", "dynamic_cast.2",
+        "double", std::vector<size_t>{static_cast<size_t>(2)});
+      _stan_dynamic_cast = std::tuple<double, std::complex<double>>{std::numeric_limits<double>::quiet_NaN(
+                                                                    ),
+                             std::complex<double>(std::numeric_limits<double>::quiet_NaN(
+                                                    ),
+                               std::numeric_limits<double>::quiet_NaN())};
+      current_statement__ = 75;
       stan::io::read_from_context(_stan_dynamic_cast, context__,
         "dynamic_cast");
-      current_statement__ = 75;
-      context__.validate_dims("data initialization", "enum", "double",
-        std::vector<size_t>{});
-      _stan_enum = std::numeric_limits<double>::quiet_NaN();
-      current_statement__ = 75;
+      current_statement__ = 76;
+      stan::math::validate_non_negative_index("enum[].1", "constexpr",
+        _stan_constexpr);
+      current_statement__ = 77;
+      context__.validate_dims("data initialization", "enum.1", "double",
+        std::vector<size_t>{static_cast<size_t>(2),
+          static_cast<size_t>(_stan_constexpr)});
+      context__.validate_dims("data initialization", "enum.2", "double",
+        std::vector<size_t>{static_cast<size_t>(2), static_cast<size_t>(2)});
+      _stan_enum = std::vector<
+                     std::tuple<std::vector<double>, std::complex<double>>>(2,
+                     std::tuple<std::vector<double>, std::complex<double>>{
+                       std::vector<double>(_stan_constexpr,
+                         std::numeric_limits<double>::quiet_NaN()),
+                       std::complex<double>(std::numeric_limits<double>::quiet_NaN(
+                                              ),
+                         std::numeric_limits<double>::quiet_NaN())});
+      current_statement__ = 77;
       stan::io::read_from_context(_stan_enum, context__, "enum");
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
     }
-    num_params_r__ = 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 2 + 1 + 1 + 1 +
-      1;
+    num_params_r__ = 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 2 + 2 + (2 * 2)
+      + (1 + 2) + (2 * (3 + 2));
   }
   inline std::string model_name() const final {
     return "cpp_reserved_words_model";
@@ -476,13 +513,40 @@ class cpp_reserved_words_model final : public model_base_crtp<cpp_reserved_words
       current_statement__ = 11;
       auto _stan_not = in__.template read<std::complex<local_scalar_t__>>();
       current_statement__ = 12;
-      auto _stan_not_eq = in__.template read<local_scalar_t__>();
+      auto _stan_not_eq =
+        in__.template read<std::vector<local_scalar_t__>>(2);
       current_statement__ = 13;
-      auto _stan_nullptr = in__.template read<local_scalar_t__>();
+      auto _stan_nullptr =
+        in__.template read<
+          Eigen::Matrix<std::complex<local_scalar_t__>,-1,1>>(2);
+      std::tuple<local_scalar_t__, std::complex<local_scalar_t__>>
+        _stan_operator =
+        std::tuple<local_scalar_t__, std::complex<local_scalar_t__>>{DUMMY_VAR__,
+          std::complex<local_scalar_t__>(DUMMY_VAR__, DUMMY_VAR__)};
       current_statement__ = 14;
-      auto _stan_operator = in__.template read<local_scalar_t__>();
+      std::get<0>(_stan_operator) = in__.template read<local_scalar_t__>();
+      current_statement__ = 14;
+      std::get<1>(_stan_operator) = in__.template read<
+                                      std::complex<local_scalar_t__>>();
+      std::vector<
+        std::tuple<std::vector<local_scalar_t__>,
+          std::complex<local_scalar_t__>>> _stan_or =
+        std::vector<
+          std::tuple<std::vector<local_scalar_t__>,
+            std::complex<local_scalar_t__>>>(2,
+          std::tuple<std::vector<local_scalar_t__>,
+            std::complex<local_scalar_t__>>{std::vector<local_scalar_t__>(3,
+                                              DUMMY_VAR__),
+            std::complex<local_scalar_t__>(DUMMY_VAR__, DUMMY_VAR__)});
       current_statement__ = 15;
-      auto _stan_or = in__.template read<local_scalar_t__>();
+      for (int idx1__ = 1; idx1__ <= 2; ++idx1__) {
+        current_statement__ = 15;
+        std::get<0>(_stan_or[(idx1__ - 1)]) = in__.template read<
+                                                std::vector<local_scalar_t__>>(3);
+        current_statement__ = 15;
+        std::get<1>(_stan_or[(idx1__ - 1)]) = in__.template read<
+                                                std::complex<local_scalar_t__>>();
+      }
       {
         local_scalar_t__ _stan_or_eq = DUMMY_VAR__;
         local_scalar_t__ _stan_private = DUMMY_VAR__;
@@ -553,13 +617,40 @@ class cpp_reserved_words_model final : public model_base_crtp<cpp_reserved_words
       current_statement__ = 11;
       auto _stan_not = in__.template read<std::complex<local_scalar_t__>>();
       current_statement__ = 12;
-      auto _stan_not_eq = in__.template read<local_scalar_t__>();
+      auto _stan_not_eq =
+        in__.template read<std::vector<local_scalar_t__>>(2);
       current_statement__ = 13;
-      auto _stan_nullptr = in__.template read<local_scalar_t__>();
+      auto _stan_nullptr =
+        in__.template read<
+          Eigen::Matrix<std::complex<local_scalar_t__>,-1,1>>(2);
+      std::tuple<local_scalar_t__, std::complex<local_scalar_t__>>
+        _stan_operator =
+        std::tuple<local_scalar_t__, std::complex<local_scalar_t__>>{DUMMY_VAR__,
+          std::complex<local_scalar_t__>(DUMMY_VAR__, DUMMY_VAR__)};
       current_statement__ = 14;
-      auto _stan_operator = in__.template read<local_scalar_t__>();
+      std::get<0>(_stan_operator) = in__.template read<local_scalar_t__>();
+      current_statement__ = 14;
+      std::get<1>(_stan_operator) = in__.template read<
+                                      std::complex<local_scalar_t__>>();
+      std::vector<
+        std::tuple<std::vector<local_scalar_t__>,
+          std::complex<local_scalar_t__>>> _stan_or =
+        std::vector<
+          std::tuple<std::vector<local_scalar_t__>,
+            std::complex<local_scalar_t__>>>(2,
+          std::tuple<std::vector<local_scalar_t__>,
+            std::complex<local_scalar_t__>>{std::vector<local_scalar_t__>(3,
+                                              DUMMY_VAR__),
+            std::complex<local_scalar_t__>(DUMMY_VAR__, DUMMY_VAR__)});
       current_statement__ = 15;
-      auto _stan_or = in__.template read<local_scalar_t__>();
+      for (int idx1__ = 1; idx1__ <= 2; ++idx1__) {
+        current_statement__ = 15;
+        std::get<0>(_stan_or[(idx1__ - 1)]) = in__.template read<
+                                                std::vector<local_scalar_t__>>(3);
+        current_statement__ = 15;
+        std::get<1>(_stan_or[(idx1__ - 1)]) = in__.template read<
+                                                std::complex<local_scalar_t__>>();
+      }
       {
         local_scalar_t__ _stan_or_eq = DUMMY_VAR__;
         local_scalar_t__ _stan_private = DUMMY_VAR__;
@@ -641,13 +732,40 @@ class cpp_reserved_words_model final : public model_base_crtp<cpp_reserved_words
       current_statement__ = 11;
       auto _stan_not = in__.template read<std::complex<local_scalar_t__>>();
       current_statement__ = 12;
-      auto _stan_not_eq = in__.template read<local_scalar_t__>();
+      auto _stan_not_eq =
+        in__.template read<std::vector<local_scalar_t__>>(2);
       current_statement__ = 13;
-      auto _stan_nullptr = in__.template read<local_scalar_t__>();
+      auto _stan_nullptr =
+        in__.template read<
+          Eigen::Matrix<std::complex<local_scalar_t__>,-1,1>>(2);
+      std::tuple<double, std::complex<double>> _stan_operator =
+        std::tuple<double, std::complex<double>>{std::numeric_limits<double>::quiet_NaN(
+                                                   ),
+          std::complex<double>(std::numeric_limits<double>::quiet_NaN(),
+            std::numeric_limits<double>::quiet_NaN())};
       current_statement__ = 14;
-      auto _stan_operator = in__.template read<local_scalar_t__>();
+      std::get<0>(_stan_operator) = in__.template read<local_scalar_t__>();
+      current_statement__ = 14;
+      std::get<1>(_stan_operator) = in__.template read<
+                                      std::complex<local_scalar_t__>>();
+      std::vector<std::tuple<std::vector<double>, std::complex<double>>>
+        _stan_or =
+        std::vector<std::tuple<std::vector<double>, std::complex<double>>>(2,
+          std::tuple<std::vector<double>, std::complex<double>>{std::vector<
+                                                                  double>(3,
+                                                                  std::numeric_limits<double>::quiet_NaN(
+                                                                    )),
+            std::complex<double>(std::numeric_limits<double>::quiet_NaN(),
+              std::numeric_limits<double>::quiet_NaN())});
       current_statement__ = 15;
-      auto _stan_or = in__.template read<local_scalar_t__>();
+      for (int idx1__ = 1; idx1__ <= 2; ++idx1__) {
+        current_statement__ = 15;
+        std::get<0>(_stan_or[(idx1__ - 1)]) = in__.template read<
+                                                std::vector<local_scalar_t__>>(3);
+        current_statement__ = 15;
+        std::get<1>(_stan_or[(idx1__ - 1)]) = in__.template read<
+                                                std::complex<local_scalar_t__>>();
+      }
       out__.write(_stan_explicit);
       out__.write(_stan_float);
       out__.write(_stan_friend);
@@ -661,8 +779,13 @@ class cpp_reserved_words_model final : public model_base_crtp<cpp_reserved_words
       out__.write(_stan_not);
       out__.write(_stan_not_eq);
       out__.write(_stan_nullptr);
-      out__.write(_stan_operator);
-      out__.write(_stan_or);
+      out__.write(std::get<0>(_stan_operator));
+      out__.write(std::get<1>(_stan_operator));
+      current_statement__ = 15;
+      for (int idx1__ = 1; idx1__ <= 2; ++idx1__) {
+        out__.write(std::get<0>(_stan_or[(idx1__ - 1)]));
+        out__.write(std::get<1>(_stan_or[(idx1__ - 1)]));
+      }
       if (stan::math::logical_negation(
             (stan::math::primitive_value(emit_transformed_parameters__) ||
             stan::math::primitive_value(emit_generated_quantities__)))) {
@@ -804,22 +927,56 @@ class cpp_reserved_words_model final : public model_base_crtp<cpp_reserved_words
       current_statement__ = 11;
       _stan_not = in__.read<std::complex<local_scalar_t__>>();
       out__.write(_stan_not);
-      local_scalar_t__ _stan_not_eq = DUMMY_VAR__;
+      std::vector<local_scalar_t__> _stan_not_eq =
+        std::vector<local_scalar_t__>(2, DUMMY_VAR__);
       current_statement__ = 12;
-      _stan_not_eq = in__.read<local_scalar_t__>();
+      stan::model::assign(_stan_not_eq,
+        in__.read<std::vector<local_scalar_t__>>(2),
+        "assigning variable _stan_not_eq");
       out__.write(_stan_not_eq);
-      local_scalar_t__ _stan_nullptr = DUMMY_VAR__;
+      Eigen::Matrix<std::complex<local_scalar_t__>,-1,1> _stan_nullptr =
+        Eigen::Matrix<std::complex<local_scalar_t__>,-1,1>::Constant(2,
+          std::complex<local_scalar_t__>(DUMMY_VAR__, DUMMY_VAR__));
       current_statement__ = 13;
-      _stan_nullptr = in__.read<local_scalar_t__>();
+      stan::model::assign(_stan_nullptr,
+        in__.read<Eigen::Matrix<std::complex<local_scalar_t__>,-1,1>>(2),
+        "assigning variable _stan_nullptr");
       out__.write(_stan_nullptr);
-      local_scalar_t__ _stan_operator = DUMMY_VAR__;
+      std::tuple<local_scalar_t__, std::complex<local_scalar_t__>>
+        _stan_operator =
+        std::tuple<local_scalar_t__, std::complex<local_scalar_t__>>{DUMMY_VAR__,
+          std::complex<local_scalar_t__>(DUMMY_VAR__, DUMMY_VAR__)};
       current_statement__ = 14;
-      _stan_operator = in__.read<local_scalar_t__>();
-      out__.write(_stan_operator);
-      local_scalar_t__ _stan_or = DUMMY_VAR__;
+      std::get<0>(_stan_operator) = in__.read<local_scalar_t__>();
+      current_statement__ = 14;
+      std::get<1>(_stan_operator) = in__.read<
+                                      std::complex<local_scalar_t__>>();
+      out__.write(std::get<0>(_stan_operator));
+      out__.write(std::get<1>(_stan_operator));
+      std::vector<
+        std::tuple<std::vector<local_scalar_t__>,
+          std::complex<local_scalar_t__>>> _stan_or =
+        std::vector<
+          std::tuple<std::vector<local_scalar_t__>,
+            std::complex<local_scalar_t__>>>(2,
+          std::tuple<std::vector<local_scalar_t__>,
+            std::complex<local_scalar_t__>>{std::vector<local_scalar_t__>(3,
+                                              DUMMY_VAR__),
+            std::complex<local_scalar_t__>(DUMMY_VAR__, DUMMY_VAR__)});
       current_statement__ = 15;
-      _stan_or = in__.read<local_scalar_t__>();
-      out__.write(_stan_or);
+      for (int idx1__ = 1; idx1__ <= 2; ++idx1__) {
+        current_statement__ = 15;
+        stan::model::assign(std::get<0>(_stan_or[(idx1__ - 1)]),
+          in__.read<std::vector<local_scalar_t__>>(3),
+          "assigning variable _stan_or.1");
+        current_statement__ = 15;
+        std::get<1>(_stan_or[(idx1__ - 1)]) = in__.read<
+                                                std::complex<local_scalar_t__>>();
+      }
+      for (int idx1__ = 1; idx1__ <= 2; ++idx1__) {
+        out__.write(std::get<0>(_stan_or[(idx1__ - 1)]));
+        out__.write(std::get<1>(_stan_or[(idx1__ - 1)]));
+      }
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
     }
@@ -872,16 +1029,23 @@ class cpp_reserved_words_model final : public model_base_crtp<cpp_reserved_words
         std::vector<size_t>{static_cast<size_t>(2)});
       current_statement__ = 12;
       context__.validate_dims("parameter initialization", "not_eq", "double",
-        std::vector<size_t>{});
+        std::vector<size_t>{static_cast<size_t>(2)});
       current_statement__ = 13;
       context__.validate_dims("parameter initialization", "nullptr",
-        "double", std::vector<size_t>{});
+        "double",
+        std::vector<size_t>{static_cast<size_t>(2), static_cast<size_t>(2)});
       current_statement__ = 14;
-      context__.validate_dims("parameter initialization", "operator",
+      context__.validate_dims("parameter initialization", "operator.1",
         "double", std::vector<size_t>{});
+      context__.validate_dims("parameter initialization", "operator.2",
+        "double", std::vector<size_t>{static_cast<size_t>(2)});
       current_statement__ = 15;
-      context__.validate_dims("parameter initialization", "or", "double",
-        std::vector<size_t>{});
+      context__.validate_dims("parameter initialization", "or.1", "double",
+        std::vector<size_t>{static_cast<size_t>(2), static_cast<size_t>(3)});
+      context__.validate_dims("parameter initialization", "or.2", "double",
+        std::vector<size_t>{static_cast<size_t>(2), static_cast<size_t>(2)});
+      int pos__ = std::numeric_limits<int>::min();
+      pos__ = 1;
       local_scalar_t__ _stan_explicit = DUMMY_VAR__;
       current_statement__ = 1;
       stan::io::read_from_context(_stan_explicit, context__, "explicit");
@@ -927,22 +1091,41 @@ class cpp_reserved_words_model final : public model_base_crtp<cpp_reserved_words
       current_statement__ = 11;
       stan::io::read_from_context(_stan_not, context__, "not");
       out__.write(_stan_not);
-      local_scalar_t__ _stan_not_eq = DUMMY_VAR__;
+      std::vector<local_scalar_t__> _stan_not_eq =
+        std::vector<local_scalar_t__>(2, DUMMY_VAR__);
       current_statement__ = 12;
       stan::io::read_from_context(_stan_not_eq, context__, "not_eq");
       out__.write(_stan_not_eq);
-      local_scalar_t__ _stan_nullptr = DUMMY_VAR__;
+      Eigen::Matrix<std::complex<local_scalar_t__>,-1,1> _stan_nullptr =
+        Eigen::Matrix<std::complex<local_scalar_t__>,-1,1>::Constant(2,
+          std::complex<local_scalar_t__>(DUMMY_VAR__, DUMMY_VAR__));
       current_statement__ = 13;
       stan::io::read_from_context(_stan_nullptr, context__, "nullptr");
       out__.write(_stan_nullptr);
-      local_scalar_t__ _stan_operator = DUMMY_VAR__;
+      std::tuple<local_scalar_t__, std::complex<local_scalar_t__>>
+        _stan_operator =
+        std::tuple<local_scalar_t__, std::complex<local_scalar_t__>>{DUMMY_VAR__,
+          std::complex<local_scalar_t__>(DUMMY_VAR__, DUMMY_VAR__)};
       current_statement__ = 14;
       stan::io::read_from_context(_stan_operator, context__, "operator");
-      out__.write(_stan_operator);
-      local_scalar_t__ _stan_or = DUMMY_VAR__;
+      out__.write(std::get<0>(_stan_operator));
+      out__.write(std::get<1>(_stan_operator));
+      std::vector<
+        std::tuple<std::vector<local_scalar_t__>,
+          std::complex<local_scalar_t__>>> _stan_or =
+        std::vector<
+          std::tuple<std::vector<local_scalar_t__>,
+            std::complex<local_scalar_t__>>>(2,
+          std::tuple<std::vector<local_scalar_t__>,
+            std::complex<local_scalar_t__>>{std::vector<local_scalar_t__>(3,
+                                              DUMMY_VAR__),
+            std::complex<local_scalar_t__>(DUMMY_VAR__, DUMMY_VAR__)});
       current_statement__ = 15;
       stan::io::read_from_context(_stan_or, context__, "or");
-      out__.write(_stan_or);
+      for (int idx1__ = 1; idx1__ <= 2; ++idx1__) {
+        out__.write(std::get<0>(_stan_or[(idx1__ - 1)]));
+        out__.write(std::get<1>(_stan_or[(idx1__ - 1)]));
+      }
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
     }
@@ -953,7 +1136,8 @@ class cpp_reserved_words_model final : public model_base_crtp<cpp_reserved_words
                   emit_generated_quantities__ = true) const {
     names__ = std::vector<std::string>{"explicit", "float", "friend", "goto",
                 "inline", "long", "mutable", "namespace", "new", "noexcept",
-                "not", "not_eq", "nullptr", "operator", "or"};
+                "not", "not_eq", "nullptr", "operator.1", "operator.2",
+                "or.1", "or.2"};
     if (emit_transformed_parameters__) {}
     if (emit_generated_quantities__) {
       std::vector<std::string>
@@ -977,8 +1161,14 @@ class cpp_reserved_words_model final : public model_base_crtp<cpp_reserved_words
                 std::vector<size_t>{}, std::vector<size_t>{},
                 std::vector<size_t>{},
                 std::vector<size_t>{static_cast<size_t>(2)},
-                std::vector<size_t>{}, std::vector<size_t>{},
-                std::vector<size_t>{}, std::vector<size_t>{}};
+                std::vector<size_t>{static_cast<size_t>(2)},
+                std::vector<size_t>{static_cast<size_t>(2),
+                  static_cast<size_t>(2)}, std::vector<size_t>{},
+                std::vector<size_t>{static_cast<size_t>(2)},
+                std::vector<size_t>{static_cast<size_t>(2),
+                  static_cast<size_t>(3)},
+                std::vector<size_t>{static_cast<size_t>(2),
+                  static_cast<size_t>(2)}};
     if (emit_transformed_parameters__) {}
     if (emit_generated_quantities__) {
       std::vector<std::vector<size_t>>
@@ -1016,10 +1206,33 @@ class cpp_reserved_words_model final : public model_base_crtp<cpp_reserved_words
     param_names__.emplace_back(std::string() + "noexcept");
     param_names__.emplace_back(std::string() + "not" + '.' + "real");
     param_names__.emplace_back(std::string() + "not" + '.' + "imag");
-    param_names__.emplace_back(std::string() + "not_eq");
-    param_names__.emplace_back(std::string() + "nullptr");
-    param_names__.emplace_back(std::string() + "operator");
-    param_names__.emplace_back(std::string() + "or");
+    for (int idx1__ = 1; idx1__ <= 2; ++idx1__) {
+      param_names__.emplace_back(std::string() + "not_eq" + '.' +
+        std::to_string(idx1__));
+    }
+    for (int idx1__ = 1; idx1__ <= 2; ++idx1__) {
+      param_names__.emplace_back(std::string() + "nullptr" + '.' +
+        std::to_string(idx1__) + '.' + "real");
+      param_names__.emplace_back(std::string() + "nullptr" + '.' +
+        std::to_string(idx1__) + '.' + "imag");
+    }
+    param_names__.emplace_back(std::string() + "operator" + ':' +
+      std::to_string(1));
+    param_names__.emplace_back(std::string() + "operator" + ':' +
+      std::to_string(2) + '.' + "real");
+    param_names__.emplace_back(std::string() + "operator" + ':' +
+      std::to_string(2) + '.' + "imag");
+    for (int idx1__ = 1; idx1__ <= 2; ++idx1__) {
+      for (int idx2__ = 1; idx2__ <= 3; ++idx2__) {
+        param_names__.emplace_back(std::string() + "or" + '.' +
+          std::to_string(idx1__) + ':' + std::to_string(1) + '.' +
+          std::to_string(idx2__));
+      }
+      param_names__.emplace_back(std::string() + "or" + '.' +
+        std::to_string(idx1__) + ':' + std::to_string(2) + '.' + "real");
+      param_names__.emplace_back(std::string() + "or" + '.' +
+        std::to_string(idx1__) + ':' + std::to_string(2) + '.' + "imag");
+    }
     if (emit_transformed_parameters__) {}
     if (emit_generated_quantities__) {
       param_names__.emplace_back(std::string() + "throw");
@@ -1067,10 +1280,33 @@ class cpp_reserved_words_model final : public model_base_crtp<cpp_reserved_words
     param_names__.emplace_back(std::string() + "noexcept");
     param_names__.emplace_back(std::string() + "not" + '.' + "real");
     param_names__.emplace_back(std::string() + "not" + '.' + "imag");
-    param_names__.emplace_back(std::string() + "not_eq");
-    param_names__.emplace_back(std::string() + "nullptr");
-    param_names__.emplace_back(std::string() + "operator");
-    param_names__.emplace_back(std::string() + "or");
+    for (int idx1__ = 1; idx1__ <= 2; ++idx1__) {
+      param_names__.emplace_back(std::string() + "not_eq" + '.' +
+        std::to_string(idx1__));
+    }
+    for (int idx1__ = 1; idx1__ <= 2; ++idx1__) {
+      param_names__.emplace_back(std::string() + "nullptr" + '.' +
+        std::to_string(idx1__) + '.' + "real");
+      param_names__.emplace_back(std::string() + "nullptr" + '.' +
+        std::to_string(idx1__) + '.' + "imag");
+    }
+    param_names__.emplace_back(std::string() + "operator" + ':' +
+      std::to_string(1));
+    param_names__.emplace_back(std::string() + "operator" + ':' +
+      std::to_string(2) + '.' + "real");
+    param_names__.emplace_back(std::string() + "operator" + ':' +
+      std::to_string(2) + '.' + "imag");
+    for (int idx1__ = 1; idx1__ <= 2; ++idx1__) {
+      for (int idx2__ = 1; idx2__ <= 3; ++idx2__) {
+        param_names__.emplace_back(std::string() + "or" + '.' +
+          std::to_string(idx1__) + ':' + std::to_string(1) + '.' +
+          std::to_string(idx2__));
+      }
+      param_names__.emplace_back(std::string() + "or" + '.' +
+        std::to_string(idx1__) + ':' + std::to_string(2) + '.' + "real");
+      param_names__.emplace_back(std::string() + "or" + '.' +
+        std::to_string(idx1__) + ':' + std::to_string(2) + '.' + "imag");
+    }
     if (emit_transformed_parameters__) {}
     if (emit_generated_quantities__) {
       param_names__.emplace_back(std::string() + "throw");
@@ -1103,10 +1339,10 @@ class cpp_reserved_words_model final : public model_base_crtp<cpp_reserved_words
     }
   }
   inline std::string get_constrained_sizedtypes() const {
-    return std::string("[{\"name\":\"explicit\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"float\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"friend\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"goto\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"inline\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"long\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"mutable\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"namespace\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"new\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"noexcept\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"not\",\"type\":{\"name\":\"complex\"},\"block\":\"parameters\"},{\"name\":\"not_eq\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"nullptr\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"operator\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"or\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"throw\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"try\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"typeid\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"typename\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"union\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"unsigned\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"using\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"virtual\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"volatile\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"wchar_t\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"xor\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"xor_eq\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"fvar\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"STAN_MATH_MAJOR\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"STAN_MATH_MINOR\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"STAN_MATH_PATCH\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"BSD\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"BSD4_2\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"BSD4_3\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"BSD4_4\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"EMSCRIPTEN\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"hpux\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"sun\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"linux\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"VMS\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"i386\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"mips\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"}]");
+    return std::string("[{\"name\":\"explicit\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"float\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"friend\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"goto\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"inline\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"long\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"mutable\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"namespace\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"new\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"noexcept\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"not\",\"type\":{\"name\":\"complex\"},\"block\":\"parameters\"},{\"name\":\"not_eq\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(2) + ",\"element_type\":{\"name\":\"real\"}},\"block\":\"parameters\"},{\"name\":\"nullptr\",\"type\":{\"name\":\"complex_vector\",\"length\":" + std::to_string(2) + "},\"block\":\"parameters\"},{\"name\":\"operator\",\"type\":{\"name\":\"tuple\",\"num_elements\":\"2\",\"element_types\":[{\"name\":\"real\"},{\"name\":\"complex\"}]},\"block\":\"parameters\"},{\"name\":\"or\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(2) + ",\"element_type\":{\"name\":\"tuple\",\"num_elements\":\"2\",\"element_types\":[{\"name\":\"array\",\"length\":" + std::to_string(3) + ",\"element_type\":{\"name\":\"real\"}},{\"name\":\"complex\"}]}},\"block\":\"parameters\"},{\"name\":\"throw\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"try\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"typeid\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"typename\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"union\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"unsigned\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"using\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"virtual\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"volatile\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"wchar_t\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"xor\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"xor_eq\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"fvar\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"STAN_MATH_MAJOR\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"STAN_MATH_MINOR\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"STAN_MATH_PATCH\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"BSD\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"BSD4_2\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"BSD4_3\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"BSD4_4\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"EMSCRIPTEN\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"hpux\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"sun\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"linux\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"VMS\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"i386\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"mips\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"}]");
   }
   inline std::string get_unconstrained_sizedtypes() const {
-    return std::string("[{\"name\":\"explicit\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"float\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"friend\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"goto\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"inline\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"long\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"mutable\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"namespace\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"new\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"noexcept\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"not\",\"type\":{\"name\":\"complex\"},\"block\":\"parameters\"},{\"name\":\"not_eq\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"nullptr\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"operator\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"or\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"throw\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"try\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"typeid\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"typename\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"union\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"unsigned\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"using\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"virtual\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"volatile\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"wchar_t\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"xor\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"xor_eq\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"fvar\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"STAN_MATH_MAJOR\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"STAN_MATH_MINOR\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"STAN_MATH_PATCH\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"BSD\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"BSD4_2\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"BSD4_3\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"BSD4_4\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"EMSCRIPTEN\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"hpux\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"sun\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"linux\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"VMS\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"i386\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"mips\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"}]");
+    return std::string("[{\"name\":\"explicit\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"float\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"friend\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"goto\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"inline\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"long\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"mutable\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"namespace\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"new\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"noexcept\",\"type\":{\"name\":\"real\"},\"block\":\"parameters\"},{\"name\":\"not\",\"type\":{\"name\":\"complex\"},\"block\":\"parameters\"},{\"name\":\"not_eq\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(2) + ",\"element_type\":{\"name\":\"real\"}},\"block\":\"parameters\"},{\"name\":\"nullptr\",\"type\":{\"name\":\"complex_vector\",\"length\":" + std::to_string(2) + "},\"block\":\"parameters\"},{\"name\":\"operator\",\"type\":{\"name\":\"tuple\",\"num_elements\":\"2\",\"element_types\":[{\"name\":\"real\"},{\"name\":\"complex\"}]},\"block\":\"parameters\"},{\"name\":\"or\",\"type\":{\"name\":\"array\",\"length\":" + std::to_string(2) + ",\"element_type\":{\"name\":\"tuple\",\"num_elements\":\"2\",\"element_types\":[{\"name\":\"array\",\"length\":" + std::to_string(3) + ",\"element_type\":{\"name\":\"real\"}},{\"name\":\"complex\"}]}},\"block\":\"parameters\"},{\"name\":\"throw\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"try\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"typeid\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"typename\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"union\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"unsigned\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"using\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"virtual\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"volatile\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"wchar_t\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"xor\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"xor_eq\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"fvar\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"STAN_MATH_MAJOR\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"STAN_MATH_MINOR\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"STAN_MATH_PATCH\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"BSD\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"BSD4_2\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"BSD4_3\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"BSD4_4\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"EMSCRIPTEN\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"hpux\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"sun\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"linux\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"VMS\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"i386\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"},{\"name\":\"mips\",\"type\":{\"name\":\"int\"},\"block\":\"generated_quantities\"}]");
   }
   inline void write_transformed_data_json(std::ostream* json_stream__) const {
     *(json_stream__) << "{";
@@ -1119,8 +1355,8 @@ class cpp_reserved_words_model final : public model_base_crtp<cpp_reserved_words
               emit_transformed_parameters = true, const bool
               emit_generated_quantities = true, std::ostream*
               pstream = nullptr) const {
-    const size_t num_params__ = 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 2 + 1
-      + 1 + 1 + 1;
+    const size_t num_params__ = 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 2 + 2
+      + (2 * 2) + (1 + 2) + (2 * (3 + 2));
     const size_t num_transformed = emit_transformed_parameters * (0U);
     const size_t num_gen_quantities = emit_generated_quantities * (1 + 1 + 1
       + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1
@@ -1139,8 +1375,8 @@ class cpp_reserved_words_model final : public model_base_crtp<cpp_reserved_words
               emit_transformed_parameters = true, bool
               emit_generated_quantities = true, std::ostream*
               pstream = nullptr) const {
-    const size_t num_params__ = 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 2 + 1
-      + 1 + 1 + 1;
+    const size_t num_params__ = 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 2 + 2
+      + (2 * 2) + (1 + 2) + (2 * (3 + 2));
     const size_t num_transformed = emit_transformed_parameters * (0U);
     const size_t num_gen_quantities = emit_generated_quantities * (1 + 1 + 1
       + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1
