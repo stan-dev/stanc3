@@ -2,8 +2,8 @@
 vector[2] v: AoS
 vector[2] w: AoS
 vector[2] u: SoA
-vector[2] x: SoA
-vector[2] y: SoA
+vector[2] x: AoS
+vector[2] y: AoS
 vector[2] z: SoA
 ((functions_block
   (((fdrt (ReturnType UVector)) (fdname f) (fdsuffix FnPlain)
@@ -532,7 +532,7 @@ vector[2] z: SoA
          (Decl (decl_adtype AutoDiffable) (decl_id x)
           (decl_type
            (Sized
-            (SVector SoA
+            (SVector AoS
              ((pattern (Lit Int 2))
               (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
           (initialize Default) (decl_annotations ())))
@@ -561,7 +561,7 @@ vector[2] z: SoA
          (Decl (decl_adtype AutoDiffable) (decl_id y)
           (decl_type
            (Sized
-            (SVector SoA
+            (SVector AoS
              ((pattern (Lit Int 2))
               (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
           (initialize Default) (decl_annotations ())))
@@ -1095,4 +1095,6 @@ vector[2] z: SoA
 /*
 ../ternaries.stan:21:3: warning: Optimization hazard (SoA): Used in a ternary operator which is not allowed: v
 ../ternaries.stan:22:3: warning: Optimization hazard (SoA): Passed to unsupported function 'to_array_1d': w
+../ternaries.stan:25:3: warning: Optimization hazard (SoA): The right hand side of the assignment only contains data and scalar operations that are not promotable to SoA: x
+../ternaries.stan:27:3: warning: Optimization hazard (SoA): The right hand side of the assignment only contains data and scalar operations that are not promotable to SoA: y
 */

@@ -301,10 +301,10 @@ let rec extract_nonderived_admatrix_types
         extract_nonderived_admatrix_types expr
     | Var (_ : string) | Lit ((_ : Expr.Pattern.litType), (_ : string)) ->
         [(adlevel, type_)]
-    | TernaryIf (_, texpr, fexpr) ->
-        List.concat
-          [ extract_nonderived_admatrix_types texpr
-          ; extract_nonderived_admatrix_types fexpr ]
+    | TernaryIf _ ->
+        (* While not "true", we need to tell the optimizer that ternaries are
+           hazard *)
+        [(AutoDiffable, UReal); (DataOnly, type_)]
     | EAnd (lhs, rhs) | EOr (lhs, rhs) ->
         List.concat
           [ extract_nonderived_admatrix_types lhs

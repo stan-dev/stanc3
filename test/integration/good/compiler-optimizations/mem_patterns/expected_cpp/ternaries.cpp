@@ -271,19 +271,15 @@ class ternaries_model final : public model_base_crtp<ternaries_model> {
           stan::math::square(
             stan::model::rvalue((c ? stan::math::to_array_1d(w) : pa),
               "(c ? to_array_1d(w) : pa)", stan::model::index_uni(2)))));
-        stan::math::var_value<Eigen::Matrix<double,-1,1>> x =
-          stan::math::var_value<Eigen::Matrix<double,-1,1>>(Eigen::Matrix<double,-1,1>::Constant(2,
-                                                              std::numeric_limits<double>::quiet_NaN(
-                                                                )));
+        Eigen::Matrix<local_scalar_t__,-1,1> x =
+          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(2, DUMMY_VAR__);
         current_statement__ = 9;
         stan::model::assign(x,
           (c ? stan::math::eval(
                  stan::math::promote_scalar<local_scalar_t__>(dv)) : 
           stan::math::eval(f(dv, mu, pstream__))), "assigning variable x");
-        stan::math::var_value<Eigen::Matrix<double,-1,1>> y =
-          stan::math::var_value<Eigen::Matrix<double,-1,1>>(Eigen::Matrix<double,-1,1>::Constant(2,
-                                                              std::numeric_limits<double>::quiet_NaN(
-                                                                )));
+        Eigen::Matrix<local_scalar_t__,-1,1> y =
+          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(2, DUMMY_VAR__);
         current_statement__ = 11;
         stan::model::assign(y,
           stan::math::multiply(
