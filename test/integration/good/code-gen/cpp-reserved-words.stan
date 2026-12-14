@@ -40,18 +40,18 @@ functions {
   }
 }
 data {
-  real class;
+  int class;
   real compl;
   real const;
-  real constexpr;
+  int constexpr;
   real const_cast;
   real decltype;
   real default;
-  real delete;
-  real do;
-  real double;
-  real dynamic_cast;
-  real enum;
+  complex delete;
+  array[class] real do;
+  complex_vector[2] double;
+  tuple(real, complex) dynamic_cast;
+  array[2] tuple(array[constexpr] real, complex) enum;
 }
 parameters {
   real explicit;
@@ -64,11 +64,11 @@ parameters {
   real namespace;
   real new;
   real noexcept;
-  real not;
-  real not_eq;
-  real nullptr;
-  real operator;
-  real or;
+  complex not;
+  array[2] real not_eq;
+  complex_vector[2] nullptr;
+  tuple(real, complex) operator;
+  array[2] tuple(array[3] real, complex) or;
 }
 model {
   real or_eq;
