@@ -275,10 +275,10 @@ class partial_eval_edges_model final : public model_base_crtp<partial_eval_edges
     // suppress unused var warning
     (void) function__;
     try {
-      double lcm13__;
+      double lcm14__;
+      double lcm12__;
       double lcm11__;
       double lcm10__;
-      double lcm9__;
       Eigen::Matrix<double,-1,-1> lcm5__;
       double lcm3__;
       if (stan::math::logical_negation(
@@ -290,17 +290,17 @@ class partial_eval_edges_model final : public model_base_crtp<partial_eval_edges
         return ;
       }
       double inf_val = std::numeric_limits<double>::quiet_NaN();
-      lcm9__ = stan::math::positive_infinity();
-      inf_val = lcm9__;
+      lcm10__ = stan::math::positive_infinity();
+      inf_val = lcm10__;
       double ninf_val = std::numeric_limits<double>::quiet_NaN();
-      lcm10__ = stan::math::negative_infinity();
-      ninf_val = lcm10__;
+      lcm11__ = stan::math::negative_infinity();
+      ninf_val = lcm11__;
       double q = std::numeric_limits<double>::quiet_NaN();
-      lcm13__ = static_cast<double>((((d * N) + 1) / 2));
-      q = lcm13__;
+      lcm14__ = static_cast<double>((((d * N) + 1) / 2));
+      q = lcm14__;
       double h = std::numeric_limits<double>::quiet_NaN();
-      lcm11__ = half(((d * N) + 1), pstream__);
-      h = lcm11__;
+      lcm12__ = half(((d * N) + 1), pstream__);
+      h = lcm12__;
       Eigen::Matrix<double,-1,-1> P =
         Eigen::Matrix<double,-1,-1>::Constant(2, 2,
           std::numeric_limits<double>::quiet_NaN());
@@ -327,12 +327,7 @@ class partial_eval_edges_model final : public model_base_crtp<partial_eval_edges
         current_statement__ = 11;
         if (stan::math::logical_lt(n, 0)) {
           current_statement__ = 8;
-          {
-            std::stringstream errmsg_stream__;
-            stan::math::stan_print(&errmsg_stream__,
-              "Integer division by zero");
-            throw std::domain_error(errmsg_stream__.str());
-          }
+          int v_1dim__ = (5 / 0);
           current_statement__ = 8;
           stan::math::validate_non_negative_index("v", "5 %/% k", v_1dim__);
           current_statement__ = 9;
@@ -351,10 +346,10 @@ class partial_eval_edges_model final : public model_base_crtp<partial_eval_edges
           }
         }
       }
-      out__.write(lcm9__);
       out__.write(lcm10__);
-      out__.write(lcm13__);
       out__.write(lcm11__);
+      out__.write(lcm14__);
+      out__.write(lcm12__);
       out__.write(lcm5__);
       out__.write(lcm3__);
       out__.write(static_cast<double>(0));

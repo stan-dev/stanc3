@@ -323,12 +323,7 @@ class partial_eval_edges_model final : public model_base_crtp<partial_eval_edges
         current_statement__ = 14;
         if (stan::math::logical_lt(n, 0)) {
           current_statement__ = 9;
-          {
-            std::stringstream errmsg_stream__;
-            stan::math::stan_print(&errmsg_stream__,
-              "Integer division by zero");
-            throw std::domain_error(errmsg_stream__.str());
-          }
+          int v_1dim__ = (5 / 0);
           current_statement__ = 9;
           stan::math::validate_non_negative_index("v", "5 %/% k", v_1dim__);
           Eigen::Matrix<double,-1,1> v =
