@@ -442,6 +442,7 @@ and lower_compiler_internal ad ut f es =
   | FnMakeTuple -> lower_fun_call "std::forward_as_tuple" es
   | FnLength -> lower_fun_call "stan::math::size" es
   | FnResizeToMatch -> lower_fun_call "stan::math::resize_to_match" es
+  | FnInf -> fun_call "stan::math::positive_infinity" []
   | FnNegInf -> fun_call "stan::math::negative_infinity" []
   | FnNaN -> fun_call "std::numeric_limits<double>::quiet_NaN" []
   | FnReturnSoA name ->

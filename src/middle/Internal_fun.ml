@@ -8,6 +8,7 @@ type 'expr t =
   | FnMakeArray
   | FnMakeTuple
   | FnMakeRowVec
+  | FnInf
   | FnNegInf
   (* In AST_to_MIR being used as StanLib *)
   | FnReadData
@@ -59,7 +60,7 @@ let can_side_effect = function
    |FnValidateSize | FnValidateSizePositive | FnValidateSizeUnitVector
    |FnReadWriteEventsOpenCL _ ->
       true
-  | FnLength | FnMakeArray | FnMakeRowVec | FnNegInf | FnPrint | FnReject
-   |FnFatalError | FnResizeToMatch | FnNaN | FnDeepCopy | FnCheck _ | FnToRef
-   |FnMakeTuple | FnReturnSoA _ ->
+  | FnLength | FnMakeArray | FnMakeRowVec | FnInf | FnNegInf | FnPrint
+   |FnReject | FnFatalError | FnResizeToMatch | FnNaN | FnDeepCopy | FnCheck _
+   |FnToRef | FnMakeTuple | FnReturnSoA _ ->
       false

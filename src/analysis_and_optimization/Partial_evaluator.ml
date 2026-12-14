@@ -24,17 +24,17 @@ let apply_prefix_operator_int (op : Operator.t) i =
               internal_errorf "Not an int prefix operator: %t" [Operator.pp $ op])
             [@coverage off]) )
 
+let float_to_real r = (Expr.Helpers.float r).pattern
+
 let apply_prefix_operator_real (op : Operator.t) i =
-  Expr.Pattern.Lit
-    ( Real
-    , Float.to_string
-        (match op with
-        | PPlus -> i
-        | PMinus -> -.i
-        | _ ->
-            Common.ICE.(
-              internal_errorf "Not a real prefix operator: %t" [Operator.pp $ op])
-            [@coverage off]) )
+  float_to_real
+    (match op with
+    | PPlus -> i
+    | PMinus -> -.i
+    | _ ->
+        Common.ICE.(
+          internal_errorf "Not a real prefix operator: %t" [Operator.pp $ op])
+        [@coverage off])
 
 let apply_operator_int (op : Operator.t) i1 i2 =
   Expr.Pattern.Lit
@@ -58,18 +58,16 @@ let apply_operator_int (op : Operator.t) i1 i2 =
             [@coverage off]) )
 
 let apply_arithmetic_operator_real (op : Operator.t) r1 r2 =
-  Expr.Pattern.Lit
-    ( Real
-    , Float.to_string
-        (match op with
-        | Plus -> r1 +. r2
-        | Minus -> r1 -. r2
-        | Times -> r1 *. r2
-        | Divide -> r1 /. r2
-        | _ ->
-            Common.ICE.(
-              internal_errorf "Not a real operator: %t" [Operator.pp $ op])
-            [@coverage off]) )
+  float_to_real
+    (match op with
+    | Plus -> r1 +. r2
+    | Minus -> r1 -. r2
+    | Times -> r1 *. r2
+    | Divide -> r1 /. r2
+    | _ ->
+        Common.ICE.(
+          internal_errorf "Not a real operator: %t" [Operator.pp $ op])
+        [@coverage off])
 
 let apply_logical_operator_real (op : Operator.t) r1 r2 =
   Expr.Pattern.Lit

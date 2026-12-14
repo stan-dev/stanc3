@@ -18,6 +18,7 @@ data {
 }
 generated quantities {
   real inf_val = 1.0 / 0.0;
+  real ninf_val = -1.0 / 0.0;
 
   real q = (d * N + 1) %/% 2;
   real h = half(d * N + 1);

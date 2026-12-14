@@ -5,21 +5,22 @@ namespace partial_eval_edges_model_namespace {
 using stan::model::model_base_crtp;
 using namespace stan::math;
 stan::math::profile_map profiles__;
-static constexpr std::array<const char*, 25> locations_array__ =
+static constexpr std::array<const char*, 26> locations_array__ =
   {" (found before start of program)",
   " (in '../partial-eval-edges.stan', line 20, column 2 to column 27)",
-  " (in '../partial-eval-edges.stan', line 22, column 2 to column 29)",
-  " (in '../partial-eval-edges.stan', line 23, column 2 to column 27)",
-  " (in '../partial-eval-edges.stan', line 25, column 2 to column 30)",
-  " (in '../partial-eval-edges.stan', line 27, column 2 to column 31)",
-  " (in '../partial-eval-edges.stan', line 29, column 2 to column 13)",
-  " (in '../partial-eval-edges.stan', line 31, column 4 to column 14)",
-  " (in '../partial-eval-edges.stan', line 33, column 13 to column 20)",
-  " (in '../partial-eval-edges.stan', line 33, column 6 to column 49)",
-  " (in '../partial-eval-edges.stan', line 34, column 6 to column 17)",
-  " (in '../partial-eval-edges.stan', line 32, column 15 to line 35, column 5)",
-  " (in '../partial-eval-edges.stan', line 32, column 4 to line 35, column 5)",
-  " (in '../partial-eval-edges.stan', line 30, column 2 to line 36, column 3)",
+  " (in '../partial-eval-edges.stan', line 21, column 2 to column 29)",
+  " (in '../partial-eval-edges.stan', line 23, column 2 to column 29)",
+  " (in '../partial-eval-edges.stan', line 24, column 2 to column 27)",
+  " (in '../partial-eval-edges.stan', line 26, column 2 to column 30)",
+  " (in '../partial-eval-edges.stan', line 28, column 2 to column 31)",
+  " (in '../partial-eval-edges.stan', line 30, column 2 to column 13)",
+  " (in '../partial-eval-edges.stan', line 32, column 4 to column 14)",
+  " (in '../partial-eval-edges.stan', line 34, column 13 to column 20)",
+  " (in '../partial-eval-edges.stan', line 34, column 6 to column 49)",
+  " (in '../partial-eval-edges.stan', line 35, column 6 to column 17)",
+  " (in '../partial-eval-edges.stan', line 33, column 15 to line 36, column 5)",
+  " (in '../partial-eval-edges.stan', line 33, column 4 to line 36, column 5)",
+  " (in '../partial-eval-edges.stan', line 31, column 2 to line 37, column 3)",
   " (in '../partial-eval-edges.stan', line 13, column 2 to column 8)",
   " (in '../partial-eval-edges.stan', line 14, column 2 to column 8)",
   " (in '../partial-eval-edges.stan', line 15, column 2 to column 17)",
@@ -58,7 +59,7 @@ double half(const T0__& k, std::ostream* pstream__) {
   // suppress unused var warning
   (void) DUMMY_VAR__;
   try {
-    current_statement__ = 19;
+    current_statement__ = 20;
     return stan::math::promote_scalar<local_scalar_t__>((k / 2.0));
   } catch (const std::exception& e) {
     stan::lang::rethrow_located(e, locations_array__[current_statement__]);
@@ -80,7 +81,7 @@ stan::return_type_t<T0__> half(const T0__& k, std::ostream* pstream__) {
   // suppress unused var warning
   (void) DUMMY_VAR__;
   try {
-    current_statement__ = 21;
+    current_statement__ = 22;
     return k;
   } catch (const std::exception& e) {
     stan::lang::rethrow_located(e, locations_array__[current_statement__]);
@@ -105,7 +106,7 @@ head_sum(const T0__& y_arg__, const T1__& k, std::ostream* pstream__) {
   // suppress unused var warning
   (void) DUMMY_VAR__;
   try {
-    current_statement__ = 23;
+    current_statement__ = 24;
     return stan::math::sum(
              stan::model::rvalue(y, "y", stan::model::index_min_max(1, k)));
   } catch (const std::exception& e) {
@@ -143,39 +144,39 @@ class partial_eval_edges_model final : public model_base_crtp<partial_eval_edges
     try {
       int pos__ = std::numeric_limits<int>::min();
       pos__ = 1;
-      current_statement__ = 14;
+      current_statement__ = 15;
       context__.validate_dims("data initialization", "d", "int",
         std::vector<size_t>{});
       d = std::numeric_limits<int>::min();
-      current_statement__ = 14;
-      stan::io::read_from_context(d, context__, "d");
       current_statement__ = 15;
+      stan::io::read_from_context(d, context__, "d");
+      current_statement__ = 16;
       context__.validate_dims("data initialization", "N", "int",
         std::vector<size_t>{});
       N = std::numeric_limits<int>::min();
-      current_statement__ = 15;
-      stan::io::read_from_context(N, context__, "N");
       current_statement__ = 16;
+      stan::io::read_from_context(N, context__, "N");
+      current_statement__ = 17;
       context__.validate_dims("data initialization", "A", "double",
         std::vector<size_t>{static_cast<size_t>(2), static_cast<size_t>(2)});
       A_data__ = Eigen::Matrix<double,-1,-1>::Constant(2, 2,
                    std::numeric_limits<double>::quiet_NaN());
       new (&A) Eigen::Map<Eigen::Matrix<double,-1,-1>>(A_data__.data(), 2, 2);
-      current_statement__ = 16;
-      stan::io::read_from_context(A, context__, "A");
       current_statement__ = 17;
+      stan::io::read_from_context(A, context__, "A");
+      current_statement__ = 18;
       context__.validate_dims("data initialization", "w", "double",
         std::vector<size_t>{static_cast<size_t>(3)});
       w_data__ = Eigen::Matrix<double,-1,1>::Constant(3,
                    std::numeric_limits<double>::quiet_NaN());
       new (&w) Eigen::Map<Eigen::Matrix<double,-1,1>>(w_data__.data(), 3);
-      current_statement__ = 17;
-      stan::io::read_from_context(w, context__, "w");
       current_statement__ = 18;
+      stan::io::read_from_context(w, context__, "w");
+      current_statement__ = 19;
       context__.validate_dims("data initialization", "n", "int",
         std::vector<size_t>{});
       n = std::numeric_limits<int>::min();
-      current_statement__ = 18;
+      current_statement__ = 19;
       stan::io::read_from_context(n, context__, "n");
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
@@ -287,46 +288,50 @@ class partial_eval_edges_model final : public model_base_crtp<partial_eval_edges
       double inf_val = std::numeric_limits<double>::quiet_NaN();
       current_statement__ = 1;
       inf_val = (1.0 / 0.0);
-      double q = std::numeric_limits<double>::quiet_NaN();
+      double ninf_val = std::numeric_limits<double>::quiet_NaN();
       current_statement__ = 2;
+      ninf_val = (-(1.0) / 0.0);
+      double q = std::numeric_limits<double>::quiet_NaN();
+      current_statement__ = 3;
       q = static_cast<double>((((d * N) + 1) / 2));
       double h = std::numeric_limits<double>::quiet_NaN();
-      current_statement__ = 3;
+      current_statement__ = 4;
       h = half(((d * N) + 1), pstream__);
       Eigen::Matrix<double,-1,-1> P =
         Eigen::Matrix<double,-1,-1>::Constant(2, 2,
           std::numeric_limits<double>::quiet_NaN());
-      current_statement__ = 4;
+      current_statement__ = 5;
       stan::model::assign(P, stan::math::multiply(A, stan::math::log(A)),
         "assigning variable P");
       double hs = std::numeric_limits<double>::quiet_NaN();
-      current_statement__ = 5;
+      current_statement__ = 6;
       hs = head_sum(stan::math::add(w, static_cast<double>(1)), 0, pstream__);
       double r = std::numeric_limits<double>::quiet_NaN();
-      current_statement__ = 6;
+      current_statement__ = 7;
       r = static_cast<double>(0);
       {
         int k = std::numeric_limits<int>::min();
-        current_statement__ = 7;
+        current_statement__ = 8;
         k = 0;
-        current_statement__ = 12;
+        current_statement__ = 13;
         if (stan::math::logical_lt(n, 0)) {
-          current_statement__ = 8;
+          current_statement__ = 9;
           int v_1dim__ = (5 / k);
-          current_statement__ = 8;
+          current_statement__ = 9;
           stan::math::validate_non_negative_index("v", "5 %/% k", v_1dim__);
           Eigen::Matrix<double,-1,1> v =
             Eigen::Matrix<double,-1,1>::Constant(v_1dim__,
               std::numeric_limits<double>::quiet_NaN());
-          current_statement__ = 9;
+          current_statement__ = 10;
           stan::model::assign(v,
             stan::math::rep_vector(static_cast<double>(1), (5 / k)),
             "assigning variable v");
-          current_statement__ = 10;
+          current_statement__ = 11;
           r = stan::math::sum(v);
         }
       }
       out__.write(inf_val);
+      out__.write(ninf_val);
       out__.write(q);
       out__.write(h);
       out__.write(P);
@@ -372,7 +377,8 @@ class partial_eval_edges_model final : public model_base_crtp<partial_eval_edges
     names__ = std::vector<std::string>{};
     if (emit_transformed_parameters__) {}
     if (emit_generated_quantities__) {
-      std::vector<std::string> temp{"inf_val", "q", "h", "P", "hs", "r"};
+      std::vector<std::string>
+        temp{"inf_val", "ninf_val", "q", "h", "P", "hs", "r"};
       names__.reserve(names__.size() + temp.size());
       names__.insert(names__.end(), temp.begin(), temp.end());
     }
@@ -386,7 +392,7 @@ class partial_eval_edges_model final : public model_base_crtp<partial_eval_edges
     if (emit_generated_quantities__) {
       std::vector<std::vector<size_t>>
         temp{std::vector<size_t>{}, std::vector<size_t>{},
-             std::vector<size_t>{},
+             std::vector<size_t>{}, std::vector<size_t>{},
              std::vector<size_t>{static_cast<size_t>(2),
                static_cast<size_t>(2)}, std::vector<size_t>{},
              std::vector<size_t>{}};
@@ -401,6 +407,7 @@ class partial_eval_edges_model final : public model_base_crtp<partial_eval_edges
     if (emit_transformed_parameters__) {}
     if (emit_generated_quantities__) {
       param_names__.emplace_back(std::string() + "inf_val");
+      param_names__.emplace_back(std::string() + "ninf_val");
       param_names__.emplace_back(std::string() + "q");
       param_names__.emplace_back(std::string() + "h");
       for (int idx1__ = 1; idx1__ <= 2; ++idx1__) {
@@ -420,6 +427,7 @@ class partial_eval_edges_model final : public model_base_crtp<partial_eval_edges
     if (emit_transformed_parameters__) {}
     if (emit_generated_quantities__) {
       param_names__.emplace_back(std::string() + "inf_val");
+      param_names__.emplace_back(std::string() + "ninf_val");
       param_names__.emplace_back(std::string() + "q");
       param_names__.emplace_back(std::string() + "h");
       for (int idx1__ = 1; idx1__ <= 2; ++idx1__) {
@@ -433,10 +441,10 @@ class partial_eval_edges_model final : public model_base_crtp<partial_eval_edges
     }
   }
   inline std::string get_constrained_sizedtypes() const {
-    return std::string("[{\"name\":\"inf_val\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"q\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"h\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"P\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(2) + ",\"cols\":" + std::to_string(2) + "},\"block\":\"generated_quantities\"},{\"name\":\"hs\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"r\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"}]");
+    return std::string("[{\"name\":\"inf_val\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"ninf_val\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"q\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"h\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"P\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(2) + ",\"cols\":" + std::to_string(2) + "},\"block\":\"generated_quantities\"},{\"name\":\"hs\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"r\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"}]");
   }
   inline std::string get_unconstrained_sizedtypes() const {
-    return std::string("[{\"name\":\"inf_val\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"q\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"h\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"P\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(2) + ",\"cols\":" + std::to_string(2) + "},\"block\":\"generated_quantities\"},{\"name\":\"hs\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"r\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"}]");
+    return std::string("[{\"name\":\"inf_val\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"ninf_val\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"q\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"h\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"P\",\"type\":{\"name\":\"matrix\",\"rows\":" + std::to_string(2) + ",\"cols\":" + std::to_string(2) + "},\"block\":\"generated_quantities\"},{\"name\":\"hs\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"},{\"name\":\"r\",\"type\":{\"name\":\"real\"},\"block\":\"generated_quantities\"}]");
   }
   inline void write_transformed_data_json(std::ostream* json_stream__) const {
     *(json_stream__) << "{";
@@ -452,7 +460,7 @@ class partial_eval_edges_model final : public model_base_crtp<partial_eval_edges
     const size_t num_params__ = 0U;
     const size_t num_transformed = emit_transformed_parameters * (0U);
     const size_t num_gen_quantities = emit_generated_quantities * (1 + 1 + 1
-      + (2 * 2) + 1 + 1);
+      + 1 + (2 * 2) + 1 + 1);
     const size_t num_to_write = num_params__ + num_transformed +
       num_gen_quantities;
     std::vector<int> params_i;
@@ -470,7 +478,7 @@ class partial_eval_edges_model final : public model_base_crtp<partial_eval_edges
     const size_t num_params__ = 0U;
     const size_t num_transformed = emit_transformed_parameters * (0U);
     const size_t num_gen_quantities = emit_generated_quantities * (1 + 1 + 1
-      + (2 * 2) + 1 + 1);
+      + 1 + (2 * 2) + 1 + 1);
     const size_t num_to_write = num_params__ + num_transformed +
       num_gen_quantities;
     vars = std::vector<double>(num_to_write,
