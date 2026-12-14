@@ -146,13 +146,9 @@ class ternaries_model final : public model_base_crtp<ternaries_model> {
       current_statement__ = 1;
       auto mu = in__.template read<local_scalar_t__>();
       current_statement__ = 2;
-      auto v =
-        in__.template read<
-          stan::math::var_value<Eigen::Matrix<double,-1,1>>>(2);
+      auto v = in__.template read<Eigen::Matrix<local_scalar_t__,-1,1>>(2);
       current_statement__ = 3;
-      auto w =
-        in__.template read<
-          stan::math::var_value<Eigen::Matrix<double,-1,1>>>(2);
+      auto w = in__.template read<Eigen::Matrix<local_scalar_t__,-1,1>>(2);
       current_statement__ = 4;
       auto pa = in__.template read<std::vector<local_scalar_t__>>(2);
       {

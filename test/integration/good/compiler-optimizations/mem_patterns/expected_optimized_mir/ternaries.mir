@@ -1,6 +1,6 @@
 /* $ stanc -fsoa --debug-optimized-mir --debug-mem-patterns ../ternaries.stan : [exit 0] */
-vector[2] v: SoA
-vector[2] w: SoA
+vector[2] v: AoS
+vector[2] w: AoS
 ((functions_block ())
  (input_vars
   ((dv <opaque>
@@ -199,7 +199,7 @@ vector[2] w: SoA
      (Decl (decl_adtype AutoDiffable) (decl_id v)
       (decl_type
        (Sized
-        (SVector SoA
+        (SVector AoS
          ((pattern (Lit Int 2)) (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
       (initialize
        (Assign
@@ -210,7 +210,7 @@ vector[2] w: SoA
              (dims
               (((pattern (Lit Int 2))
                 (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))))
-             (mem_pattern SoA)))
+             (mem_pattern AoS)))
            ()))
          (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable))))))
       (decl_annotations ())))
@@ -219,7 +219,7 @@ vector[2] w: SoA
      (Decl (decl_adtype AutoDiffable) (decl_id w)
       (decl_type
        (Sized
-        (SVector SoA
+        (SVector AoS
          ((pattern (Lit Int 2)) (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
       (initialize
        (Assign
@@ -230,7 +230,7 @@ vector[2] w: SoA
              (dims
               (((pattern (Lit Int 2))
                 (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))))
-             (mem_pattern SoA)))
+             (mem_pattern AoS)))
            ()))
          (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable))))))
       (decl_annotations ())))
@@ -667,3 +667,7 @@ vector[2] w: SoA
        ((pattern (Lit Int 2)) (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))))
      (out_block Parameters) (out_trans Identity) (out_annotations ())))))
  (prog_name ternaries_model) (prog_path ../ternaries.stan))
+/*
+../ternaries.stan:12:3: warning: Optimization hazard (SoA): Used in a ternary operator which is not allowed: v
+../ternaries.stan:13:3: warning: Optimization hazard (SoA): Passed to unsupported function 'to_array_1d': w
+*/

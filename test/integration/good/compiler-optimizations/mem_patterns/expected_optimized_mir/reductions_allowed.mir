@@ -831,6 +831,7 @@ matrix[5, 10] tp_matrix_from_udf_reduced_soa: AoS
  (prog_name reductions_allowed_model) (prog_path ../reductions_allowed.stan))
 /*
 ../reductions_allowed.stan:23:5: warning: Optimization hazard (SoA): Used in a ternary operator which is not allowed: aos_x, aos_y
+../reductions_allowed.stan:23:5: warning: Optimization hazard (SoA): Used in user defined function: aos_x, aos_y
 ../reductions_allowed.stan:23:5: warning: Optimization hazard (SoA): Right hand side of assignment to 'tp_matrix_aos_from_mix' is all AoS: aos_x, aos_y
 ../reductions_allowed.stan:23:5: warning: Optimization hazard (SoA): The left hand side 'tp_matrix_aos_from_mix' is AoS, so the following values from the right hand side will be demoted: aos_x, aos_y
 ../reductions_allowed.stan:24:5: warning: Optimization hazard (SoA): Right hand side of assignment to 'tp_matrix_from_udf_reduced_soa' is all AoS: aos_x
