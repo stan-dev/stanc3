@@ -289,10 +289,10 @@ class partial_eval_edges_model final : public model_base_crtp<partial_eval_edges
       inf_val = inf;
       double q;
       current_statement__ = 2;
-      q = static_cast<double>((stan::math::fma(d, N, 1) / 2));
+      q = static_cast<double>((((d * N) + 1) / 2));
       double h;
       current_statement__ = 3;
-      h = half(stan::math::fma(d, N, 1), pstream__);
+      h = half(((d * N) + 1), pstream__);
       Eigen::Matrix<double,-1,-1> P;
       current_statement__ = 4;
       stan::model::assign(P, stan::math::lmultiply(A, A),

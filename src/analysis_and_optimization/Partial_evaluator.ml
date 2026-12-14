@@ -118,12 +118,16 @@ let rec eval_expr ?(preserve_stability = false) (e : Expr.Typed.t) =
                   | FunApp (Operator op', l')
                     when not (Operator.compare op op' = 0 && l == l') -> (
                       match stan_operator_return_type op' l' with
-                      | Some _ -> e'
-                      | None -> e.pattern)
+                      | Some (ReturnType rt)
+                        when UnsizedType.equal rt (Expr.Typed.type_of e) ->
+                          e'
+                      | _ -> e.pattern)
                   | FunApp (StanLib (f', _), l') -> (
                       match stan_math_return_type f' l' with
-                      | Some _ -> e'
-                      | None -> e.pattern)
+                      | Some (ReturnType rt)
+                        when UnsizedType.equal rt (Expr.Typed.type_of e) ->
+                          e'
+                      | _ -> e.pattern)
                   | _ -> e') in
               try_partially_evaluate_stanlib
                 (match (op, l) with
@@ -304,12 +308,16 @@ let rec eval_expr ?(preserve_stability = false) (e : Expr.Typed.t) =
                   | FunApp (StanLib (f', _), l')
                     when not (String.equal f f' && l == l') -> (
                       match stan_math_return_type f' l' with
-                      | Some _ -> e'
-                      | None -> e.pattern)
+                      | Some (ReturnType rt)
+                        when UnsizedType.equal rt (Expr.Typed.type_of e) ->
+                          e'
+                      | _ -> e.pattern)
                   | FunApp (Operator op', l') -> (
                       match stan_operator_return_type op' l' with
-                      | Some _ -> e'
-                      | None -> e.pattern)
+                      | Some (ReturnType rt)
+                        when UnsizedType.equal rt (Expr.Typed.type_of e) ->
+                          e'
+                      | _ -> e.pattern)
                   | _ -> e') in
               try_partially_evaluate_stanlib
                 (match (f, l) with

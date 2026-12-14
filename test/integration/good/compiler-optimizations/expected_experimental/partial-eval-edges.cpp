@@ -290,10 +290,10 @@ class partial_eval_edges_model final : public model_base_crtp<partial_eval_edges
       current_statement__ = 1;
       inf_val = inf;
       double q = std::numeric_limits<double>::quiet_NaN();
-      lcm11__ = static_cast<double>((stan::math::fma(d, N, 1) / 2));
+      lcm11__ = static_cast<double>((((d * N) + 1) / 2));
       q = lcm11__;
       double h = std::numeric_limits<double>::quiet_NaN();
-      lcm9__ = half(stan::math::fma(d, N, 1), pstream__);
+      lcm9__ = half(((d * N) + 1), pstream__);
       h = lcm9__;
       Eigen::Matrix<double,-1,-1> P =
         Eigen::Matrix<double,-1,-1>::Constant(2, 2,
