@@ -307,7 +307,10 @@ class partial_eval_edges_model final : public model_base_crtp<partial_eval_edges
       Eigen::Matrix<double,-1,1> inline_head_sum_y_arg2__ =
         stan::math::add(w, static_cast<double>(1));
       {
-        lcm3__ = stan::math::sum(inline_head_sum_y_arg2__);
+        lcm3__ = stan::math::sum(
+                   stan::model::rvalue(inline_head_sum_y_arg2__,
+                     "inline_head_sum_y_arg2__",
+                     stan::model::index_min_max(1, 0)));
       }
       current_statement__ = 5;
       hs = lcm3__;

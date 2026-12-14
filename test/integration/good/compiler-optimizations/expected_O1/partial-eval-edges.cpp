@@ -304,7 +304,11 @@ class partial_eval_edges_model final : public model_base_crtp<partial_eval_edges
         stan::math::add(w, static_cast<double>(1));
       {
         current_statement__ = 7;
-        inline_head_sum_return1__ = stan::math::sum(inline_head_sum_y_arg2__);
+        inline_head_sum_return1__ = stan::math::sum(
+                                      stan::model::rvalue(
+                                        inline_head_sum_y_arg2__,
+                                        "inline_head_sum_y_arg2__",
+                                        stan::model::index_min_max(1, 0)));
       }
       current_statement__ = 5;
       hs = inline_head_sum_return1__;
