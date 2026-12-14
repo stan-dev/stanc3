@@ -1248,9 +1248,8 @@ let partial_evaluation p =
     that name is the assignee. *)
 let rec find_assignment_idx (name : string) Stmt.{pattern; _} =
   match pattern with
-  | Stmt.Pattern.Assignment (lval, lhs_ut, (rhs : 'a Expr.t)) ->
-      let assign_name = Stmt.Helpers.lhs_variable lval in
-      let idx_lst = Stmt.Helpers.lhs_indices lval in
+  | Stmt.Pattern.Assignment
+      ((LVariable assign_name, idx_lst), lhs_ut, (rhs : 'a Expr.t)) ->
       if
         name = assign_name
         && (not (Set.Poly.mem assign_name (expr_var_names_set rhs)))
