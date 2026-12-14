@@ -276,8 +276,8 @@ class partial_eval_edges_model final : public model_base_crtp<partial_eval_edges
     try {
       double lcm11__;
       double lcm9__;
-      double lcm4__;
-      Eigen::Matrix<double,-1,-1> lcm3__;
+      Eigen::Matrix<double,-1,-1> lcm5__;
+      double lcm3__;
       if (stan::math::logical_negation(
             (stan::math::primitive_value(emit_transformed_parameters__) ||
             stan::math::primitive_value(emit_generated_quantities__)))) {
@@ -298,18 +298,19 @@ class partial_eval_edges_model final : public model_base_crtp<partial_eval_edges
       Eigen::Matrix<double,-1,-1> P =
         Eigen::Matrix<double,-1,-1>::Constant(2, 2,
           std::numeric_limits<double>::quiet_NaN());
-      stan::model::assign(lcm3__, stan::math::lmultiply(A, A),
-        "assigning variable lcm3__");
-      stan::model::assign(P, lcm3__, "assigning variable P");
+      stan::model::assign(lcm5__,
+        stan::math::multiply(A, stan::math::log(A)),
+        "assigning variable lcm5__");
+      stan::model::assign(P, lcm5__, "assigning variable P");
       double hs = std::numeric_limits<double>::quiet_NaN();
       current_statement__ = 5;
       Eigen::Matrix<double,-1,1> inline_head_sum_y_arg2__ =
         stan::math::add(w, static_cast<double>(1));
       {
-        lcm4__ = stan::math::sum(inline_head_sum_y_arg2__);
+        lcm3__ = stan::math::sum(inline_head_sum_y_arg2__);
       }
       current_statement__ = 5;
-      hs = lcm4__;
+      hs = lcm3__;
       double r;
       current_statement__ = 6;
       r = static_cast<double>(0);
@@ -344,8 +345,8 @@ class partial_eval_edges_model final : public model_base_crtp<partial_eval_edges
       out__.write(inf);
       out__.write(lcm11__);
       out__.write(lcm9__);
+      out__.write(lcm5__);
       out__.write(lcm3__);
-      out__.write(lcm4__);
       out__.write(static_cast<double>(0));
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);

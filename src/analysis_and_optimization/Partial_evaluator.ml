@@ -220,7 +220,9 @@ let rec eval_expr ?(preserve_stability = false) (e : Expr.Typed.t) =
                   , [x; {pattern= FunApp (StanLib ("log", FnPlain), [y]); _}] )
                  |( Times
                   , [{pattern= FunApp (StanLib ("log", FnPlain), [y]); _}; x] )
-                  when not preserve_stability ->
+                  when (not preserve_stability)
+                       && List.exists l ~f:(fun (arg : Expr.Typed.t) ->
+                           not (UnsizedType.is_eigen_type arg.meta.type_)) ->
                     FunApp (StanLib ("lmultiply", FnPlain), [x; y])
                 | ( Times
                   , [ { pattern= FunApp (StanLib ("diag_matrix", FnPlain), [v])

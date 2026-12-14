@@ -295,7 +295,7 @@ class partial_eval_edges_model final : public model_base_crtp<partial_eval_edges
       h = half(((d * N) + 1), pstream__);
       Eigen::Matrix<double,-1,-1> P;
       current_statement__ = 4;
-      stan::model::assign(P, stan::math::lmultiply(A, A),
+      stan::model::assign(P, stan::math::multiply(A, stan::math::log(A)),
         "assigning variable P");
       double hs = std::numeric_limits<double>::quiet_NaN();
       double inline_head_sum_return1__;
