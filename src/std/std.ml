@@ -293,7 +293,6 @@ end
 (** Pervasive free functions *)
 
 let fst3 (x, _, _) = x
-let string_of_float = Float.to_string
 
 (** Useful for [@@deriving] derivers *)
 

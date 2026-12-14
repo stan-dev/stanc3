@@ -24,17 +24,17 @@ let apply_prefix_operator_int (op : Operator.t) i =
               internal_errorf "Not an int prefix operator: %t" [Operator.pp $ op])
             [@coverage off]) )
 
+let float_to_real r = (Expr.Helpers.float r).pattern
+
 let apply_prefix_operator_real (op : Operator.t) i =
-  Expr.Pattern.Lit
-    ( Real
-    , Float.to_string
-        (match op with
-        | PPlus -> i
-        | PMinus -> -.i
-        | _ ->
-            Common.ICE.(
-              internal_errorf "Not a real prefix operator: %t" [Operator.pp $ op])
-            [@coverage off]) )
+  float_to_real
+    (match op with
+    | PPlus -> i
+    | PMinus -> -.i
+    | _ ->
+        Common.ICE.(
+          internal_errorf "Not a real prefix operator: %t" [Operator.pp $ op])
+        [@coverage off])
 
 let apply_operator_int (op : Operator.t) i1 i2 =
   Expr.Pattern.Lit
@@ -58,18 +58,16 @@ let apply_operator_int (op : Operator.t) i1 i2 =
             [@coverage off]) )
 
 let apply_arithmetic_operator_real (op : Operator.t) r1 r2 =
-  Expr.Pattern.Lit
-    ( Real
-    , Float.to_string
-        (match op with
-        | Plus -> r1 +. r2
-        | Minus -> r1 -. r2
-        | Times -> r1 *. r2
-        | Divide -> r1 /. r2
-        | _ ->
-            Common.ICE.(
-              internal_errorf "Not a real operator: %t" [Operator.pp $ op])
-            [@coverage off]) )
+  float_to_real
+    (match op with
+    | Plus -> r1 +. r2
+    | Minus -> r1 -. r2
+    | Times -> r1 *. r2
+    | Divide -> r1 /. r2
+    | _ ->
+        Common.ICE.(
+          internal_errorf "Not a real operator: %t" [Operator.pp $ op])
+        [@coverage off])
 
 let apply_logical_operator_real (op : Operator.t) r1 r2 =
   Expr.Pattern.Lit
@@ -118,12 +116,16 @@ let rec eval_expr ?(preserve_stability = false) (e : Expr.Typed.t) =
                   | FunApp (Operator op', l')
                     when not (Operator.compare op op' = 0 && l == l') -> (
                       match stan_operator_return_type op' l' with
-                      | Some _ -> e'
-                      | None -> e.pattern)
+                      | Some (ReturnType rt)
+                        when UnsizedType.equal rt (Expr.Typed.type_of e) ->
+                          e'
+                      | _ -> e.pattern)
                   | FunApp (StanLib (f', _), l') -> (
                       match stan_math_return_type f' l' with
-                      | Some _ -> e'
-                      | None -> e.pattern)
+                      | Some (ReturnType rt)
+                        when UnsizedType.equal rt (Expr.Typed.type_of e) ->
+                          e'
+                      | _ -> e.pattern)
                   | _ -> e') in
               try_partially_evaluate_stanlib
                 (match (op, l) with
@@ -216,7 +218,9 @@ let rec eval_expr ?(preserve_stability = false) (e : Expr.Typed.t) =
                   , [x; {pattern= FunApp (StanLib ("log", FnPlain), [y]); _}] )
                  |( Times
                   , [{pattern= FunApp (StanLib ("log", FnPlain), [y]); _}; x] )
-                  when not preserve_stability ->
+                  when (not preserve_stability)
+                       && List.exists l ~f:(fun (arg : Expr.Typed.t) ->
+                           not (UnsizedType.is_eigen_type arg.meta.type_)) ->
                     FunApp (StanLib ("lmultiply", FnPlain), [x; y])
                 | ( Times
                   , [ { pattern= FunApp (StanLib ("diag_matrix", FnPlain), [v])
@@ -304,12 +308,16 @@ let rec eval_expr ?(preserve_stability = false) (e : Expr.Typed.t) =
                   | FunApp (StanLib (f', _), l')
                     when not (String.equal f f' && l == l') -> (
                       match stan_math_return_type f' l' with
-                      | Some _ -> e'
-                      | None -> e.pattern)
+                      | Some (ReturnType rt)
+                        when UnsizedType.equal rt (Expr.Typed.type_of e) ->
+                          e'
+                      | _ -> e.pattern)
                   | FunApp (Operator op', l') -> (
                       match stan_operator_return_type op' l' with
-                      | Some _ -> e'
-                      | None -> e.pattern)
+                      | Some (ReturnType rt)
+                        when UnsizedType.equal rt (Expr.Typed.type_of e) ->
+                          e'
+                      | _ -> e.pattern)
                   | _ -> e') in
               try_partially_evaluate_stanlib
                 (match (f, l) with
@@ -999,9 +1007,20 @@ let rec eval_stmt info Stmt.{pattern; meta} =
         ; decl_type= Type.Sized st
         ; initialize
         ; decl_annotations } ->
-        let st = SizedType.map expr st in
-        let initialize = Stmt.Pattern.map_decl_init expr initialize in
-        ( add_known_size info decl_id (SizedType.get_dims st)
+        let try_expr =
+          (* We have to emit the decl to allow future statements to reference
+             it *)
+          Fun.compose try_eval_expr (simplify_indices_expr info.known_sizes)
+        in
+        let st = SizedType.map try_expr st in
+        let initialize = Stmt.Pattern.map_decl_init try_expr initialize in
+        let dims = SizedType.get_dims st in
+        let info =
+          (* Placeholders generated by inlining are given zero sizes via
+             Mir_utils.unsafe_unsized_to_sized_type *)
+          if List.for_all ~f:(Expr.Typed.equal Expr.Helpers.zero) dims then info
+          else add_known_size info decl_id dims in
+        ( info
         , Decl
             { decl_adtype
             ; decl_id

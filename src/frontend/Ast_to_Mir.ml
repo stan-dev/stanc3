@@ -91,14 +91,6 @@ and trans_idx = function
 and trans_exprs exprs = List.map ~f:trans_expr exprs
 
 let trans_sizedtype = SizedType.map trans_expr
-
-let neg_inf =
-  Expr.
-    { pattern= FunApp (CompilerInternal FnNegInf, [])
-    ; meta=
-        Typed.Meta.{type_= UReal; loc= Location_span.empty; adlevel= DataOnly}
-    }
-
 let trans_arg (adtype, ut, ident) = (adtype, ident.Ast.name, ut)
 
 let truncate_dist ud_dists (id : Ast.identifier)
@@ -134,7 +126,8 @@ let truncate_dist ud_dists (id : Ast.identifier)
     ; pattern=
         IfElse
           ( Expr.Helpers.binop (trans_expr ast_obs) cond_op x
-          , {Stmt.meta= smeta; pattern= TargetPE neg_inf}
+          , { Stmt.meta= smeta
+            ; pattern= TargetPE (Expr.Helpers.float Float.neg_infinity) }
           , Some y ) } in
   let funapp meta kind name args =
     Expr.{pattern= FunApp (trans_fn_kind kind name, args); meta} in

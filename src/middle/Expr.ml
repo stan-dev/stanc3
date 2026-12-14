@@ -88,9 +88,15 @@ end
 module Helpers = struct
   let int i = {meta= Typed.Meta.empty; pattern= Lit (Int, Int.to_string i)}
 
-  let float i =
-    { meta= {Typed.Meta.empty with type_= UReal}
-    ; pattern= Lit (Real, Float.to_string i) }
+  let float r =
+    let pattern =
+      match Float.classify_float r with
+      | Float.FP_infinite ->
+          if r < 0.0 then Pattern.FunApp (CompilerInternal FnNegInf, [])
+          else FunApp (CompilerInternal FnInf, [])
+      | FP_nan -> FunApp (CompilerInternal FnNaN, [])
+      | _ -> Lit (Real, Float.to_string r) in
+    {meta= {Typed.Meta.empty with type_= UReal}; pattern}
 
   let complex (r, i) =
     { meta= {Typed.Meta.empty with type_= UComplex}
