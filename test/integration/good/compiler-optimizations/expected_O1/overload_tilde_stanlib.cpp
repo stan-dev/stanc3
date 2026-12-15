@@ -108,13 +108,11 @@ class overload_tilde_stanlib_model final : public model_base_crtp<overload_tilde
       current_statement__ = 4;
       context__.validate_dims("data initialization", "y", "int",
         std::vector<size_t>{});
-      y = std::numeric_limits<int>::min();
       current_statement__ = 4;
       stan::io::read_from_context(y, context__, "y");
       current_statement__ = 5;
       context__.validate_dims("data initialization", "N", "int",
         std::vector<size_t>{});
-      N = std::numeric_limits<int>::min();
       current_statement__ = 5;
       stan::io::read_from_context(N, context__, "N");
       current_statement__ = 6;
@@ -276,7 +274,8 @@ class overload_tilde_stanlib_model final : public model_base_crtp<overload_tilde
     // suppress unused var warning
     (void) DUMMY_VAR__;
     try {
-      Eigen::Matrix<local_scalar_t__,-1,1> theta;
+      Eigen::Matrix<local_scalar_t__,-1,1> theta =
+        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
       current_statement__ = 1;
       stan::model::assign(theta,
         in__.read<Eigen::Matrix<local_scalar_t__,-1,1>>(N),
@@ -302,8 +301,7 @@ class overload_tilde_stanlib_model final : public model_base_crtp<overload_tilde
       current_statement__ = 1;
       context__.validate_dims("parameter initialization", "theta", "double",
         std::vector<size_t>{static_cast<size_t>(N)});
-      Eigen::Matrix<local_scalar_t__,-1,1> theta =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> theta;
       current_statement__ = 1;
       stan::io::read_from_context(theta, context__, "theta");
       out__.write_free_lub(0, 1, theta);

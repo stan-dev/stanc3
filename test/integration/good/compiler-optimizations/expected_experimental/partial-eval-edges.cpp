@@ -145,13 +145,11 @@ class partial_eval_edges_model final : public model_base_crtp<partial_eval_edges
       current_statement__ = 13;
       context__.validate_dims("data initialization", "d", "int",
         std::vector<size_t>{});
-      d = std::numeric_limits<int>::min();
       current_statement__ = 13;
       stan::io::read_from_context(d, context__, "d");
       current_statement__ = 14;
       context__.validate_dims("data initialization", "N", "int",
         std::vector<size_t>{});
-      N = std::numeric_limits<int>::min();
       current_statement__ = 14;
       stan::io::read_from_context(N, context__, "N");
       current_statement__ = 15;
@@ -173,7 +171,6 @@ class partial_eval_edges_model final : public model_base_crtp<partial_eval_edges
       current_statement__ = 17;
       context__.validate_dims("data initialization", "n", "int",
         std::vector<size_t>{});
-      n = std::numeric_limits<int>::min();
       current_statement__ = 17;
       stan::io::read_from_context(n, context__, "n");
     } catch (const std::exception& e) {
@@ -289,26 +286,24 @@ class partial_eval_edges_model final : public model_base_crtp<partial_eval_edges
       if (stan::math::logical_negation(emit_generated_quantities__)) {
         return ;
       }
-      double inf_val = std::numeric_limits<double>::quiet_NaN();
+      double inf_val;
       lcm10__ = stan::math::positive_infinity();
       inf_val = lcm10__;
-      double ninf_val = std::numeric_limits<double>::quiet_NaN();
+      double ninf_val;
       lcm11__ = stan::math::negative_infinity();
       ninf_val = lcm11__;
-      double q = std::numeric_limits<double>::quiet_NaN();
+      double q;
       lcm14__ = static_cast<double>((((d * N) + 1) / 2));
       q = lcm14__;
-      double h = std::numeric_limits<double>::quiet_NaN();
+      double h;
       lcm12__ = half(((d * N) + 1), pstream__);
       h = lcm12__;
-      Eigen::Matrix<double,-1,-1> P =
-        Eigen::Matrix<double,-1,-1>::Constant(2, 2,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,-1> P;
       stan::model::assign(lcm5__,
         stan::math::multiply(A, stan::math::log(A)),
         "assigning variable lcm5__");
       stan::model::assign(P, lcm5__, "assigning variable P");
-      double hs = std::numeric_limits<double>::quiet_NaN();
+      double hs;
       current_statement__ = 6;
       Eigen::Matrix<double,-1,1> inline_head_sum_y_arg2__ =
         stan::math::add(w, static_cast<double>(1));

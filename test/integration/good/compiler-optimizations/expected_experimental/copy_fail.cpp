@@ -212,9 +212,7 @@ prob_uncaptured(const T0__& nind, const T1__& n_occasions, const T2__&
       current_statement__ = 16;
       stan::math::validate_non_negative_index("chi", "n_occasions",
         n_occasions);
-      Eigen::Matrix<local_scalar_t__,-1,-1> chi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occasions,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> chi;
       current_statement__ = 23;
       if (stan::math::logical_gte(nind, 1)) {
         current_statement__ = 18;
@@ -343,7 +341,6 @@ class copy_fail_model final : public model_base_crtp<copy_fail_model> {
       current_statement__ = 32;
       context__.validate_dims("data initialization", "nind", "int",
         std::vector<size_t>{});
-      nind = std::numeric_limits<int>::min();
       current_statement__ = 32;
       stan::io::read_from_context(nind, context__, "nind");
       current_statement__ = 32;
@@ -351,7 +348,6 @@ class copy_fail_model final : public model_base_crtp<copy_fail_model> {
       current_statement__ = 33;
       context__.validate_dims("data initialization", "n_occasions", "int",
         std::vector<size_t>{});
-      n_occasions = std::numeric_limits<int>::min();
       current_statement__ = 33;
       stan::io::read_from_context(n_occasions, context__, "n_occasions");
       current_statement__ = 33;
@@ -365,8 +361,6 @@ class copy_fail_model final : public model_base_crtp<copy_fail_model> {
       context__.validate_dims("data initialization", "y", "int",
         std::vector<size_t>{static_cast<size_t>(nind),
           static_cast<size_t>(n_occasions)});
-      y = std::vector<std::vector<int>>(nind,
-            std::vector<int>(n_occasions, std::numeric_limits<int>::min()));
       current_statement__ = 36;
       stan::io::read_from_context(y, context__, "y");
       current_statement__ = 36;
@@ -376,7 +370,6 @@ class copy_fail_model final : public model_base_crtp<copy_fail_model> {
       current_statement__ = 37;
       context__.validate_dims("data initialization", "max_age", "int",
         std::vector<size_t>{});
-      max_age = std::numeric_limits<int>::min();
       current_statement__ = 37;
       stan::io::read_from_context(max_age, context__, "max_age");
       current_statement__ = 37;
@@ -392,8 +385,6 @@ class copy_fail_model final : public model_base_crtp<copy_fail_model> {
       context__.validate_dims("data initialization", "x", "int",
         std::vector<size_t>{static_cast<size_t>(nind),
           static_cast<size_t>(x_2dim__)});
-      x = std::vector<std::vector<int>>(nind,
-            std::vector<int>(x_2dim__, std::numeric_limits<int>::min()));
       current_statement__ = 40;
       stan::io::read_from_context(x, context__, "x");
       current_statement__ = 40;
@@ -406,11 +397,9 @@ class copy_fail_model final : public model_base_crtp<copy_fail_model> {
       current_statement__ = 42;
       stan::math::validate_non_negative_index("first", "nind", nind);
       current_statement__ = 43;
-      first = std::vector<int>(nind, std::numeric_limits<int>::min());
       current_statement__ = 44;
       stan::math::validate_non_negative_index("last", "nind", nind);
       current_statement__ = 45;
-      last = std::vector<int>(nind, std::numeric_limits<int>::min());
       lcm135__ = stan::math::logical_gte(nind, 1);
       if (lcm135__) {
         current_statement__ = 46;
@@ -528,15 +517,9 @@ class copy_fail_model final : public model_base_crtp<copy_fail_model> {
         in__.template read_constrain_lub<
           Eigen::Matrix<local_scalar_t__,-1,1>, jacobian__>(0, 1, lp__,
           max_age);
-      Eigen::Matrix<local_scalar_t__,-1,-1> phi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, (n_occasions -
-          1), DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> p =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, (n_occasions -
-          1), DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> chi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occasions,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> phi;
+      Eigen::Matrix<local_scalar_t__,-1,-1> p;
+      Eigen::Matrix<local_scalar_t__,-1,-1> chi;
       lcm117__ = stan::math::logical_gte(nind, 1);
       if (lcm117__) {
         lcm130__ = stan::model::rvalue(first, "first",
@@ -637,10 +620,7 @@ class copy_fail_model final : public model_base_crtp<copy_fail_model> {
         current_statement__ = 16;
         stan::math::validate_non_negative_index("chi", "n_occasions",
           n_occasions);
-        Eigen::Matrix<local_scalar_t__,-1,-1>
-          inline_prob_uncaptured_chi16__ =
-          Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occasions,
-            DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,-1> inline_prob_uncaptured_chi16__;
         current_statement__ = 23;
         if (lcm117__) {
           current_statement__ = 18;
@@ -915,15 +895,9 @@ class copy_fail_model final : public model_base_crtp<copy_fail_model> {
         in__.template read_constrain_lub<
           Eigen::Matrix<local_scalar_t__,-1,1>, jacobian__>(0, 1, lp__,
           max_age);
-      Eigen::Matrix<local_scalar_t__,-1,-1> phi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, (n_occasions -
-          1), DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> p =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, (n_occasions -
-          1), DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> chi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occasions,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> phi;
+      Eigen::Matrix<local_scalar_t__,-1,-1> p;
+      Eigen::Matrix<local_scalar_t__,-1,-1> chi;
       lcm74__ = stan::math::logical_gte(nind, 1);
       if (lcm74__) {
         lcm87__ = stan::model::rvalue(first, "first",
@@ -1024,9 +998,7 @@ class copy_fail_model final : public model_base_crtp<copy_fail_model> {
         current_statement__ = 16;
         stan::math::validate_non_negative_index("chi", "n_occasions",
           n_occasions);
-        Eigen::Matrix<local_scalar_t__,-1,-1> inline_prob_uncaptured_chi9__ =
-          Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occasions,
-            DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,-1> inline_prob_uncaptured_chi9__;
         current_statement__ = 23;
         if (lcm74__) {
           current_statement__ = 18;
@@ -1307,15 +1279,9 @@ class copy_fail_model final : public model_base_crtp<copy_fail_model> {
         in__.template read_constrain_lub<
           Eigen::Matrix<local_scalar_t__,-1,1>, jacobian__>(0, 1, lp__,
           max_age);
-      Eigen::Matrix<double,-1,-1> phi =
-        Eigen::Matrix<double,-1,-1>::Constant(nind, (n_occasions - 1),
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> p =
-        Eigen::Matrix<double,-1,-1>::Constant(nind, (n_occasions - 1),
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> chi =
-        Eigen::Matrix<double,-1,-1>::Constant(nind, n_occasions,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,-1> phi;
+      Eigen::Matrix<double,-1,-1> p;
+      Eigen::Matrix<double,-1,-1> chi;
       out__.write(mean_p);
       out__.write(beta);
       if (stan::math::logical_negation(
@@ -1423,9 +1389,7 @@ class copy_fail_model final : public model_base_crtp<copy_fail_model> {
         current_statement__ = 16;
         stan::math::validate_non_negative_index("chi", "n_occasions",
           n_occasions);
-        Eigen::Matrix<double,-1,-1> inline_prob_uncaptured_chi2__ =
-          Eigen::Matrix<double,-1,-1>::Constant(nind, n_occasions,
-            std::numeric_limits<double>::quiet_NaN());
+        Eigen::Matrix<double,-1,-1> inline_prob_uncaptured_chi2__;
         current_statement__ = 23;
         if (lcm33__) {
           current_statement__ = 18;
@@ -1577,11 +1541,12 @@ class copy_fail_model final : public model_base_crtp<copy_fail_model> {
     // suppress unused var warning
     (void) DUMMY_VAR__;
     try {
-      local_scalar_t__ mean_p;
+      local_scalar_t__ mean_p = DUMMY_VAR__;
       current_statement__ = 1;
       mean_p = in__.read<local_scalar_t__>();
       out__.write_free_lub(0, 1, mean_p);
-      Eigen::Matrix<local_scalar_t__,-1,1> beta;
+      Eigen::Matrix<local_scalar_t__,-1,1> beta =
+        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(max_age, DUMMY_VAR__);
       current_statement__ = 2;
       stan::model::assign(beta,
         in__.read<Eigen::Matrix<local_scalar_t__,-1,1>>(max_age),
@@ -1612,12 +1577,11 @@ class copy_fail_model final : public model_base_crtp<copy_fail_model> {
         std::vector<size_t>{static_cast<size_t>(max_age)});
       int pos__;
       pos__ = 1;
-      local_scalar_t__ mean_p = DUMMY_VAR__;
+      local_scalar_t__ mean_p;
       current_statement__ = 1;
       stan::io::read_from_context(mean_p, context__, "mean_p");
       out__.write_free_lub(0, 1, mean_p);
-      Eigen::Matrix<local_scalar_t__,-1,1> beta =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(max_age, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> beta;
       current_statement__ = 2;
       stan::io::read_from_context(beta, context__, "beta");
       out__.write_free_lub(0, 1, beta);

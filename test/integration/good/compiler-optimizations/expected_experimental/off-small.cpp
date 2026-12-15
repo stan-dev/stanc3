@@ -76,7 +76,6 @@ class off_small_model final : public model_base_crtp<off_small_model> {
       current_statement__ = 19;
       context__.validate_dims("data initialization", "J", "int",
         std::vector<size_t>{});
-      J = std::numeric_limits<int>::min();
       current_statement__ = 19;
       stan::io::read_from_context(J, context__, "J");
       current_statement__ = 19;
@@ -84,7 +83,6 @@ class off_small_model final : public model_base_crtp<off_small_model> {
       current_statement__ = 20;
       context__.validate_dims("data initialization", "N", "int",
         std::vector<size_t>{});
-      N = std::numeric_limits<int>::min();
       current_statement__ = 20;
       stan::io::read_from_context(N, context__, "N");
       current_statement__ = 20;
@@ -94,7 +92,6 @@ class off_small_model final : public model_base_crtp<off_small_model> {
       current_statement__ = 22;
       context__.validate_dims("data initialization", "person", "int",
         std::vector<size_t>{static_cast<size_t>(N)});
-      person = std::vector<int>(N, std::numeric_limits<int>::min());
       current_statement__ = 22;
       stan::io::read_from_context(person, context__, "person");
       current_statement__ = 22;
@@ -203,12 +200,9 @@ class off_small_model final : public model_base_crtp<off_small_model> {
       auto sigma_y =
         in__.template read_constrain_lub<local_scalar_t__, jacobian__>(0,
           100, lp__);
-      Eigen::Matrix<local_scalar_t__,-1,1> a1 =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(J, DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,1> a2 =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(J, DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,1> y_hat =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> a1;
+      Eigen::Matrix<local_scalar_t__,-1,1> a2;
+      Eigen::Matrix<local_scalar_t__,-1,1> y_hat;
       stan::model::assign(lcm17__,
         stan::math::fma(static_cast<double>(10), mu_a1,
           stan::math::multiply(sigma_a1, eta1)), "assigning variable lcm17__");
@@ -302,18 +296,9 @@ class off_small_model final : public model_base_crtp<off_small_model> {
       auto sigma_y =
         in__.template read_constrain_lub<local_scalar_t__, jacobian__>(0,
           100, lp__);
-      stan::math::var_value<Eigen::Matrix<double,-1,1>> a1 =
-        stan::math::var_value<Eigen::Matrix<double,-1,1>>(Eigen::Matrix<double,-1,1>::Constant(J,
-                                                            std::numeric_limits<double>::quiet_NaN(
-                                                              )));
-      stan::math::var_value<Eigen::Matrix<double,-1,1>> a2 =
-        stan::math::var_value<Eigen::Matrix<double,-1,1>>(Eigen::Matrix<double,-1,1>::Constant(J,
-                                                            std::numeric_limits<double>::quiet_NaN(
-                                                              )));
-      stan::math::var_value<Eigen::Matrix<double,-1,1>> y_hat =
-        stan::math::var_value<Eigen::Matrix<double,-1,1>>(Eigen::Matrix<double,-1,1>::Constant(N,
-                                                            std::numeric_limits<double>::quiet_NaN(
-                                                              )));
+      stan::math::var_value<Eigen::Matrix<double,-1,1>> a1;
+      stan::math::var_value<Eigen::Matrix<double,-1,1>> a2;
+      stan::math::var_value<Eigen::Matrix<double,-1,1>> y_hat;
       stan::model::assign(lcm8__,
         stan::math::fma(static_cast<double>(10), mu_a1,
           stan::math::multiply(sigma_a1, eta1)), "assigning variable lcm8__");
@@ -414,15 +399,9 @@ class off_small_model final : public model_base_crtp<off_small_model> {
       auto sigma_y =
         in__.template read_constrain_lub<local_scalar_t__, jacobian__>(0,
           100, lp__);
-      Eigen::Matrix<double,-1,1> a1 =
-        Eigen::Matrix<double,-1,1>::Constant(J,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,1> a2 =
-        Eigen::Matrix<double,-1,1>::Constant(J,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,1> y_hat =
-        Eigen::Matrix<double,-1,1>::Constant(N,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,1> a1;
+      Eigen::Matrix<double,-1,1> a2;
+      Eigen::Matrix<double,-1,1> y_hat;
       out__.write(beta);
       out__.write(eta1);
       out__.write(eta2);
@@ -480,39 +459,41 @@ class off_small_model final : public model_base_crtp<off_small_model> {
     // suppress unused var warning
     (void) DUMMY_VAR__;
     try {
-      local_scalar_t__ beta;
+      local_scalar_t__ beta = DUMMY_VAR__;
       current_statement__ = 1;
       beta = in__.read<local_scalar_t__>();
       out__.write(beta);
-      Eigen::Matrix<local_scalar_t__,-1,1> eta1;
+      Eigen::Matrix<local_scalar_t__,-1,1> eta1 =
+        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(J, DUMMY_VAR__);
       current_statement__ = 2;
       stan::model::assign(eta1,
         in__.read<Eigen::Matrix<local_scalar_t__,-1,1>>(J),
         "assigning variable eta1");
       out__.write(eta1);
-      Eigen::Matrix<local_scalar_t__,-1,1> eta2;
+      Eigen::Matrix<local_scalar_t__,-1,1> eta2 =
+        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(J, DUMMY_VAR__);
       current_statement__ = 3;
       stan::model::assign(eta2,
         in__.read<Eigen::Matrix<local_scalar_t__,-1,1>>(J),
         "assigning variable eta2");
       out__.write(eta2);
-      local_scalar_t__ mu_a1;
+      local_scalar_t__ mu_a1 = DUMMY_VAR__;
       current_statement__ = 4;
       mu_a1 = in__.read<local_scalar_t__>();
       out__.write(mu_a1);
-      local_scalar_t__ mu_a2;
+      local_scalar_t__ mu_a2 = DUMMY_VAR__;
       current_statement__ = 5;
       mu_a2 = in__.read<local_scalar_t__>();
       out__.write(mu_a2);
-      local_scalar_t__ sigma_a1;
+      local_scalar_t__ sigma_a1 = DUMMY_VAR__;
       current_statement__ = 6;
       sigma_a1 = in__.read<local_scalar_t__>();
       out__.write_free_lub(0, 100, sigma_a1);
-      local_scalar_t__ sigma_a2;
+      local_scalar_t__ sigma_a2 = DUMMY_VAR__;
       current_statement__ = 7;
       sigma_a2 = in__.read<local_scalar_t__>();
       out__.write_free_lub(0, 100, sigma_a2);
-      local_scalar_t__ sigma_y;
+      local_scalar_t__ sigma_y = DUMMY_VAR__;
       current_statement__ = 8;
       sigma_y = in__.read<local_scalar_t__>();
       out__.write_free_lub(0, 100, sigma_y);
@@ -559,37 +540,35 @@ class off_small_model final : public model_base_crtp<off_small_model> {
         "double", std::vector<size_t>{});
       int pos__;
       pos__ = 1;
-      local_scalar_t__ beta = DUMMY_VAR__;
+      local_scalar_t__ beta;
       current_statement__ = 1;
       stan::io::read_from_context(beta, context__, "beta");
       out__.write(beta);
-      Eigen::Matrix<local_scalar_t__,-1,1> eta1 =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(J, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> eta1;
       current_statement__ = 2;
       stan::io::read_from_context(eta1, context__, "eta1");
       out__.write(eta1);
-      Eigen::Matrix<local_scalar_t__,-1,1> eta2 =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(J, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> eta2;
       current_statement__ = 3;
       stan::io::read_from_context(eta2, context__, "eta2");
       out__.write(eta2);
-      local_scalar_t__ mu_a1 = DUMMY_VAR__;
+      local_scalar_t__ mu_a1;
       current_statement__ = 4;
       stan::io::read_from_context(mu_a1, context__, "mu_a1");
       out__.write(mu_a1);
-      local_scalar_t__ mu_a2 = DUMMY_VAR__;
+      local_scalar_t__ mu_a2;
       current_statement__ = 5;
       stan::io::read_from_context(mu_a2, context__, "mu_a2");
       out__.write(mu_a2);
-      local_scalar_t__ sigma_a1 = DUMMY_VAR__;
+      local_scalar_t__ sigma_a1;
       current_statement__ = 6;
       stan::io::read_from_context(sigma_a1, context__, "sigma_a1");
       out__.write_free_lub(0, 100, sigma_a1);
-      local_scalar_t__ sigma_a2 = DUMMY_VAR__;
+      local_scalar_t__ sigma_a2;
       current_statement__ = 7;
       stan::io::read_from_context(sigma_a2, context__, "sigma_a2");
       out__.write_free_lub(0, 100, sigma_a2);
-      local_scalar_t__ sigma_y = DUMMY_VAR__;
+      local_scalar_t__ sigma_y;
       current_statement__ = 8;
       stan::io::read_from_context(sigma_y, context__, "sigma_y");
       out__.write_free_lub(0, 100, sigma_y);

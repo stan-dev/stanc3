@@ -62,11 +62,6 @@ val optimize_ad_levels : Program.Typed.t -> Program.Typed.t
     variables only ever get treated as autodiff variables if they have some
     dependency on a parameter *)
 
-val allow_uninitialized_decls : Program.Typed.t -> Program.Typed.t
-(** Marks Decl types such that, if the first assignment after the decl assigns
-    to the full object, allow the object to be constructed but not
-    uninitialized. *)
-
 (** Interface for turning individual optimizations on/off. Useful for testing
     and for top-level interface flags. *)
 type optimization_settings =
@@ -76,7 +71,6 @@ type optimization_settings =
   ; vectorize_loops: bool
   ; list_collapsing: bool
   ; block_fixing: bool
-  ; allow_uninitialized_decls: bool
   ; constant_propagation: bool
   ; expression_propagation: bool
   ; copy_propagation: bool

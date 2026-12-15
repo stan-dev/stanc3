@@ -228,27 +228,13 @@ class ad_level_deep_dependence_model final : public model_base_crtp<ad_level_dee
       current_statement__ = 1;
       auto X_p =
         in__.template read<Eigen::Matrix<local_scalar_t__,-1,-1>>(10, 10);
-      Eigen::Matrix<double,-1,-1> X_tp1 =
-        Eigen::Matrix<double,-1,-1>::Constant(10, 10,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> X_tp2 =
-        Eigen::Matrix<double,-1,-1>::Constant(10, 10,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> X_tp3 =
-        Eigen::Matrix<double,-1,-1>::Constant(10, 10,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> X_tp4 =
-        Eigen::Matrix<double,-1,-1>::Constant(10, 10,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> X_tp5 =
-        Eigen::Matrix<double,-1,-1>::Constant(10, 10,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> X_tp6 =
-        Eigen::Matrix<double,-1,-1>::Constant(10, 10,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> X_tp7 =
-        Eigen::Matrix<double,-1,-1>::Constant(10, 10,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,-1> X_tp1;
+      Eigen::Matrix<double,-1,-1> X_tp2;
+      Eigen::Matrix<double,-1,-1> X_tp3;
+      Eigen::Matrix<double,-1,-1> X_tp4;
+      Eigen::Matrix<double,-1,-1> X_tp5;
+      Eigen::Matrix<double,-1,-1> X_tp6;
+      Eigen::Matrix<double,-1,-1> X_tp7;
       out__.write(X_p);
       if (stan::math::logical_negation(
             (stan::math::primitive_value(emit_transformed_parameters__) ||
@@ -309,7 +295,8 @@ class ad_level_deep_dependence_model final : public model_base_crtp<ad_level_dee
     // suppress unused var warning
     (void) DUMMY_VAR__;
     try {
-      Eigen::Matrix<local_scalar_t__,-1,-1> X_p;
+      Eigen::Matrix<local_scalar_t__,-1,-1> X_p =
+        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(10, 10, DUMMY_VAR__);
       current_statement__ = 1;
       stan::model::assign(X_p,
         in__.read<Eigen::Matrix<local_scalar_t__,-1,-1>>(10, 10),
@@ -337,8 +324,7 @@ class ad_level_deep_dependence_model final : public model_base_crtp<ad_level_dee
         std::vector<size_t>{static_cast<size_t>(10), static_cast<size_t>(10)});
       int pos__;
       pos__ = 1;
-      Eigen::Matrix<local_scalar_t__,-1,-1> X_p =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(10, 10, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> X_p;
       current_statement__ = 1;
       stan::io::read_from_context(X_p, context__, "X_p");
       out__.write(X_p);

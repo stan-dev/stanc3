@@ -74,10 +74,10 @@ summer(const T0__& et_arg__, std::ostream* pstream__) {
   try {
     int lcm1__;
     {
-      int N = std::numeric_limits<int>::min();
+      int N;
       lcm1__ = stan::math::size(et);
       N = lcm1__;
-      local_scalar_t__ running_sum;
+      local_scalar_t__ running_sum = DUMMY_VAR__;
       running_sum = static_cast<double>(0);
       current_statement__ = 6;
       if (stan::math::logical_gte(lcm1__, 1)) {
@@ -128,7 +128,6 @@ class function_in_function_loops_model final : public model_base_crtp<function_i
       current_statement__ = 9;
       context__.validate_dims("data initialization", "N", "int",
         std::vector<size_t>{});
-      N = std::numeric_limits<int>::min();
       current_statement__ = 9;
       stan::io::read_from_context(N, context__, "N");
     } catch (const std::exception& e) {
@@ -177,7 +176,8 @@ class function_in_function_loops_model final : public model_base_crtp<function_i
         double inline_summer_return9__;
         {
           lcm17__ = stan::math::size(lcm16__);
-          double inline_summer_running_sum11__;
+          double inline_summer_running_sum11__ =
+            std::numeric_limits<double>::quiet_NaN();
           inline_summer_running_sum11__ = static_cast<double>(0);
           current_statement__ = 6;
           if (stan::math::logical_gte(lcm17__, 1)) {
@@ -244,7 +244,8 @@ class function_in_function_loops_model final : public model_base_crtp<function_i
         double inline_summer_return1__;
         {
           lcm9__ = stan::math::size(lcm8__);
-          double inline_summer_running_sum3__;
+          double inline_summer_running_sum3__ =
+            std::numeric_limits<double>::quiet_NaN();
           inline_summer_running_sum3__ = static_cast<double>(0);
           current_statement__ = 6;
           if (stan::math::logical_gte(lcm9__, 1)) {

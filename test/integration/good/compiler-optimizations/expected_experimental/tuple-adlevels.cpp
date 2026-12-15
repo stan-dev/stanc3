@@ -217,7 +217,7 @@ class tuple_adlevels_model final : public model_base_crtp<tuple_adlevels_model> 
     // suppress unused var warning
     (void) DUMMY_VAR__;
     try {
-      local_scalar_t__ w;
+      local_scalar_t__ w = DUMMY_VAR__;
       current_statement__ = 1;
       w = in__.read<local_scalar_t__>();
       out__.write(w);
@@ -241,7 +241,7 @@ class tuple_adlevels_model final : public model_base_crtp<tuple_adlevels_model> 
       current_statement__ = 1;
       context__.validate_dims("parameter initialization", "w", "double",
         std::vector<size_t>{});
-      local_scalar_t__ w = DUMMY_VAR__;
+      local_scalar_t__ w;
       current_statement__ = 1;
       stan::io::read_from_context(w, context__, "w");
       out__.write(w);

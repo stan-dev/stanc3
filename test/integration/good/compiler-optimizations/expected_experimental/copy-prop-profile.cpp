@@ -45,7 +45,6 @@ class copy_prop_profile_model final : public model_base_crtp<copy_prop_profile_m
       current_statement__ = 10;
       context__.validate_dims("data initialization", "N", "int",
         std::vector<size_t>{});
-      N = std::numeric_limits<int>::min();
       current_statement__ = 10;
       stan::io::read_from_context(N, context__, "N");
       current_statement__ = 10;
@@ -249,7 +248,8 @@ class copy_prop_profile_model final : public model_base_crtp<copy_prop_profile_m
     // suppress unused var warning
     (void) DUMMY_VAR__;
     try {
-      Eigen::Matrix<local_scalar_t__,-1,-1> X;
+      Eigen::Matrix<local_scalar_t__,-1,-1> X =
+        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(N, N, DUMMY_VAR__);
       current_statement__ = 1;
       stan::model::assign(X,
         in__.read<Eigen::Matrix<local_scalar_t__,-1,-1>>(N, N),
@@ -275,8 +275,7 @@ class copy_prop_profile_model final : public model_base_crtp<copy_prop_profile_m
       current_statement__ = 1;
       context__.validate_dims("parameter initialization", "X", "double",
         std::vector<size_t>{static_cast<size_t>(N), static_cast<size_t>(N)});
-      Eigen::Matrix<local_scalar_t__,-1,-1> X =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(N, N, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> X;
       current_statement__ = 1;
       stan::io::read_from_context(X, context__, "X");
       out__.write(X);

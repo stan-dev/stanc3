@@ -146,7 +146,7 @@ class unroll_limit_model final : public model_base_crtp<unroll_limit_model> {
       if (stan::math::logical_negation(emit_generated_quantities__)) {
         return ;
       }
-      int x = std::numeric_limits<int>::min();
+      int x;
       {
         current_statement__ = 2;
         x = (x + 2);

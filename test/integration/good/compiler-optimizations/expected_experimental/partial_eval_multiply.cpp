@@ -66,13 +66,11 @@ class partial_eval_multiply_model final : public model_base_crtp<partial_eval_mu
       current_statement__ = 7;
       context__.validate_dims("data initialization", "idx", "int",
         std::vector<size_t>{static_cast<size_t>(10)});
-      idx = std::vector<int>(10, std::numeric_limits<int>::min());
       current_statement__ = 7;
       stan::io::read_from_context(idx, context__, "idx");
       current_statement__ = 8;
       context__.validate_dims("data initialization", "idy", "int",
         std::vector<size_t>{static_cast<size_t>(10)});
-      idy = std::vector<int>(10, std::numeric_limits<int>::min());
       current_statement__ = 8;
       stan::io::read_from_context(idy, context__, "idy");
     } catch (const std::exception& e) {
@@ -264,13 +262,15 @@ class partial_eval_multiply_model final : public model_base_crtp<partial_eval_mu
     // suppress unused var warning
     (void) DUMMY_VAR__;
     try {
-      Eigen::Matrix<local_scalar_t__,-1,-1> m2;
+      Eigen::Matrix<local_scalar_t__,-1,-1> m2 =
+        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(10, 10, DUMMY_VAR__);
       current_statement__ = 1;
       stan::model::assign(m2,
         in__.read<Eigen::Matrix<local_scalar_t__,-1,-1>>(10, 10),
         "assigning variable m2");
       out__.write(m2);
-      Eigen::Matrix<local_scalar_t__,-1,-1> m3;
+      Eigen::Matrix<local_scalar_t__,-1,-1> m3 =
+        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(10, 10, DUMMY_VAR__);
       current_statement__ = 2;
       stan::model::assign(m3,
         in__.read<Eigen::Matrix<local_scalar_t__,-1,-1>>(10, 10),
@@ -301,13 +301,11 @@ class partial_eval_multiply_model final : public model_base_crtp<partial_eval_mu
         std::vector<size_t>{static_cast<size_t>(10), static_cast<size_t>(10)});
       int pos__;
       pos__ = 1;
-      Eigen::Matrix<local_scalar_t__,-1,-1> m2 =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(10, 10, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> m2;
       current_statement__ = 1;
       stan::io::read_from_context(m2, context__, "m2");
       out__.write(m2);
-      Eigen::Matrix<local_scalar_t__,-1,-1> m3 =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(10, 10, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> m3;
       current_statement__ = 2;
       stan::io::read_from_context(m3, context__, "m3");
       out__.write(m3);

@@ -125,7 +125,6 @@ class lupdf_inlining_model final : public model_base_crtp<lupdf_inlining_model> 
       current_statement__ = 10;
       context__.validate_dims("data initialization", "n", "int",
         std::vector<size_t>{});
-      n = std::numeric_limits<int>::min();
       current_statement__ = 10;
       stan::io::read_from_context(n, context__, "n");
     } catch (const std::exception& e) {
@@ -166,7 +165,7 @@ class lupdf_inlining_model final : public model_base_crtp<lupdf_inlining_model> 
     try {
       current_statement__ = 1;
       auto mu = in__.template read<local_scalar_t__>();
-      local_scalar_t__ tp = DUMMY_VAR__;
+      local_scalar_t__ tp;
       local_scalar_t__ inline_foo_lpdf_return17__;
       {
         current_statement__ = 5;
@@ -230,7 +229,7 @@ class lupdf_inlining_model final : public model_base_crtp<lupdf_inlining_model> 
     try {
       current_statement__ = 1;
       auto mu = in__.template read<local_scalar_t__>();
-      local_scalar_t__ tp = DUMMY_VAR__;
+      local_scalar_t__ tp;
       local_scalar_t__ inline_foo_lpdf_return9__;
       {
         current_statement__ = 5;
@@ -305,7 +304,7 @@ class lupdf_inlining_model final : public model_base_crtp<lupdf_inlining_model> 
     try {
       current_statement__ = 1;
       auto mu = in__.template read<local_scalar_t__>();
-      double tp = std::numeric_limits<double>::quiet_NaN();
+      double tp;
       out__.write(mu);
       if (stan::math::logical_negation(
             (stan::math::primitive_value(emit_transformed_parameters__) ||
@@ -326,7 +325,7 @@ class lupdf_inlining_model final : public model_base_crtp<lupdf_inlining_model> 
       if (stan::math::logical_negation(emit_generated_quantities__)) {
         return ;
       }
-      double lbaz = std::numeric_limits<double>::quiet_NaN();
+      double lbaz;
       double inline_baz_lpdf_return3__;
       {
         double inline_foo_lpdf_return4__;
@@ -340,7 +339,7 @@ class lupdf_inlining_model final : public model_base_crtp<lupdf_inlining_model> 
       }
       current_statement__ = 3;
       lbaz = inline_baz_lpdf_return3__;
-      double lbar = std::numeric_limits<double>::quiet_NaN();
+      double lbar;
       double inline_bar_lpmf_return7__;
       {
         current_statement__ = 7;
@@ -370,7 +369,7 @@ class lupdf_inlining_model final : public model_base_crtp<lupdf_inlining_model> 
     // suppress unused var warning
     (void) DUMMY_VAR__;
     try {
-      local_scalar_t__ mu;
+      local_scalar_t__ mu = DUMMY_VAR__;
       current_statement__ = 1;
       mu = in__.read<local_scalar_t__>();
       out__.write(mu);
@@ -394,7 +393,7 @@ class lupdf_inlining_model final : public model_base_crtp<lupdf_inlining_model> 
       current_statement__ = 1;
       context__.validate_dims("parameter initialization", "mu", "double",
         std::vector<size_t>{});
-      local_scalar_t__ mu = DUMMY_VAR__;
+      local_scalar_t__ mu;
       current_statement__ = 1;
       stan::io::read_from_context(mu, context__, "mu");
       out__.write(mu);

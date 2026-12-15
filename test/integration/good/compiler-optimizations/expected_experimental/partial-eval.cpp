@@ -69,7 +69,6 @@ class partial_eval_model final : public model_base_crtp<partial_eval_model> {
       current_statement__ = 15;
       context__.validate_dims("data initialization", "N", "int",
         std::vector<size_t>{});
-      N = std::numeric_limits<int>::min();
       current_statement__ = 15;
       stan::io::read_from_context(N, context__, "N");
       current_statement__ = 15;
@@ -77,7 +76,6 @@ class partial_eval_model final : public model_base_crtp<partial_eval_model> {
       current_statement__ = 16;
       context__.validate_dims("data initialization", "n_pair", "int",
         std::vector<size_t>{});
-      n_pair = std::numeric_limits<int>::min();
       current_statement__ = 16;
       stan::io::read_from_context(n_pair, context__, "n_pair");
       current_statement__ = 16;
@@ -87,7 +85,6 @@ class partial_eval_model final : public model_base_crtp<partial_eval_model> {
       current_statement__ = 18;
       context__.validate_dims("data initialization", "pair", "int",
         std::vector<size_t>{static_cast<size_t>(N)});
-      pair = std::vector<int>(N, std::numeric_limits<int>::min());
       current_statement__ = 18;
       stan::io::read_from_context(pair, context__, "pair");
       current_statement__ = 18;
@@ -370,9 +367,7 @@ class partial_eval_model final : public model_base_crtp<partial_eval_model> {
       auto sigma_y =
         in__.template read_constrain_lub<local_scalar_t__, jacobian__>(0,
           100, lp__);
-      Eigen::Matrix<double,-1,1> y_hat =
-        Eigen::Matrix<double,-1,1>::Constant(N,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,1> y_hat;
       out__.write(a);
       out__.write(beta);
       out__.write(mu_a);
@@ -419,27 +414,29 @@ class partial_eval_model final : public model_base_crtp<partial_eval_model> {
     // suppress unused var warning
     (void) DUMMY_VAR__;
     try {
-      Eigen::Matrix<local_scalar_t__,-1,1> a;
+      Eigen::Matrix<local_scalar_t__,-1,1> a =
+        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_pair, DUMMY_VAR__);
       current_statement__ = 1;
       stan::model::assign(a,
         in__.read<Eigen::Matrix<local_scalar_t__,-1,1>>(n_pair),
         "assigning variable a");
       out__.write(a);
-      Eigen::Matrix<local_scalar_t__,-1,1> beta;
+      Eigen::Matrix<local_scalar_t__,-1,1> beta =
+        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(2, DUMMY_VAR__);
       current_statement__ = 2;
       stan::model::assign(beta,
         in__.read<Eigen::Matrix<local_scalar_t__,-1,1>>(2),
         "assigning variable beta");
       out__.write(beta);
-      local_scalar_t__ mu_a;
+      local_scalar_t__ mu_a = DUMMY_VAR__;
       current_statement__ = 3;
       mu_a = in__.read<local_scalar_t__>();
       out__.write(mu_a);
-      local_scalar_t__ sigma_a;
+      local_scalar_t__ sigma_a = DUMMY_VAR__;
       current_statement__ = 4;
       sigma_a = in__.read<local_scalar_t__>();
       out__.write_free_lub(0, 100, sigma_a);
-      local_scalar_t__ sigma_y;
+      local_scalar_t__ sigma_y = DUMMY_VAR__;
       current_statement__ = 5;
       sigma_y = in__.read<local_scalar_t__>();
       out__.write_free_lub(0, 100, sigma_y);
@@ -477,25 +474,23 @@ class partial_eval_model final : public model_base_crtp<partial_eval_model> {
         "double", std::vector<size_t>{});
       int pos__;
       pos__ = 1;
-      Eigen::Matrix<local_scalar_t__,-1,1> a =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_pair, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> a;
       current_statement__ = 1;
       stan::io::read_from_context(a, context__, "a");
       out__.write(a);
-      Eigen::Matrix<local_scalar_t__,-1,1> beta =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(2, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> beta;
       current_statement__ = 2;
       stan::io::read_from_context(beta, context__, "beta");
       out__.write(beta);
-      local_scalar_t__ mu_a = DUMMY_VAR__;
+      local_scalar_t__ mu_a;
       current_statement__ = 3;
       stan::io::read_from_context(mu_a, context__, "mu_a");
       out__.write(mu_a);
-      local_scalar_t__ sigma_a = DUMMY_VAR__;
+      local_scalar_t__ sigma_a;
       current_statement__ = 4;
       stan::io::read_from_context(sigma_a, context__, "sigma_a");
       out__.write_free_lub(0, 100, sigma_a);
-      local_scalar_t__ sigma_y = DUMMY_VAR__;
+      local_scalar_t__ sigma_y;
       current_statement__ = 5;
       stan::io::read_from_context(sigma_y, context__, "sigma_y");
       out__.write_free_lub(0, 100, sigma_y);

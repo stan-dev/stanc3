@@ -47,7 +47,7 @@ loops_rng(const T0__& a_arg__, RNG& base_rng__, std::ostream* pstream__) {
   // suppress unused var warning
   (void) DUMMY_VAR__;
   try {
-    local_scalar_t__ sum;
+    local_scalar_t__ sum = DUMMY_VAR__;
     current_statement__ = 1;
     sum = stan::math::promote_scalar<local_scalar_t__>(0);
     current_statement__ = 4;
@@ -79,7 +79,7 @@ loops2_rng(const T0__& a_arg__, RNG& base_rng__, std::ostream* pstream__) {
   // suppress unused var warning
   (void) DUMMY_VAR__;
   try {
-    local_scalar_t__ sum;
+    local_scalar_t__ sum = DUMMY_VAR__;
     current_statement__ = 7;
     sum = stan::math::promote_scalar<local_scalar_t__>(0);
     current_statement__ = 10;

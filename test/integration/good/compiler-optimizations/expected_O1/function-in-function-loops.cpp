@@ -76,7 +76,7 @@ summer(const T0__& et_arg__, std::ostream* pstream__) {
     int N;
     current_statement__ = 4;
     N = stan::math::size(et);
-    local_scalar_t__ running_sum;
+    local_scalar_t__ running_sum = DUMMY_VAR__;
     current_statement__ = 5;
     running_sum = stan::math::promote_scalar<local_scalar_t__>(0);
     current_statement__ = 8;
@@ -119,7 +119,6 @@ class function_in_function_loops_model final : public model_base_crtp<function_i
       current_statement__ = 11;
       context__.validate_dims("data initialization", "N", "int",
         std::vector<size_t>{});
-      N = std::numeric_limits<int>::min();
       current_statement__ = 11;
       stan::io::read_from_context(N, context__, "N");
     } catch (const std::exception& e) {
@@ -160,16 +159,17 @@ class function_in_function_loops_model final : public model_base_crtp<function_i
     try {
       current_statement__ = 1;
       stan::math::validate_non_negative_index("eta", "N", N);
-      Eigen::Matrix<local_scalar_t__,-1,1> eta;
+      Eigen::Matrix<local_scalar_t__,-1,1> eta =
+        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
       current_statement__ = 2;
       stan::model::assign(eta, stan::math::rep_vector(0.0, N),
         "assigning variable eta");
       local_scalar_t__ inline_summer_return9__;
       {
-        int inline_summer_N10__;
+        int inline_summer_N10__ = std::numeric_limits<int>::min();
         current_statement__ = 4;
         inline_summer_N10__ = stan::math::size(eta);
-        local_scalar_t__ inline_summer_running_sum11__;
+        local_scalar_t__ inline_summer_running_sum11__ = DUMMY_VAR__;
         current_statement__ = 5;
         inline_summer_running_sum11__ = stan::math::promote_scalar<
                                           local_scalar_t__>(0);
@@ -220,16 +220,17 @@ class function_in_function_loops_model final : public model_base_crtp<function_i
     try {
       current_statement__ = 1;
       stan::math::validate_non_negative_index("eta", "N", N);
-      Eigen::Matrix<local_scalar_t__,-1,1> eta;
+      Eigen::Matrix<local_scalar_t__,-1,1> eta =
+        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
       current_statement__ = 2;
       stan::model::assign(eta, stan::math::rep_vector(0.0, N),
         "assigning variable eta");
       local_scalar_t__ inline_summer_return1__;
       {
-        int inline_summer_N2__;
+        int inline_summer_N2__ = std::numeric_limits<int>::min();
         current_statement__ = 4;
         inline_summer_N2__ = stan::math::size(eta);
-        local_scalar_t__ inline_summer_running_sum3__;
+        local_scalar_t__ inline_summer_running_sum3__ = DUMMY_VAR__;
         current_statement__ = 5;
         inline_summer_running_sum3__ = stan::math::promote_scalar<
                                          local_scalar_t__>(0);

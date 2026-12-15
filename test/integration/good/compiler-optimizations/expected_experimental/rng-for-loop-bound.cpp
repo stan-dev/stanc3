@@ -50,7 +50,7 @@ loops_rng(const T0__& a_arg__, RNG& base_rng__, std::ostream* pstream__) {
   try {
     int lcm1__;
     {
-      local_scalar_t__ sum;
+      local_scalar_t__ sum = DUMMY_VAR__;
       sum = static_cast<double>(0);
       {
         current_statement__ = 2;
@@ -89,7 +89,7 @@ loops2_rng(const T0__& a_arg__, RNG& base_rng__, std::ostream* pstream__) {
   // suppress unused var warning
   (void) DUMMY_VAR__;
   try {
-    local_scalar_t__ sum;
+    local_scalar_t__ sum = DUMMY_VAR__;
     sum = static_cast<double>(0);
     current_statement__ = 11;
     if (stan::math::logical_gte(stan::math::poisson_rng(10, base_rng__), 0)) {

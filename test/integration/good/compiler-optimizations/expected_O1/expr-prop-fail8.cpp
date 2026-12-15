@@ -65,7 +65,6 @@ class expr_prop_fail8_model final : public model_base_crtp<expr_prop_fail8_model
       current_statement__ = 12;
       context__.validate_dims("data initialization", "N", "int",
         std::vector<size_t>{});
-      N = std::numeric_limits<int>::min();
       current_statement__ = 12;
       stan::io::read_from_context(N, context__, "N");
       current_statement__ = 12;
@@ -73,7 +72,6 @@ class expr_prop_fail8_model final : public model_base_crtp<expr_prop_fail8_model
       current_statement__ = 13;
       context__.validate_dims("data initialization", "N_edges", "int",
         std::vector<size_t>{});
-      N_edges = std::numeric_limits<int>::min();
       current_statement__ = 13;
       stan::io::read_from_context(N_edges, context__, "N_edges");
       current_statement__ = 13;
@@ -83,7 +81,6 @@ class expr_prop_fail8_model final : public model_base_crtp<expr_prop_fail8_model
       current_statement__ = 15;
       context__.validate_dims("data initialization", "node1", "int",
         std::vector<size_t>{static_cast<size_t>(N_edges)});
-      node1 = std::vector<int>(N_edges, std::numeric_limits<int>::min());
       current_statement__ = 15;
       stan::io::read_from_context(node1, context__, "node1");
       current_statement__ = 15;
@@ -95,7 +92,6 @@ class expr_prop_fail8_model final : public model_base_crtp<expr_prop_fail8_model
       current_statement__ = 17;
       context__.validate_dims("data initialization", "node2", "int",
         std::vector<size_t>{static_cast<size_t>(N_edges)});
-      node2 = std::vector<int>(N_edges, std::numeric_limits<int>::min());
       current_statement__ = 17;
       stan::io::read_from_context(node2, context__, "node2");
       current_statement__ = 17;
@@ -107,7 +103,6 @@ class expr_prop_fail8_model final : public model_base_crtp<expr_prop_fail8_model
       current_statement__ = 19;
       context__.validate_dims("data initialization", "y", "int",
         std::vector<size_t>{static_cast<size_t>(N)});
-      y = std::vector<int>(N, std::numeric_limits<int>::min());
       current_statement__ = 19;
       stan::io::read_from_context(y, context__, "y");
       current_statement__ = 19;
@@ -329,10 +324,8 @@ class expr_prop_fail8_model final : public model_base_crtp<expr_prop_fail8_model
       current_statement__ = 6;
       auto phi_std_raw =
         in__.template read<Eigen::Matrix<local_scalar_t__,-1,1>>(N);
-      double sigma_phi = std::numeric_limits<double>::quiet_NaN();
-      Eigen::Matrix<double,-1,1> phi =
-        Eigen::Matrix<double,-1,1>::Constant(N,
-          std::numeric_limits<double>::quiet_NaN());
+      double sigma_phi;
+      Eigen::Matrix<double,-1,1> phi;
       out__.write(beta0);
       out__.write(beta1);
       out__.write(tau_theta);
@@ -382,29 +375,31 @@ class expr_prop_fail8_model final : public model_base_crtp<expr_prop_fail8_model
     // suppress unused var warning
     (void) DUMMY_VAR__;
     try {
-      local_scalar_t__ beta0;
+      local_scalar_t__ beta0 = DUMMY_VAR__;
       current_statement__ = 1;
       beta0 = in__.read<local_scalar_t__>();
       out__.write(beta0);
-      local_scalar_t__ beta1;
+      local_scalar_t__ beta1 = DUMMY_VAR__;
       current_statement__ = 2;
       beta1 = in__.read<local_scalar_t__>();
       out__.write(beta1);
-      local_scalar_t__ tau_theta;
+      local_scalar_t__ tau_theta = DUMMY_VAR__;
       current_statement__ = 3;
       tau_theta = in__.read<local_scalar_t__>();
       out__.write_free_lb(0, tau_theta);
-      local_scalar_t__ tau_phi;
+      local_scalar_t__ tau_phi = DUMMY_VAR__;
       current_statement__ = 4;
       tau_phi = in__.read<local_scalar_t__>();
       out__.write_free_lb(0, tau_phi);
-      Eigen::Matrix<local_scalar_t__,-1,1> theta_std;
+      Eigen::Matrix<local_scalar_t__,-1,1> theta_std =
+        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
       current_statement__ = 5;
       stan::model::assign(theta_std,
         in__.read<Eigen::Matrix<local_scalar_t__,-1,1>>(N),
         "assigning variable theta_std");
       out__.write(theta_std);
-      Eigen::Matrix<local_scalar_t__,-1,1> phi_std_raw;
+      Eigen::Matrix<local_scalar_t__,-1,1> phi_std_raw =
+        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
       current_statement__ = 6;
       stan::model::assign(phi_std_raw,
         in__.read<Eigen::Matrix<local_scalar_t__,-1,1>>(N),
@@ -447,29 +442,27 @@ class expr_prop_fail8_model final : public model_base_crtp<expr_prop_fail8_model
         "double", std::vector<size_t>{static_cast<size_t>(N)});
       int pos__;
       pos__ = 1;
-      local_scalar_t__ beta0 = DUMMY_VAR__;
+      local_scalar_t__ beta0;
       current_statement__ = 1;
       stan::io::read_from_context(beta0, context__, "beta0");
       out__.write(beta0);
-      local_scalar_t__ beta1 = DUMMY_VAR__;
+      local_scalar_t__ beta1;
       current_statement__ = 2;
       stan::io::read_from_context(beta1, context__, "beta1");
       out__.write(beta1);
-      local_scalar_t__ tau_theta = DUMMY_VAR__;
+      local_scalar_t__ tau_theta;
       current_statement__ = 3;
       stan::io::read_from_context(tau_theta, context__, "tau_theta");
       out__.write_free_lb(0, tau_theta);
-      local_scalar_t__ tau_phi = DUMMY_VAR__;
+      local_scalar_t__ tau_phi;
       current_statement__ = 4;
       stan::io::read_from_context(tau_phi, context__, "tau_phi");
       out__.write_free_lb(0, tau_phi);
-      Eigen::Matrix<local_scalar_t__,-1,1> theta_std =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> theta_std;
       current_statement__ = 5;
       stan::io::read_from_context(theta_std, context__, "theta_std");
       out__.write(theta_std);
-      Eigen::Matrix<local_scalar_t__,-1,1> phi_std_raw =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> phi_std_raw;
       current_statement__ = 6;
       stan::io::read_from_context(phi_std_raw, context__, "phi_std_raw");
       out__.write(phi_std_raw);

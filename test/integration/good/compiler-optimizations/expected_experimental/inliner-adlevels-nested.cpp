@@ -320,7 +320,7 @@ class inliner_adlevels_nested_model final : public model_base_crtp<inliner_adlev
     // suppress unused var warning
     (void) DUMMY_VAR__;
     try {
-      local_scalar_t__ mu;
+      local_scalar_t__ mu = DUMMY_VAR__;
       current_statement__ = 1;
       mu = in__.read<local_scalar_t__>();
       out__.write(mu);
@@ -344,7 +344,7 @@ class inliner_adlevels_nested_model final : public model_base_crtp<inliner_adlev
       current_statement__ = 1;
       context__.validate_dims("parameter initialization", "mu", "double",
         std::vector<size_t>{});
-      local_scalar_t__ mu = DUMMY_VAR__;
+      local_scalar_t__ mu;
       current_statement__ = 1;
       stan::io::read_from_context(mu, context__, "mu");
       out__.write(mu);

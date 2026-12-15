@@ -113,7 +113,6 @@ class dce_fail_model final : public model_base_crtp<dce_fail_model> {
       current_statement__ = 39;
       context__.validate_dims("data initialization", "N", "int",
         std::vector<size_t>{});
-      N = std::numeric_limits<int>::min();
       current_statement__ = 39;
       stan::io::read_from_context(N, context__, "N");
       current_statement__ = 39;
@@ -121,7 +120,6 @@ class dce_fail_model final : public model_base_crtp<dce_fail_model> {
       current_statement__ = 40;
       context__.validate_dims("data initialization", "n_age", "int",
         std::vector<size_t>{});
-      n_age = std::numeric_limits<int>::min();
       current_statement__ = 40;
       stan::io::read_from_context(n_age, context__, "n_age");
       current_statement__ = 40;
@@ -129,7 +127,6 @@ class dce_fail_model final : public model_base_crtp<dce_fail_model> {
       current_statement__ = 41;
       context__.validate_dims("data initialization", "n_edu", "int",
         std::vector<size_t>{});
-      n_edu = std::numeric_limits<int>::min();
       current_statement__ = 41;
       stan::io::read_from_context(n_edu, context__, "n_edu");
       current_statement__ = 41;
@@ -137,7 +134,6 @@ class dce_fail_model final : public model_base_crtp<dce_fail_model> {
       current_statement__ = 42;
       context__.validate_dims("data initialization", "n_region", "int",
         std::vector<size_t>{});
-      n_region = std::numeric_limits<int>::min();
       current_statement__ = 42;
       stan::io::read_from_context(n_region, context__, "n_region");
       current_statement__ = 42;
@@ -145,7 +141,6 @@ class dce_fail_model final : public model_base_crtp<dce_fail_model> {
       current_statement__ = 43;
       context__.validate_dims("data initialization", "n_state", "int",
         std::vector<size_t>{});
-      n_state = std::numeric_limits<int>::min();
       current_statement__ = 43;
       stan::io::read_from_context(n_state, context__, "n_state");
       current_statement__ = 43;
@@ -155,7 +150,6 @@ class dce_fail_model final : public model_base_crtp<dce_fail_model> {
       current_statement__ = 45;
       context__.validate_dims("data initialization", "female", "int",
         std::vector<size_t>{static_cast<size_t>(N)});
-      female = std::vector<int>(N, std::numeric_limits<int>::min());
       current_statement__ = 45;
       stan::io::read_from_context(female, context__, "female");
       current_statement__ = 45;
@@ -167,7 +161,6 @@ class dce_fail_model final : public model_base_crtp<dce_fail_model> {
       current_statement__ = 47;
       context__.validate_dims("data initialization", "black", "int",
         std::vector<size_t>{static_cast<size_t>(N)});
-      black = std::vector<int>(N, std::numeric_limits<int>::min());
       current_statement__ = 47;
       stan::io::read_from_context(black, context__, "black");
       current_statement__ = 47;
@@ -179,7 +172,6 @@ class dce_fail_model final : public model_base_crtp<dce_fail_model> {
       current_statement__ = 49;
       context__.validate_dims("data initialization", "age", "int",
         std::vector<size_t>{static_cast<size_t>(N)});
-      age = std::vector<int>(N, std::numeric_limits<int>::min());
       current_statement__ = 49;
       stan::io::read_from_context(age, context__, "age");
       current_statement__ = 49;
@@ -191,7 +183,6 @@ class dce_fail_model final : public model_base_crtp<dce_fail_model> {
       current_statement__ = 51;
       context__.validate_dims("data initialization", "edu", "int",
         std::vector<size_t>{static_cast<size_t>(N)});
-      edu = std::vector<int>(N, std::numeric_limits<int>::min());
       current_statement__ = 51;
       stan::io::read_from_context(edu, context__, "edu");
       current_statement__ = 51;
@@ -203,7 +194,6 @@ class dce_fail_model final : public model_base_crtp<dce_fail_model> {
       current_statement__ = 53;
       context__.validate_dims("data initialization", "region", "int",
         std::vector<size_t>{static_cast<size_t>(n_state)});
-      region = std::vector<int>(n_state, std::numeric_limits<int>::min());
       current_statement__ = 53;
       stan::io::read_from_context(region, context__, "region");
       current_statement__ = 53;
@@ -215,7 +205,6 @@ class dce_fail_model final : public model_base_crtp<dce_fail_model> {
       current_statement__ = 55;
       context__.validate_dims("data initialization", "state", "int",
         std::vector<size_t>{static_cast<size_t>(N)});
-      state = std::vector<int>(N, std::numeric_limits<int>::min());
       current_statement__ = 55;
       stan::io::read_from_context(state, context__, "state");
       current_statement__ = 55;
@@ -227,7 +216,6 @@ class dce_fail_model final : public model_base_crtp<dce_fail_model> {
       current_statement__ = 57;
       context__.validate_dims("data initialization", "y", "int",
         std::vector<size_t>{static_cast<size_t>(N)});
-      y = std::vector<int>(N, std::numeric_limits<int>::min());
       current_statement__ = 57;
       stan::io::read_from_context(y, context__, "y");
       current_statement__ = 57;
@@ -348,14 +336,11 @@ class dce_fail_model final : public model_base_crtp<dce_fail_model> {
       {
         current_statement__ = 17;
         stan::math::validate_non_negative_index("p", "N", N);
-        Eigen::Matrix<local_scalar_t__,-1,1> p =
-          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,1> p;
         current_statement__ = 19;
         stan::math::validate_non_negative_index("b_state_hat", "n_state",
           n_state);
-        Eigen::Matrix<local_scalar_t__,-1,1> b_state_hat =
-          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_state,
-            DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,1> b_state_hat;
         current_statement__ = 21;
         lp_accum__.add(stan::math::normal_lpdf<propto__>(b_0,
                          static_cast<double>(0), static_cast<double>(100)));
@@ -535,14 +520,11 @@ class dce_fail_model final : public model_base_crtp<dce_fail_model> {
       {
         current_statement__ = 17;
         stan::math::validate_non_negative_index("p", "N", N);
-        Eigen::Matrix<local_scalar_t__,-1,1> p =
-          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,1> p;
         current_statement__ = 19;
         stan::math::validate_non_negative_index("b_state_hat", "n_state",
           n_state);
-        Eigen::Matrix<local_scalar_t__,-1,1> b_state_hat =
-          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_state,
-            DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,1> b_state_hat;
         current_statement__ = 21;
         lp_accum__.add(stan::math::normal_lpdf<propto__>(b_0,
                          static_cast<double>(0), static_cast<double>(100)));
@@ -774,75 +756,81 @@ class dce_fail_model final : public model_base_crtp<dce_fail_model> {
     // suppress unused var warning
     (void) DUMMY_VAR__;
     try {
-      local_scalar_t__ sigma;
+      local_scalar_t__ sigma = DUMMY_VAR__;
       current_statement__ = 1;
       sigma = in__.read<local_scalar_t__>();
       out__.write_free_lb(0, sigma);
-      local_scalar_t__ sigma_age;
+      local_scalar_t__ sigma_age = DUMMY_VAR__;
       current_statement__ = 2;
       sigma_age = in__.read<local_scalar_t__>();
       out__.write_free_lb(0, sigma_age);
-      local_scalar_t__ sigma_edu;
+      local_scalar_t__ sigma_edu = DUMMY_VAR__;
       current_statement__ = 3;
       sigma_edu = in__.read<local_scalar_t__>();
       out__.write_free_lb(0, sigma_edu);
-      local_scalar_t__ sigma_state;
+      local_scalar_t__ sigma_state = DUMMY_VAR__;
       current_statement__ = 4;
       sigma_state = in__.read<local_scalar_t__>();
       out__.write_free_lb(0, sigma_state);
-      local_scalar_t__ sigma_region;
+      local_scalar_t__ sigma_region = DUMMY_VAR__;
       current_statement__ = 5;
       sigma_region = in__.read<local_scalar_t__>();
       out__.write_free_lb(0, sigma_region);
-      local_scalar_t__ sigma_age_edu;
+      local_scalar_t__ sigma_age_edu = DUMMY_VAR__;
       current_statement__ = 6;
       sigma_age_edu = in__.read<local_scalar_t__>();
       out__.write_free_lb(0, sigma_age_edu);
-      local_scalar_t__ b_0;
+      local_scalar_t__ b_0 = DUMMY_VAR__;
       current_statement__ = 7;
       b_0 = in__.read<local_scalar_t__>();
       out__.write(b_0);
-      local_scalar_t__ b_female;
+      local_scalar_t__ b_female = DUMMY_VAR__;
       current_statement__ = 8;
       b_female = in__.read<local_scalar_t__>();
       out__.write(b_female);
-      local_scalar_t__ b_black;
+      local_scalar_t__ b_black = DUMMY_VAR__;
       current_statement__ = 9;
       b_black = in__.read<local_scalar_t__>();
       out__.write(b_black);
-      local_scalar_t__ b_female_black;
+      local_scalar_t__ b_female_black = DUMMY_VAR__;
       current_statement__ = 10;
       b_female_black = in__.read<local_scalar_t__>();
       out__.write(b_female_black);
-      local_scalar_t__ b_v_prev;
+      local_scalar_t__ b_v_prev = DUMMY_VAR__;
       current_statement__ = 11;
       b_v_prev = in__.read<local_scalar_t__>();
       out__.write(b_v_prev);
-      Eigen::Matrix<local_scalar_t__,-1,1> b_age;
+      Eigen::Matrix<local_scalar_t__,-1,1> b_age =
+        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_age, DUMMY_VAR__);
       current_statement__ = 12;
       stan::model::assign(b_age,
         in__.read<Eigen::Matrix<local_scalar_t__,-1,1>>(n_age),
         "assigning variable b_age");
       out__.write(b_age);
-      Eigen::Matrix<local_scalar_t__,-1,1> b_edu;
+      Eigen::Matrix<local_scalar_t__,-1,1> b_edu =
+        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_edu, DUMMY_VAR__);
       current_statement__ = 13;
       stan::model::assign(b_edu,
         in__.read<Eigen::Matrix<local_scalar_t__,-1,1>>(n_edu),
         "assigning variable b_edu");
       out__.write(b_edu);
-      Eigen::Matrix<local_scalar_t__,-1,1> b_region;
+      Eigen::Matrix<local_scalar_t__,-1,1> b_region =
+        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_region, DUMMY_VAR__);
       current_statement__ = 14;
       stan::model::assign(b_region,
         in__.read<Eigen::Matrix<local_scalar_t__,-1,1>>(n_region),
         "assigning variable b_region");
       out__.write(b_region);
-      Eigen::Matrix<local_scalar_t__,-1,-1> b_age_edu;
+      Eigen::Matrix<local_scalar_t__,-1,-1> b_age_edu =
+        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_age, n_edu,
+          DUMMY_VAR__);
       current_statement__ = 15;
       stan::model::assign(b_age_edu,
         in__.read<Eigen::Matrix<local_scalar_t__,-1,-1>>(n_age, n_edu),
         "assigning variable b_age_edu");
       out__.write(b_age_edu);
-      Eigen::Matrix<local_scalar_t__,-1,1> b_hat;
+      Eigen::Matrix<local_scalar_t__,-1,1> b_hat =
+        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_state, DUMMY_VAR__);
       current_statement__ = 16;
       stan::model::assign(b_hat,
         in__.read<Eigen::Matrix<local_scalar_t__,-1,1>>(n_state),
@@ -917,73 +905,67 @@ class dce_fail_model final : public model_base_crtp<dce_fail_model> {
         std::vector<size_t>{static_cast<size_t>(n_state)});
       int pos__;
       pos__ = 1;
-      local_scalar_t__ sigma = DUMMY_VAR__;
+      local_scalar_t__ sigma;
       current_statement__ = 1;
       stan::io::read_from_context(sigma, context__, "sigma");
       out__.write_free_lb(0, sigma);
-      local_scalar_t__ sigma_age = DUMMY_VAR__;
+      local_scalar_t__ sigma_age;
       current_statement__ = 2;
       stan::io::read_from_context(sigma_age, context__, "sigma_age");
       out__.write_free_lb(0, sigma_age);
-      local_scalar_t__ sigma_edu = DUMMY_VAR__;
+      local_scalar_t__ sigma_edu;
       current_statement__ = 3;
       stan::io::read_from_context(sigma_edu, context__, "sigma_edu");
       out__.write_free_lb(0, sigma_edu);
-      local_scalar_t__ sigma_state = DUMMY_VAR__;
+      local_scalar_t__ sigma_state;
       current_statement__ = 4;
       stan::io::read_from_context(sigma_state, context__, "sigma_state");
       out__.write_free_lb(0, sigma_state);
-      local_scalar_t__ sigma_region = DUMMY_VAR__;
+      local_scalar_t__ sigma_region;
       current_statement__ = 5;
       stan::io::read_from_context(sigma_region, context__, "sigma_region");
       out__.write_free_lb(0, sigma_region);
-      local_scalar_t__ sigma_age_edu = DUMMY_VAR__;
+      local_scalar_t__ sigma_age_edu;
       current_statement__ = 6;
       stan::io::read_from_context(sigma_age_edu, context__, "sigma_age_edu");
       out__.write_free_lb(0, sigma_age_edu);
-      local_scalar_t__ b_0 = DUMMY_VAR__;
+      local_scalar_t__ b_0;
       current_statement__ = 7;
       stan::io::read_from_context(b_0, context__, "b_0");
       out__.write(b_0);
-      local_scalar_t__ b_female = DUMMY_VAR__;
+      local_scalar_t__ b_female;
       current_statement__ = 8;
       stan::io::read_from_context(b_female, context__, "b_female");
       out__.write(b_female);
-      local_scalar_t__ b_black = DUMMY_VAR__;
+      local_scalar_t__ b_black;
       current_statement__ = 9;
       stan::io::read_from_context(b_black, context__, "b_black");
       out__.write(b_black);
-      local_scalar_t__ b_female_black = DUMMY_VAR__;
+      local_scalar_t__ b_female_black;
       current_statement__ = 10;
       stan::io::read_from_context(b_female_black, context__, "b_female_black");
       out__.write(b_female_black);
-      local_scalar_t__ b_v_prev = DUMMY_VAR__;
+      local_scalar_t__ b_v_prev;
       current_statement__ = 11;
       stan::io::read_from_context(b_v_prev, context__, "b_v_prev");
       out__.write(b_v_prev);
-      Eigen::Matrix<local_scalar_t__,-1,1> b_age =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_age, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> b_age;
       current_statement__ = 12;
       stan::io::read_from_context(b_age, context__, "b_age");
       out__.write(b_age);
-      Eigen::Matrix<local_scalar_t__,-1,1> b_edu =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_edu, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> b_edu;
       current_statement__ = 13;
       stan::io::read_from_context(b_edu, context__, "b_edu");
       out__.write(b_edu);
-      Eigen::Matrix<local_scalar_t__,-1,1> b_region =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_region, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> b_region;
       current_statement__ = 14;
       stan::io::read_from_context(b_region, context__, "b_region");
       out__.write(b_region);
-      Eigen::Matrix<local_scalar_t__,-1,-1> b_age_edu =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(n_age, n_edu,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> b_age_edu;
       current_statement__ = 15;
       stan::io::read_from_context(b_age_edu, context__, "b_age_edu");
       out__.write(b_age_edu);
-      Eigen::Matrix<local_scalar_t__,-1,1> b_hat =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_state, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> b_hat;
       current_statement__ = 16;
       stan::io::read_from_context(b_hat, context__, "b_hat");
       out__.write(b_hat);

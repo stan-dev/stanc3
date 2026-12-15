@@ -244,7 +244,7 @@ class inline_tdata_model final : public model_base_crtp<inline_tdata_model> {
     // suppress unused var warning
     (void) DUMMY_VAR__;
     try {
-      local_scalar_t__ alpha;
+      local_scalar_t__ alpha = DUMMY_VAR__;
       current_statement__ = 1;
       alpha = in__.read<local_scalar_t__>();
       out__.write(alpha);
@@ -268,7 +268,7 @@ class inline_tdata_model final : public model_base_crtp<inline_tdata_model> {
       current_statement__ = 1;
       context__.validate_dims("parameter initialization", "alpha", "double",
         std::vector<size_t>{});
-      local_scalar_t__ alpha = DUMMY_VAR__;
+      local_scalar_t__ alpha;
       current_statement__ = 1;
       stan::io::read_from_context(alpha, context__, "alpha");
       out__.write(alpha);

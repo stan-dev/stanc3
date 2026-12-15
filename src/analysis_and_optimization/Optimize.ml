@@ -1193,6 +1193,9 @@ let dead_code_elimination (mir : Program.Typed.t) =
                  (Stmt.Helpers.lhs_indices lhs)
           then stmt
           else Skip
+      | Decl ({decl_id; initialize= Default; _} as decl_pat)
+        when Set.Poly.mem decl_id live_variables_s ->
+          Decl {decl_pat with initialize= Uninit}
       | Decl _ | TargetPE _ | JacobianPE _
        |NRFunApp (_, _)
        |Break | Continue | Return _ | Skip ->
@@ -1243,89 +1246,6 @@ let dead_code_elimination (mir : Program.Typed.t) =
 let partial_evaluation p =
   transform_program p Partial_evaluator.eval_stmt
   |> Program.map Partial_evaluator.try_eval_expr Fun.id Fun.id
-
-(** Peephole optimization: Given a list of Stmts, find Decls that are followed
-    immediately by an assignment that assigns to the entire object being
-    declared. We can mark these as not needing to be initialized. *)
-let rec unenforce_initialize (lst : Stmt.Located.t list) =
-  (* TODO with full dataflow this could look at further-away assignments, since
-     all we really need to know is assigned-before-first-use *)
-  (* TODO we could also emit an Assign rather than an Uninit? *)
-  let rec unenforce_initialize_patt (Stmt.{pattern; _} as stmt) sub_lst =
-    match pattern with
-    | Stmt.Pattern.Decl ({decl_id; initialize= Default; _} as decl_pat) -> (
-        match sub_lst with
-        | Stmt.
-            { pattern=
-                Stmt.Pattern.Assignment
-                  ((LVariable assign_name, idxs), lhs_ut, (rhs : 'a Expr.t))
-            ; meta= _ }
-          :: _
-          when decl_id = assign_name
-               && (not (Set.Poly.mem assign_name (expr_var_names_set rhs)))
-               && (not
-                     (rhs.meta.adlevel = UnsizedType.DataOnly
-                     && UnsizedType.is_array lhs_ut))
-               && Index.every_index_is_all idxs ->
-            { stmt with
-              pattern= Stmt.Pattern.Decl {decl_pat with initialize= Uninit} }
-        | _ -> stmt)
-    | Block block_lst ->
-        {stmt with pattern= Block (unenforce_initialize block_lst)}
-    | SList s_lst -> {stmt with pattern= SList (unenforce_initialize s_lst)}
-    (*[] here because we do not want to check out of scope *)
-    | While (expr, stmt) ->
-        {stmt with pattern= While (expr, unenforce_initialize_patt stmt [])}
-    | For ({body; _} as pat) ->
-        { stmt with
-          pattern= For {pat with body= unenforce_initialize_patt body []} }
-    | Profile ((pname : string), stmts) ->
-        {stmt with pattern= Profile (pname, unenforce_initialize stmts)}
-    | IfElse ((expr : 'a Expr.t), true_stmt, op_false_stmt) ->
-        let mod_false_stmt =
-          Option.map ~f:(fun x -> unenforce_initialize_patt x []) op_false_stmt
-        in
-        { stmt with
-          pattern=
-            IfElse (expr, unenforce_initialize_patt true_stmt [], mod_false_stmt)
-        }
-    | _ -> stmt in
-  match lst with
-  | stmt :: sub_lst ->
-      unenforce_initialize_patt stmt sub_lst :: unenforce_initialize sub_lst
-  | _ -> lst
-
-(** Take the Mir and perform a transform that requires searching across the list
-    inside of each piece of the Mir.
-    @param mir The mir
-    @param transformer a function that takes in and returns a list of Stmts. *)
-let transform_mir_blocks (mir : Program.Typed.t)
-    (transformer : Stmt.Located.t list -> Stmt.Located.t list) : Program.Typed.t
-    =
-  let transformed_functions =
-    List.map mir.functions_block ~f:(fun fs ->
-        let new_body =
-          match fs.Program.fdbody with
-          | Some (Stmt.{pattern= SList lst; _} as stmt) ->
-              Some {stmt with pattern= SList (transformer lst)}
-          | Some (Stmt.{pattern= Block lst; _} as stmt) ->
-              Some {stmt with pattern= Block (transformer lst)}
-          | alt -> alt in
-        {fs with fdbody= new_body}) in
-  { Program.functions_block= transformed_functions
-  ; input_vars= mir.input_vars
-  ; prepare_data= transformer mir.prepare_data
-  ; log_prob= transformer mir.log_prob
-  ; reverse_mode_log_prob= transformer mir.reverse_mode_log_prob
-  ; generate_quantities= transformer mir.generate_quantities
-  ; transform_inits= transformer mir.transform_inits
-  ; unconstrain_array= transformer mir.unconstrain_array
-  ; output_vars= mir.output_vars
-  ; prog_name= mir.prog_name
-  ; prog_path= mir.prog_path }
-
-let allow_uninitialized_decls mir =
-  transform_mir_blocks mir unenforce_initialize
 
 let lazy_code_motion ?(preserve_stability = false) (mir : Program.Typed.t) =
   (* TODO: clean up this code. It is not very pretty. *)
@@ -1695,7 +1615,6 @@ type optimization_settings =
   ; vectorize_loops: bool
   ; list_collapsing: bool
   ; block_fixing: bool
-  ; allow_uninitialized_decls: bool
   ; constant_propagation: bool
   ; expression_propagation: bool
   ; copy_propagation: bool
@@ -1713,7 +1632,6 @@ let settings_const b =
   ; vectorize_loops= b
   ; list_collapsing= b
   ; block_fixing= b
-  ; allow_uninitialized_decls= b
   ; constant_propagation= b
   ; expression_propagation= b
   ; copy_propagation= b
@@ -1734,7 +1652,6 @@ type optimization_pass =
   | Vectorize_loops
   | List_collapsing
   | Block_fixing
-  | Allow_uninitialized_decls
   | Constant_propagation
   | Expression_propagation
   | Copy_propagation
@@ -1753,8 +1670,6 @@ let set_optimization pass enabled settings =
   | Vectorize_loops -> {settings with vectorize_loops= enabled}
   | List_collapsing -> {settings with list_collapsing= enabled}
   | Block_fixing -> {settings with block_fixing= enabled}
-  | Allow_uninitialized_decls ->
-      {settings with allow_uninitialized_decls= enabled}
   | Constant_propagation -> {settings with constant_propagation= enabled}
   | Expression_propagation -> {settings with expression_propagation= enabled}
   | Copy_propagation -> {settings with copy_propagation= enabled}
@@ -1771,7 +1686,6 @@ let optimization_pass_names =
   ; ("one-step-loop-unrolling", One_step_loop_unrolling)
   ; ("vectorize-loops", Vectorize_loops); ("list-collapsing", List_collapsing)
   ; ("block-fixing", Block_fixing)
-  ; ("allow-uninitialized-decls", Allow_uninitialized_decls)
   ; ("constant-propagation", Constant_propagation)
   ; ("expression-propagation", Expression_propagation)
   ; ("copy-propagation", Copy_propagation)
@@ -1802,7 +1716,6 @@ let level_optimizations (lvl : optimization_level) : optimization_settings =
       ; dead_code_elimination= true
       ; partial_evaluation= true
       ; lazy_code_motion= false
-      ; allow_uninitialized_decls= true
       ; optimize_ad_levels= false
       ; preserve_stability= false
       ; optimize_soa= true }
@@ -1858,8 +1771,6 @@ let optimization_suite ?(settings = all_optimizations) mir =
          from ever getting tagged as SoA compatible. *)
     ; (optimize_soa, settings.optimize_soa)
     ; (optimize_ad_levels, settings.optimize_ad_levels)
-      (* Remove decls immediately assigned to *)
-    ; (allow_uninitialized_decls, settings.allow_uninitialized_decls)
       (* Book: Machine idioms and instruction combining *)
       (* Matthijs: Everything < block_fixing *)
     ; (block_fixing, settings.block_fixing) ] in

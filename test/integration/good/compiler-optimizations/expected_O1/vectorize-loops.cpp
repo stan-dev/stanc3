@@ -118,7 +118,6 @@ class vectorize_loops_model final : public model_base_crtp<vectorize_loops_model
       current_statement__ = 51;
       context__.validate_dims("data initialization", "N", "int",
         std::vector<size_t>{});
-      N = std::numeric_limits<int>::min();
       current_statement__ = 51;
       stan::io::read_from_context(N, context__, "N");
       current_statement__ = 51;
@@ -126,7 +125,6 @@ class vectorize_loops_model final : public model_base_crtp<vectorize_loops_model
       current_statement__ = 52;
       context__.validate_dims("data initialization", "J", "int",
         std::vector<size_t>{});
-      J = std::numeric_limits<int>::min();
       current_statement__ = 52;
       stan::io::read_from_context(J, context__, "J");
       current_statement__ = 52;
@@ -156,7 +154,6 @@ class vectorize_loops_model final : public model_base_crtp<vectorize_loops_model
       current_statement__ = 58;
       context__.validate_dims("data initialization", "z", "int",
         std::vector<size_t>{static_cast<size_t>(N)});
-      z = std::vector<int>(N, std::numeric_limits<int>::min());
       current_statement__ = 58;
       stan::io::read_from_context(z, context__, "z");
       current_statement__ = 58;
@@ -168,7 +165,6 @@ class vectorize_loops_model final : public model_base_crtp<vectorize_loops_model
       current_statement__ = 60;
       context__.validate_dims("data initialization", "county", "int",
         std::vector<size_t>{static_cast<size_t>(N)});
-      county = std::vector<int>(N, std::numeric_limits<int>::min());
       current_statement__ = 60;
       stan::io::read_from_context(county, context__, "county");
       current_statement__ = 60;
@@ -258,20 +254,16 @@ class vectorize_loops_model final : public model_base_crtp<vectorize_loops_model
       {
         current_statement__ = 6;
         stan::math::validate_non_negative_index("mu", "N", N);
-        Eigen::Matrix<local_scalar_t__,-1,1> mu =
-          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,1> mu;
         current_statement__ = 8;
         stan::math::validate_non_negative_index("shrunk", "N", N);
-        Eigen::Matrix<local_scalar_t__,-1,1> shrunk =
-          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,1> shrunk;
         current_statement__ = 10;
         stan::math::validate_non_negative_index("scratch", "N", N);
-        Eigen::Matrix<local_scalar_t__,-1,1> scratch =
-          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,1> scratch;
         current_statement__ = 12;
         stan::math::validate_non_negative_index("walk", "N", N);
-        Eigen::Matrix<local_scalar_t__,-1,1> walk =
-          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,1> walk;
         current_statement__ = 16;
         for (int n = 1; n <= N; ++n) {
           current_statement__ = 14;
@@ -429,20 +421,16 @@ class vectorize_loops_model final : public model_base_crtp<vectorize_loops_model
       {
         current_statement__ = 6;
         stan::math::validate_non_negative_index("mu", "N", N);
-        Eigen::Matrix<local_scalar_t__,-1,1> mu =
-          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,1> mu;
         current_statement__ = 8;
         stan::math::validate_non_negative_index("shrunk", "N", N);
-        Eigen::Matrix<local_scalar_t__,-1,1> shrunk =
-          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,1> shrunk;
         current_statement__ = 10;
         stan::math::validate_non_negative_index("scratch", "N", N);
-        Eigen::Matrix<local_scalar_t__,-1,1> scratch =
-          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,1> scratch;
         current_statement__ = 12;
         stan::math::validate_non_negative_index("walk", "N", N);
-        Eigen::Matrix<local_scalar_t__,-1,1> walk =
-          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,1> walk;
         current_statement__ = 16;
         for (int n = 1; n <= N; ++n) {
           current_statement__ = 14;
@@ -641,25 +629,27 @@ class vectorize_loops_model final : public model_base_crtp<vectorize_loops_model
     // suppress unused var warning
     (void) DUMMY_VAR__;
     try {
-      local_scalar_t__ alpha;
+      local_scalar_t__ alpha = DUMMY_VAR__;
       current_statement__ = 1;
       alpha = in__.read<local_scalar_t__>();
       out__.write(alpha);
-      local_scalar_t__ beta;
+      local_scalar_t__ beta = DUMMY_VAR__;
       current_statement__ = 2;
       beta = in__.read<local_scalar_t__>();
       out__.write(beta);
-      local_scalar_t__ sigma;
+      local_scalar_t__ sigma = DUMMY_VAR__;
       current_statement__ = 3;
       sigma = in__.read<local_scalar_t__>();
       out__.write_free_lb(0, sigma);
-      Eigen::Matrix<local_scalar_t__,-1,1> eta;
+      Eigen::Matrix<local_scalar_t__,-1,1> eta =
+        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
       current_statement__ = 4;
       stan::model::assign(eta,
         in__.read<Eigen::Matrix<local_scalar_t__,-1,1>>(N),
         "assigning variable eta");
       out__.write(eta);
-      Eigen::Matrix<local_scalar_t__,-1,1> a;
+      Eigen::Matrix<local_scalar_t__,-1,1> a =
+        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(J, DUMMY_VAR__);
       current_statement__ = 5;
       stan::model::assign(a,
         in__.read<Eigen::Matrix<local_scalar_t__,-1,1>>(J),
@@ -699,25 +689,23 @@ class vectorize_loops_model final : public model_base_crtp<vectorize_loops_model
         std::vector<size_t>{static_cast<size_t>(J)});
       int pos__;
       pos__ = 1;
-      local_scalar_t__ alpha = DUMMY_VAR__;
+      local_scalar_t__ alpha;
       current_statement__ = 1;
       stan::io::read_from_context(alpha, context__, "alpha");
       out__.write(alpha);
-      local_scalar_t__ beta = DUMMY_VAR__;
+      local_scalar_t__ beta;
       current_statement__ = 2;
       stan::io::read_from_context(beta, context__, "beta");
       out__.write(beta);
-      local_scalar_t__ sigma = DUMMY_VAR__;
+      local_scalar_t__ sigma;
       current_statement__ = 3;
       stan::io::read_from_context(sigma, context__, "sigma");
       out__.write_free_lb(0, sigma);
-      Eigen::Matrix<local_scalar_t__,-1,1> eta =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> eta;
       current_statement__ = 4;
       stan::io::read_from_context(eta, context__, "eta");
       out__.write(eta);
-      Eigen::Matrix<local_scalar_t__,-1,1> a =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(J, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> a;
       current_statement__ = 5;
       stan::io::read_from_context(a, context__, "a");
       out__.write(a);

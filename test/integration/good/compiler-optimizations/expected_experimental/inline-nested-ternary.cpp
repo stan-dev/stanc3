@@ -64,7 +64,6 @@ class inline_nested_ternary_model final : public model_base_crtp<inline_nested_t
       current_statement__ = 3;
       context__.validate_dims("data initialization", "a", "double",
         std::vector<size_t>{});
-      a = std::numeric_limits<double>::quiet_NaN();
       current_statement__ = 3;
       stan::io::read_from_context(a, context__, "a");
     } catch (const std::exception& e) {
@@ -177,7 +176,7 @@ class inline_nested_ternary_model final : public model_base_crtp<inline_nested_t
       if (stan::math::logical_negation(emit_generated_quantities__)) {
         return ;
       }
-      double r = std::numeric_limits<double>::quiet_NaN();
+      double r;
       int inline_ternary_test4__;
       lcm1__ = stan::math::logical_gt(a, 0);
       current_statement__ = 1;
@@ -186,7 +185,7 @@ class inline_nested_ternary_model final : public model_base_crtp<inline_nested_t
       }
       lcm5__ = (lcm1__ ? (inline_ternary_test4__ ? 1.0 : 2.0) : 3.0);
       r = lcm5__;
-      int b = std::numeric_limits<int>::min();
+      int b;
       int inline_eand_test8__;
       current_statement__ = 2;
       if (lcm1__) {

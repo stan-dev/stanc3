@@ -41,7 +41,7 @@ foo(const T0__& oR_arg__, std::ostream* pstream__) {
   // suppress unused var warning
   (void) DUMMY_VAR__;
   try {
-    int ot;
+    int ot = std::numeric_limits<int>::min();
     current_statement__ = 3;
     ot = stan::math::num_elements(oR);
     current_statement__ = 4;
@@ -81,7 +81,6 @@ class inliner_same_names_model final : public model_base_crtp<inliner_same_names
       current_statement__ = 6;
       context__.validate_dims("data initialization", "N", "int",
         std::vector<size_t>{});
-      N = std::numeric_limits<int>::min();
       current_statement__ = 6;
       stan::io::read_from_context(N, context__, "N");
       current_statement__ = 7;
@@ -124,12 +123,10 @@ class inliner_same_names_model final : public model_base_crtp<inliner_same_names
     // suppress unused var warning
     (void) function__;
     try {
-      Eigen::Matrix<local_scalar_t__,-1,1> R =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,1> out =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> R;
+      Eigen::Matrix<local_scalar_t__,-1,1> out;
       {
-        int inline_foo_ot10__;
+        int inline_foo_ot10__ = std::numeric_limits<int>::min();
         current_statement__ = 3;
         inline_foo_ot10__ = stan::math::num_elements(R);
         current_statement__ = 4;
@@ -167,16 +164,10 @@ class inliner_same_names_model final : public model_base_crtp<inliner_same_names
     // suppress unused var warning
     (void) function__;
     try {
-      stan::math::var_value<Eigen::Matrix<double,-1,1>> R =
-        stan::math::var_value<Eigen::Matrix<double,-1,1>>(Eigen::Matrix<double,-1,1>::Constant(N,
-                                                            std::numeric_limits<double>::quiet_NaN(
-                                                              )));
-      stan::math::var_value<Eigen::Matrix<double,-1,1>> out =
-        stan::math::var_value<Eigen::Matrix<double,-1,1>>(Eigen::Matrix<double,-1,1>::Constant(N,
-                                                            std::numeric_limits<double>::quiet_NaN(
-                                                              )));
+      stan::math::var_value<Eigen::Matrix<double,-1,1>> R;
+      stan::math::var_value<Eigen::Matrix<double,-1,1>> out;
       {
-        int inline_foo_ot6__;
+        int inline_foo_ot6__ = std::numeric_limits<int>::min();
         current_statement__ = 3;
         inline_foo_ot6__ = stan::math::num_elements(R);
         current_statement__ = 4;
@@ -225,19 +216,15 @@ class inliner_same_names_model final : public model_base_crtp<inliner_same_names
     // suppress unused var warning
     (void) function__;
     try {
-      Eigen::Matrix<double,-1,1> R =
-        Eigen::Matrix<double,-1,1>::Constant(N,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,1> out =
-        Eigen::Matrix<double,-1,1>::Constant(N,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,1> R;
+      Eigen::Matrix<double,-1,1> out;
       if (stan::math::logical_negation(
             (stan::math::primitive_value(emit_transformed_parameters__) ||
             stan::math::primitive_value(emit_generated_quantities__)))) {
         return ;
       }
       {
-        int inline_foo_ot2__;
+        int inline_foo_ot2__ = std::numeric_limits<int>::min();
         current_statement__ = 3;
         inline_foo_ot2__ = stan::math::num_elements(R);
         current_statement__ = 4;

@@ -51,7 +51,6 @@ class copy_prop_profile_model final : public model_base_crtp<copy_prop_profile_m
       current_statement__ = 16;
       context__.validate_dims("data initialization", "N", "int",
         std::vector<size_t>{});
-      N = std::numeric_limits<int>::min();
       current_statement__ = 16;
       stan::io::read_from_context(N, context__, "N");
       current_statement__ = 16;
@@ -110,7 +109,8 @@ class copy_prop_profile_model final : public model_base_crtp<copy_prop_profile_m
             const_cast<stan::math::profile_map&>(profiles__));
           current_statement__ = 4;
           stan::math::validate_non_negative_index("vec2", "N", N);
-          Eigen::Matrix<local_scalar_t__,1,-1> vec2;
+          Eigen::Matrix<local_scalar_t__,1,-1> vec2 =
+            Eigen::Matrix<local_scalar_t__,1,-1>::Constant(N, DUMMY_VAR__);
           current_statement__ = 5;
           stan::model::assign(vec2, stan::math::columns_dot_self(X),
             "assigning variable vec2");
@@ -126,7 +126,8 @@ class copy_prop_profile_model final : public model_base_crtp<copy_prop_profile_m
         {
           current_statement__ = 11;
           stan::math::validate_non_negative_index("vec4", "N", N);
-          Eigen::Matrix<local_scalar_t__,1,-1> vec4;
+          Eigen::Matrix<local_scalar_t__,1,-1> vec4 =
+            Eigen::Matrix<local_scalar_t__,1,-1>::Constant(N, DUMMY_VAR__);
           current_statement__ = 12;
           stan::model::assign(vec4, stan::math::columns_dot_self(X),
             "assigning variable vec4");
@@ -180,7 +181,8 @@ class copy_prop_profile_model final : public model_base_crtp<copy_prop_profile_m
             const_cast<stan::math::profile_map&>(profiles__));
           current_statement__ = 4;
           stan::math::validate_non_negative_index("vec2", "N", N);
-          Eigen::Matrix<local_scalar_t__,1,-1> vec2;
+          Eigen::Matrix<local_scalar_t__,1,-1> vec2 =
+            Eigen::Matrix<local_scalar_t__,1,-1>::Constant(N, DUMMY_VAR__);
           current_statement__ = 5;
           stan::model::assign(vec2, stan::math::columns_dot_self(X),
             "assigning variable vec2");
@@ -196,7 +198,8 @@ class copy_prop_profile_model final : public model_base_crtp<copy_prop_profile_m
         {
           current_statement__ = 11;
           stan::math::validate_non_negative_index("vec4", "N", N);
-          Eigen::Matrix<local_scalar_t__,1,-1> vec4;
+          Eigen::Matrix<local_scalar_t__,1,-1> vec4 =
+            Eigen::Matrix<local_scalar_t__,1,-1>::Constant(N, DUMMY_VAR__);
           current_statement__ = 12;
           stan::model::assign(vec4, stan::math::columns_dot_self(X),
             "assigning variable vec4");
@@ -279,7 +282,8 @@ class copy_prop_profile_model final : public model_base_crtp<copy_prop_profile_m
     // suppress unused var warning
     (void) DUMMY_VAR__;
     try {
-      Eigen::Matrix<local_scalar_t__,-1,-1> X;
+      Eigen::Matrix<local_scalar_t__,-1,-1> X =
+        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(N, N, DUMMY_VAR__);
       current_statement__ = 1;
       stan::model::assign(X,
         in__.read<Eigen::Matrix<local_scalar_t__,-1,-1>>(N, N),
@@ -305,8 +309,7 @@ class copy_prop_profile_model final : public model_base_crtp<copy_prop_profile_m
       current_statement__ = 1;
       context__.validate_dims("parameter initialization", "X", "double",
         std::vector<size_t>{static_cast<size_t>(N), static_cast<size_t>(N)});
-      Eigen::Matrix<local_scalar_t__,-1,-1> X =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(N, N, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> X;
       current_statement__ = 1;
       stan::io::read_from_context(X, context__, "X");
       out__.write(X);

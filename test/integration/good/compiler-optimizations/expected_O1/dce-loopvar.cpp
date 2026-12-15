@@ -49,7 +49,6 @@ class dce_loopvar_model final : public model_base_crtp<dce_loopvar_model> {
       current_statement__ = 9;
       context__.validate_dims("data initialization", "num_comp", "int",
         std::vector<size_t>{});
-      num_comp = std::numeric_limits<int>::min();
       current_statement__ = 9;
       stan::io::read_from_context(num_comp, context__, "num_comp");
       current_statement__ = 9;
@@ -57,7 +56,6 @@ class dce_loopvar_model final : public model_base_crtp<dce_loopvar_model> {
       current_statement__ = 10;
       context__.validate_dims("data initialization", "num_groups", "int",
         std::vector<size_t>{});
-      num_groups = std::numeric_limits<int>::min();
       current_statement__ = 10;
       stan::io::read_from_context(num_groups, context__, "num_groups");
       current_statement__ = 10;
@@ -66,7 +64,6 @@ class dce_loopvar_model final : public model_base_crtp<dce_loopvar_model> {
       current_statement__ = 11;
       context__.validate_dims("data initialization", "num_strata", "int",
         std::vector<size_t>{});
-      num_strata = std::numeric_limits<int>::min();
       current_statement__ = 11;
       stan::io::read_from_context(num_strata, context__, "num_strata");
       current_statement__ = 11;
@@ -78,8 +75,6 @@ class dce_loopvar_model final : public model_base_crtp<dce_loopvar_model> {
       current_statement__ = 13;
       context__.validate_dims("data initialization", "group_stratum_cid",
         "int", std::vector<size_t>{static_cast<size_t>(num_groups)});
-      group_stratum_cid = std::vector<int>(num_groups,
-                            std::numeric_limits<int>::min());
       current_statement__ = 13;
       stan::io::read_from_context(group_stratum_cid, context__,
         "group_stratum_cid");
@@ -128,9 +123,7 @@ class dce_loopvar_model final : public model_base_crtp<dce_loopvar_model> {
       current_statement__ = 1;
       stan::math::validate_non_negative_index("log_lik", "num_groups",
         num_groups);
-      Eigen::Matrix<local_scalar_t__,-1,1> log_lik =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(num_groups,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> log_lik;
       current_statement__ = 3;
       lp_accum__.add(stan::math::sum(log_lik));
       current_statement__ = 8;
@@ -177,10 +170,7 @@ class dce_loopvar_model final : public model_base_crtp<dce_loopvar_model> {
       current_statement__ = 1;
       stan::math::validate_non_negative_index("log_lik", "num_groups",
         num_groups);
-      stan::math::var_value<Eigen::Matrix<double,-1,1>> log_lik =
-        stan::math::var_value<Eigen::Matrix<double,-1,1>>(Eigen::Matrix<double,-1,1>::Constant(num_groups,
-                                                            std::numeric_limits<double>::quiet_NaN(
-                                                              )));
+      stan::math::var_value<Eigen::Matrix<double,-1,1>> log_lik;
       current_statement__ = 3;
       lp_accum__.add(stan::math::sum(log_lik));
       current_statement__ = 8;

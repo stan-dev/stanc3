@@ -290,7 +290,8 @@ class unenforce_initialize_omni_model final : public model_base_crtp<unenforce_i
     // suppress unused var warning
     (void) DUMMY_VAR__;
     try {
-      Eigen::Matrix<local_scalar_t__,-1,1> y;
+      Eigen::Matrix<local_scalar_t__,-1,1> y =
+        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(2, DUMMY_VAR__);
       current_statement__ = 1;
       stan::model::assign(y,
         in__.read<Eigen::Matrix<local_scalar_t__,-1,1>>(2),
@@ -335,15 +336,11 @@ class unenforce_initialize_omni_model final : public model_base_crtp<unenforce_i
       context__.validate_dims("parameter initialization", "arr", "double",
         std::vector<size_t>{static_cast<size_t>(3), static_cast<size_t>(4),
           static_cast<size_t>(5)});
-      Eigen::Matrix<local_scalar_t__,-1,1> y =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(2, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> y;
       current_statement__ = 1;
       stan::io::read_from_context(y, context__, "y");
       out__.write(y);
-      std::vector<std::vector<std::vector<local_scalar_t__>>> arr =
-        std::vector<std::vector<std::vector<local_scalar_t__>>>(3,
-          std::vector<std::vector<local_scalar_t__>>(4,
-            std::vector<local_scalar_t__>(5, DUMMY_VAR__)));
+      std::vector<std::vector<std::vector<local_scalar_t__>>> arr;
       current_statement__ = 2;
       stan::io::read_from_context(arr, context__, "arr");
       out__.write(arr);

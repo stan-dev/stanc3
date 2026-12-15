@@ -207,9 +207,7 @@ prob_uncaptured(const T0__& nind, const T1__& n_occasions, const T2__&
       current_statement__ = 16;
       stan::math::validate_non_negative_index("chi", "n_occasions",
         n_occasions);
-      Eigen::Matrix<local_scalar_t__,-1,-1> chi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occasions,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> chi;
       current_statement__ = 23;
       if (stan::math::logical_gte(nind, 1)) {
         current_statement__ = 18;
@@ -335,7 +333,6 @@ class lcm_fails2_model final : public model_base_crtp<lcm_fails2_model> {
       current_statement__ = 32;
       context__.validate_dims("data initialization", "nind", "int",
         std::vector<size_t>{});
-      nind = std::numeric_limits<int>::min();
       current_statement__ = 32;
       stan::io::read_from_context(nind, context__, "nind");
       current_statement__ = 32;
@@ -343,7 +340,6 @@ class lcm_fails2_model final : public model_base_crtp<lcm_fails2_model> {
       current_statement__ = 33;
       context__.validate_dims("data initialization", "n_occasions", "int",
         std::vector<size_t>{});
-      n_occasions = std::numeric_limits<int>::min();
       current_statement__ = 33;
       stan::io::read_from_context(n_occasions, context__, "n_occasions");
       current_statement__ = 33;
@@ -357,8 +353,6 @@ class lcm_fails2_model final : public model_base_crtp<lcm_fails2_model> {
       context__.validate_dims("data initialization", "y", "int",
         std::vector<size_t>{static_cast<size_t>(nind),
           static_cast<size_t>(n_occasions)});
-      y = std::vector<std::vector<int>>(nind,
-            std::vector<int>(n_occasions, std::numeric_limits<int>::min()));
       current_statement__ = 36;
       stan::io::read_from_context(y, context__, "y");
       current_statement__ = 36;
@@ -366,17 +360,14 @@ class lcm_fails2_model final : public model_base_crtp<lcm_fails2_model> {
       current_statement__ = 36;
       stan::math::check_less_or_equal(function__, "y", y, 1);
       current_statement__ = 37;
-      n_occ_minus_1 = std::numeric_limits<int>::min();
       lcm122__ = (n_occasions - 1);
       n_occ_minus_1 = lcm122__;
       current_statement__ = 38;
       stan::math::validate_non_negative_index("first", "nind", nind);
       current_statement__ = 39;
-      first = std::vector<int>(nind, std::numeric_limits<int>::min());
       current_statement__ = 40;
       stan::math::validate_non_negative_index("last", "nind", nind);
       current_statement__ = 41;
-      last = std::vector<int>(nind, std::numeric_limits<int>::min());
       lcm123__ = stan::math::logical_gte(nind, 1);
       if (lcm123__) {
         current_statement__ = 42;
@@ -491,15 +482,9 @@ class lcm_fails2_model final : public model_base_crtp<lcm_fails2_model> {
       auto mean_p =
         in__.template read_constrain_lub<local_scalar_t__, jacobian__>(0, 1,
           lp__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> phi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, (n_occasions -
-          1), DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> p =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, (n_occasions -
-          1), DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> chi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occasions,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> phi;
+      Eigen::Matrix<local_scalar_t__,-1,-1> p;
+      Eigen::Matrix<local_scalar_t__,-1,-1> chi;
       lcm109__ = stan::math::logical_gte(nind, 1);
       if (lcm109__) {
         lcm118__ = stan::model::rvalue(first, "first",
@@ -582,10 +567,7 @@ class lcm_fails2_model final : public model_base_crtp<lcm_fails2_model> {
         current_statement__ = 16;
         stan::math::validate_non_negative_index("chi", "n_occasions",
           n_occasions);
-        Eigen::Matrix<local_scalar_t__,-1,-1>
-          inline_prob_uncaptured_chi16__ =
-          Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occasions,
-            DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,-1> inline_prob_uncaptured_chi16__;
         current_statement__ = 23;
         if (lcm109__) {
           current_statement__ = 18;
@@ -859,15 +841,9 @@ class lcm_fails2_model final : public model_base_crtp<lcm_fails2_model> {
       auto mean_p =
         in__.template read_constrain_lub<local_scalar_t__, jacobian__>(0, 1,
           lp__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> phi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, (n_occasions -
-          1), DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> p =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, (n_occasions -
-          1), DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> chi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occasions,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> phi;
+      Eigen::Matrix<local_scalar_t__,-1,-1> p;
+      Eigen::Matrix<local_scalar_t__,-1,-1> chi;
       lcm70__ = stan::math::logical_gte(nind, 1);
       if (lcm70__) {
         lcm79__ = stan::model::rvalue(first, "first",
@@ -950,9 +926,7 @@ class lcm_fails2_model final : public model_base_crtp<lcm_fails2_model> {
         current_statement__ = 16;
         stan::math::validate_non_negative_index("chi", "n_occasions",
           n_occasions);
-        Eigen::Matrix<local_scalar_t__,-1,-1> inline_prob_uncaptured_chi9__ =
-          Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occasions,
-            DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,-1> inline_prob_uncaptured_chi9__;
         current_statement__ = 23;
         if (lcm70__) {
           current_statement__ = 18;
@@ -1232,15 +1206,9 @@ class lcm_fails2_model final : public model_base_crtp<lcm_fails2_model> {
       auto mean_p =
         in__.template read_constrain_lub<local_scalar_t__, jacobian__>(0, 1,
           lp__);
-      Eigen::Matrix<double,-1,-1> phi =
-        Eigen::Matrix<double,-1,-1>::Constant(nind, (n_occasions - 1),
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> p =
-        Eigen::Matrix<double,-1,-1>::Constant(nind, (n_occasions - 1),
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> chi =
-        Eigen::Matrix<double,-1,-1>::Constant(nind, n_occasions,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,-1> phi;
+      Eigen::Matrix<double,-1,-1> p;
+      Eigen::Matrix<double,-1,-1> chi;
       out__.write(mean_phi);
       out__.write(mean_p);
       if (stan::math::logical_negation(
@@ -1330,9 +1298,7 @@ class lcm_fails2_model final : public model_base_crtp<lcm_fails2_model> {
         current_statement__ = 16;
         stan::math::validate_non_negative_index("chi", "n_occasions",
           n_occasions);
-        Eigen::Matrix<double,-1,-1> inline_prob_uncaptured_chi2__ =
-          Eigen::Matrix<double,-1,-1>::Constant(nind, n_occasions,
-            std::numeric_limits<double>::quiet_NaN());
+        Eigen::Matrix<double,-1,-1> inline_prob_uncaptured_chi2__;
         current_statement__ = 23;
         if (lcm33__) {
           current_statement__ = 18;
@@ -1484,11 +1450,11 @@ class lcm_fails2_model final : public model_base_crtp<lcm_fails2_model> {
     // suppress unused var warning
     (void) DUMMY_VAR__;
     try {
-      local_scalar_t__ mean_phi;
+      local_scalar_t__ mean_phi = DUMMY_VAR__;
       current_statement__ = 1;
       mean_phi = in__.read<local_scalar_t__>();
       out__.write_free_lub(0, 1, mean_phi);
-      local_scalar_t__ mean_p;
+      local_scalar_t__ mean_p = DUMMY_VAR__;
       current_statement__ = 2;
       mean_p = in__.read<local_scalar_t__>();
       out__.write_free_lub(0, 1, mean_p);
@@ -1515,11 +1481,11 @@ class lcm_fails2_model final : public model_base_crtp<lcm_fails2_model> {
       current_statement__ = 2;
       context__.validate_dims("parameter initialization", "mean_p", "double",
         std::vector<size_t>{});
-      local_scalar_t__ mean_phi = DUMMY_VAR__;
+      local_scalar_t__ mean_phi;
       current_statement__ = 1;
       stan::io::read_from_context(mean_phi, context__, "mean_phi");
       out__.write_free_lub(0, 1, mean_phi);
-      local_scalar_t__ mean_p = DUMMY_VAR__;
+      local_scalar_t__ mean_p;
       current_statement__ = 2;
       stan::io::read_from_context(mean_p, context__, "mean_p");
       out__.write_free_lub(0, 1, mean_p);

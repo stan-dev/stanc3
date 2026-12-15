@@ -46,7 +46,6 @@ class expr_prop_fail2_model final : public model_base_crtp<expr_prop_fail2_model
       current_statement__ = 6;
       context__.validate_dims("data initialization", "J", "int",
         std::vector<size_t>{});
-      J = std::numeric_limits<int>::min();
       current_statement__ = 6;
       stan::io::read_from_context(J, context__, "J");
       current_statement__ = 6;
@@ -56,7 +55,6 @@ class expr_prop_fail2_model final : public model_base_crtp<expr_prop_fail2_model
       current_statement__ = 8;
       context__.validate_dims("data initialization", "y", "double",
         std::vector<size_t>{static_cast<size_t>(J)});
-      y = std::vector<double>(J, std::numeric_limits<double>::quiet_NaN());
       current_statement__ = 8;
       stan::io::read_from_context(y, context__, "y");
       current_statement__ = 9;
@@ -64,8 +62,6 @@ class expr_prop_fail2_model final : public model_base_crtp<expr_prop_fail2_model
       current_statement__ = 10;
       context__.validate_dims("data initialization", "sigma", "double",
         std::vector<size_t>{static_cast<size_t>(J)});
-      sigma = std::vector<double>(J,
-                std::numeric_limits<double>::quiet_NaN());
       current_statement__ = 10;
       stan::io::read_from_context(sigma, context__, "sigma");
       current_statement__ = 10;
@@ -246,16 +242,17 @@ class expr_prop_fail2_model final : public model_base_crtp<expr_prop_fail2_model
     // suppress unused var warning
     (void) DUMMY_VAR__;
     try {
-      local_scalar_t__ mu;
+      local_scalar_t__ mu = DUMMY_VAR__;
       current_statement__ = 1;
       mu = in__.read<local_scalar_t__>();
       out__.write(mu);
-      std::vector<local_scalar_t__> theta;
+      std::vector<local_scalar_t__> theta =
+        std::vector<local_scalar_t__>(J, DUMMY_VAR__);
       current_statement__ = 2;
       stan::model::assign(theta, in__.read<std::vector<local_scalar_t__>>(J),
         "assigning variable theta");
       out__.write(theta);
-      local_scalar_t__ tau;
+      local_scalar_t__ tau = DUMMY_VAR__;
       current_statement__ = 3;
       tau = in__.read<local_scalar_t__>();
       out__.write_free_lb(0, tau);
@@ -285,16 +282,15 @@ class expr_prop_fail2_model final : public model_base_crtp<expr_prop_fail2_model
       current_statement__ = 3;
       context__.validate_dims("parameter initialization", "tau", "double",
         std::vector<size_t>{});
-      local_scalar_t__ mu = DUMMY_VAR__;
+      local_scalar_t__ mu;
       current_statement__ = 1;
       stan::io::read_from_context(mu, context__, "mu");
       out__.write(mu);
-      std::vector<local_scalar_t__> theta =
-        std::vector<local_scalar_t__>(J, DUMMY_VAR__);
+      std::vector<local_scalar_t__> theta;
       current_statement__ = 2;
       stan::io::read_from_context(theta, context__, "theta");
       out__.write(theta);
-      local_scalar_t__ tau = DUMMY_VAR__;
+      local_scalar_t__ tau;
       current_statement__ = 3;
       stan::io::read_from_context(tau, context__, "tau");
       out__.write_free_lb(0, tau);

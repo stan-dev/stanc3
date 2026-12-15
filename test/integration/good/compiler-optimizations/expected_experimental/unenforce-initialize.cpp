@@ -75,22 +75,22 @@ class unenforce_initialize_model final : public model_base_crtp<unenforce_initia
     try {
       current_statement__ = 1;
       auto y = in__.template read<local_scalar_t__>();
-      double no_init = std::numeric_limits<double>::quiet_NaN();
+      double no_init;
       local_scalar_t__ init_from_param;
       current_statement__ = 3;
       init_from_param = (y * 5.0);
       local_scalar_t__ dependent_no_init;
       current_statement__ = 4;
       dependent_no_init = (no_init * y);
-      double used_on_lhs = std::numeric_limits<double>::quiet_NaN();
+      double used_on_lhs;
       current_statement__ = 5;
       // self-assignment omitted: used_on_lhs
-      double no_init_if = std::numeric_limits<double>::quiet_NaN();
+      double no_init_if;
       {
         current_statement__ = 8;
         no_init_if = 1.0;
       }
-      double for_loop_var = std::numeric_limits<double>::quiet_NaN();
+      double for_loop_var;
       {
         for_loop_var = static_cast<double>(1);
         {
@@ -162,22 +162,22 @@ class unenforce_initialize_model final : public model_base_crtp<unenforce_initia
     try {
       current_statement__ = 1;
       auto y = in__.template read<local_scalar_t__>();
-      double no_init = std::numeric_limits<double>::quiet_NaN();
+      double no_init;
       local_scalar_t__ init_from_param;
       current_statement__ = 3;
       init_from_param = (y * 5.0);
       local_scalar_t__ dependent_no_init;
       current_statement__ = 4;
       dependent_no_init = (no_init * y);
-      double used_on_lhs = std::numeric_limits<double>::quiet_NaN();
+      double used_on_lhs;
       current_statement__ = 5;
       // self-assignment omitted: used_on_lhs
-      double no_init_if = std::numeric_limits<double>::quiet_NaN();
+      double no_init_if;
       {
         current_statement__ = 8;
         no_init_if = 1.0;
       }
-      double for_loop_var = std::numeric_limits<double>::quiet_NaN();
+      double for_loop_var;
       {
         for_loop_var = static_cast<double>(1);
         {
@@ -262,12 +262,12 @@ class unenforce_initialize_model final : public model_base_crtp<unenforce_initia
       double lcm1__;
       current_statement__ = 1;
       auto y = in__.template read<local_scalar_t__>();
-      double no_init = std::numeric_limits<double>::quiet_NaN();
-      double init_from_param = std::numeric_limits<double>::quiet_NaN();
-      double dependent_no_init = std::numeric_limits<double>::quiet_NaN();
-      double used_on_lhs = std::numeric_limits<double>::quiet_NaN();
-      double no_init_if = std::numeric_limits<double>::quiet_NaN();
-      double for_loop_var = std::numeric_limits<double>::quiet_NaN();
+      double no_init;
+      double init_from_param;
+      double dependent_no_init;
+      double used_on_lhs;
+      double no_init_if;
+      double for_loop_var;
       out__.write(y);
       if (stan::math::logical_negation(
             (stan::math::primitive_value(emit_transformed_parameters__) ||
@@ -354,7 +354,7 @@ class unenforce_initialize_model final : public model_base_crtp<unenforce_initia
     // suppress unused var warning
     (void) DUMMY_VAR__;
     try {
-      local_scalar_t__ y;
+      local_scalar_t__ y = DUMMY_VAR__;
       current_statement__ = 1;
       y = in__.read<local_scalar_t__>();
       out__.write(y);
@@ -378,7 +378,7 @@ class unenforce_initialize_model final : public model_base_crtp<unenforce_initia
       current_statement__ = 1;
       context__.validate_dims("parameter initialization", "y", "double",
         std::vector<size_t>{});
-      local_scalar_t__ y = DUMMY_VAR__;
+      local_scalar_t__ y;
       current_statement__ = 1;
       stan::io::read_from_context(y, context__, "y");
       out__.write(y);

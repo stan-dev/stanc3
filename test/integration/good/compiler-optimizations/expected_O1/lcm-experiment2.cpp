@@ -73,7 +73,7 @@ class lcm_experiment2_model final : public model_base_crtp<lcm_experiment2_model
       current_statement__ = 1;
       auto x = in__.template read<local_scalar_t__>();
       {
-        local_scalar_t__ y;
+        local_scalar_t__ y = DUMMY_VAR__;
         current_statement__ = 2;
         y = stan::math::log(x);
         current_statement__ = 5;
@@ -121,7 +121,7 @@ class lcm_experiment2_model final : public model_base_crtp<lcm_experiment2_model
       current_statement__ = 1;
       auto x = in__.template read<local_scalar_t__>();
       {
-        local_scalar_t__ y;
+        local_scalar_t__ y = DUMMY_VAR__;
         current_statement__ = 2;
         y = stan::math::log(x);
         current_statement__ = 5;
@@ -208,7 +208,7 @@ class lcm_experiment2_model final : public model_base_crtp<lcm_experiment2_model
     // suppress unused var warning
     (void) DUMMY_VAR__;
     try {
-      local_scalar_t__ x;
+      local_scalar_t__ x = DUMMY_VAR__;
       current_statement__ = 1;
       x = in__.read<local_scalar_t__>();
       out__.write(x);
@@ -232,7 +232,7 @@ class lcm_experiment2_model final : public model_base_crtp<lcm_experiment2_model
       current_statement__ = 1;
       context__.validate_dims("parameter initialization", "x", "double",
         std::vector<size_t>{});
-      local_scalar_t__ x = DUMMY_VAR__;
+      local_scalar_t__ x;
       current_statement__ = 1;
       stan::io::read_from_context(x, context__, "x");
       out__.write(x);

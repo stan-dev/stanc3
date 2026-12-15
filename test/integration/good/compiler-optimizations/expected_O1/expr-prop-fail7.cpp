@@ -79,7 +79,6 @@ class expr_prop_fail7_model final : public model_base_crtp<expr_prop_fail7_model
       current_statement__ = 22;
       context__.validate_dims("data initialization", "K", "int",
         std::vector<size_t>{});
-      K = std::numeric_limits<int>::min();
       current_statement__ = 22;
       stan::io::read_from_context(K, context__, "K");
       current_statement__ = 22;
@@ -87,7 +86,6 @@ class expr_prop_fail7_model final : public model_base_crtp<expr_prop_fail7_model
       current_statement__ = 23;
       context__.validate_dims("data initialization", "I", "int",
         std::vector<size_t>{});
-      I = std::numeric_limits<int>::min();
       current_statement__ = 23;
       stan::io::read_from_context(I, context__, "I");
       current_statement__ = 23;
@@ -95,7 +93,6 @@ class expr_prop_fail7_model final : public model_base_crtp<expr_prop_fail7_model
       current_statement__ = 24;
       context__.validate_dims("data initialization", "J", "int",
         std::vector<size_t>{});
-      J = std::numeric_limits<int>::min();
       current_statement__ = 24;
       stan::io::read_from_context(J, context__, "J");
       current_statement__ = 24;
@@ -107,8 +104,6 @@ class expr_prop_fail7_model final : public model_base_crtp<expr_prop_fail7_model
       current_statement__ = 27;
       context__.validate_dims("data initialization", "y", "int",
         std::vector<size_t>{static_cast<size_t>(I), static_cast<size_t>(J)});
-      y = std::vector<std::vector<int>>(I,
-            std::vector<int>(J, std::numeric_limits<int>::min()));
       current_statement__ = 27;
       stan::io::read_from_context(y, context__, "y");
       current_statement__ = 27;
@@ -135,9 +130,6 @@ class expr_prop_fail7_model final : public model_base_crtp<expr_prop_fail7_model
       current_statement__ = 32;
       context__.validate_dims("data initialization", "beta", "double",
         std::vector<size_t>{static_cast<size_t>(K), static_cast<size_t>(K)});
-      beta = std::vector<Eigen::Matrix<double,-1,1>>(K,
-               Eigen::Matrix<double,-1,1>::Constant(K,
-                 std::numeric_limits<double>::quiet_NaN()));
       current_statement__ = 32;
       stan::io::read_from_context(beta, context__, "beta");
       current_statement__ = 32;
@@ -219,7 +211,8 @@ class expr_prop_fail7_model final : public model_base_crtp<expr_prop_fail7_model
         for (int i = 1; i <= I; ++i) {
           current_statement__ = 15;
           stan::math::validate_non_negative_index("log_q", "K", K);
-          Eigen::Matrix<local_scalar_t__,-1,1> log_q;
+          Eigen::Matrix<local_scalar_t__,-1,1> log_q =
+            Eigen::Matrix<local_scalar_t__,-1,1>::Constant(K, DUMMY_VAR__);
           current_statement__ = 16;
           stan::model::assign(log_q, stan::math::log(pi),
             "assigning variable log_q");
@@ -302,7 +295,10 @@ class expr_prop_fail7_model final : public model_base_crtp<expr_prop_fail7_model
         for (int i = 1; i <= I; ++i) {
           current_statement__ = 15;
           stan::math::validate_non_negative_index("log_q", "K", K);
-          stan::math::var_value<Eigen::Matrix<double,-1,1>> log_q;
+          stan::math::var_value<Eigen::Matrix<double,-1,1>> log_q =
+            stan::math::var_value<Eigen::Matrix<double,-1,1>>(Eigen::Matrix<double,-1,1>::Constant(K,
+                                                                std::numeric_limits<double>::quiet_NaN(
+                                                                  )));
           current_statement__ = 16;
           stan::model::assign(log_q, stan::math::log(pi),
             "assigning variable log_q");
@@ -392,15 +388,14 @@ class expr_prop_fail7_model final : public model_base_crtp<expr_prop_fail7_model
       if (stan::math::logical_negation(emit_generated_quantities__)) {
         return ;
       }
-      std::vector<Eigen::Matrix<double,-1,1>> log_Pr_z =
-        std::vector<Eigen::Matrix<double,-1,1>>(I,
-          Eigen::Matrix<double,-1,1>::Constant(K,
-            std::numeric_limits<double>::quiet_NaN()));
+      std::vector<Eigen::Matrix<double,-1,1>> log_Pr_z;
       current_statement__ = 10;
       for (int i = 1; i <= I; ++i) {
         current_statement__ = 4;
         stan::math::validate_non_negative_index("log_q", "K", K);
-        Eigen::Matrix<double,-1,1> log_q;
+        Eigen::Matrix<double,-1,1> log_q =
+          Eigen::Matrix<double,-1,1>::Constant(K,
+            std::numeric_limits<double>::quiet_NaN());
         current_statement__ = 5;
         stan::model::assign(log_q, stan::math::log(pi),
           "assigning variable log_q");
@@ -449,7 +444,8 @@ class expr_prop_fail7_model final : public model_base_crtp<expr_prop_fail7_model
     // suppress unused var warning
     (void) DUMMY_VAR__;
     try {
-      Eigen::Matrix<local_scalar_t__,-1,1> pi;
+      Eigen::Matrix<local_scalar_t__,-1,1> pi =
+        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(K, DUMMY_VAR__);
       current_statement__ = 1;
       stan::model::assign(pi,
         in__.read<Eigen::Matrix<local_scalar_t__,-1,1>>(K),
@@ -497,15 +493,11 @@ class expr_prop_fail7_model final : public model_base_crtp<expr_prop_fail7_model
           static_cast<size_t>(K)});
       int pos__;
       pos__ = 1;
-      Eigen::Matrix<local_scalar_t__,-1,1> pi =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(K, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> pi;
       current_statement__ = 1;
       stan::io::read_from_context(pi, context__, "pi");
       out__.write_free_simplex(pi);
-      std::vector<std::vector<Eigen::Matrix<local_scalar_t__,-1,1>>> theta =
-        std::vector<std::vector<Eigen::Matrix<local_scalar_t__,-1,1>>>(J,
-          std::vector<Eigen::Matrix<local_scalar_t__,-1,1>>(K,
-            Eigen::Matrix<local_scalar_t__,-1,1>::Constant(K, DUMMY_VAR__)));
+      std::vector<std::vector<Eigen::Matrix<local_scalar_t__,-1,1>>> theta;
       current_statement__ = 2;
       stan::io::read_from_context(theta, context__, "theta");
       out__.write_free_simplex(theta);

@@ -74,7 +74,8 @@ sign_fix(const T0__& a_arg__, std::ostream* pstream__) {
     stan::math::validate_non_negative_index("out", "d", d);
     current_statement__ = 6;
     stan::math::validate_non_negative_index("out", "d", d);
-    Eigen::Matrix<local_scalar_t__,-1,-1> out;
+    Eigen::Matrix<local_scalar_t__,-1,-1> out =
+      Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(d, d, DUMMY_VAR__);
     current_statement__ = 7;
     stan::model::assign(out, a, "assigning variable out");
     current_statement__ = 12;
@@ -175,7 +176,6 @@ class inliner_temps_model final : public model_base_crtp<inliner_temps_model> {
       current_statement__ = 16;
       context__.validate_dims("data initialization", "d", "int",
         std::vector<size_t>{});
-      d = std::numeric_limits<int>::min();
       current_statement__ = 16;
       stan::io::read_from_context(d, context__, "d");
       current_statement__ = 16;
@@ -315,7 +315,7 @@ class inliner_temps_model final : public model_base_crtp<inliner_temps_model> {
       if (stan::math::logical_negation(emit_generated_quantities__)) {
         return ;
       }
-      double z = std::numeric_limits<double>::quiet_NaN();
+      double z;
       double inline_self_diff_return1__;
       current_statement__ = 1;
       double inline_self_diff_x_arg2__ =
@@ -327,15 +327,13 @@ class inliner_temps_model final : public model_base_crtp<inliner_temps_model> {
       }
       current_statement__ = 1;
       z = inline_self_diff_return1__;
-      Eigen::Matrix<double,-1,-1> a =
-        Eigen::Matrix<double,-1,-1>::Constant(d, d,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,-1> a;
       Eigen::Matrix<double,-1,-1> inline_sign_fix_return4__;
       current_statement__ = 2;
       Eigen::Matrix<double,-1,-1> inline_sign_fix_a_arg5__ =
         stan::math::multiply(L, U);
       {
-        int inline_sign_fix_d6__;
+        int inline_sign_fix_d6__ = std::numeric_limits<int>::min();
         current_statement__ = 4;
         inline_sign_fix_d6__ = stan::math::rows(inline_sign_fix_a_arg5__);
         current_statement__ = 5;
@@ -344,7 +342,9 @@ class inliner_temps_model final : public model_base_crtp<inliner_temps_model> {
         current_statement__ = 6;
         stan::math::validate_non_negative_index("out", "d",
           inline_sign_fix_d6__);
-        Eigen::Matrix<double,-1,-1> inline_sign_fix_out7__;
+        Eigen::Matrix<double,-1,-1> inline_sign_fix_out7__ =
+          Eigen::Matrix<double,-1,-1>::Constant(inline_sign_fix_d6__,
+            inline_sign_fix_d6__, std::numeric_limits<double>::quiet_NaN());
         current_statement__ = 7;
         stan::model::assign(inline_sign_fix_out7__, inline_sign_fix_a_arg5__,
           "assigning variable inline_sign_fix_out7__");

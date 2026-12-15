@@ -131,8 +131,7 @@ simple_SIR(const T0__& t, const T1__& y, const T2__& theta, const T3__& x_r,
   try {
     local_scalar_t__ lcm4__;
     {
-      std::vector<local_scalar_t__> dydt =
-        std::vector<local_scalar_t__>(4, DUMMY_VAR__);
+      std::vector<local_scalar_t__> dydt;
       current_statement__ = 29;
       stan::model::assign(dydt,
         (((-(stan::model::rvalue(theta, "theta", stan::model::index_uni(1)))
@@ -203,7 +202,6 @@ class ad_level_failing_model final : public model_base_crtp<ad_level_failing_mod
       current_statement__ = 15;
       context__.validate_dims("data initialization", "N_t", "int",
         std::vector<size_t>{});
-      N_t = std::numeric_limits<int>::min();
       current_statement__ = 15;
       stan::io::read_from_context(N_t, context__, "N_t");
       current_statement__ = 15;
@@ -213,13 +211,11 @@ class ad_level_failing_model final : public model_base_crtp<ad_level_failing_mod
       current_statement__ = 17;
       context__.validate_dims("data initialization", "t", "double",
         std::vector<size_t>{static_cast<size_t>(N_t)});
-      t = std::vector<double>(N_t, std::numeric_limits<double>::quiet_NaN());
       current_statement__ = 17;
       stan::io::read_from_context(t, context__, "t");
       current_statement__ = 18;
       context__.validate_dims("data initialization", "y0", "double",
         std::vector<size_t>{static_cast<size_t>(4)});
-      y0 = std::vector<double>(4, std::numeric_limits<double>::quiet_NaN());
       current_statement__ = 18;
       stan::io::read_from_context(y0, context__, "y0");
       current_statement__ = 19;
@@ -227,7 +223,6 @@ class ad_level_failing_model final : public model_base_crtp<ad_level_failing_mod
       current_statement__ = 20;
       context__.validate_dims("data initialization", "stoi_hat", "int",
         std::vector<size_t>{static_cast<size_t>(N_t)});
-      stoi_hat = std::vector<int>(N_t, std::numeric_limits<int>::min());
       current_statement__ = 20;
       stan::io::read_from_context(stoi_hat, context__, "stoi_hat");
       current_statement__ = 21;
@@ -235,21 +230,16 @@ class ad_level_failing_model final : public model_base_crtp<ad_level_failing_mod
       current_statement__ = 22;
       context__.validate_dims("data initialization", "B_hat", "double",
         std::vector<size_t>{static_cast<size_t>(N_t)});
-      B_hat = std::vector<double>(N_t,
-                std::numeric_limits<double>::quiet_NaN());
       current_statement__ = 22;
       stan::io::read_from_context(B_hat, context__, "B_hat");
       current_statement__ = 23;
       current_statement__ = 23;
       t0 = static_cast<double>(0);
       current_statement__ = 24;
-      kappa = std::numeric_limits<double>::quiet_NaN();
       lcm37__ = static_cast<double>(1000000);
       kappa = static_cast<double>(1000000);
       current_statement__ = 25;
-      x_r = std::vector<double>(0, std::numeric_limits<double>::quiet_NaN());
       current_statement__ = 26;
-      x_i = std::vector<int>(0, std::numeric_limits<int>::min());
       current_statement__ = 24;
       stan::math::check_greater_or_equal(function__, "kappa",
         static_cast<double>(1000000), 0);
@@ -309,9 +299,7 @@ class ad_level_failing_model final : public model_base_crtp<ad_level_failing_mod
       auto delta =
         in__.template read_constrain_lb<local_scalar_t__, jacobian__>(0,
           lp__);
-      std::vector<std::vector<local_scalar_t__>> y =
-        std::vector<std::vector<local_scalar_t__>>(N_t,
-          std::vector<local_scalar_t__>(4, DUMMY_VAR__));
+      std::vector<std::vector<local_scalar_t__>> y;
       {
         stan::model::assign(lcm35__,
           std::vector<local_scalar_t__>{beta,
@@ -427,9 +415,7 @@ class ad_level_failing_model final : public model_base_crtp<ad_level_failing_mod
       auto delta =
         in__.template read_constrain_lb<local_scalar_t__, jacobian__>(0,
           lp__);
-      std::vector<std::vector<local_scalar_t__>> y =
-        std::vector<std::vector<local_scalar_t__>>(N_t,
-          std::vector<local_scalar_t__>(4, DUMMY_VAR__));
+      std::vector<std::vector<local_scalar_t__>> y;
       {
         stan::model::assign(lcm24__,
           std::vector<local_scalar_t__>{beta,
@@ -557,9 +543,7 @@ class ad_level_failing_model final : public model_base_crtp<ad_level_failing_mod
       auto delta =
         in__.template read_constrain_lb<local_scalar_t__, jacobian__>(0,
           lp__);
-      std::vector<std::vector<double>> y =
-        std::vector<std::vector<double>>(N_t,
-          std::vector<double>(4, std::numeric_limits<double>::quiet_NaN()));
+      std::vector<std::vector<double>> y;
       out__.write(beta);
       out__.write(gamma);
       out__.write(xi);
@@ -652,19 +636,19 @@ class ad_level_failing_model final : public model_base_crtp<ad_level_failing_mod
     // suppress unused var warning
     (void) DUMMY_VAR__;
     try {
-      local_scalar_t__ beta;
+      local_scalar_t__ beta = DUMMY_VAR__;
       current_statement__ = 1;
       beta = in__.read<local_scalar_t__>();
       out__.write_free_lb(0, beta);
-      local_scalar_t__ gamma;
+      local_scalar_t__ gamma = DUMMY_VAR__;
       current_statement__ = 2;
       gamma = in__.read<local_scalar_t__>();
       out__.write_free_lb(0, gamma);
-      local_scalar_t__ xi;
+      local_scalar_t__ xi = DUMMY_VAR__;
       current_statement__ = 3;
       xi = in__.read<local_scalar_t__>();
       out__.write_free_lb(0, xi);
-      local_scalar_t__ delta;
+      local_scalar_t__ delta = DUMMY_VAR__;
       current_statement__ = 4;
       delta = in__.read<local_scalar_t__>();
       out__.write_free_lb(0, delta);
@@ -697,19 +681,19 @@ class ad_level_failing_model final : public model_base_crtp<ad_level_failing_mod
       current_statement__ = 4;
       context__.validate_dims("parameter initialization", "delta", "double",
         std::vector<size_t>{});
-      local_scalar_t__ beta = DUMMY_VAR__;
+      local_scalar_t__ beta;
       current_statement__ = 1;
       stan::io::read_from_context(beta, context__, "beta");
       out__.write_free_lb(0, beta);
-      local_scalar_t__ gamma = DUMMY_VAR__;
+      local_scalar_t__ gamma;
       current_statement__ = 2;
       stan::io::read_from_context(gamma, context__, "gamma");
       out__.write_free_lb(0, gamma);
-      local_scalar_t__ xi = DUMMY_VAR__;
+      local_scalar_t__ xi;
       current_statement__ = 3;
       stan::io::read_from_context(xi, context__, "xi");
       out__.write_free_lb(0, xi);
-      local_scalar_t__ delta = DUMMY_VAR__;
+      local_scalar_t__ delta;
       current_statement__ = 4;
       stan::io::read_from_context(delta, context__, "delta");
       out__.write_free_lb(0, delta);

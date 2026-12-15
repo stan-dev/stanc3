@@ -147,13 +147,11 @@ class partial_eval_edges_model final : public model_base_crtp<partial_eval_edges
       current_statement__ = 16;
       context__.validate_dims("data initialization", "d", "int",
         std::vector<size_t>{});
-      d = std::numeric_limits<int>::min();
       current_statement__ = 16;
       stan::io::read_from_context(d, context__, "d");
       current_statement__ = 17;
       context__.validate_dims("data initialization", "N", "int",
         std::vector<size_t>{});
-      N = std::numeric_limits<int>::min();
       current_statement__ = 17;
       stan::io::read_from_context(N, context__, "N");
       current_statement__ = 18;
@@ -175,7 +173,6 @@ class partial_eval_edges_model final : public model_base_crtp<partial_eval_edges
       current_statement__ = 20;
       context__.validate_dims("data initialization", "n", "int",
         std::vector<size_t>{});
-      n = std::numeric_limits<int>::min();
       current_statement__ = 20;
       stan::io::read_from_context(n, context__, "n");
     } catch (const std::exception& e) {
@@ -301,7 +298,7 @@ class partial_eval_edges_model final : public model_base_crtp<partial_eval_edges
       current_statement__ = 5;
       stan::model::assign(P, stan::math::multiply(A, stan::math::log(A)),
         "assigning variable P");
-      double hs = std::numeric_limits<double>::quiet_NaN();
+      double hs;
       double inline_head_sum_return1__;
       current_statement__ = 6;
       Eigen::Matrix<double,-1,1> inline_head_sum_y_arg2__ =
@@ -326,9 +323,7 @@ class partial_eval_edges_model final : public model_base_crtp<partial_eval_edges
           int v_1dim__ = (5 / 0);
           current_statement__ = 9;
           stan::math::validate_non_negative_index("v", "5 %/% k", v_1dim__);
-          Eigen::Matrix<double,-1,1> v =
-            Eigen::Matrix<double,-1,1>::Constant(v_1dim__,
-              std::numeric_limits<double>::quiet_NaN());
+          Eigen::Matrix<double,-1,1> v;
           current_statement__ = 11;
           {
             std::stringstream errmsg_stream__;

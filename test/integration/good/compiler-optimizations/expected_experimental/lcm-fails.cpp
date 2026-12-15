@@ -40,7 +40,6 @@ class lcm_fails_model final : public model_base_crtp<lcm_fails_model> {
       current_statement__ = 3;
       context__.validate_dims("data initialization", "J", "int",
         std::vector<size_t>{});
-      J = std::numeric_limits<int>::min();
       current_statement__ = 3;
       stan::io::read_from_context(J, context__, "J");
       current_statement__ = 3;
@@ -50,7 +49,6 @@ class lcm_fails_model final : public model_base_crtp<lcm_fails_model> {
       current_statement__ = 5;
       context__.validate_dims("data initialization", "y", "double",
         std::vector<size_t>{static_cast<size_t>(J)});
-      y = std::vector<double>(J, std::numeric_limits<double>::quiet_NaN());
       current_statement__ = 5;
       stan::io::read_from_context(y, context__, "y");
       current_statement__ = 6;
@@ -207,7 +205,8 @@ class lcm_fails_model final : public model_base_crtp<lcm_fails_model> {
     // suppress unused var warning
     (void) DUMMY_VAR__;
     try {
-      std::vector<local_scalar_t__> theta;
+      std::vector<local_scalar_t__> theta =
+        std::vector<local_scalar_t__>(J, DUMMY_VAR__);
       current_statement__ = 1;
       stan::model::assign(theta, in__.read<std::vector<local_scalar_t__>>(J),
         "assigning variable theta");
@@ -232,8 +231,7 @@ class lcm_fails_model final : public model_base_crtp<lcm_fails_model> {
       current_statement__ = 1;
       context__.validate_dims("parameter initialization", "theta", "double",
         std::vector<size_t>{static_cast<size_t>(J)});
-      std::vector<local_scalar_t__> theta =
-        std::vector<local_scalar_t__>(J, DUMMY_VAR__);
+      std::vector<local_scalar_t__> theta;
       current_statement__ = 1;
       stan::io::read_from_context(theta, context__, "theta");
       out__.write(theta);

@@ -306,16 +306,14 @@ prob_uncaptured(const T0__& p_arg__, const T1__& phi_arg__, std::ostream*
     int lcm11__;
     {
       lcm16__ = stan::math::rows(p);
-      int n_occasions = std::numeric_limits<int>::min();
+      int n_occasions;
       lcm11__ = stan::math::cols(p);
       n_occasions = lcm11__;
       current_statement__ = 19;
       stan::math::validate_non_negative_index("chi", "n_ind", lcm16__);
       current_statement__ = 20;
       stan::math::validate_non_negative_index("chi", "n_occasions", lcm11__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> chi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(lcm16__, lcm11__,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> chi;
       current_statement__ = 27;
       if (stan::math::logical_gte(lcm16__, 1)) {
         current_statement__ = 22;
@@ -461,7 +459,7 @@ jolly_seber_lp(const T0__& y, const T1__& first, const T2__& last,
     {
       lcm69__ = stan::model::rvalue(stan::math::dims(y), "dims(y)",
                   stan::model::index_uni(1));
-      int n_occasions = std::numeric_limits<int>::min();
+      int n_occasions;
       lcm70__ = stan::model::rvalue(stan::math::dims(y), "dims(y)",
                   stan::model::index_uni(2));
       n_occasions = lcm70__;
@@ -497,9 +495,7 @@ jolly_seber_lp(const T0__& y, const T1__& first, const T2__& last,
             current_statement__ = 83;
             stan::math::validate_non_negative_index("lp", "first[i]",
               lp_1dim__);
-            Eigen::Matrix<local_scalar_t__,-1,1> lp =
-              Eigen::Matrix<local_scalar_t__,-1,1>::Constant(lp_1dim__,
-                DUMMY_VAR__);
+            Eigen::Matrix<local_scalar_t__,-1,1> lp;
             lcm56__ = (lcm66__ - 1);
             stan::model::assign(lp,
               (((stan::math::bernoulli_lpmf<false>(1,
@@ -617,9 +613,7 @@ jolly_seber_lp(const T0__& y, const T1__& first, const T2__& last,
           current_statement__ = 75;
           stan::math::validate_non_negative_index("lp", "n_occasions + 1",
             lp_1dim__);
-          Eigen::Matrix<local_scalar_t__,-1,1> lp =
-            Eigen::Matrix<local_scalar_t__,-1,1>::Constant(lp_1dim__,
-              DUMMY_VAR__);
+          Eigen::Matrix<local_scalar_t__,-1,1> lp;
           current_statement__ = 77;
           stan::model::assign(lp,
             ((stan::math::bernoulli_lpmf<false>(1,
@@ -703,9 +697,7 @@ jolly_seber_lp(const T0__& y, const T1__& first, const T2__& last,
               current_statement__ = 83;
               stan::math::validate_non_negative_index("lp", "first[i]",
                 lp_1dim__);
-              Eigen::Matrix<local_scalar_t__,-1,1> lp =
-                Eigen::Matrix<local_scalar_t__,-1,1>::Constant(lp_1dim__,
-                  DUMMY_VAR__);
+              Eigen::Matrix<local_scalar_t__,-1,1> lp;
               lcm55__ = (lcm65__ - 1);
               stan::model::assign(lp,
                 (((stan::math::bernoulli_lpmf<false>(1,
@@ -824,9 +816,7 @@ jolly_seber_lp(const T0__& y, const T1__& first, const T2__& last,
             current_statement__ = 75;
             stan::math::validate_non_negative_index("lp", "n_occasions + 1",
               lp_1dim__);
-            Eigen::Matrix<local_scalar_t__,-1,1> lp =
-              Eigen::Matrix<local_scalar_t__,-1,1>::Constant(lp_1dim__,
-                DUMMY_VAR__);
+            Eigen::Matrix<local_scalar_t__,-1,1> lp;
             current_statement__ = 77;
             stan::model::assign(lp,
               ((stan::math::bernoulli_lpmf<false>(1,
@@ -910,13 +900,12 @@ seq_cprob(const T0__& gamma_arg__, std::ostream* pstream__) {
   try {
     int lcm72__;
     {
-      int N = std::numeric_limits<int>::min();
+      int N;
       lcm72__ = stan::math::rows(gamma);
       N = lcm72__;
       current_statement__ = 39;
       stan::math::validate_non_negative_index("log_cprob", "N", lcm72__);
-      Eigen::Matrix<local_scalar_t__,-1,1> log_cprob =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(lcm72__, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> log_cprob;
       local_scalar_t__ log_residual_prob = DUMMY_VAR__;
       current_statement__ = 45;
       if (stan::math::logical_gte(lcm72__, 1)) {
@@ -989,7 +978,6 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
       current_statement__ = 101;
       context__.validate_dims("data initialization", "M", "int",
         std::vector<size_t>{});
-      M = std::numeric_limits<int>::min();
       current_statement__ = 101;
       stan::io::read_from_context(M, context__, "M");
       current_statement__ = 101;
@@ -997,7 +985,6 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
       current_statement__ = 102;
       context__.validate_dims("data initialization", "n_occasions", "int",
         std::vector<size_t>{});
-      n_occasions = std::numeric_limits<int>::min();
       current_statement__ = 102;
       stan::io::read_from_context(n_occasions, context__, "n_occasions");
       current_statement__ = 102;
@@ -1011,8 +998,6 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
       context__.validate_dims("data initialization", "y", "int",
         std::vector<size_t>{static_cast<size_t>(M),
           static_cast<size_t>(n_occasions)});
-      y = std::vector<std::vector<int>>(M,
-            std::vector<int>(n_occasions, std::numeric_limits<int>::min()));
       current_statement__ = 105;
       stan::io::read_from_context(y, context__, "y");
       current_statement__ = 105;
@@ -1022,11 +1007,9 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
       current_statement__ = 106;
       stan::math::validate_non_negative_index("first", "M", M);
       current_statement__ = 107;
-      first = std::vector<int>(M, std::numeric_limits<int>::min());
       current_statement__ = 108;
       stan::math::validate_non_negative_index("last", "M", M);
       current_statement__ = 109;
-      last = std::vector<int>(M, std::numeric_limits<int>::min());
       lcm279__ = stan::math::logical_gte(M, 1);
       if (lcm279__) {
         current_statement__ = 110;
@@ -1184,15 +1167,9 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
       auto sigma =
         in__.template read_constrain_lub<local_scalar_t__, jacobian__>(0, 5,
           lp__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> phi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(M, phi_2dim__,
-          DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> p =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(M, n_occasions,
-          DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> chi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(M, n_occasions,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> phi;
+      Eigen::Matrix<local_scalar_t__,-1,-1> p;
+      Eigen::Matrix<local_scalar_t__,-1,-1> chi;
       lcm252__ = (n_occasions - 1);
       if (stan::math::logical_gte(lcm252__, 1)) {
         lcm262__ = stan::math::logical_gte(M, 1);
@@ -1237,10 +1214,7 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
         current_statement__ = 20;
         stan::math::validate_non_negative_index("chi", "n_occasions",
           lcm222__);
-        Eigen::Matrix<local_scalar_t__,-1,-1>
-          inline_prob_uncaptured_chi42__ =
-          Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(lcm232__, lcm222__,
-            DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,-1> inline_prob_uncaptured_chi42__;
         current_statement__ = 27;
         if (stan::math::logical_gte(lcm232__, 1)) {
           current_statement__ = 22;
@@ -1410,9 +1384,7 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
                 stan::math::validate_non_negative_index("lp", "first[i]",
                   inline_jolly_seber_lp_lp_1dim__52__);
                 Eigen::Matrix<local_scalar_t__,-1,1>
-                  inline_jolly_seber_lp_lp53__ =
-                  Eigen::Matrix<local_scalar_t__,-1,1>::Constant(inline_jolly_seber_lp_lp_1dim__52__,
-                    DUMMY_VAR__);
+                  inline_jolly_seber_lp_lp53__;
                 lcm259__ = (lcm273__ - 1);
                 stan::model::assign(inline_jolly_seber_lp_lp53__,
                   (((stan::math::bernoulli_lpmf<false>(1,
@@ -1550,9 +1522,7 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
               stan::math::validate_non_negative_index("lp",
                 "n_occasions + 1", inline_jolly_seber_lp_lp_1dim__52__);
               Eigen::Matrix<local_scalar_t__,-1,1>
-                inline_jolly_seber_lp_lp53__ =
-                Eigen::Matrix<local_scalar_t__,-1,1>::Constant(inline_jolly_seber_lp_lp_1dim__52__,
-                  DUMMY_VAR__);
+                inline_jolly_seber_lp_lp53__;
               current_statement__ = 77;
               stan::model::assign(inline_jolly_seber_lp_lp53__,
                 ((stan::math::bernoulli_lpmf<false>(1,
@@ -1653,9 +1623,7 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
                   stan::math::validate_non_negative_index("lp", "first[i]",
                     inline_jolly_seber_lp_lp_1dim__52__);
                   Eigen::Matrix<local_scalar_t__,-1,1>
-                    inline_jolly_seber_lp_lp53__ =
-                    Eigen::Matrix<local_scalar_t__,-1,1>::Constant(inline_jolly_seber_lp_lp_1dim__52__,
-                      DUMMY_VAR__);
+                    inline_jolly_seber_lp_lp53__;
                   lcm258__ = (lcm272__ - 1);
                   stan::model::assign(inline_jolly_seber_lp_lp53__,
                     (((stan::math::bernoulli_lpmf<false>(1,
@@ -1800,9 +1768,7 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
                 stan::math::validate_non_negative_index("lp",
                   "n_occasions + 1", inline_jolly_seber_lp_lp_1dim__52__);
                 Eigen::Matrix<local_scalar_t__,-1,1>
-                  inline_jolly_seber_lp_lp53__ =
-                  Eigen::Matrix<local_scalar_t__,-1,1>::Constant(inline_jolly_seber_lp_lp_1dim__52__,
-                    DUMMY_VAR__);
+                  inline_jolly_seber_lp_lp53__;
                 current_statement__ = 77;
                 stan::model::assign(inline_jolly_seber_lp_lp53__,
                   ((stan::math::bernoulli_lpmf<false>(1,
@@ -1958,15 +1924,9 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
       auto sigma =
         in__.template read_constrain_lub<local_scalar_t__, jacobian__>(0, 5,
           lp__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> phi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(M, phi_2dim__,
-          DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> p =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(M, n_occasions,
-          DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> chi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(M, n_occasions,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> phi;
+      Eigen::Matrix<local_scalar_t__,-1,-1> p;
+      Eigen::Matrix<local_scalar_t__,-1,-1> chi;
       lcm185__ = (n_occasions - 1);
       if (stan::math::logical_gte(lcm185__, 1)) {
         lcm195__ = stan::math::logical_gte(M, 1);
@@ -2011,10 +1971,7 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
         current_statement__ = 20;
         stan::math::validate_non_negative_index("chi", "n_occasions",
           lcm155__);
-        Eigen::Matrix<local_scalar_t__,-1,-1>
-          inline_prob_uncaptured_chi24__ =
-          Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(lcm165__, lcm155__,
-            DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,-1> inline_prob_uncaptured_chi24__;
         current_statement__ = 27;
         if (stan::math::logical_gte(lcm165__, 1)) {
           current_statement__ = 22;
@@ -2184,9 +2141,7 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
                 stan::math::validate_non_negative_index("lp", "first[i]",
                   inline_jolly_seber_lp_lp_1dim__34__);
                 Eigen::Matrix<local_scalar_t__,-1,1>
-                  inline_jolly_seber_lp_lp35__ =
-                  Eigen::Matrix<local_scalar_t__,-1,1>::Constant(inline_jolly_seber_lp_lp_1dim__34__,
-                    DUMMY_VAR__);
+                  inline_jolly_seber_lp_lp35__;
                 lcm192__ = (lcm206__ - 1);
                 stan::model::assign(inline_jolly_seber_lp_lp35__,
                   (((stan::math::bernoulli_lpmf<false>(1,
@@ -2324,9 +2279,7 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
               stan::math::validate_non_negative_index("lp",
                 "n_occasions + 1", inline_jolly_seber_lp_lp_1dim__34__);
               Eigen::Matrix<local_scalar_t__,-1,1>
-                inline_jolly_seber_lp_lp35__ =
-                Eigen::Matrix<local_scalar_t__,-1,1>::Constant(inline_jolly_seber_lp_lp_1dim__34__,
-                  DUMMY_VAR__);
+                inline_jolly_seber_lp_lp35__;
               current_statement__ = 77;
               stan::model::assign(inline_jolly_seber_lp_lp35__,
                 ((stan::math::bernoulli_lpmf<false>(1,
@@ -2427,9 +2380,7 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
                   stan::math::validate_non_negative_index("lp", "first[i]",
                     inline_jolly_seber_lp_lp_1dim__34__);
                   Eigen::Matrix<local_scalar_t__,-1,1>
-                    inline_jolly_seber_lp_lp35__ =
-                    Eigen::Matrix<local_scalar_t__,-1,1>::Constant(inline_jolly_seber_lp_lp_1dim__34__,
-                      DUMMY_VAR__);
+                    inline_jolly_seber_lp_lp35__;
                   lcm191__ = (lcm205__ - 1);
                   stan::model::assign(inline_jolly_seber_lp_lp35__,
                     (((stan::math::bernoulli_lpmf<false>(1,
@@ -2574,9 +2525,7 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
                 stan::math::validate_non_negative_index("lp",
                   "n_occasions + 1", inline_jolly_seber_lp_lp_1dim__34__);
                 Eigen::Matrix<local_scalar_t__,-1,1>
-                  inline_jolly_seber_lp_lp35__ =
-                  Eigen::Matrix<local_scalar_t__,-1,1>::Constant(inline_jolly_seber_lp_lp_1dim__34__,
-                    DUMMY_VAR__);
+                  inline_jolly_seber_lp_lp35__;
                 current_statement__ = 77;
                 stan::model::assign(inline_jolly_seber_lp_lp35__,
                   ((stan::math::bernoulli_lpmf<false>(1,
@@ -2743,15 +2692,9 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
       auto sigma =
         in__.template read_constrain_lub<local_scalar_t__, jacobian__>(0, 5,
           lp__);
-      Eigen::Matrix<double,-1,-1> phi =
-        Eigen::Matrix<double,-1,-1>::Constant(M, phi_2dim__,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> p =
-        Eigen::Matrix<double,-1,-1>::Constant(M, n_occasions,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> chi =
-        Eigen::Matrix<double,-1,-1>::Constant(M, n_occasions,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,-1> phi;
+      Eigen::Matrix<double,-1,-1> p;
+      Eigen::Matrix<double,-1,-1> chi;
       out__.write(mean_phi);
       out__.write(mean_p);
       out__.write(gamma);
@@ -2807,9 +2750,7 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
         stan::math::validate_non_negative_index("chi", "n_ind", lcm99__);
         current_statement__ = 20;
         stan::math::validate_non_negative_index("chi", "n_occasions", lcm84__);
-        Eigen::Matrix<double,-1,-1> inline_prob_uncaptured_chi4__ =
-          Eigen::Matrix<double,-1,-1>::Constant(lcm99__, lcm84__,
-            std::numeric_limits<double>::quiet_NaN());
+        Eigen::Matrix<double,-1,-1> inline_prob_uncaptured_chi4__;
         current_statement__ = 27;
         if (stan::math::logical_gte(lcm99__, 1)) {
           current_statement__ = 22;
@@ -2942,19 +2883,13 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
       if (stan::math::logical_negation(emit_generated_quantities__)) {
         return ;
       }
-      double sigma2 = std::numeric_limits<double>::quiet_NaN();
-      double psi = std::numeric_limits<double>::quiet_NaN();
-      Eigen::Matrix<double,-1,1> b =
-        Eigen::Matrix<double,-1,1>::Constant(n_occasions,
-          std::numeric_limits<double>::quiet_NaN());
-      int Nsuper = std::numeric_limits<int>::min();
-      std::vector<int> N =
-        std::vector<int>(n_occasions, std::numeric_limits<int>::min());
-      std::vector<int> B =
-        std::vector<int>(n_occasions, std::numeric_limits<int>::min());
-      std::vector<std::vector<int>> z =
-        std::vector<std::vector<int>>(M,
-          std::vector<int>(n_occasions, std::numeric_limits<int>::min()));
+      double sigma2;
+      double psi;
+      Eigen::Matrix<double,-1,1> b;
+      int Nsuper;
+      std::vector<int> N;
+      std::vector<int> B;
+      std::vector<std::vector<int>> z;
       current_statement__ = 36;
       if (lcm127__) {
         int q = std::numeric_limits<int>::min();
@@ -3064,9 +2999,7 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
           lcm98__ = stan::math::rows(gamma);
           current_statement__ = 39;
           stan::math::validate_non_negative_index("log_cprob", "N", lcm98__);
-          Eigen::Matrix<double,-1,1> inline_seq_cprob_log_cprob12__ =
-            Eigen::Matrix<double,-1,1>::Constant(lcm98__,
-              std::numeric_limits<double>::quiet_NaN());
+          Eigen::Matrix<double,-1,1> inline_seq_cprob_log_cprob12__;
           double inline_seq_cprob_log_residual_prob13__ =
             std::numeric_limits<double>::quiet_NaN();
           current_statement__ = 45;
@@ -3112,12 +3045,10 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
           "assigning variable recruit");
         current_statement__ = 50;
         stan::math::validate_non_negative_index("Nind", "M", M);
-        std::vector<int> Nind =
-          std::vector<int>(M, std::numeric_limits<int>::min());
+        std::vector<int> Nind;
         current_statement__ = 52;
         stan::math::validate_non_negative_index("Nalive", "M", M);
-        std::vector<int> Nalive =
-          std::vector<int>(M, std::numeric_limits<int>::min());
+        std::vector<int> Nalive;
         lcm101__ = stan::math::square(sigma);
         sigma2 = lcm101__;
         lcm103__ = stan::math::sum(inline_seq_cprob_return10__);
@@ -3132,7 +3063,8 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
           current_statement__ = 55;
           const std::vector<int>& inline_first_capture_y_i_arg17__ =
             stan::model::rvalue(z, "z", stan::model::index_uni(1));
-          int inline_first_capture_early_ret_check19__;
+          int inline_first_capture_early_ret_check19__ =
+            std::numeric_limits<int>::min();
           inline_first_capture_early_ret_check19__ = 0;
           for (int inline_first_capture_iterator20__ = 1; inline_first_capture_iterator20__
                <= 1; ++inline_first_capture_iterator20__) {
@@ -3166,7 +3098,8 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
             current_statement__ = 55;
             const std::vector<int>& inline_first_capture_y_i_arg17__ =
               stan::model::rvalue(z, "z", stan::model::index_uni(i));
-            int inline_first_capture_early_ret_check19__;
+            int inline_first_capture_early_ret_check19__ =
+              std::numeric_limits<int>::min();
             inline_first_capture_early_ret_check19__ = 0;
             for (int inline_first_capture_iterator20__ = 1; inline_first_capture_iterator20__
                  <= 1; ++inline_first_capture_iterator20__) {
@@ -3302,27 +3235,31 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
     // suppress unused var warning
     (void) DUMMY_VAR__;
     try {
-      local_scalar_t__ mean_phi;
+      local_scalar_t__ mean_phi = DUMMY_VAR__;
       current_statement__ = 1;
       mean_phi = in__.read<local_scalar_t__>();
       out__.write_free_lub(0, 1, mean_phi);
-      local_scalar_t__ mean_p;
+      local_scalar_t__ mean_p = DUMMY_VAR__;
       current_statement__ = 2;
       mean_p = in__.read<local_scalar_t__>();
       out__.write_free_lub(0, 1, mean_p);
-      Eigen::Matrix<local_scalar_t__,-1,1> gamma;
+      Eigen::Matrix<local_scalar_t__,-1,1> gamma =
+        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_occasions,
+          DUMMY_VAR__);
       current_statement__ = 3;
       stan::model::assign(gamma,
         in__.read<Eigen::Matrix<local_scalar_t__,-1,1>>(n_occasions),
         "assigning variable gamma");
       out__.write_free_lub(0, 1, gamma);
-      Eigen::Matrix<local_scalar_t__,-1,1> epsilon;
+      Eigen::Matrix<local_scalar_t__,-1,1> epsilon =
+        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(epsilon_1dim__,
+          DUMMY_VAR__);
       current_statement__ = 4;
       stan::model::assign(epsilon,
         in__.read<Eigen::Matrix<local_scalar_t__,-1,1>>(epsilon_1dim__),
         "assigning variable epsilon");
       out__.write(epsilon);
-      local_scalar_t__ sigma;
+      local_scalar_t__ sigma = DUMMY_VAR__;
       current_statement__ = 5;
       sigma = in__.read<local_scalar_t__>();
       out__.write_free_lub(0, 5, sigma);
@@ -3360,27 +3297,23 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
         std::vector<size_t>{});
       int pos__;
       pos__ = 1;
-      local_scalar_t__ mean_phi = DUMMY_VAR__;
+      local_scalar_t__ mean_phi;
       current_statement__ = 1;
       stan::io::read_from_context(mean_phi, context__, "mean_phi");
       out__.write_free_lub(0, 1, mean_phi);
-      local_scalar_t__ mean_p = DUMMY_VAR__;
+      local_scalar_t__ mean_p;
       current_statement__ = 2;
       stan::io::read_from_context(mean_p, context__, "mean_p");
       out__.write_free_lub(0, 1, mean_p);
-      Eigen::Matrix<local_scalar_t__,-1,1> gamma =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_occasions,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> gamma;
       current_statement__ = 3;
       stan::io::read_from_context(gamma, context__, "gamma");
       out__.write_free_lub(0, 1, gamma);
-      Eigen::Matrix<local_scalar_t__,-1,1> epsilon =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(epsilon_1dim__,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> epsilon;
       current_statement__ = 4;
       stan::io::read_from_context(epsilon, context__, "epsilon");
       out__.write(epsilon);
-      local_scalar_t__ sigma = DUMMY_VAR__;
+      local_scalar_t__ sigma;
       current_statement__ = 5;
       stan::io::read_from_context(sigma, context__, "sigma");
       out__.write_free_lub(0, 5, sigma);

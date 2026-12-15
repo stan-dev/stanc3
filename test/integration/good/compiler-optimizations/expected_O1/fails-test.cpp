@@ -149,7 +149,7 @@ int last_capture(const T0__& y_i, std::ostream* pstream__) {
   try {
     current_statement__ = 72;
     for (int k_rev = 0; k_rev <= (stan::math::size(y_i) - 1); ++k_rev) {
-      int k;
+      int k = std::numeric_limits<int>::min();
       current_statement__ = 68;
       k = (stan::math::size(y_i) - k_rev);
       current_statement__ = 70;
@@ -194,9 +194,7 @@ prob_uncaptured(const T0__& nind, const T1__& n_occasions, const T2__&
     stan::math::validate_non_negative_index("chi", "nind", nind);
     current_statement__ = 18;
     stan::math::validate_non_negative_index("chi", "n_occasions", n_occasions);
-    Eigen::Matrix<local_scalar_t__,-1,-1> chi =
-      Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occasions,
-        DUMMY_VAR__);
+    Eigen::Matrix<local_scalar_t__,-1,-1> chi;
     current_statement__ = 27;
     for (int i = 1; i <= nind; ++i) {
       current_statement__ = 20;
@@ -204,10 +202,10 @@ prob_uncaptured(const T0__& nind, const T1__& n_occasions, const T2__&
         stan::model::index_uni(i), stan::model::index_uni(n_occasions));
       current_statement__ = 25;
       for (int t = 1; t <= (n_occasions - 1); ++t) {
-        int t_curr;
+        int t_curr = std::numeric_limits<int>::min();
         current_statement__ = 21;
         t_curr = (n_occasions - t);
-        int t_next;
+        int t_next = std::numeric_limits<int>::min();
         current_statement__ = 22;
         t_next = (t_curr + 1);
         current_statement__ = 23;
@@ -266,7 +264,6 @@ class fails_test_model final : public model_base_crtp<fails_test_model> {
       current_statement__ = 38;
       context__.validate_dims("data initialization", "nind", "int",
         std::vector<size_t>{});
-      nind = std::numeric_limits<int>::min();
       current_statement__ = 38;
       stan::io::read_from_context(nind, context__, "nind");
       current_statement__ = 38;
@@ -274,7 +271,6 @@ class fails_test_model final : public model_base_crtp<fails_test_model> {
       current_statement__ = 39;
       context__.validate_dims("data initialization", "n_occasions", "int",
         std::vector<size_t>{});
-      n_occasions = std::numeric_limits<int>::min();
       current_statement__ = 39;
       stan::io::read_from_context(n_occasions, context__, "n_occasions");
       current_statement__ = 39;
@@ -288,8 +284,6 @@ class fails_test_model final : public model_base_crtp<fails_test_model> {
       context__.validate_dims("data initialization", "y", "int",
         std::vector<size_t>{static_cast<size_t>(nind),
           static_cast<size_t>(n_occasions)});
-      y = std::vector<std::vector<int>>(nind,
-            std::vector<int>(n_occasions, std::numeric_limits<int>::min()));
       current_statement__ = 42;
       stan::io::read_from_context(y, context__, "y");
       current_statement__ = 42;
@@ -299,7 +293,6 @@ class fails_test_model final : public model_base_crtp<fails_test_model> {
       current_statement__ = 43;
       context__.validate_dims("data initialization", "max_age", "int",
         std::vector<size_t>{});
-      max_age = std::numeric_limits<int>::min();
       current_statement__ = 43;
       stan::io::read_from_context(max_age, context__, "max_age");
       current_statement__ = 43;
@@ -315,8 +308,6 @@ class fails_test_model final : public model_base_crtp<fails_test_model> {
       context__.validate_dims("data initialization", "x", "int",
         std::vector<size_t>{static_cast<size_t>(nind),
           static_cast<size_t>(x_2dim__)});
-      x = std::vector<std::vector<int>>(nind,
-            std::vector<int>(x_2dim__, std::numeric_limits<int>::min()));
       current_statement__ = 46;
       stan::io::read_from_context(x, context__, "x");
       current_statement__ = 46;
@@ -329,11 +320,9 @@ class fails_test_model final : public model_base_crtp<fails_test_model> {
       current_statement__ = 48;
       stan::math::validate_non_negative_index("first", "nind", nind);
       current_statement__ = 49;
-      first = std::vector<int>(nind, std::numeric_limits<int>::min());
       current_statement__ = 50;
       stan::math::validate_non_negative_index("last", "nind", nind);
       current_statement__ = 51;
-      last = std::vector<int>(nind, std::numeric_limits<int>::min());
       current_statement__ = 53;
       for (int i = 1; i <= nind; ++i) {
         current_statement__ = 52;
@@ -420,15 +409,9 @@ class fails_test_model final : public model_base_crtp<fails_test_model> {
         in__.template read_constrain_lub<
           Eigen::Matrix<local_scalar_t__,-1,1>, jacobian__>(0, 1, lp__,
           max_age);
-      Eigen::Matrix<local_scalar_t__,-1,-1> phi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occ_minus_1,
-          DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> p =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occ_minus_1,
-          DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> chi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occasions,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> phi;
+      Eigen::Matrix<local_scalar_t__,-1,-1> p;
+      Eigen::Matrix<local_scalar_t__,-1,-1> chi;
       current_statement__ = 15;
       for (int i = 1; i <= nind; ++i) {
         current_statement__ = 9;
@@ -465,10 +448,7 @@ class fails_test_model final : public model_base_crtp<fails_test_model> {
         current_statement__ = 18;
         stan::math::validate_non_negative_index("chi", "n_occasions",
           n_occasions);
-        Eigen::Matrix<local_scalar_t__,-1,-1>
-          inline_prob_uncaptured_chi16__ =
-          Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occasions,
-            DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,-1> inline_prob_uncaptured_chi16__;
         current_statement__ = 27;
         for (int inline_prob_uncaptured_i20__ = 1; inline_prob_uncaptured_i20__
              <= nind; ++inline_prob_uncaptured_i20__) {
@@ -480,11 +460,13 @@ class fails_test_model final : public model_base_crtp<fails_test_model> {
           current_statement__ = 25;
           for (int inline_prob_uncaptured_t19__ = 1; inline_prob_uncaptured_t19__
                <= (n_occasions - 1); ++inline_prob_uncaptured_t19__) {
-            int inline_prob_uncaptured_t_curr17__;
+            int inline_prob_uncaptured_t_curr17__ =
+              std::numeric_limits<int>::min();
             current_statement__ = 21;
             inline_prob_uncaptured_t_curr17__ = (n_occasions -
               inline_prob_uncaptured_t19__);
-            int inline_prob_uncaptured_t_next18__;
+            int inline_prob_uncaptured_t_next18__ =
+              std::numeric_limits<int>::min();
             current_statement__ = 22;
             inline_prob_uncaptured_t_next18__ = (inline_prob_uncaptured_t_curr17__
               + 1);
@@ -607,15 +589,9 @@ class fails_test_model final : public model_base_crtp<fails_test_model> {
         in__.template read_constrain_lub<
           Eigen::Matrix<local_scalar_t__,-1,1>, jacobian__>(0, 1, lp__,
           max_age);
-      Eigen::Matrix<local_scalar_t__,-1,-1> phi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occ_minus_1,
-          DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> p =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occ_minus_1,
-          DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> chi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occasions,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> phi;
+      Eigen::Matrix<local_scalar_t__,-1,-1> p;
+      Eigen::Matrix<local_scalar_t__,-1,-1> chi;
       current_statement__ = 15;
       for (int i = 1; i <= nind; ++i) {
         current_statement__ = 9;
@@ -652,9 +628,7 @@ class fails_test_model final : public model_base_crtp<fails_test_model> {
         current_statement__ = 18;
         stan::math::validate_non_negative_index("chi", "n_occasions",
           n_occasions);
-        Eigen::Matrix<local_scalar_t__,-1,-1> inline_prob_uncaptured_chi9__ =
-          Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occasions,
-            DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,-1> inline_prob_uncaptured_chi9__;
         current_statement__ = 27;
         for (int inline_prob_uncaptured_i13__ = 1; inline_prob_uncaptured_i13__
              <= nind; ++inline_prob_uncaptured_i13__) {
@@ -666,11 +640,13 @@ class fails_test_model final : public model_base_crtp<fails_test_model> {
           current_statement__ = 25;
           for (int inline_prob_uncaptured_t12__ = 1; inline_prob_uncaptured_t12__
                <= (n_occasions - 1); ++inline_prob_uncaptured_t12__) {
-            int inline_prob_uncaptured_t_curr10__;
+            int inline_prob_uncaptured_t_curr10__ =
+              std::numeric_limits<int>::min();
             current_statement__ = 21;
             inline_prob_uncaptured_t_curr10__ = (n_occasions -
               inline_prob_uncaptured_t12__);
-            int inline_prob_uncaptured_t_next11__;
+            int inline_prob_uncaptured_t_next11__ =
+              std::numeric_limits<int>::min();
             current_statement__ = 22;
             inline_prob_uncaptured_t_next11__ = (inline_prob_uncaptured_t_curr10__
               + 1);
@@ -804,15 +780,9 @@ class fails_test_model final : public model_base_crtp<fails_test_model> {
         in__.template read_constrain_lub<
           Eigen::Matrix<local_scalar_t__,-1,1>, jacobian__>(0, 1, lp__,
           max_age);
-      Eigen::Matrix<double,-1,-1> phi =
-        Eigen::Matrix<double,-1,-1>::Constant(nind, n_occ_minus_1,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> p =
-        Eigen::Matrix<double,-1,-1>::Constant(nind, n_occ_minus_1,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> chi =
-        Eigen::Matrix<double,-1,-1>::Constant(nind, n_occasions,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,-1> phi;
+      Eigen::Matrix<double,-1,-1> p;
+      Eigen::Matrix<double,-1,-1> chi;
       out__.write(mean_p);
       out__.write(beta);
       if (stan::math::logical_negation(
@@ -856,9 +826,7 @@ class fails_test_model final : public model_base_crtp<fails_test_model> {
         current_statement__ = 18;
         stan::math::validate_non_negative_index("chi", "n_occasions",
           n_occasions);
-        Eigen::Matrix<local_scalar_t__,-1,-1> inline_prob_uncaptured_chi2__ =
-          Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occasions,
-            DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,-1> inline_prob_uncaptured_chi2__;
         current_statement__ = 27;
         for (int inline_prob_uncaptured_i6__ = 1; inline_prob_uncaptured_i6__
              <= nind; ++inline_prob_uncaptured_i6__) {
@@ -870,11 +838,13 @@ class fails_test_model final : public model_base_crtp<fails_test_model> {
           current_statement__ = 25;
           for (int inline_prob_uncaptured_t5__ = 1; inline_prob_uncaptured_t5__
                <= (n_occasions - 1); ++inline_prob_uncaptured_t5__) {
-            int inline_prob_uncaptured_t_curr3__;
+            int inline_prob_uncaptured_t_curr3__ =
+              std::numeric_limits<int>::min();
             current_statement__ = 21;
             inline_prob_uncaptured_t_curr3__ = (n_occasions -
               inline_prob_uncaptured_t5__);
-            int inline_prob_uncaptured_t_next4__;
+            int inline_prob_uncaptured_t_next4__ =
+              std::numeric_limits<int>::min();
             current_statement__ = 22;
             inline_prob_uncaptured_t_next4__ = (inline_prob_uncaptured_t_curr3__
               + 1);
@@ -950,11 +920,12 @@ class fails_test_model final : public model_base_crtp<fails_test_model> {
     // suppress unused var warning
     (void) DUMMY_VAR__;
     try {
-      local_scalar_t__ mean_p;
+      local_scalar_t__ mean_p = DUMMY_VAR__;
       current_statement__ = 1;
       mean_p = in__.read<local_scalar_t__>();
       out__.write_free_lub(0, 1, mean_p);
-      Eigen::Matrix<local_scalar_t__,-1,1> beta;
+      Eigen::Matrix<local_scalar_t__,-1,1> beta =
+        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(max_age, DUMMY_VAR__);
       current_statement__ = 2;
       stan::model::assign(beta,
         in__.read<Eigen::Matrix<local_scalar_t__,-1,1>>(max_age),
@@ -985,12 +956,11 @@ class fails_test_model final : public model_base_crtp<fails_test_model> {
         std::vector<size_t>{static_cast<size_t>(max_age)});
       int pos__;
       pos__ = 1;
-      local_scalar_t__ mean_p = DUMMY_VAR__;
+      local_scalar_t__ mean_p;
       current_statement__ = 1;
       stan::io::read_from_context(mean_p, context__, "mean_p");
       out__.write_free_lub(0, 1, mean_p);
-      Eigen::Matrix<local_scalar_t__,-1,1> beta =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(max_age, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> beta;
       current_statement__ = 2;
       stan::io::read_from_context(beta, context__, "beta");
       out__.write_free_lub(0, 1, beta);

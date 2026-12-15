@@ -95,7 +95,6 @@ class off_dce_model final : public model_base_crtp<off_dce_model> {
       current_statement__ = 28;
       context__.validate_dims("data initialization", "R", "int",
         std::vector<size_t>{});
-      R = std::numeric_limits<int>::min();
       current_statement__ = 28;
       stan::io::read_from_context(R, context__, "R");
       current_statement__ = 28;
@@ -103,7 +102,6 @@ class off_dce_model final : public model_base_crtp<off_dce_model> {
       current_statement__ = 29;
       context__.validate_dims("data initialization", "T", "int",
         std::vector<size_t>{});
-      T = std::numeric_limits<int>::min();
       current_statement__ = 29;
       stan::io::read_from_context(T, context__, "T");
       current_statement__ = 29;
@@ -115,8 +113,6 @@ class off_dce_model final : public model_base_crtp<off_dce_model> {
       current_statement__ = 32;
       context__.validate_dims("data initialization", "y", "int",
         std::vector<size_t>{static_cast<size_t>(R), static_cast<size_t>(T)});
-      y = std::vector<std::vector<int>>(R,
-            std::vector<int>(T, std::numeric_limits<int>::min()));
       current_statement__ = 32;
       stan::io::read_from_context(y, context__, "y");
       current_statement__ = 32;
@@ -136,7 +132,6 @@ class off_dce_model final : public model_base_crtp<off_dce_model> {
       current_statement__ = 35;
       stan::math::validate_non_negative_index("sum_y", "R", R);
       current_statement__ = 36;
-      sum_y = std::vector<int>(R, std::numeric_limits<int>::min());
       current_statement__ = 37;
       current_statement__ = 38;
       occ_obs = 0;
@@ -229,10 +224,8 @@ class off_dce_model final : public model_base_crtp<off_dce_model> {
       auto alpha_p = in__.template read<local_scalar_t__>();
       current_statement__ = 4;
       auto beta_p = in__.template read<local_scalar_t__>();
-      Eigen::Matrix<local_scalar_t__,-1,1> logit_psi =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(R, DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> logit_p =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(R, T, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> logit_psi;
+      Eigen::Matrix<local_scalar_t__,-1,-1> logit_p;
       stan::model::assign(lcm35__, stan::math::fma(beta_occ, X, alpha_occ),
         "assigning variable lcm35__");
       stan::model::assign(logit_psi, lcm35__, "assigning variable logit_psi");
@@ -337,10 +330,8 @@ class off_dce_model final : public model_base_crtp<off_dce_model> {
       auto alpha_p = in__.template read<local_scalar_t__>();
       current_statement__ = 4;
       auto beta_p = in__.template read<local_scalar_t__>();
-      Eigen::Matrix<local_scalar_t__,-1,1> logit_psi =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(R, DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> logit_p =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(R, T, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> logit_psi;
+      Eigen::Matrix<local_scalar_t__,-1,-1> logit_p;
       stan::model::assign(lcm24__, stan::math::fma(beta_occ, X, alpha_occ),
         "assigning variable lcm24__");
       stan::model::assign(logit_psi, lcm24__, "assigning variable logit_psi");
@@ -463,12 +454,8 @@ class off_dce_model final : public model_base_crtp<off_dce_model> {
       auto alpha_p = in__.template read<local_scalar_t__>();
       current_statement__ = 4;
       auto beta_p = in__.template read<local_scalar_t__>();
-      Eigen::Matrix<double,-1,1> logit_psi =
-        Eigen::Matrix<double,-1,1>::Constant(R,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> logit_p =
-        Eigen::Matrix<double,-1,-1>::Constant(R, T,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,1> logit_psi;
+      Eigen::Matrix<double,-1,-1> logit_p;
       out__.write(alpha_occ);
       out__.write(beta_occ);
       out__.write(alpha_p);
@@ -492,11 +479,9 @@ class off_dce_model final : public model_base_crtp<off_dce_model> {
       if (stan::math::logical_negation(emit_generated_quantities__)) {
         return ;
       }
-      int occ_fs = std::numeric_limits<int>::min();
-      std::vector<double> psi_con =
-        std::vector<double>(R, std::numeric_limits<double>::quiet_NaN());
-      std::vector<int> z =
-        std::vector<int>(R, std::numeric_limits<int>::min());
+      int occ_fs;
+      std::vector<double> psi_con;
+      std::vector<int> z;
       current_statement__ = 19;
       if (stan::math::logical_gte(R, 1)) {
         current_statement__ = 15;
@@ -595,19 +580,19 @@ class off_dce_model final : public model_base_crtp<off_dce_model> {
     // suppress unused var warning
     (void) DUMMY_VAR__;
     try {
-      local_scalar_t__ alpha_occ;
+      local_scalar_t__ alpha_occ = DUMMY_VAR__;
       current_statement__ = 1;
       alpha_occ = in__.read<local_scalar_t__>();
       out__.write(alpha_occ);
-      local_scalar_t__ beta_occ;
+      local_scalar_t__ beta_occ = DUMMY_VAR__;
       current_statement__ = 2;
       beta_occ = in__.read<local_scalar_t__>();
       out__.write(beta_occ);
-      local_scalar_t__ alpha_p;
+      local_scalar_t__ alpha_p = DUMMY_VAR__;
       current_statement__ = 3;
       alpha_p = in__.read<local_scalar_t__>();
       out__.write(alpha_p);
-      local_scalar_t__ beta_p;
+      local_scalar_t__ beta_p = DUMMY_VAR__;
       current_statement__ = 4;
       beta_p = in__.read<local_scalar_t__>();
       out__.write(beta_p);
@@ -640,19 +625,19 @@ class off_dce_model final : public model_base_crtp<off_dce_model> {
       current_statement__ = 4;
       context__.validate_dims("parameter initialization", "beta_p", "double",
         std::vector<size_t>{});
-      local_scalar_t__ alpha_occ = DUMMY_VAR__;
+      local_scalar_t__ alpha_occ;
       current_statement__ = 1;
       stan::io::read_from_context(alpha_occ, context__, "alpha_occ");
       out__.write(alpha_occ);
-      local_scalar_t__ beta_occ = DUMMY_VAR__;
+      local_scalar_t__ beta_occ;
       current_statement__ = 2;
       stan::io::read_from_context(beta_occ, context__, "beta_occ");
       out__.write(beta_occ);
-      local_scalar_t__ alpha_p = DUMMY_VAR__;
+      local_scalar_t__ alpha_p;
       current_statement__ = 3;
       stan::io::read_from_context(alpha_p, context__, "alpha_p");
       out__.write(alpha_p);
-      local_scalar_t__ beta_p = DUMMY_VAR__;
+      local_scalar_t__ beta_p;
       current_statement__ = 4;
       stan::io::read_from_context(beta_p, context__, "beta_p");
       out__.write(beta_p);

@@ -154,7 +154,7 @@ int last_capture(const T0__& y_i, std::ostream* pstream__) {
   try {
     current_statement__ = 77;
     for (int k_rev = 0; k_rev <= (stan::math::size(y_i) - 1); ++k_rev) {
-      int k;
+      int k = std::numeric_limits<int>::min();
       current_statement__ = 73;
       k = (stan::math::size(y_i) - k_rev);
       current_statement__ = 75;
@@ -199,9 +199,7 @@ prob_uncaptured(const T0__& nind, const T1__& n_occasions, const T2__&
     stan::math::validate_non_negative_index("chi", "nind", nind);
     current_statement__ = 23;
     stan::math::validate_non_negative_index("chi", "n_occasions", n_occasions);
-    Eigen::Matrix<local_scalar_t__,-1,-1> chi =
-      Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occasions,
-        DUMMY_VAR__);
+    Eigen::Matrix<local_scalar_t__,-1,-1> chi;
     current_statement__ = 34;
     for (int i = 1; i <= nind; ++i) {
       current_statement__ = 25;
@@ -268,7 +266,6 @@ class expr_prop_fail5_model final : public model_base_crtp<expr_prop_fail5_model
       current_statement__ = 47;
       context__.validate_dims("data initialization", "nind", "int",
         std::vector<size_t>{});
-      nind = std::numeric_limits<int>::min();
       current_statement__ = 47;
       stan::io::read_from_context(nind, context__, "nind");
       current_statement__ = 47;
@@ -276,7 +273,6 @@ class expr_prop_fail5_model final : public model_base_crtp<expr_prop_fail5_model
       current_statement__ = 48;
       context__.validate_dims("data initialization", "n_occasions", "int",
         std::vector<size_t>{});
-      n_occasions = std::numeric_limits<int>::min();
       current_statement__ = 48;
       stan::io::read_from_context(n_occasions, context__, "n_occasions");
       current_statement__ = 48;
@@ -290,8 +286,6 @@ class expr_prop_fail5_model final : public model_base_crtp<expr_prop_fail5_model
       context__.validate_dims("data initialization", "y", "int",
         std::vector<size_t>{static_cast<size_t>(nind),
           static_cast<size_t>(n_occasions)});
-      y = std::vector<std::vector<int>>(nind,
-            std::vector<int>(n_occasions, std::numeric_limits<int>::min()));
       current_statement__ = 51;
       stan::io::read_from_context(y, context__, "y");
       current_statement__ = 51;
@@ -304,11 +298,9 @@ class expr_prop_fail5_model final : public model_base_crtp<expr_prop_fail5_model
       current_statement__ = 53;
       stan::math::validate_non_negative_index("first", "nind", nind);
       current_statement__ = 54;
-      first = std::vector<int>(nind, std::numeric_limits<int>::min());
       current_statement__ = 55;
       stan::math::validate_non_negative_index("last", "nind", nind);
       current_statement__ = 56;
-      last = std::vector<int>(nind, std::numeric_limits<int>::min());
       current_statement__ = 58;
       for (int i = 1; i <= nind; ++i) {
         current_statement__ = 57;
@@ -401,15 +393,9 @@ class expr_prop_fail5_model final : public model_base_crtp<expr_prop_fail5_model
       auto sigma =
         in__.template read_constrain_lub<local_scalar_t__, jacobian__>(0, 5,
           lp__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> phi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occ_minus_1,
-          DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> p =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occ_minus_1,
-          DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> chi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occasions,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> phi;
+      Eigen::Matrix<local_scalar_t__,-1,-1> p;
+      Eigen::Matrix<local_scalar_t__,-1,-1> chi;
       local_scalar_t__ mu;
       current_statement__ = 10;
       mu = stan::math::logit(mean_phi);
@@ -448,10 +434,7 @@ class expr_prop_fail5_model final : public model_base_crtp<expr_prop_fail5_model
         current_statement__ = 23;
         stan::math::validate_non_negative_index("chi", "n_occasions",
           n_occasions);
-        Eigen::Matrix<local_scalar_t__,-1,-1>
-          inline_prob_uncaptured_chi16__ =
-          Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occasions,
-            DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,-1> inline_prob_uncaptured_chi16__;
         current_statement__ = 34;
         for (int inline_prob_uncaptured_i20__ = 1; inline_prob_uncaptured_i20__
              <= nind; ++inline_prob_uncaptured_i20__) {
@@ -601,15 +584,9 @@ class expr_prop_fail5_model final : public model_base_crtp<expr_prop_fail5_model
       auto sigma =
         in__.template read_constrain_lub<local_scalar_t__, jacobian__>(0, 5,
           lp__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> phi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occ_minus_1,
-          DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> p =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occ_minus_1,
-          DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> chi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occasions,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> phi;
+      Eigen::Matrix<local_scalar_t__,-1,-1> p;
+      Eigen::Matrix<local_scalar_t__,-1,-1> chi;
       local_scalar_t__ mu;
       current_statement__ = 10;
       mu = stan::math::logit(mean_phi);
@@ -648,9 +625,7 @@ class expr_prop_fail5_model final : public model_base_crtp<expr_prop_fail5_model
         current_statement__ = 23;
         stan::math::validate_non_negative_index("chi", "n_occasions",
           n_occasions);
-        Eigen::Matrix<local_scalar_t__,-1,-1> inline_prob_uncaptured_chi9__ =
-          Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occasions,
-            DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,-1> inline_prob_uncaptured_chi9__;
         current_statement__ = 34;
         for (int inline_prob_uncaptured_i13__ = 1; inline_prob_uncaptured_i13__
              <= nind; ++inline_prob_uncaptured_i13__) {
@@ -811,16 +786,10 @@ class expr_prop_fail5_model final : public model_base_crtp<expr_prop_fail5_model
       auto sigma =
         in__.template read_constrain_lub<local_scalar_t__, jacobian__>(0, 5,
           lp__);
-      Eigen::Matrix<double,-1,-1> phi =
-        Eigen::Matrix<double,-1,-1>::Constant(nind, n_occ_minus_1,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> p =
-        Eigen::Matrix<double,-1,-1>::Constant(nind, n_occ_minus_1,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> chi =
-        Eigen::Matrix<double,-1,-1>::Constant(nind, n_occasions,
-          std::numeric_limits<double>::quiet_NaN());
-      double mu = std::numeric_limits<double>::quiet_NaN();
+      Eigen::Matrix<double,-1,-1> phi;
+      Eigen::Matrix<double,-1,-1> p;
+      Eigen::Matrix<double,-1,-1> chi;
+      double mu;
       out__.write(mean_phi);
       out__.write(mean_p);
       out__.write(epsilon);
@@ -867,9 +836,7 @@ class expr_prop_fail5_model final : public model_base_crtp<expr_prop_fail5_model
         current_statement__ = 23;
         stan::math::validate_non_negative_index("chi", "n_occasions",
           n_occasions);
-        Eigen::Matrix<local_scalar_t__,-1,-1> inline_prob_uncaptured_chi2__ =
-          Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occasions,
-            DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,-1> inline_prob_uncaptured_chi2__;
         current_statement__ = 34;
         for (int inline_prob_uncaptured_i6__ = 1; inline_prob_uncaptured_i6__
              <= nind; ++inline_prob_uncaptured_i6__) {
@@ -970,21 +937,22 @@ class expr_prop_fail5_model final : public model_base_crtp<expr_prop_fail5_model
     // suppress unused var warning
     (void) DUMMY_VAR__;
     try {
-      local_scalar_t__ mean_phi;
+      local_scalar_t__ mean_phi = DUMMY_VAR__;
       current_statement__ = 1;
       mean_phi = in__.read<local_scalar_t__>();
       out__.write_free_lub(0, 1, mean_phi);
-      local_scalar_t__ mean_p;
+      local_scalar_t__ mean_p = DUMMY_VAR__;
       current_statement__ = 2;
       mean_p = in__.read<local_scalar_t__>();
       out__.write_free_lub(0, 1, mean_p);
-      Eigen::Matrix<local_scalar_t__,-1,1> epsilon;
+      Eigen::Matrix<local_scalar_t__,-1,1> epsilon =
+        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(nind, DUMMY_VAR__);
       current_statement__ = 3;
       stan::model::assign(epsilon,
         in__.read<Eigen::Matrix<local_scalar_t__,-1,1>>(nind),
         "assigning variable epsilon");
       out__.write(epsilon);
-      local_scalar_t__ sigma;
+      local_scalar_t__ sigma = DUMMY_VAR__;
       current_statement__ = 4;
       sigma = in__.read<local_scalar_t__>();
       out__.write_free_lub(0, 5, sigma);
@@ -1019,20 +987,19 @@ class expr_prop_fail5_model final : public model_base_crtp<expr_prop_fail5_model
         std::vector<size_t>{});
       int pos__;
       pos__ = 1;
-      local_scalar_t__ mean_phi = DUMMY_VAR__;
+      local_scalar_t__ mean_phi;
       current_statement__ = 1;
       stan::io::read_from_context(mean_phi, context__, "mean_phi");
       out__.write_free_lub(0, 1, mean_phi);
-      local_scalar_t__ mean_p = DUMMY_VAR__;
+      local_scalar_t__ mean_p;
       current_statement__ = 2;
       stan::io::read_from_context(mean_p, context__, "mean_p");
       out__.write_free_lub(0, 1, mean_p);
-      Eigen::Matrix<local_scalar_t__,-1,1> epsilon =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(nind, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> epsilon;
       current_statement__ = 3;
       stan::io::read_from_context(epsilon, context__, "epsilon");
       out__.write(epsilon);
-      local_scalar_t__ sigma = DUMMY_VAR__;
+      local_scalar_t__ sigma;
       current_statement__ = 4;
       stan::io::read_from_context(sigma, context__, "sigma");
       out__.write_free_lub(0, 5, sigma);

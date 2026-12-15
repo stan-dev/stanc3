@@ -48,7 +48,6 @@ class expr_prop_fail_model final : public model_base_crtp<expr_prop_fail_model> 
       current_statement__ = 9;
       context__.validate_dims("data initialization", "N", "int",
         std::vector<size_t>{});
-      N = std::numeric_limits<int>::min();
       current_statement__ = 9;
       stan::io::read_from_context(N, context__, "N");
       current_statement__ = 9;
@@ -333,18 +332,20 @@ class expr_prop_fail_model final : public model_base_crtp<expr_prop_fail_model> 
     // suppress unused var warning
     (void) DUMMY_VAR__;
     try {
-      Eigen::Matrix<local_scalar_t__,-1,1> mu;
+      Eigen::Matrix<local_scalar_t__,-1,1> mu =
+        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(2, DUMMY_VAR__);
       current_statement__ = 1;
       stan::model::assign(mu,
         in__.read<Eigen::Matrix<local_scalar_t__,-1,1>>(2),
         "assigning variable mu");
       out__.write_free_ordered(mu);
-      std::vector<local_scalar_t__> sigma;
+      std::vector<local_scalar_t__> sigma =
+        std::vector<local_scalar_t__>(2, DUMMY_VAR__);
       current_statement__ = 2;
       stan::model::assign(sigma, in__.read<std::vector<local_scalar_t__>>(2),
         "assigning variable sigma");
       out__.write_free_lb(0, sigma);
-      local_scalar_t__ theta;
+      local_scalar_t__ theta = DUMMY_VAR__;
       current_statement__ = 3;
       theta = in__.read<local_scalar_t__>();
       out__.write_free_lub(0, 1, theta);
@@ -376,17 +377,15 @@ class expr_prop_fail_model final : public model_base_crtp<expr_prop_fail_model> 
         std::vector<size_t>{});
       int pos__;
       pos__ = 1;
-      Eigen::Matrix<local_scalar_t__,-1,1> mu =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(2, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> mu;
       current_statement__ = 1;
       stan::io::read_from_context(mu, context__, "mu");
       out__.write_free_ordered(mu);
-      std::vector<local_scalar_t__> sigma =
-        std::vector<local_scalar_t__>(2, DUMMY_VAR__);
+      std::vector<local_scalar_t__> sigma;
       current_statement__ = 2;
       stan::io::read_from_context(sigma, context__, "sigma");
       out__.write_free_lb(0, sigma);
-      local_scalar_t__ theta = DUMMY_VAR__;
+      local_scalar_t__ theta;
       current_statement__ = 3;
       stan::io::read_from_context(theta, context__, "theta");
       out__.write_free_lub(0, 1, theta);

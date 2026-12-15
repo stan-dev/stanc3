@@ -179,7 +179,7 @@ class empty_loop_model final : public model_base_crtp<empty_loop_model> {
     // suppress unused var warning
     (void) DUMMY_VAR__;
     try {
-      local_scalar_t__ y;
+      local_scalar_t__ y = DUMMY_VAR__;
       current_statement__ = 1;
       y = in__.read<local_scalar_t__>();
       out__.write(y);
@@ -203,7 +203,7 @@ class empty_loop_model final : public model_base_crtp<empty_loop_model> {
       current_statement__ = 1;
       context__.validate_dims("parameter initialization", "y", "double",
         std::vector<size_t>{});
-      local_scalar_t__ y = DUMMY_VAR__;
+      local_scalar_t__ y;
       current_statement__ = 1;
       stan::io::read_from_context(y, context__, "y");
       out__.write(y);

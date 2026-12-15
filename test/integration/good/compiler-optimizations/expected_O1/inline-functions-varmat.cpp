@@ -72,8 +72,7 @@ multi_ret_fun(const T0__& A_arg__, std::ostream* pstream__) {
   // suppress unused var warning
   (void) DUMMY_VAR__;
   try {
-    Eigen::Matrix<local_scalar_t__,-1,1> B =
-      Eigen::Matrix<local_scalar_t__,-1,1>::Constant(5, DUMMY_VAR__);
+    Eigen::Matrix<local_scalar_t__,-1,1> B;
     current_statement__ = 10;
     if (stan::math::logical_gt(
           stan::model::rvalue(A, "A", stan::model::index_uni(0)), 1.0)) {
@@ -152,12 +151,10 @@ class inline_functions_varmat_model final : public model_base_crtp<inline_functi
       current_statement__ = 3;
       stan::model::assign(tp_single_ret_vec, p_single_ret_vec,
         "assigning variable tp_single_ret_vec");
-      Eigen::Matrix<local_scalar_t__,-1,1> tp_multi_ret_vec =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(5, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> tp_multi_ret_vec;
       Eigen::Matrix<local_scalar_t__,-1,1> inline_multi_ret_fun_return13__;
       {
-        Eigen::Matrix<local_scalar_t__,-1,1> inline_multi_ret_fun_B14__ =
-          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(5, DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,1> inline_multi_ret_fun_B14__;
         current_statement__ = 10;
         if (stan::math::logical_gt(
               stan::model::rvalue(p_multi_ret_vec, "p_multi_ret_vec",
@@ -218,18 +215,12 @@ class inline_functions_varmat_model final : public model_base_crtp<inline_functi
       current_statement__ = 3;
       stan::model::assign(tp_single_ret_vec, p_single_ret_vec,
         "assigning variable tp_single_ret_vec");
-      stan::math::var_value<Eigen::Matrix<double,-1,1>> tp_multi_ret_vec =
-        stan::math::var_value<Eigen::Matrix<double,-1,1>>(Eigen::Matrix<double,-1,1>::Constant(5,
-                                                            std::numeric_limits<double>::quiet_NaN(
-                                                              )));
+      stan::math::var_value<Eigen::Matrix<double,-1,1>> tp_multi_ret_vec;
       stan::math::var_value<Eigen::Matrix<double,-1,1>>
         inline_multi_ret_fun_return8__;
       {
         stan::math::var_value<Eigen::Matrix<double,-1,1>>
-          inline_multi_ret_fun_B9__ =
-          stan::math::var_value<Eigen::Matrix<double,-1,1>>(Eigen::Matrix<double,-1,1>::Constant(5,
-                                                              std::numeric_limits<double>::quiet_NaN(
-                                                                )));
+          inline_multi_ret_fun_B9__;
         current_statement__ = 10;
         if (stan::math::logical_gt(
               stan::model::rvalue(p_multi_ret_vec, "p_multi_ret_vec",
@@ -295,12 +286,8 @@ class inline_functions_varmat_model final : public model_base_crtp<inline_functi
       current_statement__ = 2;
       auto p_multi_ret_vec =
         in__.template read<Eigen::Matrix<local_scalar_t__,-1,1>>(5);
-      Eigen::Matrix<double,-1,1> tp_single_ret_vec =
-        Eigen::Matrix<double,-1,1>::Constant(5,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,1> tp_multi_ret_vec =
-        Eigen::Matrix<double,-1,1>::Constant(5,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,1> tp_single_ret_vec;
+      Eigen::Matrix<double,-1,1> tp_multi_ret_vec;
       out__.write(p_single_ret_vec);
       out__.write(p_multi_ret_vec);
       if (stan::math::logical_negation(
@@ -313,8 +300,7 @@ class inline_functions_varmat_model final : public model_base_crtp<inline_functi
         "assigning variable tp_single_ret_vec");
       Eigen::Matrix<double,-1,1> inline_multi_ret_fun_return3__;
       {
-        Eigen::Matrix<local_scalar_t__,-1,1> inline_multi_ret_fun_B4__ =
-          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(5, DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,1> inline_multi_ret_fun_B4__;
         current_statement__ = 10;
         if (stan::math::logical_gt(
               stan::model::rvalue(p_multi_ret_vec, "p_multi_ret_vec",
@@ -360,13 +346,15 @@ class inline_functions_varmat_model final : public model_base_crtp<inline_functi
     // suppress unused var warning
     (void) DUMMY_VAR__;
     try {
-      Eigen::Matrix<local_scalar_t__,-1,1> p_single_ret_vec;
+      Eigen::Matrix<local_scalar_t__,-1,1> p_single_ret_vec =
+        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(5, DUMMY_VAR__);
       current_statement__ = 1;
       stan::model::assign(p_single_ret_vec,
         in__.read<Eigen::Matrix<local_scalar_t__,-1,1>>(5),
         "assigning variable p_single_ret_vec");
       out__.write(p_single_ret_vec);
-      Eigen::Matrix<local_scalar_t__,-1,1> p_multi_ret_vec;
+      Eigen::Matrix<local_scalar_t__,-1,1> p_multi_ret_vec =
+        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(5, DUMMY_VAR__);
       current_statement__ = 2;
       stan::model::assign(p_multi_ret_vec,
         in__.read<Eigen::Matrix<local_scalar_t__,-1,1>>(5),
@@ -395,14 +383,12 @@ class inline_functions_varmat_model final : public model_base_crtp<inline_functi
       current_statement__ = 2;
       context__.validate_dims("parameter initialization", "p_multi_ret_vec",
         "double", std::vector<size_t>{static_cast<size_t>(5)});
-      Eigen::Matrix<local_scalar_t__,-1,1> p_single_ret_vec =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(5, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> p_single_ret_vec;
       current_statement__ = 1;
       stan::io::read_from_context(p_single_ret_vec, context__,
         "p_single_ret_vec");
       out__.write(p_single_ret_vec);
-      Eigen::Matrix<local_scalar_t__,-1,1> p_multi_ret_vec =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(5, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> p_multi_ret_vec;
       current_statement__ = 2;
       stan::io::read_from_context(p_multi_ret_vec, context__,
         "p_multi_ret_vec");

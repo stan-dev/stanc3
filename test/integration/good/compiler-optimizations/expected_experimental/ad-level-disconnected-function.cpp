@@ -51,8 +51,7 @@ foo(const T0__& t, std::ostream* pstream__) {
   // suppress unused var warning
   (void) DUMMY_VAR__;
   try {
-    std::vector<local_scalar_t__> dydt =
-      std::vector<local_scalar_t__>(0, DUMMY_VAR__);
+    std::vector<local_scalar_t__> dydt;
     current_statement__ = 10;
     return dydt;
   } catch (const std::exception& e) {
@@ -78,9 +77,7 @@ foo(const T0__& x_arg__, std::ostream* pstream__) {
   // suppress unused var warning
   (void) DUMMY_VAR__;
   try {
-    std::tuple<local_scalar_t__, std::vector<local_scalar_t__>> y =
-      std::tuple<local_scalar_t__, std::vector<local_scalar_t__>>{DUMMY_VAR__,
-        std::vector<local_scalar_t__>(2, DUMMY_VAR__)};
+    std::tuple<local_scalar_t__, std::vector<local_scalar_t__>> y;
     current_statement__ = 13;
     return stan::math::promote_scalar<
              std::tuple<local_scalar_t__, local_scalar_t__>>(y);
@@ -101,9 +98,7 @@ Eigen::Matrix<double,-1,-1> empty_user_func(std::ostream* pstream__) {
   // suppress unused var warning
   (void) DUMMY_VAR__;
   try {
-    Eigen::Matrix<double,-1,-1> some_mat =
-      Eigen::Matrix<double,-1,-1>::Constant(10, 10,
-        std::numeric_limits<double>::quiet_NaN());
+    Eigen::Matrix<double,-1,-1> some_mat;
     current_statement__ = 6;
     return some_mat;
   } catch (const std::exception& e) {
@@ -171,14 +166,10 @@ class ad_level_disconnected_function_model final : public model_base_crtp<ad_lev
         in__.template read<Eigen::Matrix<local_scalar_t__,-1,-1>>(10, 10);
       current_statement__ = 2;
       auto theta = in__.template read<local_scalar_t__>();
-      Eigen::Matrix<double,-1,-1> empty_user_func_aos =
-        Eigen::Matrix<double,-1,-1>::Constant(10, 10,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,-1> empty_user_func_aos;
       Eigen::Matrix<double,-1,-1> inline_empty_user_func_return7__;
       {
-        Eigen::Matrix<double,-1,-1> inline_empty_user_func_some_mat8__ =
-          Eigen::Matrix<double,-1,-1>::Constant(10, 10,
-            std::numeric_limits<double>::quiet_NaN());
+        Eigen::Matrix<double,-1,-1> inline_empty_user_func_some_mat8__;
         current_statement__ = 6;
         stan::model::assign(inline_empty_user_func_return7__,
           inline_empty_user_func_some_mat8__,
@@ -240,14 +231,10 @@ class ad_level_disconnected_function_model final : public model_base_crtp<ad_lev
           stan::math::var_value<Eigen::Matrix<double,-1,-1>>>(10, 10);
       current_statement__ = 2;
       auto theta = in__.template read<local_scalar_t__>();
-      Eigen::Matrix<double,-1,-1> empty_user_func_aos =
-        Eigen::Matrix<double,-1,-1>::Constant(10, 10,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,-1> empty_user_func_aos;
       Eigen::Matrix<double,-1,-1> inline_empty_user_func_return4__;
       {
-        Eigen::Matrix<double,-1,-1> inline_empty_user_func_some_mat5__ =
-          Eigen::Matrix<double,-1,-1>::Constant(10, 10,
-            std::numeric_limits<double>::quiet_NaN());
+        Eigen::Matrix<double,-1,-1> inline_empty_user_func_some_mat5__;
         current_statement__ = 6;
         stan::model::assign(inline_empty_user_func_return4__,
           inline_empty_user_func_some_mat5__,
@@ -320,12 +307,8 @@ class ad_level_disconnected_function_model final : public model_base_crtp<ad_lev
         in__.template read<Eigen::Matrix<local_scalar_t__,-1,-1>>(10, 10);
       current_statement__ = 2;
       auto theta = in__.template read<local_scalar_t__>();
-      Eigen::Matrix<double,-1,-1> empty_user_func_aos =
-        Eigen::Matrix<double,-1,-1>::Constant(10, 10,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> int_aos_mul_aos =
-        Eigen::Matrix<double,-1,-1>::Constant(10, 10,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,-1> empty_user_func_aos;
+      Eigen::Matrix<double,-1,-1> int_aos_mul_aos;
       out__.write(row_soa);
       out__.write(theta);
       if (stan::math::logical_negation(
@@ -335,9 +318,7 @@ class ad_level_disconnected_function_model final : public model_base_crtp<ad_lev
       }
       Eigen::Matrix<double,-1,-1> inline_empty_user_func_return1__;
       {
-        Eigen::Matrix<double,-1,-1> inline_empty_user_func_some_mat2__ =
-          Eigen::Matrix<double,-1,-1>::Constant(10, 10,
-            std::numeric_limits<double>::quiet_NaN());
+        Eigen::Matrix<double,-1,-1> inline_empty_user_func_some_mat2__;
         current_statement__ = 6;
         stan::model::assign(inline_empty_user_func_return1__,
           inline_empty_user_func_some_mat2__,
@@ -379,13 +360,14 @@ class ad_level_disconnected_function_model final : public model_base_crtp<ad_lev
     // suppress unused var warning
     (void) DUMMY_VAR__;
     try {
-      Eigen::Matrix<local_scalar_t__,-1,-1> row_soa;
+      Eigen::Matrix<local_scalar_t__,-1,-1> row_soa =
+        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(10, 10, DUMMY_VAR__);
       current_statement__ = 1;
       stan::model::assign(row_soa,
         in__.read<Eigen::Matrix<local_scalar_t__,-1,-1>>(10, 10),
         "assigning variable row_soa");
       out__.write(row_soa);
-      local_scalar_t__ theta;
+      local_scalar_t__ theta = DUMMY_VAR__;
       current_statement__ = 2;
       theta = in__.read<local_scalar_t__>();
       out__.write(theta);
@@ -413,12 +395,11 @@ class ad_level_disconnected_function_model final : public model_base_crtp<ad_lev
       current_statement__ = 2;
       context__.validate_dims("parameter initialization", "theta", "double",
         std::vector<size_t>{});
-      Eigen::Matrix<local_scalar_t__,-1,-1> row_soa =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(10, 10, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> row_soa;
       current_statement__ = 1;
       stan::io::read_from_context(row_soa, context__, "row_soa");
       out__.write(row_soa);
-      local_scalar_t__ theta = DUMMY_VAR__;
+      local_scalar_t__ theta;
       current_statement__ = 2;
       stan::io::read_from_context(theta, context__, "theta");
       out__.write(theta);

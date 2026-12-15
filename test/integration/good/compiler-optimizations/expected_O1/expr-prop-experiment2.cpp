@@ -43,14 +43,12 @@ class expr_prop_experiment2_model final : public model_base_crtp<expr_prop_exper
       current_statement__ = 1;
       context__.validate_dims("data initialization", "j", "int",
         std::vector<size_t>{});
-      j = std::numeric_limits<int>::min();
       current_statement__ = 1;
       stan::io::read_from_context(j, context__, "j");
       current_statement__ = 2;
       current_statement__ = 2;
       z = static_cast<double>(1);
       current_statement__ = 3;
-      y = std::numeric_limits<double>::quiet_NaN();
       {
         double x;
         current_statement__ = 4;

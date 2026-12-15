@@ -77,7 +77,6 @@ class stalled1_failure_model final : public model_base_crtp<stalled1_failure_mod
       current_statement__ = 18;
       context__.validate_dims("data initialization", "I", "int",
         std::vector<size_t>{});
-      I = std::numeric_limits<int>::min();
       current_statement__ = 18;
       stan::io::read_from_context(I, context__, "I");
       current_statement__ = 18;
@@ -87,7 +86,6 @@ class stalled1_failure_model final : public model_base_crtp<stalled1_failure_mod
       current_statement__ = 20;
       context__.validate_dims("data initialization", "n", "int",
         std::vector<size_t>{static_cast<size_t>(I)});
-      n = std::vector<int>(I, std::numeric_limits<int>::min());
       current_statement__ = 20;
       stan::io::read_from_context(n, context__, "n");
       current_statement__ = 20;
@@ -97,7 +95,6 @@ class stalled1_failure_model final : public model_base_crtp<stalled1_failure_mod
       current_statement__ = 22;
       context__.validate_dims("data initialization", "N", "int",
         std::vector<size_t>{static_cast<size_t>(I)});
-      N = std::vector<int>(I, std::numeric_limits<int>::min());
       current_statement__ = 22;
       stan::io::read_from_context(N, context__, "N");
       current_statement__ = 22;
@@ -123,7 +120,6 @@ class stalled1_failure_model final : public model_base_crtp<stalled1_failure_mod
       current_statement__ = 26;
       stan::io::read_from_context(x2, context__, "x2");
       current_statement__ = 27;
-      K = std::numeric_limits<int>::min();
       current_statement__ = 28;
       stan::math::validate_non_negative_index("x1x2", "I", I);
       current_statement__ = 29;
@@ -376,7 +372,7 @@ class stalled1_failure_model final : public model_base_crtp<stalled1_failure_mod
       auto b =
         in__.template read<
           std::vector<Eigen::Matrix<local_scalar_t__,-1,1>>>(I, 8);
-      double sigma = std::numeric_limits<double>::quiet_NaN();
+      double sigma;
       out__.write(alpha0);
       out__.write(alpha1);
       out__.write(alpha2);
@@ -421,23 +417,23 @@ class stalled1_failure_model final : public model_base_crtp<stalled1_failure_mod
     // suppress unused var warning
     (void) DUMMY_VAR__;
     try {
-      local_scalar_t__ alpha0;
+      local_scalar_t__ alpha0 = DUMMY_VAR__;
       current_statement__ = 1;
       alpha0 = in__.read<local_scalar_t__>();
       out__.write(alpha0);
-      local_scalar_t__ alpha1;
+      local_scalar_t__ alpha1 = DUMMY_VAR__;
       current_statement__ = 2;
       alpha1 = in__.read<local_scalar_t__>();
       out__.write(alpha1);
-      local_scalar_t__ alpha2;
+      local_scalar_t__ alpha2 = DUMMY_VAR__;
       current_statement__ = 3;
       alpha2 = in__.read<local_scalar_t__>();
       out__.write(alpha2);
-      local_scalar_t__ alpha12;
+      local_scalar_t__ alpha12 = DUMMY_VAR__;
       current_statement__ = 4;
       alpha12 = in__.read<local_scalar_t__>();
       out__.write(alpha12);
-      local_scalar_t__ tau;
+      local_scalar_t__ tau = DUMMY_VAR__;
       current_statement__ = 5;
       tau = in__.read<local_scalar_t__>();
       out__.write_free_lb(0, tau);
@@ -491,29 +487,27 @@ class stalled1_failure_model final : public model_base_crtp<stalled1_failure_mod
         std::vector<size_t>{static_cast<size_t>(I), static_cast<size_t>(K)});
       int pos__;
       pos__ = 1;
-      local_scalar_t__ alpha0 = DUMMY_VAR__;
+      local_scalar_t__ alpha0;
       current_statement__ = 1;
       stan::io::read_from_context(alpha0, context__, "alpha0");
       out__.write(alpha0);
-      local_scalar_t__ alpha1 = DUMMY_VAR__;
+      local_scalar_t__ alpha1;
       current_statement__ = 2;
       stan::io::read_from_context(alpha1, context__, "alpha1");
       out__.write(alpha1);
-      local_scalar_t__ alpha2 = DUMMY_VAR__;
+      local_scalar_t__ alpha2;
       current_statement__ = 3;
       stan::io::read_from_context(alpha2, context__, "alpha2");
       out__.write(alpha2);
-      local_scalar_t__ alpha12 = DUMMY_VAR__;
+      local_scalar_t__ alpha12;
       current_statement__ = 4;
       stan::io::read_from_context(alpha12, context__, "alpha12");
       out__.write(alpha12);
-      local_scalar_t__ tau = DUMMY_VAR__;
+      local_scalar_t__ tau;
       current_statement__ = 5;
       stan::io::read_from_context(tau, context__, "tau");
       out__.write_free_lb(0, tau);
-      std::vector<Eigen::Matrix<local_scalar_t__,-1,1>> b =
-        std::vector<Eigen::Matrix<local_scalar_t__,-1,1>>(I,
-          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(8, DUMMY_VAR__));
+      std::vector<Eigen::Matrix<local_scalar_t__,-1,1>> b;
       current_statement__ = 6;
       stan::io::read_from_context(b, context__, "b");
       out__.write(b);

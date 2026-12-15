@@ -233,7 +233,8 @@ class inline_expression_soa_model final : public model_base_crtp<inline_expressi
     // suppress unused var warning
     (void) DUMMY_VAR__;
     try {
-      Eigen::Matrix<local_scalar_t__,-1,-1> p;
+      Eigen::Matrix<local_scalar_t__,-1,-1> p =
+        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(10, 10, DUMMY_VAR__);
       current_statement__ = 1;
       stan::model::assign(p,
         in__.read<Eigen::Matrix<local_scalar_t__,-1,-1>>(10, 10),
@@ -259,8 +260,7 @@ class inline_expression_soa_model final : public model_base_crtp<inline_expressi
       current_statement__ = 1;
       context__.validate_dims("parameter initialization", "p", "double",
         std::vector<size_t>{static_cast<size_t>(10), static_cast<size_t>(10)});
-      Eigen::Matrix<local_scalar_t__,-1,-1> p =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(10, 10, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> p;
       current_statement__ = 1;
       stan::io::read_from_context(p, context__, "p");
       out__.write(p);

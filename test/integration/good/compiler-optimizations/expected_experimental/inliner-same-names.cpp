@@ -81,7 +81,6 @@ class inliner_same_names_model final : public model_base_crtp<inliner_same_names
       current_statement__ = 5;
       context__.validate_dims("data initialization", "N", "int",
         std::vector<size_t>{});
-      N = std::numeric_limits<int>::min();
       current_statement__ = 5;
       stan::io::read_from_context(N, context__, "N");
       current_statement__ = 6;
@@ -125,12 +124,8 @@ class inliner_same_names_model final : public model_base_crtp<inliner_same_names
     (void) function__;
     try {
       int lcm6__;
-      Eigen::Matrix<double,-1,1> R =
-        Eigen::Matrix<double,-1,1>::Constant(N,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,1> out =
-        Eigen::Matrix<double,-1,1>::Constant(N,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,1> R;
+      Eigen::Matrix<double,-1,1> out;
       {
         lcm6__ = stan::math::num_elements(R);
         current_statement__ = 3;
@@ -169,12 +164,8 @@ class inliner_same_names_model final : public model_base_crtp<inliner_same_names
     (void) function__;
     try {
       int lcm5__;
-      Eigen::Matrix<double,-1,1> R =
-        Eigen::Matrix<double,-1,1>::Constant(N,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,1> out =
-        Eigen::Matrix<double,-1,1>::Constant(N,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,1> R;
+      Eigen::Matrix<double,-1,1> out;
       {
         lcm5__ = stan::math::num_elements(R);
         current_statement__ = 3;
@@ -224,12 +215,8 @@ class inliner_same_names_model final : public model_base_crtp<inliner_same_names
     (void) function__;
     try {
       int lcm2__;
-      Eigen::Matrix<double,-1,1> R =
-        Eigen::Matrix<double,-1,1>::Constant(N,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,1> out =
-        Eigen::Matrix<double,-1,1>::Constant(N,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,1> R;
+      Eigen::Matrix<double,-1,1> out;
       if (stan::math::logical_negation(
             (stan::math::primitive_value(emit_transformed_parameters__) ||
             stan::math::primitive_value(emit_generated_quantities__)))) {
