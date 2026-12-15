@@ -105,98 +105,6 @@ let can_move (statements : statement_map) (loopvar : string) (info : loop_info)
                 LabelMap.find reader statements in
               List.exists reader_node.accesses.reads ~f:(conflict write))))
 
-let rec split_body (statements : statement_map) (loopvar : string)
-    (lower : Expr.Typed.t) (upper : Expr.Typed.t) (info : loop_info)
-    (passes : pass list) (earlier : label Set.Poly.t) (label : label) =
-  let rebuild =
-    Dataflow_utils.build_recursive_statement
-      (fun pattern (node : node_dep_info) -> Stmt.{pattern; meta= node.meta})
-      statements in
-  let pattern, node = LabelMap.find label statements in
-  match pattern with
-  | SList labels ->
-      split_children statements loopvar lower upper info passes earlier labels
-  | Block labels ->
-      let hoisted, remaining, kept =
-        split_children statements loopvar lower upper info passes earlier labels
-      in
-      let inside_loop =
-        match remaining with
-        | [] -> []
-        | _ -> [Stmt.{pattern= Block remaining; meta= node.meta}] in
-      (hoisted, inside_loop, kept)
-  | Profile (name, labels) ->
-      let hoisted, remaining, kept =
-        split_children statements loopvar lower upper info passes earlier labels
-      in
-      let profiled_block (stmts : Stmt.Located.t list) =
-        match stmts with
-        | [] -> []
-        | _ -> [Stmt.{pattern= Profile (name, stmts); meta= node.meta}] in
-      (profiled_block hoisted, profiled_block remaining, kept)
-  | IfElse (guard, then_label, None)
-    when can_move_expr guard
-         && (not (reads_loopvar loopvar node.accesses))
-         && can_move statements loopvar info earlier label -> (
-      match LabelMap.find then_label statements with
-      | Block labels, block ->
-          let hoisted, remaining, kept =
-            split_children statements loopvar lower upper info passes earlier
-              labels in
-          let guarded_block (stmts : Stmt.Located.t list) =
-            match stmts with
-            | [] -> []
-            | _ ->
-                let then_block = Stmt.{pattern= Block stmts; meta= block.meta} in
-                [ Stmt.
-                    {pattern= IfElse (guard, then_block, None); meta= node.meta}
-                ] in
-          if List.is_empty hoisted then
-            ([], [rebuild label], add_subtree_labels statements earlier label)
-          else (guarded_block hoisted, guarded_block remaining, kept)
-      | _ -> ([], [rebuild label], add_subtree_labels statements earlier label))
-  | IfElse _ | While _ | For _ | Break | Continue | Return _ ->
-      ([], [rebuild label], add_subtree_labels statements earlier label)
-  | _ -> (
-      let stmt = rebuild label in
-      let can_move_expressions =
-        Stmt.Pattern.fold
-          (fun safe expr -> safe && can_move_expr expr)
-          Fun.const true stmt.pattern in
-      let moved =
-        if
-          can_move_expressions && can_move statements loopvar info earlier label
-        then
-          List.find_map passes ~f:(fun pass ->
-              pass loopvar lower upper info node.accesses stmt)
-        else None in
-      match moved with
-      | Some transformed -> ([transformed], [], earlier)
-      | None -> ([], [stmt], Set.Poly.add label earlier))
-
-and split_children (statements : statement_map) (loopvar : string)
-    (lower : Expr.Typed.t) (upper : Expr.Typed.t) (info : loop_info)
-    (passes : pass list) (earlier : label Set.Poly.t) (labels : label list) =
-  let rebuild =
-    Dataflow_utils.build_recursive_statement
-      (fun pattern (node : node_dep_info) -> Stmt.{pattern; meta= node.meta})
-      statements in
-  let rec visit (earlier : label Set.Poly.t) (hoisted_rev : Stmt.Located.t list)
-      (remaining_rev : Stmt.Located.t list) (unvisited : label list) =
-    match unvisited with
-    | [] -> (List.rev hoisted_rev, List.rev remaining_rev, earlier)
-    | label :: rest ->
-        let moved, remaining, kept_labels =
-          split_body statements loopvar lower upper info passes earlier label
-        in
-        let hoisted_rev = List.rev_append moved hoisted_rev in
-        let remaining_rev = List.rev_append remaining remaining_rev in
-        if List.exists remaining ~f:contains_early_exit then
-          let rest = List.map rest ~f:rebuild in
-          (List.rev hoisted_rev, List.rev_append remaining_rev rest, kept_labels)
-        else visit kept_labels hoisted_rev remaining_rev rest in
-  visit earlier [] [] labels
-
 let hoist_invariant_assignments (loopvar : string) (_lower : Expr.Typed.t)
     (_upper : Expr.Typed.t) (info : loop_info) (accesses : Dependence.accesses)
     (stmt : Stmt.Located.t) : Stmt.Located.t option =
@@ -453,6 +361,98 @@ let get_loop_info (loopvar : string) (lower : Expr.Typed.t)
   ; lower_bound_vars= expr_var_names_set lower
   ; blocked
   ; reaching_writers }
+
+let rec split_body (statements : statement_map) (loopvar : string)
+    (lower : Expr.Typed.t) (upper : Expr.Typed.t) (info : loop_info)
+    (passes : pass list) (earlier : label Set.Poly.t) (label : label) =
+  let rebuild =
+    Dataflow_utils.build_recursive_statement
+      (fun pattern (node : node_dep_info) -> Stmt.{pattern; meta= node.meta})
+      statements in
+  let pattern, node = LabelMap.find label statements in
+  match pattern with
+  | SList labels ->
+      split_children statements loopvar lower upper info passes earlier labels
+  | Block labels ->
+      let hoisted, remaining, kept =
+        split_children statements loopvar lower upper info passes earlier labels
+      in
+      let inside_loop =
+        match remaining with
+        | [] -> []
+        | _ -> [Stmt.{pattern= Block remaining; meta= node.meta}] in
+      (hoisted, inside_loop, kept)
+  | Profile (name, labels) ->
+      let hoisted, remaining, kept =
+        split_children statements loopvar lower upper info passes earlier labels
+      in
+      let profiled_block (stmts : Stmt.Located.t list) =
+        match stmts with
+        | [] -> []
+        | _ -> [Stmt.{pattern= Profile (name, stmts); meta= node.meta}] in
+      (profiled_block hoisted, profiled_block remaining, kept)
+  | IfElse (guard, then_label, None)
+    when can_move_expr guard
+         && (not (reads_loopvar loopvar node.accesses))
+         && can_move statements loopvar info earlier label -> (
+      match LabelMap.find then_label statements with
+      | Block labels, block ->
+          let hoisted, remaining, kept =
+            split_children statements loopvar lower upper info passes earlier
+              labels in
+          let guarded_block (stmts : Stmt.Located.t list) =
+            match stmts with
+            | [] -> []
+            | _ ->
+                let then_block = Stmt.{pattern= Block stmts; meta= block.meta} in
+                [ Stmt.
+                    {pattern= IfElse (guard, then_block, None); meta= node.meta}
+                ] in
+          if List.is_empty hoisted then
+            ([], [rebuild label], add_subtree_labels statements earlier label)
+          else (guarded_block hoisted, guarded_block remaining, kept)
+      | _ -> ([], [rebuild label], add_subtree_labels statements earlier label))
+  | IfElse _ | While _ | For _ | Break | Continue | Return _ ->
+      ([], [rebuild label], add_subtree_labels statements earlier label)
+  | _ -> (
+      let stmt = rebuild label in
+      let can_move_expressions =
+        Stmt.Pattern.fold
+          (fun safe expr -> safe && can_move_expr expr)
+          Fun.const true stmt.pattern in
+      let moved =
+        if
+          can_move_expressions && can_move statements loopvar info earlier label
+        then
+          List.find_map passes ~f:(fun pass ->
+              pass loopvar lower upper info node.accesses stmt)
+        else None in
+      match moved with
+      | Some transformed -> ([transformed], [], earlier)
+      | None -> ([], [stmt], Set.Poly.add label earlier))
+
+and split_children (statements : statement_map) (loopvar : string)
+    (lower : Expr.Typed.t) (upper : Expr.Typed.t) (info : loop_info)
+    (passes : pass list) (earlier : label Set.Poly.t) (labels : label list) =
+  let rebuild =
+    Dataflow_utils.build_recursive_statement
+      (fun pattern (node : node_dep_info) -> Stmt.{pattern; meta= node.meta})
+      statements in
+  let rec visit (earlier : label Set.Poly.t) (hoisted_rev : Stmt.Located.t list)
+      (remaining_rev : Stmt.Located.t list) (unvisited : label list) =
+    match unvisited with
+    | [] -> (List.rev hoisted_rev, List.rev remaining_rev, earlier)
+    | label :: rest ->
+        let moved, remaining, kept_labels =
+          split_body statements loopvar lower upper info passes earlier label
+        in
+        let hoisted_rev = List.rev_append moved hoisted_rev in
+        let remaining_rev = List.rev_append remaining remaining_rev in
+        if List.exists remaining ~f:contains_early_exit then
+          let rest = List.map rest ~f:rebuild in
+          (List.rev hoisted_rev, List.rev_append remaining_rev rest, kept_labels)
+        else visit kept_labels hoisted_rev remaining_rev rest in
+  visit earlier [] [] labels
 
 let optimize_loop_body (passes : pass list) (loopvar : string)
     (lower : Expr.Typed.t) (upper : Expr.Typed.t) (statements : statement_map)
