@@ -18,18 +18,19 @@ prepare_data {
   FnValidateSize__("x", "N", N);
   data vector[N] x;
   FnReadData__(x, context__, "x"); }
+
 log_prob {
   {
-    target += std_normal_lupdf(x);
     for(i in 1:N) {
+      target += std_normal_lupdf(x[i]);
       report_lp();
     }
   } }
 
 rev_log_prob {
   {
-    target += std_normal_lupdf(x);
     for(i in 1:N) {
+      target += std_normal_lupdf(x[i]);
       report_lp();
     }
   } }

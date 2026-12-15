@@ -21,7 +21,9 @@ log_prob {
   {
     FnValidateSize__("mu", "N", N);
     vector[N] mu;
-    mu[:] = fma(beta, x, alpha);
+    if((1 <= N)) {
+      mu[:] = fma(beta, x, alpha);
+    }
     target += normal_lpdf(mu, promote(0, real, data), promote(1, real, data));
   } }
 
@@ -33,7 +35,9 @@ rev_log_prob {
   {
     FnValidateSize__("mu", "N", N);
     vector[N] mu;
-    mu[:] = fma(beta, x, alpha);
+    if((1 <= N)) {
+      mu[:] = fma(beta, x, alpha);
+    }
     target += normal_lpdf(mu, promote(0, real, data), promote(1, real, data));
   } }
 

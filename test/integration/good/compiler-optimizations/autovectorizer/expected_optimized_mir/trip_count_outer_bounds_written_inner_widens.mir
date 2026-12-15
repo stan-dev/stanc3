@@ -28,7 +28,9 @@ log_prob {
     for(i in first:last) {
       first = 1;
       last = N;
-      y[i:last] = x[i:last];
+      if((i <= last)) {
+        y[i:last] = x[i:last];
+      }
     }
     target += normal_lpdf(y, promote(0, real, data), sigma);
   } }
@@ -48,7 +50,9 @@ rev_log_prob {
     for(i in first:last) {
       first = 1;
       last = N;
-      y[i:last] = x[i:last];
+      if((i <= last)) {
+        y[i:last] = x[i:last];
+      }
     }
     target += normal_lpdf(y, promote(0, real, data), sigma);
   } }

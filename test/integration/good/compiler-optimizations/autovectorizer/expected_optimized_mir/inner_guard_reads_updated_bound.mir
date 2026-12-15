@@ -18,7 +18,7 @@ log_prob {
     z = promote(0, real, var);
     for(i in 1:N) {
       last = (i - 1);
-      for(j in 1:last) {
+      if((1 <= last)) {
         z = alpha;
       }
     }
@@ -36,7 +36,7 @@ rev_log_prob {
     z = promote(0, real, var);
     for(i in 1:N) {
       last = (i - 1);
-      for(j in 1:last) {
+      if((1 <= last)) {
         z = alpha;
       }
     }

@@ -2,8 +2,8 @@
 functions {
   real f_lp(vector y, real mu) {
     {
-      target += normal_lpdf(y[1:rows(y)], mu, promote(1, real, data));
       for(n in 1:rows(y)) {
+        target += normal_lpdf(y[n], mu, promote(1, real, data));
         if((y[n] > 3)) {
           return promote(0, real, var);
         }

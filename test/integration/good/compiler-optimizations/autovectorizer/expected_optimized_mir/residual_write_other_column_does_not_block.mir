@@ -30,9 +30,11 @@ log_prob {
     a = a0;
     FnValidateSize__("b", "N", N);
     vector[N] b;
+    if((1 <= N)) {
+      b[:] = a[:, 2];
+    }
     for(n in 1:N) {
       a[n, 1] = twice(x[n]);
-      b[n] = a[n, 2];
     }
     target += (sum(a) + sum(b));
   } }
@@ -44,9 +46,11 @@ rev_log_prob {
     a = a0;
     FnValidateSize__("b", "N", N);
     vector[N] b;
+    if((1 <= N)) {
+      b[:] = a[:, 2];
+    }
     for(n in 1:N) {
       a[n, 1] = twice(x[n]);
-      b[n] = a[n, 2];
     }
     target += (sum(a) + sum(b));
   } }

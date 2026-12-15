@@ -14,8 +14,8 @@ log_prob {
   {
     int count5;
     count5 = 0;
-    for(n in 1:N) {
-      count5 = (count5 + 1);
+    if((1 <= N)) {
+      count5 = (count5 + ((N - (1 - 1)) * 1));
     }
     target += (promote(count5, real, data) * alpha);
   } }
@@ -27,8 +27,8 @@ rev_log_prob {
   {
     int count5;
     count5 = 0;
-    for(n in 1:N) {
-      count5 = (count5 + 1);
+    if((1 <= N)) {
+      count5 = (count5 + ((N - (1 - 1)) * 1));
     }
     target += (promote(count5, real, data) * alpha);
   } }

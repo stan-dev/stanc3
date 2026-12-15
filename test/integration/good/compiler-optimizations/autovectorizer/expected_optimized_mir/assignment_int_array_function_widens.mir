@@ -12,7 +12,9 @@ prepare_data {
   FnReadData__(b, context__, "b");
   FnValidateSize__("a", "N", N);
   data array[int, N] a;
-  a[:] = abs(b); }
+  if((1 <= N)) {
+    a[:] = abs(b);
+  } }
 
 log_prob {
   real mu = (FnReadParam(constrain Identity)(dims())(mem_pattern AoS))__();

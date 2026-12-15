@@ -22,11 +22,11 @@ log_prob {
     FnValidateSize__("a", "N", N);
     matrix[N, 2] a;
     a = a0;
-    for(n in 1:N) {
+    if((1 <= N)) {
       if((a[1, 1] > 0)) {
-        target += x[n];
+        target += sum(x);
       }
-      a[n, 2] = exp(a[n, 2]);
+      a[:, 2] = exp(a[:, 2]);
     }
     target += sum(a);
   } }
@@ -36,11 +36,11 @@ rev_log_prob {
     FnValidateSize__("a", "N", N);
     matrix[N, 2] a;
     a = a0;
-    for(n in 1:N) {
+    if((1 <= N)) {
       if((a[1, 1] > 0)) {
-        target += x[n];
+        target += sum(x);
       }
-      a[n, 2] = exp(a[n, 2]);
+      a[:, 2] = exp(a[:, 2]);
     }
     target += sum(a);
   } }

@@ -5,7 +5,7 @@ namespace inlining_fail2_model_namespace {
 using stan::model::model_base_crtp;
 using namespace stan::math;
 stan::math::profile_map profiles__;
-static constexpr std::array<const char*, 138> locations_array__ =
+static constexpr std::array<const char*, 139> locations_array__ =
   {" (found before start of program)",
   " (in '../inlining-fail2.stan', line 175, column 2 to column 34)",
   " (in '../inlining-fail2.stan', line 176, column 2 to column 32)",
@@ -99,9 +99,10 @@ static constexpr std::array<const char*, 138> locations_array__ =
   " (in '../inlining-fail2.stan', line 91, column 10 to column 44)",
   " (in '../inlining-fail2.stan', line 90, column 27 to line 92, column 9)",
   " (in '../inlining-fail2.stan', line 90, column 8 to line 111, column 9)",
+  " (in '../inlining-fail2.stan', line 115, column 10 to column 39)",
+  " (in '../inlining-fail2.stan', line 113, column 8 to line 116, column 9)",
   " (in '../inlining-fail2.stan', line 114, column 10 to column 39)",
   " (in '../inlining-fail2.stan', line 113, column 44 to line 116, column 9)",
-  " (in '../inlining-fail2.stan', line 113, column 8 to line 116, column 9)",
   " (in '../inlining-fail2.stan', line 118, column 8 to column 39)",
   " (in '../inlining-fail2.stan', line 87, column 20 to line 119, column 7)",
   " (in '../inlining-fail2.stan', line 84, column 25 to line 136, column 5)",
@@ -222,7 +223,7 @@ int first_capture(const T0__& y_i, std::ostream* pstream__) {
           }
         }
       }
-      current_statement__ = 126;
+      current_statement__ = 127;
       return 0;
     }
   } catch (const std::exception& e) {
@@ -252,21 +253,21 @@ int last_capture(const T0__& y_i, std::ostream* pstream__) {
       lcm7__ = (stan::math::size(y_i) - 1);
       if (stan::math::logical_gte(lcm7__, 0)) {
         lcm6__ = (stan::math::size(y_i) - 0);
-        current_statement__ = 128;
+        current_statement__ = 129;
         if (y_i[(lcm6__ - 1)]) {
-          current_statement__ = 127;
+          current_statement__ = 128;
           return lcm6__;
         }
         for (int k_rev = 1; k_rev <= lcm7__; ++k_rev) {
           lcm5__ = (stan::math::size(y_i) - k_rev);
-          current_statement__ = 128;
+          current_statement__ = 129;
           if (y_i[(lcm5__ - 1)]) {
-            current_statement__ = 127;
+            current_statement__ = 128;
             return lcm5__;
           }
         }
       }
-      current_statement__ = 130;
+      current_statement__ = 131;
       return 0;
     }
   } catch (const std::exception& e) {
@@ -444,12 +445,12 @@ jolly_seber_lp(const T0__& y, const T1__& first, const T2__& last,
   // suppress unused var warning
   (void) DUMMY_VAR__;
   try {
+    int lcm72__;
+    int lcm71__;
     int lcm70__;
     int lcm69__;
     int lcm68__;
     int lcm67__;
-    int lcm66__;
-    int lcm65__;
     int lcm56__;
     int lcm55__;
     Eigen::Matrix<local_scalar_t__,-1,1> lcm54__;
@@ -459,31 +460,31 @@ jolly_seber_lp(const T0__& y, const T1__& first, const T2__& last,
     int lcm50__;
     int lcm49__;
     {
-      lcm69__ = stan::model::rvalue(stan::math::dims(y), "dims(y)",
+      lcm71__ = stan::model::rvalue(stan::math::dims(y), "dims(y)",
                   stan::model::index_uni(1));
       int n_occasions = std::numeric_limits<int>::min();
-      lcm70__ = stan::model::rvalue(stan::math::dims(y), "dims(y)",
+      lcm72__ = stan::model::rvalue(stan::math::dims(y), "dims(y)",
                   stan::model::index_uni(2));
-      n_occasions = lcm70__;
+      n_occasions = lcm72__;
       current_statement__ = 73;
       stan::math::validate_non_negative_index("qgamma", "n_occasions",
-        lcm70__);
+        lcm72__);
       stan::model::assign(lcm52__, stan::math::subtract(1.0, gamma),
         "assigning variable lcm52__");
-      current_statement__ = 99;
-      if (stan::math::logical_gte(lcm69__, 1)) {
+      current_statement__ = 100;
+      if (stan::math::logical_gte(lcm71__, 1)) {
         current_statement__ = 74;
-        stan::math::validate_non_negative_index("qp", "n_occasions", lcm70__);
+        stan::math::validate_non_negative_index("qp", "n_occasions", lcm72__);
         stan::model::assign(lcm54__,
           stan::math::subtract(1.0,
             stan::math::transpose(
               stan::model::rvalue(p, "p", stan::model::index_uni(1)))),
           "assigning variable lcm54__");
-        lcm66__ = stan::model::rvalue(first, "first",
+        lcm68__ = stan::model::rvalue(first, "first",
                     stan::model::index_uni(1));
-        if (lcm66__) {
+        if (lcm68__) {
           current_statement__ = 92;
-          if (stan::math::logical_eq(lcm66__, 1)) {
+          if (stan::math::logical_eq(lcm68__, 1)) {
             current_statement__ = 90;
             lp_accum__.add(stan::math::bernoulli_lpmf<propto__>(1,
                              (stan::model::rvalue(gamma, "gamma",
@@ -493,14 +494,14 @@ jolly_seber_lp(const T0__& y, const T1__& first, const T2__& last,
                                stan::model::index_uni(1)))));
           } else {
             current_statement__ = 83;
-            int lp_1dim__ = lcm66__;
+            int lp_1dim__ = lcm68__;
             current_statement__ = 83;
             stan::math::validate_non_negative_index("lp", "first[i]",
               lp_1dim__);
             Eigen::Matrix<local_scalar_t__,-1,1> lp =
               Eigen::Matrix<local_scalar_t__,-1,1>::Constant(lp_1dim__,
                 DUMMY_VAR__);
-            lcm56__ = (lcm66__ - 1);
+            lcm56__ = (lcm68__ - 1);
             stan::model::assign(lp,
               (((stan::math::bernoulli_lpmf<false>(1,
                    stan::model::rvalue(gamma, "gamma",
@@ -515,7 +516,7 @@ jolly_seber_lp(const T0__& y, const T1__& first, const T2__& last,
                     stan::model::index_min_max(1, lcm56__))))) +
               stan::math::bernoulli_lpmf<false>(1,
                 stan::model::rvalue(p, "p", stan::model::index_uni(1),
-                  stan::model::index_uni(lcm66__)))),
+                  stan::model::index_uni(lcm68__)))),
               "assigning variable lp", stan::model::index_uni(1));
             current_statement__ = 86;
             if (stan::math::logical_gte(lcm56__, 2)) {
@@ -539,7 +540,7 @@ jolly_seber_lp(const T0__& y, const T1__& first, const T2__& last,
                       stan::model::index_min_max(2, lcm56__))))) +
                 stan::math::bernoulli_lpmf<false>(1,
                   stan::model::rvalue(p, "p", stan::model::index_uni(1),
-                    stan::model::index_uni(lcm66__)))),
+                    stan::model::index_uni(lcm68__)))),
                 "assigning variable lp", stan::model::index_uni(2));
               for (int t = 3; t <= lcm56__; ++t) {
                 current_statement__ = 85;
@@ -562,7 +563,7 @@ jolly_seber_lp(const T0__& y, const T1__& first, const T2__& last,
                         stan::model::index_min_max(t, lcm56__))))) +
                   stan::math::bernoulli_lpmf<false>(1,
                     stan::model::rvalue(p, "p", stan::model::index_uni(1),
-                      stan::model::index_uni(lcm66__)))),
+                      stan::model::index_uni(lcm68__)))),
                   "assigning variable lp", stan::model::index_uni(t));
               }
             }
@@ -572,47 +573,50 @@ jolly_seber_lp(const T0__& y, const T1__& first, const T2__& last,
                   stan::math::prod(
                     stan::model::rvalue(lcm52__, "lcm52__",
                       stan::model::index_min_max(1, lcm56__)))) +
-              stan::math::bernoulli_lpmf<false>(1, gamma[(lcm66__ - 1)])) +
+              stan::math::bernoulli_lpmf<false>(1, gamma[(lcm68__ - 1)])) +
               stan::math::bernoulli_lpmf<false>(1,
                 stan::model::rvalue(p, "p", stan::model::index_uni(1),
-                  stan::model::index_uni(lcm66__)))),
-              "assigning variable lp", stan::model::index_uni(lcm66__));
+                  stan::model::index_uni(lcm68__)))),
+              "assigning variable lp", stan::model::index_uni(lcm68__));
             current_statement__ = 88;
             lp_accum__.add(stan::math::log_sum_exp(lp));
           }
-          lcm68__ = stan::model::rvalue(last, "last",
+          lcm70__ = stan::model::rvalue(last, "last",
                       stan::model::index_uni(1));
-          lp_accum__.add(stan::math::bernoulli_lpmf<propto__>(
-                           stan::model::rvalue(y, "y",
-                             stan::model::index_uni(1),
-                             stan::model::index_min_max((lcm66__ + 1),
-                               lcm68__)),
-                           stan::model::rvalue(p, "p",
-                             stan::model::index_uni(1),
-                             stan::model::index_min_max((lcm66__ + 1),
-                               lcm68__))));
-          current_statement__ = 95;
-          if (stan::math::logical_gte(lcm68__, (lcm66__ + 1))) {
-            lcm50__ = ((lcm66__ + 1) + 1);
+          if (stan::math::logical_lte((lcm68__ + 1), lcm70__)) {
+            current_statement__ = 93;
+            lp_accum__.add(stan::math::bernoulli_lpmf<propto__>(
+                             stan::model::rvalue(y, "y",
+                               stan::model::index_uni(1),
+                               stan::model::index_min_max((lcm68__ + 1),
+                                 lcm70__)),
+                             stan::model::rvalue(p, "p",
+                               stan::model::index_uni(1),
+                               stan::model::index_min_max((lcm68__ + 1),
+                                 lcm70__))));
+          }
+          current_statement__ = 94;
+          if (stan::math::logical_gte(lcm70__, (lcm68__ + 1))) {
+            lcm50__ = ((lcm68__ + 1) + 1);
             lp_accum__.add(stan::math::bernoulli_lpmf<propto__>(1,
                              stan::model::rvalue(phi, "phi",
                                stan::model::index_uni(1),
-                               stan::model::index_uni(((lcm66__ + 1) - 1)))));
-            for (int t = lcm50__; t <= lcm68__; ++t) {
-              current_statement__ = 93;
+                               stan::model::index_uni(((lcm68__ + 1) - 1)))));
+            for (int t = lcm50__; t <= lcm70__; ++t) {
+              current_statement__ = 95;
               lp_accum__.add(stan::math::bernoulli_lpmf<propto__>(1,
                                stan::model::rvalue(phi, "phi",
                                  stan::model::index_uni(1),
                                  stan::model::index_uni((t - 1)))));
             }
           }
-          current_statement__ = 96;
+          current_statement__ = 97;
           lp_accum__.add(stan::math::bernoulli_lpmf<propto__>(1,
                            stan::model::rvalue(chi, "chi",
                              stan::model::index_uni(1),
-                             stan::model::index_uni(lcm68__))));
+                             stan::model::index_uni(lcm70__))));
         } else {
-          lcm51__ = (lcm70__ + 1);
+          lcm51__ = (lcm72__ + 1);
           int lp_1dim__ = lcm51__;
           current_statement__ = 75;
           stan::math::validate_non_negative_index("lp", "n_occasions + 1",
@@ -633,7 +637,7 @@ jolly_seber_lp(const T0__& y, const T1__& first, const T2__& last,
                 stan::model::index_uni(1)))), "assigning variable lp",
             stan::model::index_uni(1));
           current_statement__ = 79;
-          if (stan::math::logical_gte(lcm70__, 2)) {
+          if (stan::math::logical_gte(lcm72__, 2)) {
             current_statement__ = 78;
             stan::model::assign(lp,
               (((stan::math::bernoulli_lpmf<false>(1,
@@ -650,7 +654,7 @@ jolly_seber_lp(const T0__& y, const T1__& first, const T2__& last,
                 stan::model::rvalue(chi, "chi", stan::model::index_uni(1),
                   stan::model::index_uni(2)))), "assigning variable lp",
               stan::model::index_uni(2));
-            for (int t = 3; t <= lcm70__; ++t) {
+            for (int t = 3; t <= lcm72__; ++t) {
               current_statement__ = 78;
               stan::model::assign(lp,
                 (((stan::math::bernoulli_lpmf<false>(1,
@@ -676,20 +680,20 @@ jolly_seber_lp(const T0__& y, const T1__& first, const T2__& last,
           current_statement__ = 81;
           lp_accum__.add(stan::math::log_sum_exp(lp));
         }
-        for (int i = 2; i <= lcm69__; ++i) {
+        for (int i = 2; i <= lcm71__; ++i) {
           current_statement__ = 74;
           stan::math::validate_non_negative_index("qp", "n_occasions",
-            lcm70__);
+            lcm72__);
           stan::model::assign(lcm53__,
             stan::math::subtract(1.0,
               stan::math::transpose(
                 stan::model::rvalue(p, "p", stan::model::index_uni(i)))),
             "assigning variable lcm53__");
-          lcm65__ = stan::model::rvalue(first, "first",
+          lcm67__ = stan::model::rvalue(first, "first",
                       stan::model::index_uni(i));
-          if (lcm65__) {
+          if (lcm67__) {
             current_statement__ = 92;
-            if (stan::math::logical_eq(lcm65__, 1)) {
+            if (stan::math::logical_eq(lcm67__, 1)) {
               current_statement__ = 90;
               lp_accum__.add(stan::math::bernoulli_lpmf<propto__>(1,
                                (stan::model::rvalue(gamma, "gamma",
@@ -699,14 +703,14 @@ jolly_seber_lp(const T0__& y, const T1__& first, const T2__& last,
                                  stan::model::index_uni(1)))));
             } else {
               current_statement__ = 83;
-              int lp_1dim__ = lcm65__;
+              int lp_1dim__ = lcm67__;
               current_statement__ = 83;
               stan::math::validate_non_negative_index("lp", "first[i]",
                 lp_1dim__);
               Eigen::Matrix<local_scalar_t__,-1,1> lp =
                 Eigen::Matrix<local_scalar_t__,-1,1>::Constant(lp_1dim__,
                   DUMMY_VAR__);
-              lcm55__ = (lcm65__ - 1);
+              lcm55__ = (lcm67__ - 1);
               stan::model::assign(lp,
                 (((stan::math::bernoulli_lpmf<false>(1,
                      stan::model::rvalue(gamma, "gamma",
@@ -722,7 +726,7 @@ jolly_seber_lp(const T0__& y, const T1__& first, const T2__& last,
                       stan::model::index_min_max(1, lcm55__))))) +
                 stan::math::bernoulli_lpmf<false>(1,
                   stan::model::rvalue(p, "p", stan::model::index_uni(i),
-                    stan::model::index_uni(lcm65__)))),
+                    stan::model::index_uni(lcm67__)))),
                 "assigning variable lp", stan::model::index_uni(1));
               current_statement__ = 86;
               if (stan::math::logical_gte(lcm55__, 2)) {
@@ -746,7 +750,7 @@ jolly_seber_lp(const T0__& y, const T1__& first, const T2__& last,
                         stan::model::index_min_max(2, lcm55__))))) +
                   stan::math::bernoulli_lpmf<false>(1,
                     stan::model::rvalue(p, "p", stan::model::index_uni(i),
-                      stan::model::index_uni(lcm65__)))),
+                      stan::model::index_uni(lcm67__)))),
                   "assigning variable lp", stan::model::index_uni(2));
                 for (int t = 3; t <= lcm55__; ++t) {
                   current_statement__ = 85;
@@ -769,7 +773,7 @@ jolly_seber_lp(const T0__& y, const T1__& first, const T2__& last,
                           stan::model::index_min_max(t, lcm55__))))) +
                     stan::math::bernoulli_lpmf<false>(1,
                       stan::model::rvalue(p, "p", stan::model::index_uni(i),
-                        stan::model::index_uni(lcm65__)))),
+                        stan::model::index_uni(lcm67__)))),
                     "assigning variable lp", stan::model::index_uni(t));
                 }
               }
@@ -779,47 +783,50 @@ jolly_seber_lp(const T0__& y, const T1__& first, const T2__& last,
                     stan::math::prod(
                       stan::model::rvalue(lcm52__, "lcm52__",
                         stan::model::index_min_max(1, lcm55__)))) +
-                stan::math::bernoulli_lpmf<false>(1, gamma[(lcm65__ - 1)])) +
+                stan::math::bernoulli_lpmf<false>(1, gamma[(lcm67__ - 1)])) +
                 stan::math::bernoulli_lpmf<false>(1,
                   stan::model::rvalue(p, "p", stan::model::index_uni(i),
-                    stan::model::index_uni(lcm65__)))),
-                "assigning variable lp", stan::model::index_uni(lcm65__));
+                    stan::model::index_uni(lcm67__)))),
+                "assigning variable lp", stan::model::index_uni(lcm67__));
               current_statement__ = 88;
               lp_accum__.add(stan::math::log_sum_exp(lp));
             }
-            lcm67__ = stan::model::rvalue(last, "last",
+            lcm69__ = stan::model::rvalue(last, "last",
                         stan::model::index_uni(i));
-            lp_accum__.add(stan::math::bernoulli_lpmf<propto__>(
-                             stan::model::rvalue(y, "y",
-                               stan::model::index_uni(i),
-                               stan::model::index_min_max((lcm65__ + 1),
-                                 lcm67__)),
-                             stan::model::rvalue(p, "p",
-                               stan::model::index_uni(i),
-                               stan::model::index_min_max((lcm65__ + 1),
-                                 lcm67__))));
-            current_statement__ = 95;
-            if (stan::math::logical_gte(lcm67__, (lcm65__ + 1))) {
-              lcm49__ = ((lcm65__ + 1) + 1);
+            if (stan::math::logical_lte((lcm67__ + 1), lcm69__)) {
+              current_statement__ = 93;
+              lp_accum__.add(stan::math::bernoulli_lpmf<propto__>(
+                               stan::model::rvalue(y, "y",
+                                 stan::model::index_uni(i),
+                                 stan::model::index_min_max((lcm67__ + 1),
+                                   lcm69__)),
+                               stan::model::rvalue(p, "p",
+                                 stan::model::index_uni(i),
+                                 stan::model::index_min_max((lcm67__ + 1),
+                                   lcm69__))));
+            }
+            current_statement__ = 94;
+            if (stan::math::logical_gte(lcm69__, (lcm67__ + 1))) {
+              lcm49__ = ((lcm67__ + 1) + 1);
               lp_accum__.add(stan::math::bernoulli_lpmf<propto__>(1,
                                stan::model::rvalue(phi, "phi",
                                  stan::model::index_uni(i),
-                                 stan::model::index_uni(((lcm65__ + 1) - 1)))));
-              for (int t = lcm49__; t <= lcm67__; ++t) {
-                current_statement__ = 93;
+                                 stan::model::index_uni(((lcm67__ + 1) - 1)))));
+              for (int t = lcm49__; t <= lcm69__; ++t) {
+                current_statement__ = 95;
                 lp_accum__.add(stan::math::bernoulli_lpmf<propto__>(1,
                                  stan::model::rvalue(phi, "phi",
                                    stan::model::index_uni(i),
                                    stan::model::index_uni((t - 1)))));
               }
             }
-            current_statement__ = 96;
+            current_statement__ = 97;
             lp_accum__.add(stan::math::bernoulli_lpmf<propto__>(1,
                              stan::model::rvalue(chi, "chi",
                                stan::model::index_uni(i),
-                               stan::model::index_uni(lcm67__))));
+                               stan::model::index_uni(lcm69__))));
           } else {
-            lcm51__ = (lcm70__ + 1);
+            lcm51__ = (lcm72__ + 1);
             int lp_1dim__ = lcm51__;
             current_statement__ = 75;
             stan::math::validate_non_negative_index("lp", "n_occasions + 1",
@@ -840,7 +847,7 @@ jolly_seber_lp(const T0__& y, const T1__& first, const T2__& last,
                   stan::model::index_uni(1)))), "assigning variable lp",
               stan::model::index_uni(1));
             current_statement__ = 79;
-            if (stan::math::logical_gte(lcm70__, 2)) {
+            if (stan::math::logical_gte(lcm72__, 2)) {
               current_statement__ = 78;
               stan::model::assign(lp,
                 (((stan::math::bernoulli_lpmf<false>(1,
@@ -857,7 +864,7 @@ jolly_seber_lp(const T0__& y, const T1__& first, const T2__& last,
                   stan::model::rvalue(chi, "chi", stan::model::index_uni(i),
                     stan::model::index_uni(2)))), "assigning variable lp",
                 stan::model::index_uni(2));
-              for (int t = 3; t <= lcm70__; ++t) {
+              for (int t = 3; t <= lcm72__; ++t) {
                 current_statement__ = 78;
                 stan::model::assign(lp,
                   (((stan::math::bernoulli_lpmf<false>(1,
@@ -908,18 +915,18 @@ seq_cprob(const T0__& gamma_arg__, std::ostream* pstream__) {
   // suppress unused var warning
   (void) DUMMY_VAR__;
   try {
-    int lcm72__;
+    int lcm74__;
     {
       int N = std::numeric_limits<int>::min();
-      lcm72__ = stan::math::rows(gamma);
-      N = lcm72__;
+      lcm74__ = stan::math::rows(gamma);
+      N = lcm74__;
       current_statement__ = 39;
-      stan::math::validate_non_negative_index("log_cprob", "N", lcm72__);
+      stan::math::validate_non_negative_index("log_cprob", "N", lcm74__);
       Eigen::Matrix<local_scalar_t__,-1,1> log_cprob =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(lcm72__, DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(lcm74__, DUMMY_VAR__);
       local_scalar_t__ log_residual_prob = DUMMY_VAR__;
       current_statement__ = 45;
-      if (stan::math::logical_gte(lcm72__, 1)) {
+      if (stan::math::logical_gte(lcm74__, 1)) {
         current_statement__ = 43;
         stan::model::assign(log_cprob,
           (stan::math::log(
@@ -929,7 +936,7 @@ seq_cprob(const T0__& gamma_arg__, std::ostream* pstream__) {
         log_residual_prob = (0 +
           stan::math::log1m(
             stan::model::rvalue(gamma, "gamma", stan::model::index_uni(1))));
-        for (int n = 2; n <= lcm72__; ++n) {
+        for (int n = 2; n <= lcm74__; ++n) {
           current_statement__ = 43;
           stan::model::assign(log_cprob,
             (stan::math::log(
@@ -951,12 +958,12 @@ seq_cprob(const T0__& gamma_arg__, std::ostream* pstream__) {
 }
 class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> {
  private:
-  int lcm283__;
-  int lcm282__;
-  int lcm281__;
-  int lcm280__;
-  int lcm279__;
-  int lcm278__;
+  int lcm289__;
+  int lcm288__;
+  int lcm287__;
+  int lcm286__;
+  int lcm285__;
+  int lcm284__;
   int M;
   int n_occasions;
   std::vector<std::vector<int>> y;
@@ -986,56 +993,56 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
     try {
       int pos__;
       pos__ = 1;
-      current_statement__ = 101;
+      current_statement__ = 102;
       context__.validate_dims("data initialization", "M", "int",
         std::vector<size_t>{});
       M = std::numeric_limits<int>::min();
-      current_statement__ = 101;
-      stan::io::read_from_context(M, context__, "M");
-      current_statement__ = 101;
-      stan::math::check_greater_or_equal(function__, "M", M, 0);
       current_statement__ = 102;
+      stan::io::read_from_context(M, context__, "M");
+      current_statement__ = 102;
+      stan::math::check_greater_or_equal(function__, "M", M, 0);
+      current_statement__ = 103;
       context__.validate_dims("data initialization", "n_occasions", "int",
         std::vector<size_t>{});
       n_occasions = std::numeric_limits<int>::min();
-      current_statement__ = 102;
+      current_statement__ = 103;
       stan::io::read_from_context(n_occasions, context__, "n_occasions");
-      current_statement__ = 102;
+      current_statement__ = 103;
       stan::math::check_greater_or_equal(function__, "n_occasions",
         n_occasions, 0);
-      current_statement__ = 103;
-      stan::math::validate_non_negative_index("y", "M", M);
       current_statement__ = 104;
-      stan::math::validate_non_negative_index("y", "n_occasions", n_occasions);
+      stan::math::validate_non_negative_index("y", "M", M);
       current_statement__ = 105;
+      stan::math::validate_non_negative_index("y", "n_occasions", n_occasions);
+      current_statement__ = 106;
       context__.validate_dims("data initialization", "y", "int",
         std::vector<size_t>{static_cast<size_t>(M),
           static_cast<size_t>(n_occasions)});
       y = std::vector<std::vector<int>>(M,
             std::vector<int>(n_occasions, std::numeric_limits<int>::min()));
-      current_statement__ = 105;
-      stan::io::read_from_context(y, context__, "y");
-      current_statement__ = 105;
-      stan::math::check_greater_or_equal(function__, "y", y, 0);
-      current_statement__ = 105;
-      stan::math::check_less_or_equal(function__, "y", y, 1);
       current_statement__ = 106;
-      stan::math::validate_non_negative_index("first", "M", M);
+      stan::io::read_from_context(y, context__, "y");
+      current_statement__ = 106;
+      stan::math::check_greater_or_equal(function__, "y", y, 0);
+      current_statement__ = 106;
+      stan::math::check_less_or_equal(function__, "y", y, 1);
       current_statement__ = 107;
-      first = std::vector<int>(M, std::numeric_limits<int>::min());
+      stan::math::validate_non_negative_index("first", "M", M);
       current_statement__ = 108;
-      stan::math::validate_non_negative_index("last", "M", M);
+      first = std::vector<int>(M, std::numeric_limits<int>::min());
       current_statement__ = 109;
+      stan::math::validate_non_negative_index("last", "M", M);
+      current_statement__ = 110;
       last = std::vector<int>(M, std::numeric_limits<int>::min());
-      lcm279__ = stan::math::logical_gte(M, 1);
-      if (lcm279__) {
-        current_statement__ = 110;
+      lcm285__ = stan::math::logical_gte(M, 1);
+      if (lcm285__) {
+        current_statement__ = 111;
         stan::model::assign(first,
           first_capture(
             stan::model::rvalue(y, "y", stan::model::index_uni(1)), pstream__),
           "assigning variable first", stan::model::index_uni(1));
         for (int i = 2; i <= M; ++i) {
-          current_statement__ = 110;
+          current_statement__ = 111;
           stan::model::assign(first,
             first_capture(
               stan::model::rvalue(y, "y", stan::model::index_uni(i)),
@@ -1043,15 +1050,15 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
             stan::model::index_uni(i));
         }
       }
-      current_statement__ = 112;
-      if (lcm279__) {
-        current_statement__ = 111;
+      current_statement__ = 113;
+      if (lcm285__) {
+        current_statement__ = 112;
         stan::model::assign(last,
           last_capture(
             stan::model::rvalue(y, "y", stan::model::index_uni(1)), pstream__),
           "assigning variable last", stan::model::index_uni(1));
         for (int i = 2; i <= M; ++i) {
-          current_statement__ = 111;
+          current_statement__ = 112;
           stan::model::assign(last,
             last_capture(
               stan::model::rvalue(y, "y", stan::model::index_uni(i)),
@@ -1059,47 +1066,47 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
             stan::model::index_uni(i));
         }
       }
-      current_statement__ = 107;
+      current_statement__ = 108;
       stan::math::check_greater_or_equal(function__, "first", first, 0);
-      current_statement__ = 107;
+      current_statement__ = 108;
       stan::math::check_less_or_equal(function__, "first", first, n_occasions);
-      current_statement__ = 109;
+      current_statement__ = 110;
       stan::math::check_greater_or_equal(function__, "last", last, 0);
-      current_statement__ = 109;
+      current_statement__ = 110;
       stan::math::check_less_or_equal(function__, "last", last, n_occasions);
-      current_statement__ = 113;
+      current_statement__ = 114;
       stan::math::validate_non_negative_index("gamma", "n_occasions",
         n_occasions);
-      lcm278__ = (n_occasions - 1);
-      epsilon_1dim__ = lcm278__;
-      current_statement__ = 114;
+      lcm284__ = (n_occasions - 1);
+      epsilon_1dim__ = lcm284__;
+      current_statement__ = 115;
       stan::math::validate_non_negative_index("epsilon", "n_occasions - 1",
         epsilon_1dim__);
-      current_statement__ = 115;
+      current_statement__ = 116;
       stan::math::validate_non_negative_index("phi", "M", M);
-      current_statement__ = 116;
-      phi_2dim__ = lcm278__;
-      current_statement__ = 116;
+      current_statement__ = 117;
+      phi_2dim__ = lcm284__;
+      current_statement__ = 117;
       stan::math::validate_non_negative_index("phi", "n_occasions - 1",
         phi_2dim__);
-      current_statement__ = 117;
-      stan::math::validate_non_negative_index("p", "M", M);
       current_statement__ = 118;
-      stan::math::validate_non_negative_index("p", "n_occasions", n_occasions);
+      stan::math::validate_non_negative_index("p", "M", M);
       current_statement__ = 119;
-      stan::math::validate_non_negative_index("chi", "M", M);
+      stan::math::validate_non_negative_index("p", "n_occasions", n_occasions);
       current_statement__ = 120;
+      stan::math::validate_non_negative_index("chi", "M", M);
+      current_statement__ = 121;
       stan::math::validate_non_negative_index("chi", "n_occasions",
         n_occasions);
-      current_statement__ = 121;
-      stan::math::validate_non_negative_index("b", "n_occasions", n_occasions);
       current_statement__ = 122;
-      stan::math::validate_non_negative_index("N", "n_occasions", n_occasions);
+      stan::math::validate_non_negative_index("b", "n_occasions", n_occasions);
       current_statement__ = 123;
-      stan::math::validate_non_negative_index("B", "n_occasions", n_occasions);
+      stan::math::validate_non_negative_index("N", "n_occasions", n_occasions);
       current_statement__ = 124;
-      stan::math::validate_non_negative_index("z", "M", M);
+      stan::math::validate_non_negative_index("B", "n_occasions", n_occasions);
       current_statement__ = 125;
+      stan::math::validate_non_negative_index("z", "M", M);
+      current_statement__ = 126;
       stan::math::validate_non_negative_index("z", "n_occasions", n_occasions);
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
@@ -1137,32 +1144,32 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
     // suppress unused var warning
     (void) function__;
     try {
-      int lcm277__;
-      int lcm276__;
-      int lcm275__;
-      int lcm274__;
-      int lcm273__;
-      int lcm272__;
-      int lcm265__;
+      int lcm283__;
+      int lcm282__;
+      int lcm281__;
+      int lcm280__;
+      int lcm279__;
+      int lcm278__;
+      int lcm271__;
+      int lcm268__;
+      int lcm263__;
       int lcm262__;
-      int lcm259__;
-      int lcm258__;
-      int lcm257__;
+      int lcm261__;
+      int lcm260__;
+      Eigen::Matrix<local_scalar_t__,-1,1> lcm259__;
+      Eigen::Matrix<local_scalar_t__,-1,1> lcm258__;
+      Eigen::Matrix<local_scalar_t__,-1,1> lcm257__;
       int lcm256__;
-      Eigen::Matrix<local_scalar_t__,-1,1> lcm255__;
-      Eigen::Matrix<local_scalar_t__,-1,1> lcm254__;
-      Eigen::Matrix<local_scalar_t__,-1,1> lcm253__;
+      int lcm255__;
+      int lcm254__;
+      int lcm253__;
       int lcm252__;
       int lcm251__;
-      int lcm250__;
-      int lcm249__;
-      int lcm248__;
-      int lcm247__;
-      int lcm232__;
-      Eigen::Matrix<local_scalar_t__,-1,-1> lcm231__;
-      local_scalar_t__ lcm228__;
-      local_scalar_t__ lcm227__;
-      int lcm222__;
+      int lcm236__;
+      Eigen::Matrix<local_scalar_t__,-1,-1> lcm235__;
+      local_scalar_t__ lcm232__;
+      local_scalar_t__ lcm231__;
+      int lcm226__;
       current_statement__ = 1;
       auto mean_phi =
         in__.template read_constrain_lub<local_scalar_t__, jacobian__>(0, 1,
@@ -1193,153 +1200,153 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
       Eigen::Matrix<local_scalar_t__,-1,-1> chi =
         Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(M, n_occasions,
           DUMMY_VAR__);
-      lcm252__ = (n_occasions - 1);
-      if (stan::math::logical_gte(lcm252__, 1)) {
-        lcm262__ = stan::math::logical_gte(M, 1);
-        if (lcm262__) {
-          lcm228__ = stan::math::inv_logit((stan::math::logit(mean_phi) +
+      lcm256__ = (n_occasions - 1);
+      if (stan::math::logical_gte(lcm256__, 1)) {
+        lcm268__ = stan::math::logical_gte(M, 1);
+        if (lcm268__) {
+          lcm232__ = stan::math::inv_logit((stan::math::logit(mean_phi) +
                        stan::model::rvalue(epsilon, "epsilon",
                          stan::model::index_uni(1))));
-          stan::model::assign(phi, lcm228__, "assigning variable phi",
+          stan::model::assign(phi, lcm232__, "assigning variable phi",
             stan::model::index_uni(1), stan::model::index_uni(1));
           for (int i = 2; i <= M; ++i) {
             current_statement__ = 16;
-            stan::model::assign(phi, lcm228__, "assigning variable phi",
+            stan::model::assign(phi, lcm232__, "assigning variable phi",
               stan::model::index_uni(i), stan::model::index_uni(1));
           }
         }
-        for (int t = 2; t <= lcm252__; ++t) {
+        for (int t = 2; t <= lcm256__; ++t) {
           current_statement__ = 17;
-          if (lcm262__) {
-            lcm227__ = stan::math::inv_logit((stan::math::logit(mean_phi) +
+          if (lcm268__) {
+            lcm231__ = stan::math::inv_logit((stan::math::logit(mean_phi) +
                          stan::model::rvalue(epsilon, "epsilon",
                            stan::model::index_uni(t))));
-            stan::model::assign(phi, lcm227__, "assigning variable phi",
+            stan::model::assign(phi, lcm231__, "assigning variable phi",
               stan::model::index_uni(1), stan::model::index_uni(t));
             for (int i = 2; i <= M; ++i) {
               current_statement__ = 16;
-              stan::model::assign(phi, lcm227__, "assigning variable phi",
+              stan::model::assign(phi, lcm231__, "assigning variable phi",
                 stan::model::index_uni(i), stan::model::index_uni(t));
             }
           }
         }
       }
-      stan::model::assign(lcm231__,
+      stan::model::assign(lcm235__,
         stan::math::rep_matrix(mean_p, M, n_occasions),
-        "assigning variable lcm231__");
-      stan::model::assign(p, lcm231__, "assigning variable p");
+        "assigning variable lcm235__");
+      stan::model::assign(p, lcm235__, "assigning variable p");
       Eigen::Matrix<local_scalar_t__,-1,-1> inline_prob_uncaptured_return39__;
       {
-        lcm232__ = stan::math::rows(lcm231__);
-        lcm222__ = stan::math::cols(lcm231__);
+        lcm236__ = stan::math::rows(lcm235__);
+        lcm226__ = stan::math::cols(lcm235__);
         current_statement__ = 19;
-        stan::math::validate_non_negative_index("chi", "n_ind", lcm232__);
+        stan::math::validate_non_negative_index("chi", "n_ind", lcm236__);
         current_statement__ = 20;
         stan::math::validate_non_negative_index("chi", "n_occasions",
-          lcm222__);
+          lcm226__);
         Eigen::Matrix<local_scalar_t__,-1,-1>
           inline_prob_uncaptured_chi42__ =
-          Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(lcm232__, lcm222__,
+          Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(lcm236__, lcm226__,
             DUMMY_VAR__);
         current_statement__ = 27;
-        if (stan::math::logical_gte(lcm232__, 1)) {
+        if (stan::math::logical_gte(lcm236__, 1)) {
           current_statement__ = 22;
           stan::model::assign(inline_prob_uncaptured_chi42__, 1.0,
             "assigning variable inline_prob_uncaptured_chi42__",
-            stan::model::index_uni(1), stan::model::index_uni(lcm222__));
-          lcm257__ = (lcm222__ - 1);
-          lcm265__ = stan::math::logical_gte(lcm257__, 1);
-          if (lcm265__) {
-            lcm250__ = (lcm257__ + 1);
+            stan::model::index_uni(1), stan::model::index_uni(lcm226__));
+          lcm261__ = (lcm226__ - 1);
+          lcm271__ = stan::math::logical_gte(lcm261__, 1);
+          if (lcm271__) {
+            lcm254__ = (lcm261__ + 1);
             current_statement__ = 23;
             stan::model::assign(inline_prob_uncaptured_chi42__,
               stan::math::fma(
                 (stan::model::rvalue(phi, "phi", stan::model::index_uni(1),
-                   stan::model::index_uni(lcm257__)) * (1 -
-                stan::model::rvalue(lcm231__, "lcm231__",
-                  stan::model::index_uni(1), stan::model::index_uni(lcm250__)))),
+                   stan::model::index_uni(lcm261__)) * (1 -
+                stan::model::rvalue(lcm235__, "lcm235__",
+                  stan::model::index_uni(1), stan::model::index_uni(lcm254__)))),
                 stan::model::rvalue(inline_prob_uncaptured_chi42__,
                   "inline_prob_uncaptured_chi42__",
-                  stan::model::index_uni(1), stan::model::index_uni(lcm250__)),
+                  stan::model::index_uni(1), stan::model::index_uni(lcm254__)),
                 (1 -
                 stan::model::rvalue(phi, "phi", stan::model::index_uni(1),
-                  stan::model::index_uni(lcm257__)))),
+                  stan::model::index_uni(lcm261__)))),
               "assigning variable inline_prob_uncaptured_chi42__",
-              stan::model::index_uni(1), stan::model::index_uni(lcm257__));
+              stan::model::index_uni(1), stan::model::index_uni(lcm261__));
             for (int inline_prob_uncaptured_t45__ = 2; inline_prob_uncaptured_t45__
-                 <= lcm257__; ++inline_prob_uncaptured_t45__) {
-              lcm256__ = (lcm222__ - inline_prob_uncaptured_t45__);
-              lcm249__ = (lcm256__ + 1);
+                 <= lcm261__; ++inline_prob_uncaptured_t45__) {
+              lcm260__ = (lcm226__ - inline_prob_uncaptured_t45__);
+              lcm253__ = (lcm260__ + 1);
               current_statement__ = 23;
               stan::model::assign(inline_prob_uncaptured_chi42__,
                 stan::math::fma(
                   (stan::model::rvalue(phi, "phi", stan::model::index_uni(1),
-                     stan::model::index_uni(lcm256__)) * (1 -
-                  stan::model::rvalue(lcm231__, "lcm231__",
+                     stan::model::index_uni(lcm260__)) * (1 -
+                  stan::model::rvalue(lcm235__, "lcm235__",
                     stan::model::index_uni(1),
-                    stan::model::index_uni(lcm249__)))),
+                    stan::model::index_uni(lcm253__)))),
                   stan::model::rvalue(inline_prob_uncaptured_chi42__,
                     "inline_prob_uncaptured_chi42__",
                     stan::model::index_uni(1),
-                    stan::model::index_uni(lcm249__)), (1 -
+                    stan::model::index_uni(lcm253__)), (1 -
                   stan::model::rvalue(phi, "phi", stan::model::index_uni(1),
-                    stan::model::index_uni(lcm256__)))),
+                    stan::model::index_uni(lcm260__)))),
                 "assigning variable inline_prob_uncaptured_chi42__",
-                stan::model::index_uni(1), stan::model::index_uni(lcm256__));
+                stan::model::index_uni(1), stan::model::index_uni(lcm260__));
             }
           }
           for (int inline_prob_uncaptured_i46__ = 2; inline_prob_uncaptured_i46__
-               <= lcm232__; ++inline_prob_uncaptured_i46__) {
+               <= lcm236__; ++inline_prob_uncaptured_i46__) {
             current_statement__ = 22;
             stan::model::assign(inline_prob_uncaptured_chi42__, 1.0,
               "assigning variable inline_prob_uncaptured_chi42__",
               stan::model::index_uni(inline_prob_uncaptured_i46__),
-              stan::model::index_uni(lcm222__));
+              stan::model::index_uni(lcm226__));
             current_statement__ = 25;
-            if (lcm265__) {
-              lcm250__ = (lcm257__ + 1);
+            if (lcm271__) {
+              lcm254__ = (lcm261__ + 1);
               current_statement__ = 23;
               stan::model::assign(inline_prob_uncaptured_chi42__,
                 stan::math::fma(
                   (stan::model::rvalue(phi, "phi",
                      stan::model::index_uni(inline_prob_uncaptured_i46__),
-                     stan::model::index_uni(lcm257__)) * (1 -
-                  stan::model::rvalue(lcm231__, "lcm231__",
+                     stan::model::index_uni(lcm261__)) * (1 -
+                  stan::model::rvalue(lcm235__, "lcm235__",
                     stan::model::index_uni(inline_prob_uncaptured_i46__),
-                    stan::model::index_uni(lcm250__)))),
+                    stan::model::index_uni(lcm254__)))),
                   stan::model::rvalue(inline_prob_uncaptured_chi42__,
                     "inline_prob_uncaptured_chi42__",
                     stan::model::index_uni(inline_prob_uncaptured_i46__),
-                    stan::model::index_uni(lcm250__)), (1 -
+                    stan::model::index_uni(lcm254__)), (1 -
                   stan::model::rvalue(phi, "phi",
                     stan::model::index_uni(inline_prob_uncaptured_i46__),
-                    stan::model::index_uni(lcm257__)))),
+                    stan::model::index_uni(lcm261__)))),
                 "assigning variable inline_prob_uncaptured_chi42__",
                 stan::model::index_uni(inline_prob_uncaptured_i46__),
-                stan::model::index_uni(lcm257__));
+                stan::model::index_uni(lcm261__));
               for (int inline_prob_uncaptured_t45__ = 2; inline_prob_uncaptured_t45__
-                   <= lcm257__; ++inline_prob_uncaptured_t45__) {
-                lcm256__ = (lcm222__ - inline_prob_uncaptured_t45__);
-                lcm249__ = (lcm256__ + 1);
+                   <= lcm261__; ++inline_prob_uncaptured_t45__) {
+                lcm260__ = (lcm226__ - inline_prob_uncaptured_t45__);
+                lcm253__ = (lcm260__ + 1);
                 current_statement__ = 23;
                 stan::model::assign(inline_prob_uncaptured_chi42__,
                   stan::math::fma(
                     (stan::model::rvalue(phi, "phi",
                        stan::model::index_uni(inline_prob_uncaptured_i46__),
-                       stan::model::index_uni(lcm256__)) * (1 -
-                    stan::model::rvalue(lcm231__, "lcm231__",
+                       stan::model::index_uni(lcm260__)) * (1 -
+                    stan::model::rvalue(lcm235__, "lcm235__",
                       stan::model::index_uni(inline_prob_uncaptured_i46__),
-                      stan::model::index_uni(lcm249__)))),
+                      stan::model::index_uni(lcm253__)))),
                     stan::model::rvalue(inline_prob_uncaptured_chi42__,
                       "inline_prob_uncaptured_chi42__",
                       stan::model::index_uni(inline_prob_uncaptured_i46__),
-                      stan::model::index_uni(lcm249__)), (1 -
+                      stan::model::index_uni(lcm253__)), (1 -
                     stan::model::rvalue(phi, "phi",
                       stan::model::index_uni(inline_prob_uncaptured_i46__),
-                      stan::model::index_uni(lcm256__)))),
+                      stan::model::index_uni(lcm260__)))),
                   "assigning variable inline_prob_uncaptured_chi42__",
                   stan::model::index_uni(inline_prob_uncaptured_i46__),
-                  stan::model::index_uni(lcm256__));
+                  stan::model::index_uni(lcm260__));
               }
             }
           }
@@ -1357,9 +1364,9 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
       current_statement__ = 6;
       stan::math::check_less_or_equal(function__, "phi", phi, 1);
       current_statement__ = 7;
-      stan::math::check_greater_or_equal(function__, "p", lcm231__, 0);
+      stan::math::check_greater_or_equal(function__, "p", lcm235__, 0);
       current_statement__ = 7;
-      stan::math::check_less_or_equal(function__, "p", lcm231__, 1);
+      stan::math::check_less_or_equal(function__, "p", lcm235__, 1);
       current_statement__ = 8;
       stan::math::check_greater_or_equal(function__, "chi",
         inline_prob_uncaptured_return39__, 0);
@@ -1371,41 +1378,41 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
         lp_accum__.add(stan::math::normal_lpdf<propto__>(epsilon,
                          static_cast<double>(0), sigma));
         {
-          lcm276__ = stan::model::rvalue(stan::math::dims(y), "dims(y)",
+          lcm282__ = stan::model::rvalue(stan::math::dims(y), "dims(y)",
                        stan::model::index_uni(1));
-          lcm277__ = stan::model::rvalue(stan::math::dims(y), "dims(y)",
+          lcm283__ = stan::model::rvalue(stan::math::dims(y), "dims(y)",
                        stan::model::index_uni(2));
           current_statement__ = 73;
           stan::math::validate_non_negative_index("qgamma", "n_occasions",
-            lcm277__);
-          stan::model::assign(lcm253__, stan::math::subtract(1.0, gamma),
-            "assigning variable lcm253__");
-          current_statement__ = 99;
-          if (stan::math::logical_gte(lcm276__, 1)) {
+            lcm283__);
+          stan::model::assign(lcm257__, stan::math::subtract(1.0, gamma),
+            "assigning variable lcm257__");
+          current_statement__ = 100;
+          if (stan::math::logical_gte(lcm282__, 1)) {
             current_statement__ = 74;
             stan::math::validate_non_negative_index("qp", "n_occasions",
-              lcm277__);
-            stan::model::assign(lcm255__,
+              lcm283__);
+            stan::model::assign(lcm259__,
               stan::math::subtract(1.0,
                 stan::math::transpose(
-                  stan::model::rvalue(lcm231__, "lcm231__",
+                  stan::model::rvalue(lcm235__, "lcm235__",
                     stan::model::index_uni(1)))),
-              "assigning variable lcm255__");
-            lcm273__ = stan::model::rvalue(first, "first",
+              "assigning variable lcm259__");
+            lcm279__ = stan::model::rvalue(first, "first",
                          stan::model::index_uni(1));
-            if (lcm273__) {
+            if (lcm279__) {
               current_statement__ = 92;
-              if (stan::math::logical_eq(lcm273__, 1)) {
+              if (stan::math::logical_eq(lcm279__, 1)) {
                 current_statement__ = 90;
                 lp_accum__.add(stan::math::bernoulli_lpmf<propto__>(1,
                                  (stan::model::rvalue(gamma, "gamma",
                                     stan::model::index_uni(1)) *
-                                 stan::model::rvalue(lcm231__, "lcm231__",
+                                 stan::model::rvalue(lcm235__, "lcm235__",
                                    stan::model::index_uni(1),
                                    stan::model::index_uni(1)))));
               } else {
                 current_statement__ = 83;
-                int inline_jolly_seber_lp_lp_1dim__52__ = lcm273__;
+                int inline_jolly_seber_lp_lp_1dim__52__ = lcm279__;
                 current_statement__ = 83;
                 stan::math::validate_non_negative_index("lp", "first[i]",
                   inline_jolly_seber_lp_lp_1dim__52__);
@@ -1413,78 +1420,78 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
                   inline_jolly_seber_lp_lp53__ =
                   Eigen::Matrix<local_scalar_t__,-1,1>::Constant(inline_jolly_seber_lp_lp_1dim__52__,
                     DUMMY_VAR__);
-                lcm259__ = (lcm273__ - 1);
+                lcm263__ = (lcm279__ - 1);
                 stan::model::assign(inline_jolly_seber_lp_lp53__,
                   (((stan::math::bernoulli_lpmf<false>(1,
                        stan::model::rvalue(gamma, "gamma",
                          stan::model::index_uni(1))) +
                   stan::math::bernoulli_lpmf<false>(1,
                     stan::math::prod(
-                      stan::model::rvalue(lcm255__, "lcm255__",
-                        stan::model::index_min_max(1, lcm259__))))) +
+                      stan::model::rvalue(lcm259__, "lcm259__",
+                        stan::model::index_min_max(1, lcm263__))))) +
                   stan::math::bernoulli_lpmf<false>(1,
                     stan::math::prod(
                       stan::model::rvalue(phi, "phi",
                         stan::model::index_uni(1),
-                        stan::model::index_min_max(1, lcm259__))))) +
+                        stan::model::index_min_max(1, lcm263__))))) +
                   stan::math::bernoulli_lpmf<false>(1,
-                    stan::model::rvalue(lcm231__, "lcm231__",
+                    stan::model::rvalue(lcm235__, "lcm235__",
                       stan::model::index_uni(1),
-                      stan::model::index_uni(lcm273__)))),
+                      stan::model::index_uni(lcm279__)))),
                   "assigning variable inline_jolly_seber_lp_lp53__",
                   stan::model::index_uni(1));
                 current_statement__ = 86;
-                if (stan::math::logical_gte(lcm259__, 2)) {
+                if (stan::math::logical_gte(lcm263__, 2)) {
                   current_statement__ = 85;
                   stan::model::assign(inline_jolly_seber_lp_lp53__,
                     ((((stan::math::bernoulli_lpmf<false>(1,
                           stan::math::prod(
-                            stan::model::rvalue(lcm253__, "lcm253__",
+                            stan::model::rvalue(lcm257__, "lcm257__",
                               stan::model::index_min_max(1, 1)))) +
                     stan::math::bernoulli_lpmf<false>(1,
                       stan::model::rvalue(gamma, "gamma",
                         stan::model::index_uni(2)))) +
                     stan::math::bernoulli_lpmf<false>(1,
                       stan::math::prod(
-                        stan::model::rvalue(lcm255__, "lcm255__",
-                          stan::model::index_min_max(2, lcm259__))))) +
+                        stan::model::rvalue(lcm259__, "lcm259__",
+                          stan::model::index_min_max(2, lcm263__))))) +
                     stan::math::bernoulli_lpmf<false>(1,
                       stan::math::prod(
                         stan::model::rvalue(phi, "phi",
                           stan::model::index_uni(1),
-                          stan::model::index_min_max(2, lcm259__))))) +
+                          stan::model::index_min_max(2, lcm263__))))) +
                     stan::math::bernoulli_lpmf<false>(1,
-                      stan::model::rvalue(lcm231__, "lcm231__",
+                      stan::model::rvalue(lcm235__, "lcm235__",
                         stan::model::index_uni(1),
-                        stan::model::index_uni(lcm273__)))),
+                        stan::model::index_uni(lcm279__)))),
                     "assigning variable inline_jolly_seber_lp_lp53__",
                     stan::model::index_uni(2));
                   for (int inline_jolly_seber_lp_t54__ = 3; inline_jolly_seber_lp_t54__
-                       <= lcm259__; ++inline_jolly_seber_lp_t54__) {
+                       <= lcm263__; ++inline_jolly_seber_lp_t54__) {
                     current_statement__ = 85;
                     stan::model::assign(inline_jolly_seber_lp_lp53__,
                       ((((stan::math::bernoulli_lpmf<false>(1,
                             stan::math::prod(
-                              stan::model::rvalue(lcm253__, "lcm253__",
+                              stan::model::rvalue(lcm257__, "lcm257__",
                                 stan::model::index_min_max(1,
                                   (inline_jolly_seber_lp_t54__ - 1))))) +
                       stan::math::bernoulli_lpmf<false>(1,
                         gamma[(inline_jolly_seber_lp_t54__ - 1)])) +
                       stan::math::bernoulli_lpmf<false>(1,
                         stan::math::prod(
-                          stan::model::rvalue(lcm255__, "lcm255__",
+                          stan::model::rvalue(lcm259__, "lcm259__",
                             stan::model::index_min_max(
-                              inline_jolly_seber_lp_t54__, lcm259__))))) +
+                              inline_jolly_seber_lp_t54__, lcm263__))))) +
                       stan::math::bernoulli_lpmf<false>(1,
                         stan::math::prod(
                           stan::model::rvalue(phi, "phi",
                             stan::model::index_uni(1),
                             stan::model::index_min_max(
-                              inline_jolly_seber_lp_t54__, lcm259__))))) +
+                              inline_jolly_seber_lp_t54__, lcm263__))))) +
                       stan::math::bernoulli_lpmf<false>(1,
-                        stan::model::rvalue(lcm231__, "lcm231__",
+                        stan::model::rvalue(lcm235__, "lcm235__",
                           stan::model::index_uni(1),
-                          stan::model::index_uni(lcm273__)))),
+                          stan::model::index_uni(lcm279__)))),
                       "assigning variable inline_jolly_seber_lp_lp53__",
                       stan::model::index_uni(inline_jolly_seber_lp_t54__));
                   }
@@ -1493,42 +1500,45 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
                 stan::model::assign(inline_jolly_seber_lp_lp53__,
                   ((stan::math::bernoulli_lpmf<false>(1,
                       stan::math::prod(
-                        stan::model::rvalue(lcm253__, "lcm253__",
-                          stan::model::index_min_max(1, lcm259__)))) +
-                  stan::math::bernoulli_lpmf<false>(1, gamma[(lcm273__ - 1)]))
+                        stan::model::rvalue(lcm257__, "lcm257__",
+                          stan::model::index_min_max(1, lcm263__)))) +
+                  stan::math::bernoulli_lpmf<false>(1, gamma[(lcm279__ - 1)]))
                   +
                   stan::math::bernoulli_lpmf<false>(1,
-                    stan::model::rvalue(lcm231__, "lcm231__",
+                    stan::model::rvalue(lcm235__, "lcm235__",
                       stan::model::index_uni(1),
-                      stan::model::index_uni(lcm273__)))),
+                      stan::model::index_uni(lcm279__)))),
                   "assigning variable inline_jolly_seber_lp_lp53__",
-                  stan::model::index_uni(lcm273__));
+                  stan::model::index_uni(lcm279__));
                 current_statement__ = 88;
                 lp_accum__.add(stan::math::log_sum_exp(
                                  inline_jolly_seber_lp_lp53__));
               }
-              lcm275__ = stan::model::rvalue(last, "last",
+              lcm281__ = stan::model::rvalue(last, "last",
                            stan::model::index_uni(1));
-              lp_accum__.add(stan::math::bernoulli_lpmf<propto__>(
-                               stan::model::rvalue(y, "y",
-                                 stan::model::index_uni(1),
-                                 stan::model::index_min_max((lcm273__ + 1),
-                                   lcm275__)),
-                               stan::model::rvalue(lcm231__, "lcm231__",
-                                 stan::model::index_uni(1),
-                                 stan::model::index_min_max((lcm273__ + 1),
-                                   lcm275__))));
-              current_statement__ = 95;
-              if (stan::math::logical_gte(lcm275__, (lcm273__ + 1))) {
-                lcm248__ = ((lcm273__ + 1) + 1);
+              if (stan::math::logical_lte((lcm279__ + 1), lcm281__)) {
+                current_statement__ = 93;
+                lp_accum__.add(stan::math::bernoulli_lpmf<propto__>(
+                                 stan::model::rvalue(y, "y",
+                                   stan::model::index_uni(1),
+                                   stan::model::index_min_max((lcm279__ + 1),
+                                     lcm281__)),
+                                 stan::model::rvalue(lcm235__, "lcm235__",
+                                   stan::model::index_uni(1),
+                                   stan::model::index_min_max((lcm279__ + 1),
+                                     lcm281__))));
+              }
+              current_statement__ = 94;
+              if (stan::math::logical_gte(lcm281__, (lcm279__ + 1))) {
+                lcm252__ = ((lcm279__ + 1) + 1);
                 lp_accum__.add(stan::math::bernoulli_lpmf<propto__>(1,
                                  stan::model::rvalue(phi, "phi",
                                    stan::model::index_uni(1),
-                                   stan::model::index_uni(((lcm273__ + 1) -
+                                   stan::model::index_uni(((lcm279__ + 1) -
                                      1)))));
-                for (int inline_jolly_seber_lp_t54__ = lcm248__; inline_jolly_seber_lp_t54__
-                     <= lcm275__; ++inline_jolly_seber_lp_t54__) {
-                  current_statement__ = 93;
+                for (int inline_jolly_seber_lp_t54__ = lcm252__; inline_jolly_seber_lp_t54__
+                     <= lcm281__; ++inline_jolly_seber_lp_t54__) {
+                  current_statement__ = 95;
                   lp_accum__.add(stan::math::bernoulli_lpmf<propto__>(1,
                                    stan::model::rvalue(phi, "phi",
                                      stan::model::index_uni(1),
@@ -1536,16 +1546,16 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
                                        (inline_jolly_seber_lp_t54__ - 1)))));
                 }
               }
-              current_statement__ = 96;
+              current_statement__ = 97;
               lp_accum__.add(stan::math::bernoulli_lpmf<propto__>(1,
                                stan::model::rvalue(
                                  inline_prob_uncaptured_return39__,
                                  "inline_prob_uncaptured_return39__",
                                  stan::model::index_uni(1),
-                                 stan::model::index_uni(lcm275__))));
+                                 stan::model::index_uni(lcm281__))));
             } else {
-              lcm251__ = (lcm277__ + 1);
-              int inline_jolly_seber_lp_lp_1dim__52__ = lcm251__;
+              lcm255__ = (lcm283__ + 1);
+              int inline_jolly_seber_lp_lp_1dim__52__ = lcm255__;
               current_statement__ = 75;
               stan::math::validate_non_negative_index("lp",
                 "n_occasions + 1", inline_jolly_seber_lp_lp_1dim__52__);
@@ -1559,7 +1569,7 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
                     stan::model::rvalue(gamma, "gamma",
                       stan::model::index_uni(1))) +
                 stan::math::bernoulli_lpmf<false>(0,
-                  stan::model::rvalue(lcm231__, "lcm231__",
+                  stan::model::rvalue(lcm235__, "lcm235__",
                     stan::model::index_uni(1), stan::model::index_uni(1)))) +
                 stan::math::bernoulli_lpmf<false>(1,
                   stan::model::rvalue(inline_prob_uncaptured_return39__,
@@ -1568,18 +1578,18 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
                 "assigning variable inline_jolly_seber_lp_lp53__",
                 stan::model::index_uni(1));
               current_statement__ = 79;
-              if (stan::math::logical_gte(lcm277__, 2)) {
+              if (stan::math::logical_gte(lcm283__, 2)) {
                 current_statement__ = 78;
                 stan::model::assign(inline_jolly_seber_lp_lp53__,
                   (((stan::math::bernoulli_lpmf<false>(1,
                        stan::math::prod(
-                         stan::model::rvalue(lcm253__, "lcm253__",
+                         stan::model::rvalue(lcm257__, "lcm257__",
                            stan::model::index_min_max(1, 1)))) +
                   stan::math::bernoulli_lpmf<false>(1,
                     stan::model::rvalue(gamma, "gamma",
                       stan::model::index_uni(2)))) +
                   stan::math::bernoulli_lpmf<false>(0,
-                    stan::model::rvalue(lcm231__, "lcm231__",
+                    stan::model::rvalue(lcm235__, "lcm235__",
                       stan::model::index_uni(1), stan::model::index_uni(2))))
                   +
                   stan::math::bernoulli_lpmf<false>(1,
@@ -1589,18 +1599,18 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
                   "assigning variable inline_jolly_seber_lp_lp53__",
                   stan::model::index_uni(2));
                 for (int inline_jolly_seber_lp_t54__ = 3; inline_jolly_seber_lp_t54__
-                     <= lcm277__; ++inline_jolly_seber_lp_t54__) {
+                     <= lcm283__; ++inline_jolly_seber_lp_t54__) {
                   current_statement__ = 78;
                   stan::model::assign(inline_jolly_seber_lp_lp53__,
                     (((stan::math::bernoulli_lpmf<false>(1,
                          stan::math::prod(
-                           stan::model::rvalue(lcm253__, "lcm253__",
+                           stan::model::rvalue(lcm257__, "lcm257__",
                              stan::model::index_min_max(1,
                                (inline_jolly_seber_lp_t54__ - 1))))) +
                     stan::math::bernoulli_lpmf<false>(1,
                       gamma[(inline_jolly_seber_lp_t54__ - 1)])) +
                     stan::math::bernoulli_lpmf<false>(0,
-                      stan::model::rvalue(lcm231__, "lcm231__",
+                      stan::model::rvalue(lcm235__, "lcm235__",
                         stan::model::index_uni(1),
                         stan::model::index_uni(inline_jolly_seber_lp_t54__))))
                     +
@@ -1616,39 +1626,39 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
               current_statement__ = 80;
               stan::model::assign(inline_jolly_seber_lp_lp53__,
                 stan::math::bernoulli_lpmf<false>(1,
-                  stan::math::prod(lcm253__)),
+                  stan::math::prod(lcm257__)),
                 "assigning variable inline_jolly_seber_lp_lp53__",
-                stan::model::index_uni(lcm251__));
+                stan::model::index_uni(lcm255__));
               current_statement__ = 81;
               lp_accum__.add(stan::math::log_sum_exp(
                                inline_jolly_seber_lp_lp53__));
             }
             for (int inline_jolly_seber_lp_i55__ = 2; inline_jolly_seber_lp_i55__
-                 <= lcm276__; ++inline_jolly_seber_lp_i55__) {
+                 <= lcm282__; ++inline_jolly_seber_lp_i55__) {
               current_statement__ = 74;
               stan::math::validate_non_negative_index("qp", "n_occasions",
-                lcm277__);
-              stan::model::assign(lcm254__,
+                lcm283__);
+              stan::model::assign(lcm258__,
                 stan::math::subtract(1.0,
                   stan::math::transpose(
-                    stan::model::rvalue(lcm231__, "lcm231__",
+                    stan::model::rvalue(lcm235__, "lcm235__",
                       stan::model::index_uni(inline_jolly_seber_lp_i55__)))),
-                "assigning variable lcm254__");
-              lcm272__ = first[(inline_jolly_seber_lp_i55__ - 1)];
-              if (lcm272__) {
+                "assigning variable lcm258__");
+              lcm278__ = first[(inline_jolly_seber_lp_i55__ - 1)];
+              if (lcm278__) {
                 current_statement__ = 92;
-                if (stan::math::logical_eq(lcm272__, 1)) {
+                if (stan::math::logical_eq(lcm278__, 1)) {
                   current_statement__ = 90;
                   lp_accum__.add(stan::math::bernoulli_lpmf<propto__>(1,
                                    (stan::model::rvalue(gamma, "gamma",
                                       stan::model::index_uni(1)) *
-                                   stan::model::rvalue(lcm231__, "lcm231__",
+                                   stan::model::rvalue(lcm235__, "lcm235__",
                                      stan::model::index_uni(
                                        inline_jolly_seber_lp_i55__),
                                      stan::model::index_uni(1)))));
                 } else {
                   current_statement__ = 83;
-                  int inline_jolly_seber_lp_lp_1dim__52__ = lcm272__;
+                  int inline_jolly_seber_lp_lp_1dim__52__ = lcm278__;
                   current_statement__ = 83;
                   stan::math::validate_non_negative_index("lp", "first[i]",
                     inline_jolly_seber_lp_lp_1dim__52__);
@@ -1656,81 +1666,81 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
                     inline_jolly_seber_lp_lp53__ =
                     Eigen::Matrix<local_scalar_t__,-1,1>::Constant(inline_jolly_seber_lp_lp_1dim__52__,
                       DUMMY_VAR__);
-                  lcm258__ = (lcm272__ - 1);
+                  lcm262__ = (lcm278__ - 1);
                   stan::model::assign(inline_jolly_seber_lp_lp53__,
                     (((stan::math::bernoulli_lpmf<false>(1,
                          stan::model::rvalue(gamma, "gamma",
                            stan::model::index_uni(1))) +
                     stan::math::bernoulli_lpmf<false>(1,
                       stan::math::prod(
-                        stan::model::rvalue(lcm254__, "lcm254__",
-                          stan::model::index_min_max(1, lcm258__))))) +
+                        stan::model::rvalue(lcm258__, "lcm258__",
+                          stan::model::index_min_max(1, lcm262__))))) +
                     stan::math::bernoulli_lpmf<false>(1,
                       stan::math::prod(
                         stan::model::rvalue(phi, "phi",
                           stan::model::index_uni(inline_jolly_seber_lp_i55__),
-                          stan::model::index_min_max(1, lcm258__))))) +
+                          stan::model::index_min_max(1, lcm262__))))) +
                     stan::math::bernoulli_lpmf<false>(1,
-                      stan::model::rvalue(lcm231__, "lcm231__",
+                      stan::model::rvalue(lcm235__, "lcm235__",
                         stan::model::index_uni(inline_jolly_seber_lp_i55__),
-                        stan::model::index_uni(lcm272__)))),
+                        stan::model::index_uni(lcm278__)))),
                     "assigning variable inline_jolly_seber_lp_lp53__",
                     stan::model::index_uni(1));
                   current_statement__ = 86;
-                  if (stan::math::logical_gte(lcm258__, 2)) {
+                  if (stan::math::logical_gte(lcm262__, 2)) {
                     current_statement__ = 85;
                     stan::model::assign(inline_jolly_seber_lp_lp53__,
                       ((((stan::math::bernoulli_lpmf<false>(1,
                             stan::math::prod(
-                              stan::model::rvalue(lcm253__, "lcm253__",
+                              stan::model::rvalue(lcm257__, "lcm257__",
                                 stan::model::index_min_max(1, 1)))) +
                       stan::math::bernoulli_lpmf<false>(1,
                         stan::model::rvalue(gamma, "gamma",
                           stan::model::index_uni(2)))) +
                       stan::math::bernoulli_lpmf<false>(1,
                         stan::math::prod(
-                          stan::model::rvalue(lcm254__, "lcm254__",
-                            stan::model::index_min_max(2, lcm258__))))) +
+                          stan::model::rvalue(lcm258__, "lcm258__",
+                            stan::model::index_min_max(2, lcm262__))))) +
                       stan::math::bernoulli_lpmf<false>(1,
                         stan::math::prod(
                           stan::model::rvalue(phi, "phi",
                             stan::model::index_uni(
                               inline_jolly_seber_lp_i55__),
-                            stan::model::index_min_max(2, lcm258__))))) +
+                            stan::model::index_min_max(2, lcm262__))))) +
                       stan::math::bernoulli_lpmf<false>(1,
-                        stan::model::rvalue(lcm231__, "lcm231__",
+                        stan::model::rvalue(lcm235__, "lcm235__",
                           stan::model::index_uni(inline_jolly_seber_lp_i55__),
-                          stan::model::index_uni(lcm272__)))),
+                          stan::model::index_uni(lcm278__)))),
                       "assigning variable inline_jolly_seber_lp_lp53__",
                       stan::model::index_uni(2));
                     for (int inline_jolly_seber_lp_t54__ = 3; inline_jolly_seber_lp_t54__
-                         <= lcm258__; ++inline_jolly_seber_lp_t54__) {
+                         <= lcm262__; ++inline_jolly_seber_lp_t54__) {
                       current_statement__ = 85;
                       stan::model::assign(inline_jolly_seber_lp_lp53__,
                         ((((stan::math::bernoulli_lpmf<false>(1,
                               stan::math::prod(
-                                stan::model::rvalue(lcm253__, "lcm253__",
+                                stan::model::rvalue(lcm257__, "lcm257__",
                                   stan::model::index_min_max(1,
                                     (inline_jolly_seber_lp_t54__ - 1))))) +
                         stan::math::bernoulli_lpmf<false>(1,
                           gamma[(inline_jolly_seber_lp_t54__ - 1)])) +
                         stan::math::bernoulli_lpmf<false>(1,
                           stan::math::prod(
-                            stan::model::rvalue(lcm254__, "lcm254__",
+                            stan::model::rvalue(lcm258__, "lcm258__",
                               stan::model::index_min_max(
-                                inline_jolly_seber_lp_t54__, lcm258__))))) +
+                                inline_jolly_seber_lp_t54__, lcm262__))))) +
                         stan::math::bernoulli_lpmf<false>(1,
                           stan::math::prod(
                             stan::model::rvalue(phi, "phi",
                               stan::model::index_uni(
                                 inline_jolly_seber_lp_i55__),
                               stan::model::index_min_max(
-                                inline_jolly_seber_lp_t54__, lcm258__))))) +
+                                inline_jolly_seber_lp_t54__, lcm262__))))) +
                         stan::math::bernoulli_lpmf<false>(1,
-                          stan::model::rvalue(lcm231__, "lcm231__",
+                          stan::model::rvalue(lcm235__, "lcm235__",
                             stan::model::index_uni(
                               inline_jolly_seber_lp_i55__),
-                            stan::model::index_uni(lcm272__)))),
+                            stan::model::index_uni(lcm278__)))),
                         "assigning variable inline_jolly_seber_lp_lp53__",
                         stan::model::index_uni(inline_jolly_seber_lp_t54__));
                     }
@@ -1739,44 +1749,47 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
                   stan::model::assign(inline_jolly_seber_lp_lp53__,
                     ((stan::math::bernoulli_lpmf<false>(1,
                         stan::math::prod(
-                          stan::model::rvalue(lcm253__, "lcm253__",
-                            stan::model::index_min_max(1, lcm258__)))) +
-                    stan::math::bernoulli_lpmf<false>(1, gamma[(lcm272__ -
+                          stan::model::rvalue(lcm257__, "lcm257__",
+                            stan::model::index_min_max(1, lcm262__)))) +
+                    stan::math::bernoulli_lpmf<false>(1, gamma[(lcm278__ -
                       1)])) +
                     stan::math::bernoulli_lpmf<false>(1,
-                      stan::model::rvalue(lcm231__, "lcm231__",
+                      stan::model::rvalue(lcm235__, "lcm235__",
                         stan::model::index_uni(inline_jolly_seber_lp_i55__),
-                        stan::model::index_uni(lcm272__)))),
+                        stan::model::index_uni(lcm278__)))),
                     "assigning variable inline_jolly_seber_lp_lp53__",
-                    stan::model::index_uni(lcm272__));
+                    stan::model::index_uni(lcm278__));
                   current_statement__ = 88;
                   lp_accum__.add(stan::math::log_sum_exp(
                                    inline_jolly_seber_lp_lp53__));
                 }
-                lcm274__ = last[(inline_jolly_seber_lp_i55__ - 1)];
-                lp_accum__.add(stan::math::bernoulli_lpmf<propto__>(
-                                 stan::model::rvalue(y, "y",
-                                   stan::model::index_uni(
-                                     inline_jolly_seber_lp_i55__),
-                                   stan::model::index_min_max((lcm272__ + 1),
-                                     lcm274__)),
-                                 stan::model::rvalue(lcm231__, "lcm231__",
-                                   stan::model::index_uni(
-                                     inline_jolly_seber_lp_i55__),
-                                   stan::model::index_min_max((lcm272__ + 1),
-                                     lcm274__))));
-                current_statement__ = 95;
-                if (stan::math::logical_gte(lcm274__, (lcm272__ + 1))) {
-                  lcm247__ = ((lcm272__ + 1) + 1);
+                lcm280__ = last[(inline_jolly_seber_lp_i55__ - 1)];
+                if (stan::math::logical_lte((lcm278__ + 1), lcm280__)) {
+                  current_statement__ = 93;
+                  lp_accum__.add(stan::math::bernoulli_lpmf<propto__>(
+                                   stan::model::rvalue(y, "y",
+                                     stan::model::index_uni(
+                                       inline_jolly_seber_lp_i55__),
+                                     stan::model::index_min_max((lcm278__ +
+                                       1), lcm280__)),
+                                   stan::model::rvalue(lcm235__, "lcm235__",
+                                     stan::model::index_uni(
+                                       inline_jolly_seber_lp_i55__),
+                                     stan::model::index_min_max((lcm278__ +
+                                       1), lcm280__))));
+                }
+                current_statement__ = 94;
+                if (stan::math::logical_gte(lcm280__, (lcm278__ + 1))) {
+                  lcm251__ = ((lcm278__ + 1) + 1);
                   lp_accum__.add(stan::math::bernoulli_lpmf<propto__>(1,
                                    stan::model::rvalue(phi, "phi",
                                      stan::model::index_uni(
                                        inline_jolly_seber_lp_i55__),
-                                     stan::model::index_uni(((lcm272__ + 1) -
+                                     stan::model::index_uni(((lcm278__ + 1) -
                                        1)))));
-                  for (int inline_jolly_seber_lp_t54__ = lcm247__; inline_jolly_seber_lp_t54__
-                       <= lcm274__; ++inline_jolly_seber_lp_t54__) {
-                    current_statement__ = 93;
+                  for (int inline_jolly_seber_lp_t54__ = lcm251__; inline_jolly_seber_lp_t54__
+                       <= lcm280__; ++inline_jolly_seber_lp_t54__) {
+                    current_statement__ = 95;
                     lp_accum__.add(stan::math::bernoulli_lpmf<propto__>(1,
                                      stan::model::rvalue(phi, "phi",
                                        stan::model::index_uni(
@@ -1785,17 +1798,17 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
                                          (inline_jolly_seber_lp_t54__ - 1)))));
                   }
                 }
-                current_statement__ = 96;
+                current_statement__ = 97;
                 lp_accum__.add(stan::math::bernoulli_lpmf<propto__>(1,
                                  stan::model::rvalue(
                                    inline_prob_uncaptured_return39__,
                                    "inline_prob_uncaptured_return39__",
                                    stan::model::index_uni(
                                      inline_jolly_seber_lp_i55__),
-                                   stan::model::index_uni(lcm274__))));
+                                   stan::model::index_uni(lcm280__))));
               } else {
-                lcm251__ = (lcm277__ + 1);
-                int inline_jolly_seber_lp_lp_1dim__52__ = lcm251__;
+                lcm255__ = (lcm283__ + 1);
+                int inline_jolly_seber_lp_lp_1dim__52__ = lcm255__;
                 current_statement__ = 75;
                 stan::math::validate_non_negative_index("lp",
                   "n_occasions + 1", inline_jolly_seber_lp_lp_1dim__52__);
@@ -1809,7 +1822,7 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
                       stan::model::rvalue(gamma, "gamma",
                         stan::model::index_uni(1))) +
                   stan::math::bernoulli_lpmf<false>(0,
-                    stan::model::rvalue(lcm231__, "lcm231__",
+                    stan::model::rvalue(lcm235__, "lcm235__",
                       stan::model::index_uni(inline_jolly_seber_lp_i55__),
                       stan::model::index_uni(1)))) +
                   stan::math::bernoulli_lpmf<false>(1,
@@ -1820,18 +1833,18 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
                   "assigning variable inline_jolly_seber_lp_lp53__",
                   stan::model::index_uni(1));
                 current_statement__ = 79;
-                if (stan::math::logical_gte(lcm277__, 2)) {
+                if (stan::math::logical_gte(lcm283__, 2)) {
                   current_statement__ = 78;
                   stan::model::assign(inline_jolly_seber_lp_lp53__,
                     (((stan::math::bernoulli_lpmf<false>(1,
                          stan::math::prod(
-                           stan::model::rvalue(lcm253__, "lcm253__",
+                           stan::model::rvalue(lcm257__, "lcm257__",
                              stan::model::index_min_max(1, 1)))) +
                     stan::math::bernoulli_lpmf<false>(1,
                       stan::model::rvalue(gamma, "gamma",
                         stan::model::index_uni(2)))) +
                     stan::math::bernoulli_lpmf<false>(0,
-                      stan::model::rvalue(lcm231__, "lcm231__",
+                      stan::model::rvalue(lcm235__, "lcm235__",
                         stan::model::index_uni(inline_jolly_seber_lp_i55__),
                         stan::model::index_uni(2)))) +
                     stan::math::bernoulli_lpmf<false>(1,
@@ -1842,18 +1855,18 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
                     "assigning variable inline_jolly_seber_lp_lp53__",
                     stan::model::index_uni(2));
                   for (int inline_jolly_seber_lp_t54__ = 3; inline_jolly_seber_lp_t54__
-                       <= lcm277__; ++inline_jolly_seber_lp_t54__) {
+                       <= lcm283__; ++inline_jolly_seber_lp_t54__) {
                     current_statement__ = 78;
                     stan::model::assign(inline_jolly_seber_lp_lp53__,
                       (((stan::math::bernoulli_lpmf<false>(1,
                            stan::math::prod(
-                             stan::model::rvalue(lcm253__, "lcm253__",
+                             stan::model::rvalue(lcm257__, "lcm257__",
                                stan::model::index_min_max(1,
                                  (inline_jolly_seber_lp_t54__ - 1))))) +
                       stan::math::bernoulli_lpmf<false>(1,
                         gamma[(inline_jolly_seber_lp_t54__ - 1)])) +
                       stan::math::bernoulli_lpmf<false>(0,
-                        stan::model::rvalue(lcm231__, "lcm231__",
+                        stan::model::rvalue(lcm235__, "lcm235__",
                           stan::model::index_uni(inline_jolly_seber_lp_i55__),
                           stan::model::index_uni(inline_jolly_seber_lp_t54__))))
                       +
@@ -1870,9 +1883,9 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
                 current_statement__ = 80;
                 stan::model::assign(inline_jolly_seber_lp_lp53__,
                   stan::math::bernoulli_lpmf<false>(1,
-                    stan::math::prod(lcm253__)),
+                    stan::math::prod(lcm257__)),
                   "assigning variable inline_jolly_seber_lp_lp53__",
-                  stan::model::index_uni(lcm251__));
+                  stan::model::index_uni(lcm255__));
                 current_statement__ = 81;
                 lp_accum__.add(stan::math::log_sum_exp(
                                  inline_jolly_seber_lp_lp53__));
@@ -1911,32 +1924,32 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
     // suppress unused var warning
     (void) function__;
     try {
+      int lcm214__;
+      int lcm213__;
+      int lcm212__;
+      int lcm211__;
       int lcm210__;
       int lcm209__;
-      int lcm208__;
-      int lcm207__;
-      int lcm206__;
-      int lcm205__;
-      int lcm198__;
-      int lcm195__;
+      int lcm202__;
+      int lcm199__;
+      int lcm194__;
+      int lcm193__;
       int lcm192__;
       int lcm191__;
-      int lcm190__;
-      int lcm189__;
+      Eigen::Matrix<local_scalar_t__,-1,1> lcm190__;
+      Eigen::Matrix<local_scalar_t__,-1,1> lcm189__;
       Eigen::Matrix<local_scalar_t__,-1,1> lcm188__;
-      Eigen::Matrix<local_scalar_t__,-1,1> lcm187__;
-      Eigen::Matrix<local_scalar_t__,-1,1> lcm186__;
+      int lcm187__;
+      int lcm186__;
       int lcm185__;
       int lcm184__;
       int lcm183__;
       int lcm182__;
-      int lcm181__;
-      int lcm180__;
-      int lcm165__;
-      Eigen::Matrix<local_scalar_t__,-1,-1> lcm164__;
-      local_scalar_t__ lcm161__;
-      local_scalar_t__ lcm160__;
-      int lcm155__;
+      int lcm167__;
+      Eigen::Matrix<local_scalar_t__,-1,-1> lcm166__;
+      local_scalar_t__ lcm163__;
+      local_scalar_t__ lcm162__;
+      int lcm157__;
       current_statement__ = 1;
       auto mean_phi =
         in__.template read_constrain_lub<local_scalar_t__, jacobian__>(0, 1,
@@ -1967,153 +1980,153 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
       Eigen::Matrix<local_scalar_t__,-1,-1> chi =
         Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(M, n_occasions,
           DUMMY_VAR__);
-      lcm185__ = (n_occasions - 1);
-      if (stan::math::logical_gte(lcm185__, 1)) {
-        lcm195__ = stan::math::logical_gte(M, 1);
-        if (lcm195__) {
-          lcm161__ = stan::math::inv_logit((stan::math::logit(mean_phi) +
+      lcm187__ = (n_occasions - 1);
+      if (stan::math::logical_gte(lcm187__, 1)) {
+        lcm199__ = stan::math::logical_gte(M, 1);
+        if (lcm199__) {
+          lcm163__ = stan::math::inv_logit((stan::math::logit(mean_phi) +
                        stan::model::rvalue(epsilon, "epsilon",
                          stan::model::index_uni(1))));
-          stan::model::assign(phi, lcm161__, "assigning variable phi",
+          stan::model::assign(phi, lcm163__, "assigning variable phi",
             stan::model::index_uni(1), stan::model::index_uni(1));
           for (int i = 2; i <= M; ++i) {
             current_statement__ = 16;
-            stan::model::assign(phi, lcm161__, "assigning variable phi",
+            stan::model::assign(phi, lcm163__, "assigning variable phi",
               stan::model::index_uni(i), stan::model::index_uni(1));
           }
         }
-        for (int t = 2; t <= lcm185__; ++t) {
+        for (int t = 2; t <= lcm187__; ++t) {
           current_statement__ = 17;
-          if (lcm195__) {
-            lcm160__ = stan::math::inv_logit((stan::math::logit(mean_phi) +
+          if (lcm199__) {
+            lcm162__ = stan::math::inv_logit((stan::math::logit(mean_phi) +
                          stan::model::rvalue(epsilon, "epsilon",
                            stan::model::index_uni(t))));
-            stan::model::assign(phi, lcm160__, "assigning variable phi",
+            stan::model::assign(phi, lcm162__, "assigning variable phi",
               stan::model::index_uni(1), stan::model::index_uni(t));
             for (int i = 2; i <= M; ++i) {
               current_statement__ = 16;
-              stan::model::assign(phi, lcm160__, "assigning variable phi",
+              stan::model::assign(phi, lcm162__, "assigning variable phi",
                 stan::model::index_uni(i), stan::model::index_uni(t));
             }
           }
         }
       }
-      stan::model::assign(lcm164__,
+      stan::model::assign(lcm166__,
         stan::math::rep_matrix(mean_p, M, n_occasions),
-        "assigning variable lcm164__");
-      stan::model::assign(p, lcm164__, "assigning variable p");
+        "assigning variable lcm166__");
+      stan::model::assign(p, lcm166__, "assigning variable p");
       Eigen::Matrix<local_scalar_t__,-1,-1> inline_prob_uncaptured_return21__;
       {
-        lcm165__ = stan::math::rows(lcm164__);
-        lcm155__ = stan::math::cols(lcm164__);
+        lcm167__ = stan::math::rows(lcm166__);
+        lcm157__ = stan::math::cols(lcm166__);
         current_statement__ = 19;
-        stan::math::validate_non_negative_index("chi", "n_ind", lcm165__);
+        stan::math::validate_non_negative_index("chi", "n_ind", lcm167__);
         current_statement__ = 20;
         stan::math::validate_non_negative_index("chi", "n_occasions",
-          lcm155__);
+          lcm157__);
         Eigen::Matrix<local_scalar_t__,-1,-1>
           inline_prob_uncaptured_chi24__ =
-          Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(lcm165__, lcm155__,
+          Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(lcm167__, lcm157__,
             DUMMY_VAR__);
         current_statement__ = 27;
-        if (stan::math::logical_gte(lcm165__, 1)) {
+        if (stan::math::logical_gte(lcm167__, 1)) {
           current_statement__ = 22;
           stan::model::assign(inline_prob_uncaptured_chi24__, 1.0,
             "assigning variable inline_prob_uncaptured_chi24__",
-            stan::model::index_uni(1), stan::model::index_uni(lcm155__));
-          lcm190__ = (lcm155__ - 1);
-          lcm198__ = stan::math::logical_gte(lcm190__, 1);
-          if (lcm198__) {
-            lcm183__ = (lcm190__ + 1);
+            stan::model::index_uni(1), stan::model::index_uni(lcm157__));
+          lcm192__ = (lcm157__ - 1);
+          lcm202__ = stan::math::logical_gte(lcm192__, 1);
+          if (lcm202__) {
+            lcm185__ = (lcm192__ + 1);
             current_statement__ = 23;
             stan::model::assign(inline_prob_uncaptured_chi24__,
               stan::math::fma(
                 (stan::model::rvalue(phi, "phi", stan::model::index_uni(1),
-                   stan::model::index_uni(lcm190__)) * (1 -
-                stan::model::rvalue(lcm164__, "lcm164__",
-                  stan::model::index_uni(1), stan::model::index_uni(lcm183__)))),
+                   stan::model::index_uni(lcm192__)) * (1 -
+                stan::model::rvalue(lcm166__, "lcm166__",
+                  stan::model::index_uni(1), stan::model::index_uni(lcm185__)))),
                 stan::model::rvalue(inline_prob_uncaptured_chi24__,
                   "inline_prob_uncaptured_chi24__",
-                  stan::model::index_uni(1), stan::model::index_uni(lcm183__)),
+                  stan::model::index_uni(1), stan::model::index_uni(lcm185__)),
                 (1 -
                 stan::model::rvalue(phi, "phi", stan::model::index_uni(1),
-                  stan::model::index_uni(lcm190__)))),
+                  stan::model::index_uni(lcm192__)))),
               "assigning variable inline_prob_uncaptured_chi24__",
-              stan::model::index_uni(1), stan::model::index_uni(lcm190__));
+              stan::model::index_uni(1), stan::model::index_uni(lcm192__));
             for (int inline_prob_uncaptured_t27__ = 2; inline_prob_uncaptured_t27__
-                 <= lcm190__; ++inline_prob_uncaptured_t27__) {
-              lcm189__ = (lcm155__ - inline_prob_uncaptured_t27__);
-              lcm182__ = (lcm189__ + 1);
+                 <= lcm192__; ++inline_prob_uncaptured_t27__) {
+              lcm191__ = (lcm157__ - inline_prob_uncaptured_t27__);
+              lcm184__ = (lcm191__ + 1);
               current_statement__ = 23;
               stan::model::assign(inline_prob_uncaptured_chi24__,
                 stan::math::fma(
                   (stan::model::rvalue(phi, "phi", stan::model::index_uni(1),
-                     stan::model::index_uni(lcm189__)) * (1 -
-                  stan::model::rvalue(lcm164__, "lcm164__",
+                     stan::model::index_uni(lcm191__)) * (1 -
+                  stan::model::rvalue(lcm166__, "lcm166__",
                     stan::model::index_uni(1),
-                    stan::model::index_uni(lcm182__)))),
+                    stan::model::index_uni(lcm184__)))),
                   stan::model::rvalue(inline_prob_uncaptured_chi24__,
                     "inline_prob_uncaptured_chi24__",
                     stan::model::index_uni(1),
-                    stan::model::index_uni(lcm182__)), (1 -
+                    stan::model::index_uni(lcm184__)), (1 -
                   stan::model::rvalue(phi, "phi", stan::model::index_uni(1),
-                    stan::model::index_uni(lcm189__)))),
+                    stan::model::index_uni(lcm191__)))),
                 "assigning variable inline_prob_uncaptured_chi24__",
-                stan::model::index_uni(1), stan::model::index_uni(lcm189__));
+                stan::model::index_uni(1), stan::model::index_uni(lcm191__));
             }
           }
           for (int inline_prob_uncaptured_i28__ = 2; inline_prob_uncaptured_i28__
-               <= lcm165__; ++inline_prob_uncaptured_i28__) {
+               <= lcm167__; ++inline_prob_uncaptured_i28__) {
             current_statement__ = 22;
             stan::model::assign(inline_prob_uncaptured_chi24__, 1.0,
               "assigning variable inline_prob_uncaptured_chi24__",
               stan::model::index_uni(inline_prob_uncaptured_i28__),
-              stan::model::index_uni(lcm155__));
+              stan::model::index_uni(lcm157__));
             current_statement__ = 25;
-            if (lcm198__) {
-              lcm183__ = (lcm190__ + 1);
+            if (lcm202__) {
+              lcm185__ = (lcm192__ + 1);
               current_statement__ = 23;
               stan::model::assign(inline_prob_uncaptured_chi24__,
                 stan::math::fma(
                   (stan::model::rvalue(phi, "phi",
                      stan::model::index_uni(inline_prob_uncaptured_i28__),
-                     stan::model::index_uni(lcm190__)) * (1 -
-                  stan::model::rvalue(lcm164__, "lcm164__",
+                     stan::model::index_uni(lcm192__)) * (1 -
+                  stan::model::rvalue(lcm166__, "lcm166__",
                     stan::model::index_uni(inline_prob_uncaptured_i28__),
-                    stan::model::index_uni(lcm183__)))),
+                    stan::model::index_uni(lcm185__)))),
                   stan::model::rvalue(inline_prob_uncaptured_chi24__,
                     "inline_prob_uncaptured_chi24__",
                     stan::model::index_uni(inline_prob_uncaptured_i28__),
-                    stan::model::index_uni(lcm183__)), (1 -
+                    stan::model::index_uni(lcm185__)), (1 -
                   stan::model::rvalue(phi, "phi",
                     stan::model::index_uni(inline_prob_uncaptured_i28__),
-                    stan::model::index_uni(lcm190__)))),
+                    stan::model::index_uni(lcm192__)))),
                 "assigning variable inline_prob_uncaptured_chi24__",
                 stan::model::index_uni(inline_prob_uncaptured_i28__),
-                stan::model::index_uni(lcm190__));
+                stan::model::index_uni(lcm192__));
               for (int inline_prob_uncaptured_t27__ = 2; inline_prob_uncaptured_t27__
-                   <= lcm190__; ++inline_prob_uncaptured_t27__) {
-                lcm189__ = (lcm155__ - inline_prob_uncaptured_t27__);
-                lcm182__ = (lcm189__ + 1);
+                   <= lcm192__; ++inline_prob_uncaptured_t27__) {
+                lcm191__ = (lcm157__ - inline_prob_uncaptured_t27__);
+                lcm184__ = (lcm191__ + 1);
                 current_statement__ = 23;
                 stan::model::assign(inline_prob_uncaptured_chi24__,
                   stan::math::fma(
                     (stan::model::rvalue(phi, "phi",
                        stan::model::index_uni(inline_prob_uncaptured_i28__),
-                       stan::model::index_uni(lcm189__)) * (1 -
-                    stan::model::rvalue(lcm164__, "lcm164__",
+                       stan::model::index_uni(lcm191__)) * (1 -
+                    stan::model::rvalue(lcm166__, "lcm166__",
                       stan::model::index_uni(inline_prob_uncaptured_i28__),
-                      stan::model::index_uni(lcm182__)))),
+                      stan::model::index_uni(lcm184__)))),
                     stan::model::rvalue(inline_prob_uncaptured_chi24__,
                       "inline_prob_uncaptured_chi24__",
                       stan::model::index_uni(inline_prob_uncaptured_i28__),
-                      stan::model::index_uni(lcm182__)), (1 -
+                      stan::model::index_uni(lcm184__)), (1 -
                     stan::model::rvalue(phi, "phi",
                       stan::model::index_uni(inline_prob_uncaptured_i28__),
-                      stan::model::index_uni(lcm189__)))),
+                      stan::model::index_uni(lcm191__)))),
                   "assigning variable inline_prob_uncaptured_chi24__",
                   stan::model::index_uni(inline_prob_uncaptured_i28__),
-                  stan::model::index_uni(lcm189__));
+                  stan::model::index_uni(lcm191__));
               }
             }
           }
@@ -2131,9 +2144,9 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
       current_statement__ = 6;
       stan::math::check_less_or_equal(function__, "phi", phi, 1);
       current_statement__ = 7;
-      stan::math::check_greater_or_equal(function__, "p", lcm164__, 0);
+      stan::math::check_greater_or_equal(function__, "p", lcm166__, 0);
       current_statement__ = 7;
-      stan::math::check_less_or_equal(function__, "p", lcm164__, 1);
+      stan::math::check_less_or_equal(function__, "p", lcm166__, 1);
       current_statement__ = 8;
       stan::math::check_greater_or_equal(function__, "chi",
         inline_prob_uncaptured_return21__, 0);
@@ -2145,41 +2158,41 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
         lp_accum__.add(stan::math::normal_lpdf<propto__>(epsilon,
                          static_cast<double>(0), sigma));
         {
-          lcm209__ = stan::model::rvalue(stan::math::dims(y), "dims(y)",
+          lcm213__ = stan::model::rvalue(stan::math::dims(y), "dims(y)",
                        stan::model::index_uni(1));
-          lcm210__ = stan::model::rvalue(stan::math::dims(y), "dims(y)",
+          lcm214__ = stan::model::rvalue(stan::math::dims(y), "dims(y)",
                        stan::model::index_uni(2));
           current_statement__ = 73;
           stan::math::validate_non_negative_index("qgamma", "n_occasions",
-            lcm210__);
-          stan::model::assign(lcm186__, stan::math::subtract(1.0, gamma),
-            "assigning variable lcm186__");
-          current_statement__ = 99;
-          if (stan::math::logical_gte(lcm209__, 1)) {
+            lcm214__);
+          stan::model::assign(lcm188__, stan::math::subtract(1.0, gamma),
+            "assigning variable lcm188__");
+          current_statement__ = 100;
+          if (stan::math::logical_gte(lcm213__, 1)) {
             current_statement__ = 74;
             stan::math::validate_non_negative_index("qp", "n_occasions",
-              lcm210__);
-            stan::model::assign(lcm188__,
+              lcm214__);
+            stan::model::assign(lcm190__,
               stan::math::subtract(1.0,
                 stan::math::transpose(
-                  stan::model::rvalue(lcm164__, "lcm164__",
+                  stan::model::rvalue(lcm166__, "lcm166__",
                     stan::model::index_uni(1)))),
-              "assigning variable lcm188__");
-            lcm206__ = stan::model::rvalue(first, "first",
+              "assigning variable lcm190__");
+            lcm210__ = stan::model::rvalue(first, "first",
                          stan::model::index_uni(1));
-            if (lcm206__) {
+            if (lcm210__) {
               current_statement__ = 92;
-              if (stan::math::logical_eq(lcm206__, 1)) {
+              if (stan::math::logical_eq(lcm210__, 1)) {
                 current_statement__ = 90;
                 lp_accum__.add(stan::math::bernoulli_lpmf<propto__>(1,
                                  (stan::model::rvalue(gamma, "gamma",
                                     stan::model::index_uni(1)) *
-                                 stan::model::rvalue(lcm164__, "lcm164__",
+                                 stan::model::rvalue(lcm166__, "lcm166__",
                                    stan::model::index_uni(1),
                                    stan::model::index_uni(1)))));
               } else {
                 current_statement__ = 83;
-                int inline_jolly_seber_lp_lp_1dim__34__ = lcm206__;
+                int inline_jolly_seber_lp_lp_1dim__34__ = lcm210__;
                 current_statement__ = 83;
                 stan::math::validate_non_negative_index("lp", "first[i]",
                   inline_jolly_seber_lp_lp_1dim__34__);
@@ -2187,78 +2200,78 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
                   inline_jolly_seber_lp_lp35__ =
                   Eigen::Matrix<local_scalar_t__,-1,1>::Constant(inline_jolly_seber_lp_lp_1dim__34__,
                     DUMMY_VAR__);
-                lcm192__ = (lcm206__ - 1);
+                lcm194__ = (lcm210__ - 1);
                 stan::model::assign(inline_jolly_seber_lp_lp35__,
                   (((stan::math::bernoulli_lpmf<false>(1,
                        stan::model::rvalue(gamma, "gamma",
                          stan::model::index_uni(1))) +
                   stan::math::bernoulli_lpmf<false>(1,
                     stan::math::prod(
-                      stan::model::rvalue(lcm188__, "lcm188__",
-                        stan::model::index_min_max(1, lcm192__))))) +
+                      stan::model::rvalue(lcm190__, "lcm190__",
+                        stan::model::index_min_max(1, lcm194__))))) +
                   stan::math::bernoulli_lpmf<false>(1,
                     stan::math::prod(
                       stan::model::rvalue(phi, "phi",
                         stan::model::index_uni(1),
-                        stan::model::index_min_max(1, lcm192__))))) +
+                        stan::model::index_min_max(1, lcm194__))))) +
                   stan::math::bernoulli_lpmf<false>(1,
-                    stan::model::rvalue(lcm164__, "lcm164__",
+                    stan::model::rvalue(lcm166__, "lcm166__",
                       stan::model::index_uni(1),
-                      stan::model::index_uni(lcm206__)))),
+                      stan::model::index_uni(lcm210__)))),
                   "assigning variable inline_jolly_seber_lp_lp35__",
                   stan::model::index_uni(1));
                 current_statement__ = 86;
-                if (stan::math::logical_gte(lcm192__, 2)) {
+                if (stan::math::logical_gte(lcm194__, 2)) {
                   current_statement__ = 85;
                   stan::model::assign(inline_jolly_seber_lp_lp35__,
                     ((((stan::math::bernoulli_lpmf<false>(1,
                           stan::math::prod(
-                            stan::model::rvalue(lcm186__, "lcm186__",
+                            stan::model::rvalue(lcm188__, "lcm188__",
                               stan::model::index_min_max(1, 1)))) +
                     stan::math::bernoulli_lpmf<false>(1,
                       stan::model::rvalue(gamma, "gamma",
                         stan::model::index_uni(2)))) +
                     stan::math::bernoulli_lpmf<false>(1,
                       stan::math::prod(
-                        stan::model::rvalue(lcm188__, "lcm188__",
-                          stan::model::index_min_max(2, lcm192__))))) +
+                        stan::model::rvalue(lcm190__, "lcm190__",
+                          stan::model::index_min_max(2, lcm194__))))) +
                     stan::math::bernoulli_lpmf<false>(1,
                       stan::math::prod(
                         stan::model::rvalue(phi, "phi",
                           stan::model::index_uni(1),
-                          stan::model::index_min_max(2, lcm192__))))) +
+                          stan::model::index_min_max(2, lcm194__))))) +
                     stan::math::bernoulli_lpmf<false>(1,
-                      stan::model::rvalue(lcm164__, "lcm164__",
+                      stan::model::rvalue(lcm166__, "lcm166__",
                         stan::model::index_uni(1),
-                        stan::model::index_uni(lcm206__)))),
+                        stan::model::index_uni(lcm210__)))),
                     "assigning variable inline_jolly_seber_lp_lp35__",
                     stan::model::index_uni(2));
                   for (int inline_jolly_seber_lp_t36__ = 3; inline_jolly_seber_lp_t36__
-                       <= lcm192__; ++inline_jolly_seber_lp_t36__) {
+                       <= lcm194__; ++inline_jolly_seber_lp_t36__) {
                     current_statement__ = 85;
                     stan::model::assign(inline_jolly_seber_lp_lp35__,
                       ((((stan::math::bernoulli_lpmf<false>(1,
                             stan::math::prod(
-                              stan::model::rvalue(lcm186__, "lcm186__",
+                              stan::model::rvalue(lcm188__, "lcm188__",
                                 stan::model::index_min_max(1,
                                   (inline_jolly_seber_lp_t36__ - 1))))) +
                       stan::math::bernoulli_lpmf<false>(1,
                         gamma[(inline_jolly_seber_lp_t36__ - 1)])) +
                       stan::math::bernoulli_lpmf<false>(1,
                         stan::math::prod(
-                          stan::model::rvalue(lcm188__, "lcm188__",
+                          stan::model::rvalue(lcm190__, "lcm190__",
                             stan::model::index_min_max(
-                              inline_jolly_seber_lp_t36__, lcm192__))))) +
+                              inline_jolly_seber_lp_t36__, lcm194__))))) +
                       stan::math::bernoulli_lpmf<false>(1,
                         stan::math::prod(
                           stan::model::rvalue(phi, "phi",
                             stan::model::index_uni(1),
                             stan::model::index_min_max(
-                              inline_jolly_seber_lp_t36__, lcm192__))))) +
+                              inline_jolly_seber_lp_t36__, lcm194__))))) +
                       stan::math::bernoulli_lpmf<false>(1,
-                        stan::model::rvalue(lcm164__, "lcm164__",
+                        stan::model::rvalue(lcm166__, "lcm166__",
                           stan::model::index_uni(1),
-                          stan::model::index_uni(lcm206__)))),
+                          stan::model::index_uni(lcm210__)))),
                       "assigning variable inline_jolly_seber_lp_lp35__",
                       stan::model::index_uni(inline_jolly_seber_lp_t36__));
                   }
@@ -2267,42 +2280,45 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
                 stan::model::assign(inline_jolly_seber_lp_lp35__,
                   ((stan::math::bernoulli_lpmf<false>(1,
                       stan::math::prod(
-                        stan::model::rvalue(lcm186__, "lcm186__",
-                          stan::model::index_min_max(1, lcm192__)))) +
-                  stan::math::bernoulli_lpmf<false>(1, gamma[(lcm206__ - 1)]))
+                        stan::model::rvalue(lcm188__, "lcm188__",
+                          stan::model::index_min_max(1, lcm194__)))) +
+                  stan::math::bernoulli_lpmf<false>(1, gamma[(lcm210__ - 1)]))
                   +
                   stan::math::bernoulli_lpmf<false>(1,
-                    stan::model::rvalue(lcm164__, "lcm164__",
+                    stan::model::rvalue(lcm166__, "lcm166__",
                       stan::model::index_uni(1),
-                      stan::model::index_uni(lcm206__)))),
+                      stan::model::index_uni(lcm210__)))),
                   "assigning variable inline_jolly_seber_lp_lp35__",
-                  stan::model::index_uni(lcm206__));
+                  stan::model::index_uni(lcm210__));
                 current_statement__ = 88;
                 lp_accum__.add(stan::math::log_sum_exp(
                                  inline_jolly_seber_lp_lp35__));
               }
-              lcm208__ = stan::model::rvalue(last, "last",
+              lcm212__ = stan::model::rvalue(last, "last",
                            stan::model::index_uni(1));
-              lp_accum__.add(stan::math::bernoulli_lpmf<propto__>(
-                               stan::model::rvalue(y, "y",
-                                 stan::model::index_uni(1),
-                                 stan::model::index_min_max((lcm206__ + 1),
-                                   lcm208__)),
-                               stan::model::rvalue(lcm164__, "lcm164__",
-                                 stan::model::index_uni(1),
-                                 stan::model::index_min_max((lcm206__ + 1),
-                                   lcm208__))));
-              current_statement__ = 95;
-              if (stan::math::logical_gte(lcm208__, (lcm206__ + 1))) {
-                lcm181__ = ((lcm206__ + 1) + 1);
+              if (stan::math::logical_lte((lcm210__ + 1), lcm212__)) {
+                current_statement__ = 93;
+                lp_accum__.add(stan::math::bernoulli_lpmf<propto__>(
+                                 stan::model::rvalue(y, "y",
+                                   stan::model::index_uni(1),
+                                   stan::model::index_min_max((lcm210__ + 1),
+                                     lcm212__)),
+                                 stan::model::rvalue(lcm166__, "lcm166__",
+                                   stan::model::index_uni(1),
+                                   stan::model::index_min_max((lcm210__ + 1),
+                                     lcm212__))));
+              }
+              current_statement__ = 94;
+              if (stan::math::logical_gte(lcm212__, (lcm210__ + 1))) {
+                lcm183__ = ((lcm210__ + 1) + 1);
                 lp_accum__.add(stan::math::bernoulli_lpmf<propto__>(1,
                                  stan::model::rvalue(phi, "phi",
                                    stan::model::index_uni(1),
-                                   stan::model::index_uni(((lcm206__ + 1) -
+                                   stan::model::index_uni(((lcm210__ + 1) -
                                      1)))));
-                for (int inline_jolly_seber_lp_t36__ = lcm181__; inline_jolly_seber_lp_t36__
-                     <= lcm208__; ++inline_jolly_seber_lp_t36__) {
-                  current_statement__ = 93;
+                for (int inline_jolly_seber_lp_t36__ = lcm183__; inline_jolly_seber_lp_t36__
+                     <= lcm212__; ++inline_jolly_seber_lp_t36__) {
+                  current_statement__ = 95;
                   lp_accum__.add(stan::math::bernoulli_lpmf<propto__>(1,
                                    stan::model::rvalue(phi, "phi",
                                      stan::model::index_uni(1),
@@ -2310,16 +2326,16 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
                                        (inline_jolly_seber_lp_t36__ - 1)))));
                 }
               }
-              current_statement__ = 96;
+              current_statement__ = 97;
               lp_accum__.add(stan::math::bernoulli_lpmf<propto__>(1,
                                stan::model::rvalue(
                                  inline_prob_uncaptured_return21__,
                                  "inline_prob_uncaptured_return21__",
                                  stan::model::index_uni(1),
-                                 stan::model::index_uni(lcm208__))));
+                                 stan::model::index_uni(lcm212__))));
             } else {
-              lcm184__ = (lcm210__ + 1);
-              int inline_jolly_seber_lp_lp_1dim__34__ = lcm184__;
+              lcm186__ = (lcm214__ + 1);
+              int inline_jolly_seber_lp_lp_1dim__34__ = lcm186__;
               current_statement__ = 75;
               stan::math::validate_non_negative_index("lp",
                 "n_occasions + 1", inline_jolly_seber_lp_lp_1dim__34__);
@@ -2333,7 +2349,7 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
                     stan::model::rvalue(gamma, "gamma",
                       stan::model::index_uni(1))) +
                 stan::math::bernoulli_lpmf<false>(0,
-                  stan::model::rvalue(lcm164__, "lcm164__",
+                  stan::model::rvalue(lcm166__, "lcm166__",
                     stan::model::index_uni(1), stan::model::index_uni(1)))) +
                 stan::math::bernoulli_lpmf<false>(1,
                   stan::model::rvalue(inline_prob_uncaptured_return21__,
@@ -2342,18 +2358,18 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
                 "assigning variable inline_jolly_seber_lp_lp35__",
                 stan::model::index_uni(1));
               current_statement__ = 79;
-              if (stan::math::logical_gte(lcm210__, 2)) {
+              if (stan::math::logical_gte(lcm214__, 2)) {
                 current_statement__ = 78;
                 stan::model::assign(inline_jolly_seber_lp_lp35__,
                   (((stan::math::bernoulli_lpmf<false>(1,
                        stan::math::prod(
-                         stan::model::rvalue(lcm186__, "lcm186__",
+                         stan::model::rvalue(lcm188__, "lcm188__",
                            stan::model::index_min_max(1, 1)))) +
                   stan::math::bernoulli_lpmf<false>(1,
                     stan::model::rvalue(gamma, "gamma",
                       stan::model::index_uni(2)))) +
                   stan::math::bernoulli_lpmf<false>(0,
-                    stan::model::rvalue(lcm164__, "lcm164__",
+                    stan::model::rvalue(lcm166__, "lcm166__",
                       stan::model::index_uni(1), stan::model::index_uni(2))))
                   +
                   stan::math::bernoulli_lpmf<false>(1,
@@ -2363,18 +2379,18 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
                   "assigning variable inline_jolly_seber_lp_lp35__",
                   stan::model::index_uni(2));
                 for (int inline_jolly_seber_lp_t36__ = 3; inline_jolly_seber_lp_t36__
-                     <= lcm210__; ++inline_jolly_seber_lp_t36__) {
+                     <= lcm214__; ++inline_jolly_seber_lp_t36__) {
                   current_statement__ = 78;
                   stan::model::assign(inline_jolly_seber_lp_lp35__,
                     (((stan::math::bernoulli_lpmf<false>(1,
                          stan::math::prod(
-                           stan::model::rvalue(lcm186__, "lcm186__",
+                           stan::model::rvalue(lcm188__, "lcm188__",
                              stan::model::index_min_max(1,
                                (inline_jolly_seber_lp_t36__ - 1))))) +
                     stan::math::bernoulli_lpmf<false>(1,
                       gamma[(inline_jolly_seber_lp_t36__ - 1)])) +
                     stan::math::bernoulli_lpmf<false>(0,
-                      stan::model::rvalue(lcm164__, "lcm164__",
+                      stan::model::rvalue(lcm166__, "lcm166__",
                         stan::model::index_uni(1),
                         stan::model::index_uni(inline_jolly_seber_lp_t36__))))
                     +
@@ -2390,39 +2406,39 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
               current_statement__ = 80;
               stan::model::assign(inline_jolly_seber_lp_lp35__,
                 stan::math::bernoulli_lpmf<false>(1,
-                  stan::math::prod(lcm186__)),
+                  stan::math::prod(lcm188__)),
                 "assigning variable inline_jolly_seber_lp_lp35__",
-                stan::model::index_uni(lcm184__));
+                stan::model::index_uni(lcm186__));
               current_statement__ = 81;
               lp_accum__.add(stan::math::log_sum_exp(
                                inline_jolly_seber_lp_lp35__));
             }
             for (int inline_jolly_seber_lp_i37__ = 2; inline_jolly_seber_lp_i37__
-                 <= lcm209__; ++inline_jolly_seber_lp_i37__) {
+                 <= lcm213__; ++inline_jolly_seber_lp_i37__) {
               current_statement__ = 74;
               stan::math::validate_non_negative_index("qp", "n_occasions",
-                lcm210__);
-              stan::model::assign(lcm187__,
+                lcm214__);
+              stan::model::assign(lcm189__,
                 stan::math::subtract(1.0,
                   stan::math::transpose(
-                    stan::model::rvalue(lcm164__, "lcm164__",
+                    stan::model::rvalue(lcm166__, "lcm166__",
                       stan::model::index_uni(inline_jolly_seber_lp_i37__)))),
-                "assigning variable lcm187__");
-              lcm205__ = first[(inline_jolly_seber_lp_i37__ - 1)];
-              if (lcm205__) {
+                "assigning variable lcm189__");
+              lcm209__ = first[(inline_jolly_seber_lp_i37__ - 1)];
+              if (lcm209__) {
                 current_statement__ = 92;
-                if (stan::math::logical_eq(lcm205__, 1)) {
+                if (stan::math::logical_eq(lcm209__, 1)) {
                   current_statement__ = 90;
                   lp_accum__.add(stan::math::bernoulli_lpmf<propto__>(1,
                                    (stan::model::rvalue(gamma, "gamma",
                                       stan::model::index_uni(1)) *
-                                   stan::model::rvalue(lcm164__, "lcm164__",
+                                   stan::model::rvalue(lcm166__, "lcm166__",
                                      stan::model::index_uni(
                                        inline_jolly_seber_lp_i37__),
                                      stan::model::index_uni(1)))));
                 } else {
                   current_statement__ = 83;
-                  int inline_jolly_seber_lp_lp_1dim__34__ = lcm205__;
+                  int inline_jolly_seber_lp_lp_1dim__34__ = lcm209__;
                   current_statement__ = 83;
                   stan::math::validate_non_negative_index("lp", "first[i]",
                     inline_jolly_seber_lp_lp_1dim__34__);
@@ -2430,81 +2446,81 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
                     inline_jolly_seber_lp_lp35__ =
                     Eigen::Matrix<local_scalar_t__,-1,1>::Constant(inline_jolly_seber_lp_lp_1dim__34__,
                       DUMMY_VAR__);
-                  lcm191__ = (lcm205__ - 1);
+                  lcm193__ = (lcm209__ - 1);
                   stan::model::assign(inline_jolly_seber_lp_lp35__,
                     (((stan::math::bernoulli_lpmf<false>(1,
                          stan::model::rvalue(gamma, "gamma",
                            stan::model::index_uni(1))) +
                     stan::math::bernoulli_lpmf<false>(1,
                       stan::math::prod(
-                        stan::model::rvalue(lcm187__, "lcm187__",
-                          stan::model::index_min_max(1, lcm191__))))) +
+                        stan::model::rvalue(lcm189__, "lcm189__",
+                          stan::model::index_min_max(1, lcm193__))))) +
                     stan::math::bernoulli_lpmf<false>(1,
                       stan::math::prod(
                         stan::model::rvalue(phi, "phi",
                           stan::model::index_uni(inline_jolly_seber_lp_i37__),
-                          stan::model::index_min_max(1, lcm191__))))) +
+                          stan::model::index_min_max(1, lcm193__))))) +
                     stan::math::bernoulli_lpmf<false>(1,
-                      stan::model::rvalue(lcm164__, "lcm164__",
+                      stan::model::rvalue(lcm166__, "lcm166__",
                         stan::model::index_uni(inline_jolly_seber_lp_i37__),
-                        stan::model::index_uni(lcm205__)))),
+                        stan::model::index_uni(lcm209__)))),
                     "assigning variable inline_jolly_seber_lp_lp35__",
                     stan::model::index_uni(1));
                   current_statement__ = 86;
-                  if (stan::math::logical_gte(lcm191__, 2)) {
+                  if (stan::math::logical_gte(lcm193__, 2)) {
                     current_statement__ = 85;
                     stan::model::assign(inline_jolly_seber_lp_lp35__,
                       ((((stan::math::bernoulli_lpmf<false>(1,
                             stan::math::prod(
-                              stan::model::rvalue(lcm186__, "lcm186__",
+                              stan::model::rvalue(lcm188__, "lcm188__",
                                 stan::model::index_min_max(1, 1)))) +
                       stan::math::bernoulli_lpmf<false>(1,
                         stan::model::rvalue(gamma, "gamma",
                           stan::model::index_uni(2)))) +
                       stan::math::bernoulli_lpmf<false>(1,
                         stan::math::prod(
-                          stan::model::rvalue(lcm187__, "lcm187__",
-                            stan::model::index_min_max(2, lcm191__))))) +
+                          stan::model::rvalue(lcm189__, "lcm189__",
+                            stan::model::index_min_max(2, lcm193__))))) +
                       stan::math::bernoulli_lpmf<false>(1,
                         stan::math::prod(
                           stan::model::rvalue(phi, "phi",
                             stan::model::index_uni(
                               inline_jolly_seber_lp_i37__),
-                            stan::model::index_min_max(2, lcm191__))))) +
+                            stan::model::index_min_max(2, lcm193__))))) +
                       stan::math::bernoulli_lpmf<false>(1,
-                        stan::model::rvalue(lcm164__, "lcm164__",
+                        stan::model::rvalue(lcm166__, "lcm166__",
                           stan::model::index_uni(inline_jolly_seber_lp_i37__),
-                          stan::model::index_uni(lcm205__)))),
+                          stan::model::index_uni(lcm209__)))),
                       "assigning variable inline_jolly_seber_lp_lp35__",
                       stan::model::index_uni(2));
                     for (int inline_jolly_seber_lp_t36__ = 3; inline_jolly_seber_lp_t36__
-                         <= lcm191__; ++inline_jolly_seber_lp_t36__) {
+                         <= lcm193__; ++inline_jolly_seber_lp_t36__) {
                       current_statement__ = 85;
                       stan::model::assign(inline_jolly_seber_lp_lp35__,
                         ((((stan::math::bernoulli_lpmf<false>(1,
                               stan::math::prod(
-                                stan::model::rvalue(lcm186__, "lcm186__",
+                                stan::model::rvalue(lcm188__, "lcm188__",
                                   stan::model::index_min_max(1,
                                     (inline_jolly_seber_lp_t36__ - 1))))) +
                         stan::math::bernoulli_lpmf<false>(1,
                           gamma[(inline_jolly_seber_lp_t36__ - 1)])) +
                         stan::math::bernoulli_lpmf<false>(1,
                           stan::math::prod(
-                            stan::model::rvalue(lcm187__, "lcm187__",
+                            stan::model::rvalue(lcm189__, "lcm189__",
                               stan::model::index_min_max(
-                                inline_jolly_seber_lp_t36__, lcm191__))))) +
+                                inline_jolly_seber_lp_t36__, lcm193__))))) +
                         stan::math::bernoulli_lpmf<false>(1,
                           stan::math::prod(
                             stan::model::rvalue(phi, "phi",
                               stan::model::index_uni(
                                 inline_jolly_seber_lp_i37__),
                               stan::model::index_min_max(
-                                inline_jolly_seber_lp_t36__, lcm191__))))) +
+                                inline_jolly_seber_lp_t36__, lcm193__))))) +
                         stan::math::bernoulli_lpmf<false>(1,
-                          stan::model::rvalue(lcm164__, "lcm164__",
+                          stan::model::rvalue(lcm166__, "lcm166__",
                             stan::model::index_uni(
                               inline_jolly_seber_lp_i37__),
-                            stan::model::index_uni(lcm205__)))),
+                            stan::model::index_uni(lcm209__)))),
                         "assigning variable inline_jolly_seber_lp_lp35__",
                         stan::model::index_uni(inline_jolly_seber_lp_t36__));
                     }
@@ -2513,44 +2529,47 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
                   stan::model::assign(inline_jolly_seber_lp_lp35__,
                     ((stan::math::bernoulli_lpmf<false>(1,
                         stan::math::prod(
-                          stan::model::rvalue(lcm186__, "lcm186__",
-                            stan::model::index_min_max(1, lcm191__)))) +
-                    stan::math::bernoulli_lpmf<false>(1, gamma[(lcm205__ -
+                          stan::model::rvalue(lcm188__, "lcm188__",
+                            stan::model::index_min_max(1, lcm193__)))) +
+                    stan::math::bernoulli_lpmf<false>(1, gamma[(lcm209__ -
                       1)])) +
                     stan::math::bernoulli_lpmf<false>(1,
-                      stan::model::rvalue(lcm164__, "lcm164__",
+                      stan::model::rvalue(lcm166__, "lcm166__",
                         stan::model::index_uni(inline_jolly_seber_lp_i37__),
-                        stan::model::index_uni(lcm205__)))),
+                        stan::model::index_uni(lcm209__)))),
                     "assigning variable inline_jolly_seber_lp_lp35__",
-                    stan::model::index_uni(lcm205__));
+                    stan::model::index_uni(lcm209__));
                   current_statement__ = 88;
                   lp_accum__.add(stan::math::log_sum_exp(
                                    inline_jolly_seber_lp_lp35__));
                 }
-                lcm207__ = last[(inline_jolly_seber_lp_i37__ - 1)];
-                lp_accum__.add(stan::math::bernoulli_lpmf<propto__>(
-                                 stan::model::rvalue(y, "y",
-                                   stan::model::index_uni(
-                                     inline_jolly_seber_lp_i37__),
-                                   stan::model::index_min_max((lcm205__ + 1),
-                                     lcm207__)),
-                                 stan::model::rvalue(lcm164__, "lcm164__",
-                                   stan::model::index_uni(
-                                     inline_jolly_seber_lp_i37__),
-                                   stan::model::index_min_max((lcm205__ + 1),
-                                     lcm207__))));
-                current_statement__ = 95;
-                if (stan::math::logical_gte(lcm207__, (lcm205__ + 1))) {
-                  lcm180__ = ((lcm205__ + 1) + 1);
+                lcm211__ = last[(inline_jolly_seber_lp_i37__ - 1)];
+                if (stan::math::logical_lte((lcm209__ + 1), lcm211__)) {
+                  current_statement__ = 93;
+                  lp_accum__.add(stan::math::bernoulli_lpmf<propto__>(
+                                   stan::model::rvalue(y, "y",
+                                     stan::model::index_uni(
+                                       inline_jolly_seber_lp_i37__),
+                                     stan::model::index_min_max((lcm209__ +
+                                       1), lcm211__)),
+                                   stan::model::rvalue(lcm166__, "lcm166__",
+                                     stan::model::index_uni(
+                                       inline_jolly_seber_lp_i37__),
+                                     stan::model::index_min_max((lcm209__ +
+                                       1), lcm211__))));
+                }
+                current_statement__ = 94;
+                if (stan::math::logical_gte(lcm211__, (lcm209__ + 1))) {
+                  lcm182__ = ((lcm209__ + 1) + 1);
                   lp_accum__.add(stan::math::bernoulli_lpmf<propto__>(1,
                                    stan::model::rvalue(phi, "phi",
                                      stan::model::index_uni(
                                        inline_jolly_seber_lp_i37__),
-                                     stan::model::index_uni(((lcm205__ + 1) -
+                                     stan::model::index_uni(((lcm209__ + 1) -
                                        1)))));
-                  for (int inline_jolly_seber_lp_t36__ = lcm180__; inline_jolly_seber_lp_t36__
-                       <= lcm207__; ++inline_jolly_seber_lp_t36__) {
-                    current_statement__ = 93;
+                  for (int inline_jolly_seber_lp_t36__ = lcm182__; inline_jolly_seber_lp_t36__
+                       <= lcm211__; ++inline_jolly_seber_lp_t36__) {
+                    current_statement__ = 95;
                     lp_accum__.add(stan::math::bernoulli_lpmf<propto__>(1,
                                      stan::model::rvalue(phi, "phi",
                                        stan::model::index_uni(
@@ -2559,17 +2578,17 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
                                          (inline_jolly_seber_lp_t36__ - 1)))));
                   }
                 }
-                current_statement__ = 96;
+                current_statement__ = 97;
                 lp_accum__.add(stan::math::bernoulli_lpmf<propto__>(1,
                                  stan::model::rvalue(
                                    inline_prob_uncaptured_return21__,
                                    "inline_prob_uncaptured_return21__",
                                    stan::model::index_uni(
                                      inline_jolly_seber_lp_i37__),
-                                   stan::model::index_uni(lcm207__))));
+                                   stan::model::index_uni(lcm211__))));
               } else {
-                lcm184__ = (lcm210__ + 1);
-                int inline_jolly_seber_lp_lp_1dim__34__ = lcm184__;
+                lcm186__ = (lcm214__ + 1);
+                int inline_jolly_seber_lp_lp_1dim__34__ = lcm186__;
                 current_statement__ = 75;
                 stan::math::validate_non_negative_index("lp",
                   "n_occasions + 1", inline_jolly_seber_lp_lp_1dim__34__);
@@ -2583,7 +2602,7 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
                       stan::model::rvalue(gamma, "gamma",
                         stan::model::index_uni(1))) +
                   stan::math::bernoulli_lpmf<false>(0,
-                    stan::model::rvalue(lcm164__, "lcm164__",
+                    stan::model::rvalue(lcm166__, "lcm166__",
                       stan::model::index_uni(inline_jolly_seber_lp_i37__),
                       stan::model::index_uni(1)))) +
                   stan::math::bernoulli_lpmf<false>(1,
@@ -2594,18 +2613,18 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
                   "assigning variable inline_jolly_seber_lp_lp35__",
                   stan::model::index_uni(1));
                 current_statement__ = 79;
-                if (stan::math::logical_gte(lcm210__, 2)) {
+                if (stan::math::logical_gte(lcm214__, 2)) {
                   current_statement__ = 78;
                   stan::model::assign(inline_jolly_seber_lp_lp35__,
                     (((stan::math::bernoulli_lpmf<false>(1,
                          stan::math::prod(
-                           stan::model::rvalue(lcm186__, "lcm186__",
+                           stan::model::rvalue(lcm188__, "lcm188__",
                              stan::model::index_min_max(1, 1)))) +
                     stan::math::bernoulli_lpmf<false>(1,
                       stan::model::rvalue(gamma, "gamma",
                         stan::model::index_uni(2)))) +
                     stan::math::bernoulli_lpmf<false>(0,
-                      stan::model::rvalue(lcm164__, "lcm164__",
+                      stan::model::rvalue(lcm166__, "lcm166__",
                         stan::model::index_uni(inline_jolly_seber_lp_i37__),
                         stan::model::index_uni(2)))) +
                     stan::math::bernoulli_lpmf<false>(1,
@@ -2616,18 +2635,18 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
                     "assigning variable inline_jolly_seber_lp_lp35__",
                     stan::model::index_uni(2));
                   for (int inline_jolly_seber_lp_t36__ = 3; inline_jolly_seber_lp_t36__
-                       <= lcm210__; ++inline_jolly_seber_lp_t36__) {
+                       <= lcm214__; ++inline_jolly_seber_lp_t36__) {
                     current_statement__ = 78;
                     stan::model::assign(inline_jolly_seber_lp_lp35__,
                       (((stan::math::bernoulli_lpmf<false>(1,
                            stan::math::prod(
-                             stan::model::rvalue(lcm186__, "lcm186__",
+                             stan::model::rvalue(lcm188__, "lcm188__",
                                stan::model::index_min_max(1,
                                  (inline_jolly_seber_lp_t36__ - 1))))) +
                       stan::math::bernoulli_lpmf<false>(1,
                         gamma[(inline_jolly_seber_lp_t36__ - 1)])) +
                       stan::math::bernoulli_lpmf<false>(0,
-                        stan::model::rvalue(lcm164__, "lcm164__",
+                        stan::model::rvalue(lcm166__, "lcm166__",
                           stan::model::index_uni(inline_jolly_seber_lp_i37__),
                           stan::model::index_uni(inline_jolly_seber_lp_t36__))))
                       +
@@ -2644,9 +2663,9 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
                 current_statement__ = 80;
                 stan::model::assign(inline_jolly_seber_lp_lp35__,
                   stan::math::bernoulli_lpmf<false>(1,
-                    stan::math::prod(lcm186__)),
+                    stan::math::prod(lcm188__)),
                   "assigning variable inline_jolly_seber_lp_lp35__",
-                  stan::model::index_uni(lcm184__));
+                  stan::model::index_uni(lcm186__));
                 current_statement__ = 81;
                 lp_accum__.add(stan::math::log_sum_exp(
                                  inline_jolly_seber_lp_lp35__));
@@ -2696,32 +2715,32 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
     // suppress unused var warning
     (void) function__;
     try {
-      int lcm142__;
-      double lcm83__;
-      int lcm133__;
+      int lcm144__;
+      double lcm85__;
+      int lcm135__;
+      int lcm131__;
+      int lcm130__;
       int lcm129__;
-      int lcm128__;
-      int lcm127__;
-      int lcm124__;
-      int lcm123__;
-      int lcm120__;
-      int lcm119__;
+      int lcm126__;
+      int lcm125__;
+      int lcm122__;
+      int lcm121__;
+      int lcm118__;
       int lcm116__;
-      int lcm114__;
-      int lcm113__;
+      int lcm115__;
+      double lcm105__;
       double lcm103__;
-      double lcm101__;
+      int lcm102__;
+      int lcm101__;
       int lcm100__;
-      int lcm99__;
-      int lcm98__;
-      Eigen::Matrix<double,-1,-1> lcm97__;
+      Eigen::Matrix<double,-1,-1> lcm99__;
+      double lcm97__;
+      double lcm96__;
       double lcm95__;
       double lcm94__;
       double lcm93__;
       double lcm92__;
-      double lcm91__;
-      double lcm90__;
-      int lcm84__;
+      int lcm86__;
       current_statement__ = 1;
       auto mean_phi =
         in__.template read_constrain_lub<local_scalar_t__, jacobian__>(0, 1,
@@ -2762,152 +2781,152 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
             stan::math::primitive_value(emit_generated_quantities__)))) {
         return ;
       }
-      lcm116__ = (n_occasions - 1);
-      if (stan::math::logical_gte(lcm116__, 1)) {
-        lcm127__ = stan::math::logical_gte(M, 1);
-        if (lcm127__) {
-          lcm95__ = stan::math::inv_logit((stan::math::logit(mean_phi) +
+      lcm118__ = (n_occasions - 1);
+      if (stan::math::logical_gte(lcm118__, 1)) {
+        lcm129__ = stan::math::logical_gte(M, 1);
+        if (lcm129__) {
+          lcm97__ = stan::math::inv_logit((stan::math::logit(mean_phi) +
                       stan::model::rvalue(epsilon, "epsilon",
                         stan::model::index_uni(1))));
-          stan::model::assign(phi, lcm95__, "assigning variable phi",
+          stan::model::assign(phi, lcm97__, "assigning variable phi",
             stan::model::index_uni(1), stan::model::index_uni(1));
           for (int i = 2; i <= M; ++i) {
             current_statement__ = 16;
-            stan::model::assign(phi, lcm95__, "assigning variable phi",
+            stan::model::assign(phi, lcm97__, "assigning variable phi",
               stan::model::index_uni(i), stan::model::index_uni(1));
           }
         }
-        for (int t = 2; t <= lcm116__; ++t) {
+        for (int t = 2; t <= lcm118__; ++t) {
           current_statement__ = 17;
-          if (lcm127__) {
-            lcm94__ = stan::math::inv_logit((stan::math::logit(mean_phi) +
+          if (lcm129__) {
+            lcm96__ = stan::math::inv_logit((stan::math::logit(mean_phi) +
                         stan::model::rvalue(epsilon, "epsilon",
                           stan::model::index_uni(t))));
-            stan::model::assign(phi, lcm94__, "assigning variable phi",
+            stan::model::assign(phi, lcm96__, "assigning variable phi",
               stan::model::index_uni(1), stan::model::index_uni(t));
             for (int i = 2; i <= M; ++i) {
               current_statement__ = 16;
-              stan::model::assign(phi, lcm94__, "assigning variable phi",
+              stan::model::assign(phi, lcm96__, "assigning variable phi",
                 stan::model::index_uni(i), stan::model::index_uni(t));
             }
           }
         }
       } else {
-        lcm127__ = stan::math::logical_gte(M, 1);
+        lcm129__ = stan::math::logical_gte(M, 1);
       }
-      stan::model::assign(lcm97__,
+      stan::model::assign(lcm99__,
         stan::math::rep_matrix(mean_p, M, n_occasions),
-        "assigning variable lcm97__");
-      stan::model::assign(p, lcm97__, "assigning variable p");
+        "assigning variable lcm99__");
+      stan::model::assign(p, lcm99__, "assigning variable p");
       Eigen::Matrix<double,-1,-1> inline_prob_uncaptured_return1__;
       {
-        lcm99__ = stan::math::rows(lcm97__);
-        lcm84__ = stan::math::cols(lcm97__);
+        lcm101__ = stan::math::rows(lcm99__);
+        lcm86__ = stan::math::cols(lcm99__);
         current_statement__ = 19;
-        stan::math::validate_non_negative_index("chi", "n_ind", lcm99__);
+        stan::math::validate_non_negative_index("chi", "n_ind", lcm101__);
         current_statement__ = 20;
-        stan::math::validate_non_negative_index("chi", "n_occasions", lcm84__);
+        stan::math::validate_non_negative_index("chi", "n_occasions", lcm86__);
         Eigen::Matrix<double,-1,-1> inline_prob_uncaptured_chi4__ =
-          Eigen::Matrix<double,-1,-1>::Constant(lcm99__, lcm84__,
+          Eigen::Matrix<double,-1,-1>::Constant(lcm101__, lcm86__,
             std::numeric_limits<double>::quiet_NaN());
         current_statement__ = 27;
-        if (stan::math::logical_gte(lcm99__, 1)) {
+        if (stan::math::logical_gte(lcm101__, 1)) {
           current_statement__ = 22;
           stan::model::assign(inline_prob_uncaptured_chi4__, 1.0,
             "assigning variable inline_prob_uncaptured_chi4__",
-            stan::model::index_uni(1), stan::model::index_uni(lcm84__));
-          lcm120__ = (lcm84__ - 1);
-          lcm133__ = stan::math::logical_gte(lcm120__, 1);
-          if (lcm133__) {
-            lcm114__ = (lcm120__ + 1);
+            stan::model::index_uni(1), stan::model::index_uni(lcm86__));
+          lcm122__ = (lcm86__ - 1);
+          lcm135__ = stan::math::logical_gte(lcm122__, 1);
+          if (lcm135__) {
+            lcm116__ = (lcm122__ + 1);
             current_statement__ = 23;
             stan::model::assign(inline_prob_uncaptured_chi4__,
               stan::math::fma(
                 (stan::model::rvalue(phi, "phi", stan::model::index_uni(1),
-                   stan::model::index_uni(lcm120__)) * (1 -
-                stan::model::rvalue(lcm97__, "lcm97__",
-                  stan::model::index_uni(1), stan::model::index_uni(lcm114__)))),
+                   stan::model::index_uni(lcm122__)) * (1 -
+                stan::model::rvalue(lcm99__, "lcm99__",
+                  stan::model::index_uni(1), stan::model::index_uni(lcm116__)))),
                 stan::model::rvalue(inline_prob_uncaptured_chi4__,
                   "inline_prob_uncaptured_chi4__", stan::model::index_uni(1),
-                  stan::model::index_uni(lcm114__)), (1 -
+                  stan::model::index_uni(lcm116__)), (1 -
                 stan::model::rvalue(phi, "phi", stan::model::index_uni(1),
-                  stan::model::index_uni(lcm120__)))),
+                  stan::model::index_uni(lcm122__)))),
               "assigning variable inline_prob_uncaptured_chi4__",
-              stan::model::index_uni(1), stan::model::index_uni(lcm120__));
+              stan::model::index_uni(1), stan::model::index_uni(lcm122__));
             for (int inline_prob_uncaptured_t7__ = 2; inline_prob_uncaptured_t7__
-                 <= lcm120__; ++inline_prob_uncaptured_t7__) {
-              lcm119__ = (lcm84__ - inline_prob_uncaptured_t7__);
-              lcm113__ = (lcm119__ + 1);
+                 <= lcm122__; ++inline_prob_uncaptured_t7__) {
+              lcm121__ = (lcm86__ - inline_prob_uncaptured_t7__);
+              lcm115__ = (lcm121__ + 1);
               current_statement__ = 23;
               stan::model::assign(inline_prob_uncaptured_chi4__,
                 stan::math::fma(
                   (stan::model::rvalue(phi, "phi", stan::model::index_uni(1),
-                     stan::model::index_uni(lcm119__)) * (1 -
-                  stan::model::rvalue(lcm97__, "lcm97__",
+                     stan::model::index_uni(lcm121__)) * (1 -
+                  stan::model::rvalue(lcm99__, "lcm99__",
                     stan::model::index_uni(1),
-                    stan::model::index_uni(lcm113__)))),
+                    stan::model::index_uni(lcm115__)))),
                   stan::model::rvalue(inline_prob_uncaptured_chi4__,
                     "inline_prob_uncaptured_chi4__",
                     stan::model::index_uni(1),
-                    stan::model::index_uni(lcm113__)), (1 -
+                    stan::model::index_uni(lcm115__)), (1 -
                   stan::model::rvalue(phi, "phi", stan::model::index_uni(1),
-                    stan::model::index_uni(lcm119__)))),
+                    stan::model::index_uni(lcm121__)))),
                 "assigning variable inline_prob_uncaptured_chi4__",
-                stan::model::index_uni(1), stan::model::index_uni(lcm119__));
+                stan::model::index_uni(1), stan::model::index_uni(lcm121__));
             }
           }
           for (int inline_prob_uncaptured_i8__ = 2; inline_prob_uncaptured_i8__
-               <= lcm99__; ++inline_prob_uncaptured_i8__) {
+               <= lcm101__; ++inline_prob_uncaptured_i8__) {
             current_statement__ = 22;
             stan::model::assign(inline_prob_uncaptured_chi4__, 1.0,
               "assigning variable inline_prob_uncaptured_chi4__",
               stan::model::index_uni(inline_prob_uncaptured_i8__),
-              stan::model::index_uni(lcm84__));
+              stan::model::index_uni(lcm86__));
             current_statement__ = 25;
-            if (lcm133__) {
-              lcm114__ = (lcm120__ + 1);
+            if (lcm135__) {
+              lcm116__ = (lcm122__ + 1);
               current_statement__ = 23;
               stan::model::assign(inline_prob_uncaptured_chi4__,
                 stan::math::fma(
                   (stan::model::rvalue(phi, "phi",
                      stan::model::index_uni(inline_prob_uncaptured_i8__),
-                     stan::model::index_uni(lcm120__)) * (1 -
-                  stan::model::rvalue(lcm97__, "lcm97__",
+                     stan::model::index_uni(lcm122__)) * (1 -
+                  stan::model::rvalue(lcm99__, "lcm99__",
                     stan::model::index_uni(inline_prob_uncaptured_i8__),
-                    stan::model::index_uni(lcm114__)))),
+                    stan::model::index_uni(lcm116__)))),
                   stan::model::rvalue(inline_prob_uncaptured_chi4__,
                     "inline_prob_uncaptured_chi4__",
                     stan::model::index_uni(inline_prob_uncaptured_i8__),
-                    stan::model::index_uni(lcm114__)), (1 -
+                    stan::model::index_uni(lcm116__)), (1 -
                   stan::model::rvalue(phi, "phi",
                     stan::model::index_uni(inline_prob_uncaptured_i8__),
-                    stan::model::index_uni(lcm120__)))),
+                    stan::model::index_uni(lcm122__)))),
                 "assigning variable inline_prob_uncaptured_chi4__",
                 stan::model::index_uni(inline_prob_uncaptured_i8__),
-                stan::model::index_uni(lcm120__));
+                stan::model::index_uni(lcm122__));
               for (int inline_prob_uncaptured_t7__ = 2; inline_prob_uncaptured_t7__
-                   <= lcm120__; ++inline_prob_uncaptured_t7__) {
-                lcm119__ = (lcm84__ - inline_prob_uncaptured_t7__);
-                lcm113__ = (lcm119__ + 1);
+                   <= lcm122__; ++inline_prob_uncaptured_t7__) {
+                lcm121__ = (lcm86__ - inline_prob_uncaptured_t7__);
+                lcm115__ = (lcm121__ + 1);
                 current_statement__ = 23;
                 stan::model::assign(inline_prob_uncaptured_chi4__,
                   stan::math::fma(
                     (stan::model::rvalue(phi, "phi",
                        stan::model::index_uni(inline_prob_uncaptured_i8__),
-                       stan::model::index_uni(lcm119__)) * (1 -
-                    stan::model::rvalue(lcm97__, "lcm97__",
+                       stan::model::index_uni(lcm121__)) * (1 -
+                    stan::model::rvalue(lcm99__, "lcm99__",
                       stan::model::index_uni(inline_prob_uncaptured_i8__),
-                      stan::model::index_uni(lcm113__)))),
+                      stan::model::index_uni(lcm115__)))),
                     stan::model::rvalue(inline_prob_uncaptured_chi4__,
                       "inline_prob_uncaptured_chi4__",
                       stan::model::index_uni(inline_prob_uncaptured_i8__),
-                      stan::model::index_uni(lcm113__)), (1 -
+                      stan::model::index_uni(lcm115__)), (1 -
                     stan::model::rvalue(phi, "phi",
                       stan::model::index_uni(inline_prob_uncaptured_i8__),
-                      stan::model::index_uni(lcm119__)))),
+                      stan::model::index_uni(lcm121__)))),
                   "assigning variable inline_prob_uncaptured_chi4__",
                   stan::model::index_uni(inline_prob_uncaptured_i8__),
-                  stan::model::index_uni(lcm119__));
+                  stan::model::index_uni(lcm121__));
               }
             }
           }
@@ -2925,9 +2944,9 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
       current_statement__ = 6;
       stan::math::check_less_or_equal(function__, "phi", phi, 1);
       current_statement__ = 7;
-      stan::math::check_greater_or_equal(function__, "p", lcm97__, 0);
+      stan::math::check_greater_or_equal(function__, "p", lcm99__, 0);
       current_statement__ = 7;
-      stan::math::check_less_or_equal(function__, "p", lcm97__, 1);
+      stan::math::check_less_or_equal(function__, "p", lcm99__, 1);
       current_statement__ = 8;
       stan::math::check_greater_or_equal(function__, "chi",
         inline_prob_uncaptured_return1__, 0);
@@ -2936,7 +2955,7 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
         inline_prob_uncaptured_return1__, 1);
       if (emit_transformed_parameters__) {
         out__.write(phi);
-        out__.write(lcm97__);
+        out__.write(lcm99__);
         out__.write(inline_prob_uncaptured_return1__);
       }
       if (stan::math::logical_negation(emit_generated_quantities__)) {
@@ -2956,29 +2975,29 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
         std::vector<std::vector<int>>(M,
           std::vector<int>(n_occasions, std::numeric_limits<int>::min()));
       current_statement__ = 36;
-      if (lcm127__) {
+      if (lcm129__) {
         int q = std::numeric_limits<int>::min();
-        lcm83__ = stan::model::rvalue(gamma, "gamma",
+        lcm85__ = stan::model::rvalue(gamma, "gamma",
                     stan::model::index_uni(1));
         stan::model::assign(z,
-          stan::math::bernoulli_rng(lcm83__, base_rng__),
+          stan::math::bernoulli_rng(lcm85__, base_rng__),
           "assigning variable z", stan::model::index_uni(1),
           stan::model::index_uni(1));
-        lcm129__ = stan::math::logical_gte(n_occasions, 2);
-        if (lcm129__) {
-          lcm142__ = stan::model::rvalue(z, "z", stan::model::index_uni(1),
+        lcm131__ = stan::math::logical_gte(n_occasions, 2);
+        if (lcm131__) {
+          lcm144__ = stan::model::rvalue(z, "z", stan::model::index_uni(1),
                        stan::model::index_uni(1));
-          lcm124__ = (1 * (1 - lcm142__));
-          q = lcm124__;
-          lcm92__ = stan::math::fma(
+          lcm126__ = (1 * (1 - lcm144__));
+          q = lcm126__;
+          lcm94__ = stan::math::fma(
                       stan::model::rvalue(phi, "phi",
                         stan::model::index_uni(1), stan::model::index_uni(1)),
-                      static_cast<double>(lcm142__),
+                      static_cast<double>(lcm144__),
                       (stan::model::rvalue(gamma, "gamma",
-                         stan::model::index_uni(2)) * lcm124__));
+                         stan::model::index_uni(2)) * lcm126__));
           current_statement__ = 30;
           stan::model::assign(z,
-            stan::math::bernoulli_rng(lcm92__, base_rng__),
+            stan::math::bernoulli_rng(lcm94__, base_rng__),
             "assigning variable z", stan::model::index_uni(1),
             stan::model::index_uni(2));
           for (int t = 3; t <= n_occasions; ++t) {
@@ -2986,7 +3005,7 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
             q = (q * (1 -
               stan::model::rvalue(z, "z", stan::model::index_uni(1),
                 stan::model::index_uni((t - 1)))));
-            lcm93__ = stan::math::fma(
+            lcm95__ = stan::math::fma(
                         stan::model::rvalue(phi, "phi",
                           stan::model::index_uni(1),
                           stan::model::index_uni((t - 1))),
@@ -2998,7 +3017,7 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
                            stan::model::index_uni(t)) * q));
             current_statement__ = 30;
             stan::model::assign(z,
-              stan::math::bernoulli_rng(lcm93__, base_rng__),
+              stan::math::bernoulli_rng(lcm95__, base_rng__),
               "assigning variable z", stan::model::index_uni(1),
               stan::model::index_uni(t));
           }
@@ -3007,16 +3026,16 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
           int q = std::numeric_limits<int>::min();
           current_statement__ = 33;
           stan::model::assign(z,
-            stan::math::bernoulli_rng(lcm83__, base_rng__),
+            stan::math::bernoulli_rng(lcm85__, base_rng__),
             "assigning variable z", stan::model::index_uni(i),
             stan::model::index_uni(1));
           current_statement__ = 34;
-          if (lcm129__) {
-            lcm123__ = (1 * (1 -
+          if (lcm131__) {
+            lcm125__ = (1 * (1 -
               stan::model::rvalue(z, "z", stan::model::index_uni(i),
                 stan::model::index_uni(1))));
-            q = lcm123__;
-            lcm90__ = stan::math::fma(
+            q = lcm125__;
+            lcm92__ = stan::math::fma(
                         stan::model::rvalue(phi, "phi",
                           stan::model::index_uni(i),
                           stan::model::index_uni(1)),
@@ -3025,10 +3044,10 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
                             stan::model::index_uni(i),
                             stan::model::index_uni(1))),
                         (stan::model::rvalue(gamma, "gamma",
-                           stan::model::index_uni(2)) * lcm123__));
+                           stan::model::index_uni(2)) * lcm125__));
             current_statement__ = 30;
             stan::model::assign(z,
-              stan::math::bernoulli_rng(lcm90__, base_rng__),
+              stan::math::bernoulli_rng(lcm92__, base_rng__),
               "assigning variable z", stan::model::index_uni(i),
               stan::model::index_uni(2));
             for (int t = 3; t <= n_occasions; ++t) {
@@ -3036,7 +3055,7 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
               q = (q * (1 -
                 stan::model::rvalue(z, "z", stan::model::index_uni(i),
                   stan::model::index_uni((t - 1)))));
-              lcm91__ = stan::math::fma(
+              lcm93__ = stan::math::fma(
                           stan::model::rvalue(phi, "phi",
                             stan::model::index_uni(i),
                             stan::model::index_uni((t - 1))),
@@ -3048,7 +3067,7 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
                              stan::model::index_uni(t)) * q));
               current_statement__ = 30;
               stan::model::assign(z,
-                stan::math::bernoulli_rng(lcm91__, base_rng__),
+                stan::math::bernoulli_rng(lcm93__, base_rng__),
                 "assigning variable z", stan::model::index_uni(i),
                 stan::model::index_uni(t));
             }
@@ -3061,27 +3080,27 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
           n_occasions);
         Eigen::Matrix<double,-1,1> inline_seq_cprob_return10__;
         {
-          lcm98__ = stan::math::rows(gamma);
+          lcm100__ = stan::math::rows(gamma);
           current_statement__ = 39;
-          stan::math::validate_non_negative_index("log_cprob", "N", lcm98__);
+          stan::math::validate_non_negative_index("log_cprob", "N", lcm100__);
           Eigen::Matrix<double,-1,1> inline_seq_cprob_log_cprob12__ =
-            Eigen::Matrix<double,-1,1>::Constant(lcm98__,
+            Eigen::Matrix<double,-1,1>::Constant(lcm100__,
               std::numeric_limits<double>::quiet_NaN());
           double inline_seq_cprob_log_residual_prob13__ =
             std::numeric_limits<double>::quiet_NaN();
           current_statement__ = 45;
-          if (stan::math::logical_gte(lcm98__, 1)) {
-            lcm83__ = stan::model::rvalue(gamma, "gamma",
+          if (stan::math::logical_gte(lcm100__, 1)) {
+            lcm85__ = stan::model::rvalue(gamma, "gamma",
                         stan::model::index_uni(1));
             stan::model::assign(inline_seq_cprob_log_cprob12__,
-              (stan::math::log(lcm83__) + 0),
+              (stan::math::log(lcm85__) + 0),
               "assigning variable inline_seq_cprob_log_cprob12__",
               stan::model::index_uni(1));
             current_statement__ = 42;
             inline_seq_cprob_log_residual_prob13__ = (0 +
-              stan::math::log1m(lcm83__));
+              stan::math::log1m(lcm85__));
             for (int inline_seq_cprob_n14__ = 2; inline_seq_cprob_n14__ <=
-                 lcm98__; ++inline_seq_cprob_n14__) {
+                 lcm100__; ++inline_seq_cprob_n14__) {
               current_statement__ = 43;
               stan::model::assign(inline_seq_cprob_log_cprob12__,
                 (stan::math::log(gamma[(inline_seq_cprob_n14__ - 1)]) +
@@ -3118,16 +3137,16 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
         stan::math::validate_non_negative_index("Nalive", "M", M);
         std::vector<int> Nalive =
           std::vector<int>(M, std::numeric_limits<int>::min());
-        lcm101__ = stan::math::square(sigma);
-        sigma2 = lcm101__;
-        lcm103__ = stan::math::sum(inline_seq_cprob_return10__);
-        psi = lcm103__;
+        lcm103__ = stan::math::square(sigma);
+        sigma2 = lcm103__;
+        lcm105__ = stan::math::sum(inline_seq_cprob_return10__);
+        psi = lcm105__;
         current_statement__ = 54;
         stan::model::assign(b,
-          stan::math::divide(inline_seq_cprob_return10__, lcm103__),
+          stan::math::divide(inline_seq_cprob_return10__, lcm105__),
           "assigning variable b");
         current_statement__ = 62;
-        if (lcm127__) {
+        if (lcm129__) {
           int inline_first_capture_return16__;
           current_statement__ = 55;
           const std::vector<int>& inline_first_capture_y_i_arg17__ =
@@ -3136,9 +3155,9 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
           inline_first_capture_early_ret_check19__ = 0;
           for (int inline_first_capture_iterator20__ = 1; inline_first_capture_iterator20__
                <= 1; ++inline_first_capture_iterator20__) {
-            lcm100__ = stan::math::size(inline_first_capture_y_i_arg17__);
+            lcm102__ = stan::math::size(inline_first_capture_y_i_arg17__);
             for (int inline_first_capture_k18__ = 1; inline_first_capture_k18__
-                 <= lcm100__; ++inline_first_capture_k18__) {
+                 <= lcm102__; ++inline_first_capture_k18__) {
               current_statement__ = 57;
               if (inline_first_capture_y_i_arg17__[(inline_first_capture_k18__
                   - 1)]) {
@@ -3170,9 +3189,9 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
             inline_first_capture_early_ret_check19__ = 0;
             for (int inline_first_capture_iterator20__ = 1; inline_first_capture_iterator20__
                  <= 1; ++inline_first_capture_iterator20__) {
-              lcm100__ = stan::math::size(inline_first_capture_y_i_arg17__);
+              lcm102__ = stan::math::size(inline_first_capture_y_i_arg17__);
               for (int inline_first_capture_k18__ = 1; inline_first_capture_k18__
-                   <= lcm100__; ++inline_first_capture_k18__) {
+                   <= lcm102__; ++inline_first_capture_k18__) {
                 current_statement__ = 57;
                 if (inline_first_capture_y_i_arg17__[(inline_first_capture_k18__
                     - 1)]) {
@@ -3197,8 +3216,8 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
             }
           }
         }
-        lcm128__ = stan::math::logical_gte(n_occasions, 1);
-        if (lcm128__) {
+        lcm130__ = stan::math::logical_gte(n_occasions, 1);
+        if (lcm130__) {
           current_statement__ = 63;
           stan::model::assign(N,
             stan::math::sum(
@@ -3227,7 +3246,7 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
           }
         }
         current_statement__ = 69;
-        if (lcm127__) {
+        if (lcm129__) {
           current_statement__ = 66;
           stan::model::assign(Nind,
             stan::math::sum(
@@ -3254,15 +3273,15 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
         current_statement__ = 70;
         Nsuper = stan::math::sum(Nalive);
       }
-      out__.write(lcm101__);
+      out__.write(lcm103__);
       out__.write(psi);
       out__.write(b);
       out__.write(Nsuper);
       out__.write(N);
       out__.write(B);
       current_statement__ = 15;
-      if (lcm128__) {
-        if (lcm127__) {
+      if (lcm130__) {
+        if (lcm129__) {
           out__.write(stan::model::rvalue(z, "z", stan::model::index_uni(1),
                         stan::model::index_uni(1)));
           for (int idx2__ = 2; idx2__ <= M; ++idx2__) {
@@ -3272,7 +3291,7 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
           }
         }
         for (int idx1__ = 2; idx1__ <= n_occasions; ++idx1__) {
-          if (lcm127__) {
+          if (lcm129__) {
             out__.write(stan::model::rvalue(z, "z",
                           stan::model::index_uni(1),
                           stan::model::index_uni(idx1__)));

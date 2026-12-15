@@ -29,15 +29,23 @@ prepare_data {
 log_prob {
   real mu = (FnReadParam(constrain Identity)(dims())(mem_pattern AoS))__();
   {
-    target += normal_lpdf(y[K:M], mu, promote(1, real, data));
-    target += normal_lpdf(z[M:], mu, promote(1, real, data));
+    if((K <= M)) {
+      target += normal_lpdf(y[K:M], mu, promote(1, real, data));
+    }
+    if((M <= N)) {
+      target += normal_lpdf(z[M:], mu, promote(1, real, data));
+    }
   } }
 
 rev_log_prob {
   real mu = (FnReadParam(constrain Identity)(dims())(mem_pattern AoS))__();
   {
-    target += normal_lpdf(y[K:M], mu, promote(1, real, data));
-    target += normal_lpdf(z[M:], mu, promote(1, real, data));
+    if((K <= M)) {
+      target += normal_lpdf(y[K:M], mu, promote(1, real, data));
+    }
+    if((M <= N)) {
+      target += normal_lpdf(z[M:], mu, promote(1, real, data));
+    }
   } }
 
 generate_quantities {

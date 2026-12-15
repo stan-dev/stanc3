@@ -26,8 +26,10 @@ log_prob {
     FnValidateSize__("w3", "N", N);
     matrix[N, N] w3;
     for(i in 1:N) {
-      w2[:, i] = y[i];
-      w3[i, :] = z[i];
+      if((1 <= N)) {
+        w2[:, i] = y[i];
+        w3[i, :] = z[i];
+      }
     }
   } }
 
@@ -46,8 +48,10 @@ rev_log_prob {
     FnValidateSize__("w3", "N", N);
     matrix[N, N] w3;
     for(i in 1:N) {
-      w2[:, i] = y[i];
-      w3[i, :] = z[i];
+      if((1 <= N)) {
+        w2[:, i] = y[i];
+        w3[i, :] = z[i];
+      }
     }
   } }
 

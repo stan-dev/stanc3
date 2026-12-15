@@ -22,9 +22,9 @@ log_prob {
     FnValidateSize__("a", "N", N);
     matrix[N, 2] a;
     a = a0;
-    for(n in 1:N) {
+    if((1 <= N)) {
       a[1, 1] = promote(0, real, var);
-      a[n, 2] = x[n];
+      a[:, 2] = x;
     }
     target += sum(a);
   } }
@@ -34,9 +34,9 @@ rev_log_prob {
     FnValidateSize__("a", "N", N);
     matrix[N, 2] a;
     a = a0;
-    for(n in 1:N) {
+    if((1 <= N)) {
       a[1, 1] = promote(0, real, var);
-      a[n, 2] = x[n];
+      a[:, 2] = x;
     }
     target += sum(a);
   } }

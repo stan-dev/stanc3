@@ -35,11 +35,11 @@ log_prob {
     vector[N] oya1;
     FnValidateSize__("oyb1", "N", N);
     vector[N] oyb1;
-    for(n in 1:N) {
-      mya1[n] = fma(ia[n], oxa[n], (ib[n] .* oxb[n]));
-      myb1[n] = fma(-(ia[n]), oxb[n], (ib[n] .* oxa[n]));
-      oya1[n] = (mya1[n] / promote(1024, real, data));
-      oyb1[n] = (myb1[n] / promote(1024, real, data));
+    if((1 <= N)) {
+      mya1[:] = fma(ia, oxa, (ib .* oxb));
+      myb1[:] = fma(-(ia), oxb, (ib .* oxa));
+      oya1[:] = (mya1 / promote(1024, real, data));
+      oyb1[:] = (myb1 / promote(1024, real, data));
     }
     target += (((sum(mya1) + sum(myb1)) + sum(oya1)) + sum(oyb1));
   } }
@@ -54,11 +54,11 @@ rev_log_prob {
     vector[N] oya1;
     FnValidateSize__("oyb1", "N", N);
     vector[N] oyb1;
-    for(n in 1:N) {
-      mya1[n] = fma(ia[n], oxa[n], (ib[n] .* oxb[n]));
-      myb1[n] = fma(-(ia[n]), oxb[n], (ib[n] .* oxa[n]));
-      oya1[n] = (mya1[n] / promote(1024, real, data));
-      oyb1[n] = (myb1[n] / promote(1024, real, data));
+    if((1 <= N)) {
+      mya1[:] = fma(ia, oxa, (ib .* oxb));
+      myb1[:] = fma(-(ia), oxb, (ib .* oxa));
+      oya1[:] = (mya1 / promote(1024, real, data));
+      oyb1[:] = (myb1 / promote(1024, real, data));
     }
     target += (((sum(mya1) + sum(myb1)) + sum(oya1)) + sum(oyb1));
   } }

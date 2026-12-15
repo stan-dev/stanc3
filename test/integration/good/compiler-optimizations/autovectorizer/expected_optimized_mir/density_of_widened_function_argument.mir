@@ -13,7 +13,9 @@ log_prob {
     g = (FnReadParam(constrain Identity)(dims(M))(mem_pattern AoS))__(
     );
   {
-    target += std_normal_lupdf(exp(g));
+    if((1 <= M)) {
+      target += std_normal_lupdf(exp(g));
+    }
   } }
 
 rev_log_prob {
@@ -21,7 +23,9 @@ rev_log_prob {
     g = (FnReadParam(constrain Identity)(dims(M))(mem_pattern AoS))__(
     );
   {
-    target += std_normal_lupdf(exp(g));
+    if((1 <= M)) {
+      target += std_normal_lupdf(exp(g));
+    }
   } }
 
 generate_quantities {

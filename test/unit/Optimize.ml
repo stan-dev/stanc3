@@ -80,8 +80,10 @@ let%expect_test "an empty if still calls a guard that can reject" =
     {
       array[int, 2] flags;
       flags = FnMakeArray__(0, 1);
-      for(i in 1:3) {
+      if(1) {
         flags[1] = 1;
+      }
+      for(i in 1:3) {
         if(check_flag(flags[2])) {
 
         }
@@ -112,8 +114,10 @@ let%expect_test "an empty if still checks the index in its guard" =
     {
       int ran;
       ran = 0;
-      for(i in 1:3) {
+      if((1 <= 3)) {
         ran = 1;
+      }
+      for(i in 1:3) {
         if(flags[k]) {
 
         }
@@ -177,9 +181,11 @@ let%expect_test "only the assignment without a print moves before the loop" =
     {|
     {
       array[int, 2] flags;
+      if((1 <= 3)) {
+        flags[2] = 1;
+      }
       for(i in 1:3) {
         flags[1] = show(5);
-        flags[2] = 1;
       }
       target += sum(flags);
     }
@@ -242,8 +248,10 @@ let%expect_test "only the invariant assignment before the break is hoisted" =
       finished = 0;
       FnValidateSize__("y", "N", N);
       vector[N] y;
-      for(i in 1:N) {
+      if((1 <= N)) {
         ran = 1;
+      }
+      for(i in 1:N) {
         y[i] = x[i];
         target += 2.0;
         if((i == 2)) {
@@ -2541,7 +2549,14 @@ let%expect_test
       }
     |}
   |> print_log_prob;
-  [%expect {| |}]
+  [%expect
+    {|
+    {
+      for(i in 1:3) {
+        if(check_flag(1)) ;
+      }
+    }
+    |}]
 
 let%expect_test "dead code elimination keeps an index check in an empty if" =
   reset_and_mir_with_passes
@@ -2558,7 +2573,14 @@ let%expect_test "dead code elimination keeps an index check in an empty if" =
       }
     |}
   |> print_log_prob;
-  [%expect {| |}]
+  [%expect
+    {|
+    {
+      for(i in 1:3) {
+        if((flags[k] > 0)) ;
+      }
+    }
+    |}]
 
 let%expect_test "an index check still runs when the guard uses a temporary" =
   reset_and_mir_with_passes ["dead-code-elimination"]
@@ -2573,7 +2595,14 @@ let%expect_test "an index check still runs when the guard uses a temporary" =
       }
     |}
   |> print_log_prob;
-  [%expect {| |}]
+  [%expect
+    {|
+    {
+      int enabled;
+      enabled = flags[k];
+      if(enabled) ;
+    }
+    |}]
 
 let%expect_test "dead code elimination, nested" =
   let mir =
