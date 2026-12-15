@@ -132,7 +132,7 @@ tuple(vector[N], real) res: AoS
    ((pattern
      (Block
       (((pattern
-         (Decl (decl_adtype AutoDiffable) (decl_id dims) (decl_type (Sized SInt))
+         (Decl (decl_adtype DataOnly) (decl_id dims) (decl_type (Sized SInt))
           (initialize Default) (decl_annotations ())))
         (meta <opaque>))
        ((pattern
@@ -266,7 +266,7 @@ tuple(vector[N], real) res: AoS
    ((pattern
      (Block
       (((pattern
-         (Decl (decl_adtype AutoDiffable) (decl_id dims) (decl_type (Sized SInt))
+         (Decl (decl_adtype DataOnly) (decl_id dims) (decl_type (Sized SInt))
           (initialize Default) (decl_annotations ())))
         (meta <opaque>))
        ((pattern

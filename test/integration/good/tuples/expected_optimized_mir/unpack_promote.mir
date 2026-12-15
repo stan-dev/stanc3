@@ -448,7 +448,7 @@
            ((pattern (Var N)) (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
         (meta <opaque>))
        ((pattern
-         (Decl (decl_adtype (TupleAD (AutoDiffable AutoDiffable))) (decl_id tup)
+         (Decl (decl_adtype (TupleAD (AutoDiffable DataOnly))) (decl_id tup)
           (decl_type
            (Sized
             (STuple
@@ -829,7 +829,7 @@
            ((pattern (Var N)) (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
         (meta <opaque>))
        ((pattern
-         (Decl (decl_adtype (TupleAD (AutoDiffable AutoDiffable))) (decl_id tup)
+         (Decl (decl_adtype (TupleAD (AutoDiffable DataOnly))) (decl_id tup)
           (decl_type
            (Sized
             (STuple

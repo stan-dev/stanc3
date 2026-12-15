@@ -348,7 +348,7 @@
                ((pattern
                  (Block
                   (((pattern
-                     (Decl (decl_adtype AutoDiffable) (decl_id b) (decl_type (Sized SInt))
+                     (Decl (decl_adtype DataOnly) (decl_id b) (decl_type (Sized SInt))
                       (initialize Default) (decl_annotations ())))
                     (meta <opaque>))
                    ((pattern
@@ -428,7 +428,7 @@
                ((pattern
                  (Block
                   (((pattern
-                     (Decl (decl_adtype AutoDiffable) (decl_id vs)
+                     (Decl (decl_adtype DataOnly) (decl_id vs)
                       (decl_type
                        (Sized
                         (SArray
@@ -440,7 +440,7 @@
                       (initialize Default) (decl_annotations ())))
                     (meta <opaque>))
                    ((pattern
-                     (Decl (decl_adtype AutoDiffable) (decl_id z) (decl_type (Sized SInt))
+                     (Decl (decl_adtype DataOnly) (decl_id z) (decl_type (Sized SInt))
                       (initialize Default) (decl_annotations ())))
                     (meta <opaque>))
                    ((pattern
@@ -1091,7 +1091,7 @@
                ((pattern
                  (Block
                   (((pattern
-                     (Decl (decl_adtype AutoDiffable) (decl_id b) (decl_type (Sized SInt))
+                     (Decl (decl_adtype DataOnly) (decl_id b) (decl_type (Sized SInt))
                       (initialize Default) (decl_annotations ())))
                     (meta <opaque>))
                    ((pattern
@@ -1102,9 +1102,8 @@
                    ((pattern
                      (Block
                       (((pattern
-                         (Decl (decl_adtype AutoDiffable) (decl_id c)
-                          (decl_type (Sized SInt)) (initialize Default)
-                          (decl_annotations ())))
+                         (Decl (decl_adtype DataOnly) (decl_id c) (decl_type (Sized SInt))
+                          (initialize Default) (decl_annotations ())))
                         (meta <opaque>))
                        ((pattern
                          (Assignment ((LVariable c) ()) UInt
@@ -1128,7 +1127,7 @@
        (((pattern
           (Block
            (((pattern
-              (Decl (decl_adtype AutoDiffable) (decl_id vs)
+              (Decl (decl_adtype DataOnly) (decl_id vs)
                (decl_type
                 (Sized
                  (SArray SInt
@@ -1137,7 +1136,7 @@
                (initialize Default) (decl_annotations ())))
              (meta <opaque>))
             ((pattern
-              (Decl (decl_adtype AutoDiffable) (decl_id y) (decl_type (Sized SInt))
+              (Decl (decl_adtype DataOnly) (decl_id y) (decl_type (Sized SInt))
                (initialize Default) (decl_annotations ())))
              (meta <opaque>))
             ((pattern
@@ -1811,7 +1810,7 @@
        (((pattern
           (Block
            (((pattern
-              (Decl (decl_adtype AutoDiffable) (decl_id a) (decl_type (Sized SInt))
+              (Decl (decl_adtype DataOnly) (decl_id a) (decl_type (Sized SInt))
                (initialize Default) (decl_annotations ())))
              (meta <opaque>))
             ((pattern

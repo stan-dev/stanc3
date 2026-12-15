@@ -14,9 +14,9 @@ prepare_data {
 
 log_prob {
   {
-    int z;
+    data int z;
     z = 0;
-    int w;
+    data int w;
     w = 0;
     for(i in 1:N) {
       if(stop) {
@@ -30,9 +30,9 @@ log_prob {
 
 rev_log_prob {
   {
-    int z;
+    data int z;
     z = 0;
-    int w;
+    data int w;
     w = 0;
     for(i in 1:N) {
       if(stop) {

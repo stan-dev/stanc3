@@ -20,7 +20,7 @@ prepare_data {
 
 log_prob {
   {
-    array[int, 2] flags;
+    data array[int, 2] flags;
     flags = FnMakeArray__(0, enabled);
     FnValidateSize__("y", "N", N);
     vector[N] y;
@@ -36,7 +36,7 @@ log_prob {
 
 rev_log_prob {
   {
-    array[int, 2] flags;
+    data array[int, 2] flags;
     flags = FnMakeArray__(0, enabled);
     FnValidateSize__("y", "N", N);
     vector[N] y;

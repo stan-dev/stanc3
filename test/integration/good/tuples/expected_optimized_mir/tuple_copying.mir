@@ -310,7 +310,7 @@
               (adlevel (TupleAD (DataOnly AutoDiffable)))))))))
         (meta <opaque>))
        ((pattern
-         (Decl (decl_adtype (TupleAD (AutoDiffable AutoDiffable AutoDiffable)))
+         (Decl (decl_adtype (TupleAD (AutoDiffable DataOnly AutoDiffable)))
           (decl_id temp2)
           (decl_type
            (Sized
@@ -592,7 +592,7 @@
               (adlevel (TupleAD (DataOnly AutoDiffable)))))))))
         (meta <opaque>))
        ((pattern
-         (Decl (decl_adtype (TupleAD (AutoDiffable AutoDiffable AutoDiffable)))
+         (Decl (decl_adtype (TupleAD (AutoDiffable DataOnly AutoDiffable)))
           (decl_id temp2)
           (decl_type
            (Sized

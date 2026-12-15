@@ -15,7 +15,7 @@ prepare_data {
 
 log_prob {
   {
-    array[int, 2] keys;
+    data array[int, 2] keys;
     keys = FnMakeArray__(0, k);
     vector[3] v;
     v = promote(v0, real, var);
@@ -28,7 +28,7 @@ log_prob {
 
 rev_log_prob {
   {
-    array[int, 2] keys;
+    data array[int, 2] keys;
     keys = FnMakeArray__(0, k);
     vector[3] v;
     v = promote(v0, real, var);

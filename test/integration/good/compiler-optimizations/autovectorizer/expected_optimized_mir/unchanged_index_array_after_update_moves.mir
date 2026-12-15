@@ -23,7 +23,7 @@ prepare_data {
 log_prob {
   {
     FnValidateSize__("keys", "N", N);
-    array[array[int, N], 2] keys;
+    data array[array[int, N], 2] keys;
     keys = keys0;
     data int v_1dim__ = (N + 1);
     FnValidateSize__("v", "N + 1", v_1dim__);
@@ -39,7 +39,7 @@ log_prob {
 rev_log_prob {
   {
     FnValidateSize__("keys", "N", N);
-    array[array[int, N], 2] keys;
+    data array[array[int, N], 2] keys;
     keys = keys0;
     data int v_1dim__ = (N + 1);
     FnValidateSize__("v", "N + 1", v_1dim__);

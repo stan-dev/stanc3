@@ -18,7 +18,7 @@ log_prob {
     sigma = (FnReadParam(constrain(Lower 0))(dims())(mem_pattern AoS))__(
     );
   {
-    int first;
+    data int first;
     first = 1;
     FnValidateSize__("y", "N", N);
     vector[N] y;
@@ -35,7 +35,7 @@ rev_log_prob {
     sigma = (FnReadParam(constrain(Lower 0))(dims())(mem_pattern AoS))__(
     );
   {
-    int first;
+    data int first;
     first = 1;
     FnValidateSize__("y", "N", N);
     vector[N] y;

@@ -6,9 +6,10 @@ prepare_data {
   data int N;
   FnReadData__(N, context__, "N");
   (FnCheck(trans(Lower 0))(var_name N)(var N))__(0); }
+
 log_prob {
   {
-    int z;
+    data int z;
     z = 0;
     for(i in 1:N) {
       z = 1;
@@ -19,7 +20,7 @@ log_prob {
 
 rev_log_prob {
   {
-    int z;
+    data int z;
     z = 0;
     for(i in 1:N) {
       z = 1;

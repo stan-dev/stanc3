@@ -22,7 +22,7 @@ log_prob {
     alpha = (FnReadParam(constrain Identity)(dims())(mem_pattern AoS))__(
     );
   {
-    int start;
+    data int start;
     start = first;
     FnValidateSize__("y", "N", N);
     vector[N] y;
@@ -39,7 +39,7 @@ rev_log_prob {
     alpha = (FnReadParam(constrain Identity)(dims())(mem_pattern AoS))__(
     );
   {
-    int start;
+    data int start;
     start = first;
     FnValidateSize__("y", "N", N);
     vector[N] y;
