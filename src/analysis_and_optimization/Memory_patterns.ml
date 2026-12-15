@@ -212,12 +212,10 @@ let rec query_initial_demotable_expr (in_loop : bool) (loc : Location_span.t)
         Set.Poly.union
           (Set.Poly.union predicate_demotes (query_var_eigen_names texpr))
           (query_var_eigen_names fexpr) in
-      if Set.Poly.is_empty full_set then branch_demotes
-      else
-        let failure_set = Set.Poly.diff full_set acc in
-        if not (Set.Poly.is_empty failure_set) then
-          user_warning_op loc (UsedTernary (Set.Poly.to_list failure_set));
-        Set.Poly.union full_set branch_demotes
+      let failure_set = Set.Poly.diff full_set acc in
+      if not (Set.Poly.is_empty failure_set) then
+        user_warning_op loc (UsedTernary (Set.Poly.to_list failure_set));
+      Set.Poly.union full_set branch_demotes
   | EAnd (lhs, rhs) | EOr (lhs, rhs) ->
       (* We need to get the demotes from both sides *)
       let full_lhs_rhs =
