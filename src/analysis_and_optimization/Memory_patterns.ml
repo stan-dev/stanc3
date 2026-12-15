@@ -284,6 +284,12 @@ and query_initial_demotable_funs (in_loop : bool) (loc : Location_span.t)
         user_warning_op loc (UserDefinedFunction (Set.Poly.to_list fail_names));
       Set.Poly.union acc demoted_and_top_level_names
 
+(** Used by the [extract_nonderived] functions below to force
+    [contains_at_least_one_ad_matrix_or_all_data] to return false, a bit of a
+    hack since this is not the 'true' types *)
+let hazard_indicator type_ =
+  UnsizedType.[(AutoDiffable, UReal); (DataOnly, type_)]
+
 (** Recurse through subexpressions and return a list of Unsized types. Recursion
     continues until
     + A non-autodiffable type is found
@@ -301,10 +307,7 @@ let rec extract_nonderived_admatrix_types
         extract_nonderived_admatrix_types expr
     | Var (_ : string) | Lit ((_ : Expr.Pattern.litType), (_ : string)) ->
         [(adlevel, type_)]
-    | TernaryIf _ ->
-        (* While not "true", we need to tell the optimizer that ternaries are
-           hazard *)
-        [(AutoDiffable, UReal); (DataOnly, type_)]
+    | TernaryIf _ -> hazard_indicator type_
     | EAnd (lhs, rhs) | EOr (lhs, rhs) ->
         List.concat
           [ extract_nonderived_admatrix_types lhs
@@ -334,12 +337,8 @@ and extract_nonderived_admatrix_types_fun (kind : 'a Fun_kind.t)
           [(UnsizedType.AutoDiffable, UnsizedType.UMatrix)]
       | _ -> List.concat_map ~f:extract_nonderived_admatrix_types exprs)
   | Operator _ -> List.concat_map ~f:extract_nonderived_admatrix_types exprs
-  (* While not "true", we need to tell the optimizer these are danger
-     functions *)
-  | CompilerInternal Internal_fun.FnMakeArray ->
-      [(AutoDiffable, UReal); (DataOnly, UArray UReal)]
-  | CompilerInternal Internal_fun.FnMakeRowVec ->
-      [(AutoDiffable, UReal); (DataOnly, URowVector)]
+  | CompilerInternal Internal_fun.FnMakeArray -> hazard_indicator (UArray UReal)
+  | CompilerInternal Internal_fun.FnMakeRowVec -> hazard_indicator URowVector
   | CompilerInternal _ | UserDefined _ -> []
 
 (** Checks if a list of types contains at least on ad matrix or if everything is
@@ -414,12 +413,11 @@ let rec query_initial_demotable_stmt (in_loop : bool) (acc : string Set.Poly.t)
             Set.Poly.add name (Set.Poly.union rhs_and_idx_demotions tuple_set)
         | _ -> rhs_and_idx_demotions in
       let assign_demotions =
-        let is_eigen_stmt = UnsizedType.contains_eigen_type rhs.meta.type_ in
-        if is_eigen_stmt then
+        if UnsizedType.contains_eigen_type type_ then
           (* LHS (2)*)
           let is_rhs_not_promoteable_to_soa =
-            match (UnsizedType.contains_eigen_type type_, adlevel) with
-            | true, UnsizedType.AutoDiffable ->
+            match adlevel with
+            | UnsizedType.AutoDiffable ->
                 not
                   (contains_at_least_one_ad_matrix_or_all_data
                      (extract_nonderived_admatrix_types rhs))
@@ -606,6 +604,8 @@ let rec modify_kind ?force_demotion:(force = false)
         ( kind
         , List.map ~f:(modify_expr ~force_demotion:false modifiable_set) exprs
         )
+  | CompilerInternal (FnMakeArray | FnMakeRowVec | FnMakeTuple) ->
+      (kind, List.map ~f:(modify_expr ~force_demotion:true modifiable_set) exprs)
   | CompilerInternal (FnReturnSoA name)
     when is_all_in_list || (not (is_fun_soa_supported name exprs)) || force ->
       let exprs' =
@@ -621,11 +621,7 @@ let rec modify_kind ?force_demotion:(force = false)
         ( Operator op
         , List.map ~f:(modify_expr ~force_demotion:false modifiable_set) exprs
         )
-  | UserDefined _ as udf ->
-      (udf, List.map ~f:(modify_expr ~force_demotion:force modifiable_set) exprs)
-  | CompilerInternal (FnMakeArray | FnMakeRowVec | FnMakeTuple) ->
-      (kind, List.map ~f:(modify_expr ~force_demotion:true modifiable_set) exprs)
-  | (_ : 'a Fun_kind.t) ->
+  | _ ->
       ( kind
       , List.map ~f:(modify_expr ~force_demotion:force modifiable_set) exprs )
 
