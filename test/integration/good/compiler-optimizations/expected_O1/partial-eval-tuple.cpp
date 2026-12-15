@@ -66,7 +66,10 @@ class partial_eval_tuple_model final : public model_base_crtp<partial_eval_tuple
     // suppress unused var warning
     (void) function__;
     try {
-      std::tuple<local_scalar_t__, Eigen::Matrix<local_scalar_t__,-1,-1>> x;
+      std::tuple<local_scalar_t__, Eigen::Matrix<local_scalar_t__,-1,-1>> x =
+        std::tuple<local_scalar_t__, Eigen::Matrix<local_scalar_t__,-1,-1>>{DUMMY_VAR__,
+          Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(10, 10,
+            DUMMY_VAR__)};
       current_statement__ = 2;
       std::get<0>(x) = 0.4;
       {
@@ -105,7 +108,10 @@ class partial_eval_tuple_model final : public model_base_crtp<partial_eval_tuple
     // suppress unused var warning
     (void) function__;
     try {
-      std::tuple<local_scalar_t__, Eigen::Matrix<local_scalar_t__,-1,-1>> x;
+      std::tuple<local_scalar_t__, Eigen::Matrix<local_scalar_t__,-1,-1>> x =
+        std::tuple<local_scalar_t__, Eigen::Matrix<local_scalar_t__,-1,-1>>{DUMMY_VAR__,
+          Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(10, 10,
+            DUMMY_VAR__)};
       current_statement__ = 2;
       std::get<0>(x) = 0.4;
       {

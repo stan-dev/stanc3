@@ -1244,38 +1244,32 @@ let partial_evaluation p =
   transform_program p Partial_evaluator.eval_stmt
   |> Program.map Partial_evaluator.try_eval_expr Fun.id Fun.id
 
-(** Given a name and Stmt, search the statement for the first assignment where
-    that name is the assignee. *)
-let rec find_assignment_idx (name : string) Stmt.{pattern; _} =
-  match pattern with
-  | Stmt.Pattern.Assignment (lval, lhs_ut, (rhs : 'a Expr.t)) ->
-      let assign_name = Stmt.Helpers.lhs_variable lval in
-      let idx_lst = Stmt.Helpers.lhs_indices lval in
-      if
-        name = assign_name
-        && (not (Set.Poly.mem assign_name (expr_var_names_set rhs)))
-        && not
-             (rhs.meta.adlevel = UnsizedType.DataOnly
-             && UnsizedType.is_array lhs_ut)
-      then Some idx_lst
-      else None
-  | _ -> None
-
-(** Given a list of Stmts, find Decls whose objects are fully assigned to in
-    their first assignment and mark them as not needing to be initialized. *)
-and unenforce_initialize (lst : Stmt.Located.t list) =
+(** Peephole optimization: Given a list of Stmts, find Decls that are followed
+    immediately by an assignment that assigns to the entire object being
+    declared. We can mark these as not needing to be initialized. *)
+let rec unenforce_initialize (lst : Stmt.Located.t list) =
+  (* TODO with full dataflow this could look at further-away assignments, since
+     all we really need to know is assigned-before-first-use *)
+  (* TODO we could also emit an Assign rather than an Uninit? *)
   let rec unenforce_initialize_patt (Stmt.{pattern; _} as stmt) sub_lst =
     match pattern with
     | Stmt.Pattern.Decl ({decl_id; initialize= Default; _} as decl_pat) -> (
-        match List.hd sub_lst with
-        | Some next_stmt -> (
-            match find_assignment_idx decl_id next_stmt with
-            | Some idxs when Index.every_index_is_all idxs ->
-                { stmt with
-                  pattern= Stmt.Pattern.Decl {decl_pat with initialize= Uninit}
-                }
-            | None | Some _ -> stmt)
-        | None -> stmt)
+        match sub_lst with
+        | Stmt.
+            { pattern=
+                Stmt.Pattern.Assignment
+                  ((LVariable assign_name, idxs), lhs_ut, (rhs : 'a Expr.t))
+            ; meta= _ }
+          :: _
+          when decl_id = assign_name
+               && (not (Set.Poly.mem assign_name (expr_var_names_set rhs)))
+               && (not
+                     (rhs.meta.adlevel = UnsizedType.DataOnly
+                     && UnsizedType.is_array lhs_ut))
+               && Index.every_index_is_all idxs ->
+            { stmt with
+              pattern= Stmt.Pattern.Decl {decl_pat with initialize= Uninit} }
+        | _ -> stmt)
     | Block block_lst ->
         {stmt with pattern= Block (unenforce_initialize block_lst)}
     | SList s_lst -> {stmt with pattern= SList (unenforce_initialize s_lst)}
@@ -1296,15 +1290,10 @@ and unenforce_initialize (lst : Stmt.Located.t list) =
             IfElse (expr, unenforce_initialize_patt true_stmt [], mod_false_stmt)
         }
     | _ -> stmt in
-  match List.hd lst with
-  | Some stmt -> (
-      match List.tl lst with
-      | Some sub_lst ->
-          List.cons
-            (unenforce_initialize_patt stmt sub_lst)
-            (unenforce_initialize sub_lst)
-      | None -> lst)
-  | None -> lst
+  match lst with
+  | stmt :: sub_lst ->
+      unenforce_initialize_patt stmt sub_lst :: unenforce_initialize sub_lst
+  | _ -> lst
 
 (** Take the Mir and perform a transform that requires searching across the list
     inside of each piece of the Mir.
