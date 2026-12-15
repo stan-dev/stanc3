@@ -1321,15 +1321,6 @@ let warn_self_assignment lhs rhs =
         | _ -> () in
       go (lhs, rhs))
 
-let get_assignable_promotion (expected_ad, expected) (actual_ad, actual) =
-  match SignatureMismatch.check_of_same_type_mod_conv expected actual with
-  | Ok p when UnsizedType.is_dataonlytype expected_ad -> Ok p
-  | Ok _ ->
-      Ok
-        (Promotion.get_type_promotion_exn (expected_ad, expected)
-           (actual_ad, actual))
-  | Error e -> Error e
-
 let check_assignment_operator loc assop lhs rhs =
   let rec meta_of_lvalue lv : Ast.typed_expr_meta =
     match lv with
@@ -1350,7 +1341,7 @@ let check_assignment_operator loc assop lhs rhs =
         | LValue ({lmeta= {type_; ad_level; _}; _} as lval), _ -> (
             verify_assignment_non_function loc (name_of_lval lval) rhs.type_;
             match
-              get_assignable_promotion (ad_level, type_)
+              SignatureMismatch.check_convertable_types (ad_level, type_)
                 (rhs.ad_level, rhs.type_)
             with
             | Ok p -> p
@@ -1708,7 +1699,7 @@ let check_return loc cf tenv e =
       let te = check_expression cf tenv e in
       let actual = te.emeta.type_ in
       match
-        get_assignable_promotion
+        SignatureMismatch.check_convertable_types
           ( (* ensures our returns use local_scalar_t *)
             UnsizedType.fill_adtype_for_type UnsizedType.AutoDiffable expected
           , expected )
@@ -1961,7 +1952,7 @@ and check_var_decl_initial_value cf tenv {identifier; initial_value} =
           {lval= LVariable identifier; lmeta= {loc= identifier.id_loc}} in
       let rhs = check_expression cf tenv e in
       match
-        get_assignable_promotion
+        SignatureMismatch.check_convertable_types
           (lhs.lmeta.ad_level, lhs.lmeta.type_)
           (rhs.emeta.ad_level, rhs.emeta.type_)
       with
