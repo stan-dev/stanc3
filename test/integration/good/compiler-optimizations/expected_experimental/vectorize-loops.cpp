@@ -240,20 +240,16 @@ class vectorize_loops_model final : public model_base_crtp<vectorize_loops_model
       {
         current_statement__ = 6;
         stan::math::validate_non_negative_index("mu", "N", N);
-        Eigen::Matrix<local_scalar_t__,-1,1> mu =
-          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,1> mu;
         current_statement__ = 8;
         stan::math::validate_non_negative_index("shrunk", "N", N);
-        Eigen::Matrix<local_scalar_t__,-1,1> shrunk =
-          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,1> shrunk;
         current_statement__ = 10;
         stan::math::validate_non_negative_index("scratch", "N", N);
-        Eigen::Matrix<local_scalar_t__,-1,1> scratch =
-          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,1> scratch;
         current_statement__ = 12;
         stan::math::validate_non_negative_index("walk", "N", N);
-        Eigen::Matrix<local_scalar_t__,-1,1> walk =
-          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,1> walk;
         current_statement__ = 14;
         stan::model::assign(mu, stan::math::fma(beta, x, alpha),
           "assigning variable mu");
@@ -393,22 +389,16 @@ class vectorize_loops_model final : public model_base_crtp<vectorize_loops_model
       {
         current_statement__ = 6;
         stan::math::validate_non_negative_index("mu", "N", N);
-        Eigen::Matrix<local_scalar_t__,-1,1> mu =
-          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,1> mu;
         current_statement__ = 8;
         stan::math::validate_non_negative_index("shrunk", "N", N);
-        stan::math::var_value<Eigen::Matrix<double,-1,1>> shrunk =
-          stan::math::var_value<Eigen::Matrix<double,-1,1>>(Eigen::Matrix<double,-1,1>::Constant(N,
-                                                              std::numeric_limits<double>::quiet_NaN(
-                                                                )));
+        stan::math::var_value<Eigen::Matrix<double,-1,1>> shrunk;
         current_statement__ = 10;
         stan::math::validate_non_negative_index("scratch", "N", N);
-        Eigen::Matrix<local_scalar_t__,-1,1> scratch =
-          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,1> scratch;
         current_statement__ = 12;
         stan::math::validate_non_negative_index("walk", "N", N);
-        Eigen::Matrix<local_scalar_t__,-1,1> walk =
-          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,1> walk;
         current_statement__ = 14;
         stan::model::assign(mu, stan::math::fma(beta, x, alpha),
           "assigning variable mu");

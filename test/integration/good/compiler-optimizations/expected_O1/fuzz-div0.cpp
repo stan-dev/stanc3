@@ -65,8 +65,7 @@ class fuzz_div0_model final : public model_base_crtp<fuzz_div0_model> {
     // suppress unused var warning
     (void) function__;
     try {
-      std::vector<int> T =
-        std::vector<int>(6, std::numeric_limits<int>::min());
+      std::vector<int> T;
       current_statement__ = 2;
       {
         std::stringstream errmsg_stream__;
@@ -108,8 +107,7 @@ class fuzz_div0_model final : public model_base_crtp<fuzz_div0_model> {
     // suppress unused var warning
     (void) function__;
     try {
-      std::vector<int> T =
-        std::vector<int>(6, std::numeric_limits<int>::min());
+      std::vector<int> T;
       current_statement__ = 2;
       {
         std::stringstream errmsg_stream__;

@@ -74,7 +74,7 @@ summer(const T0__& et_arg__, std::ostream* pstream__) {
   try {
     int lcm1__;
     {
-      int N = std::numeric_limits<int>::min();
+      int N;
       lcm1__ = stan::math::size(et);
       N = lcm1__;
       local_scalar_t__ running_sum;

@@ -196,10 +196,9 @@ Show help
              When a pass is named twice the last setting wins. NAME is one of
              inlining, static-loop-unrolling, one-step-loop-unrolling,
              vectorize-loops, list-collapsing, block-fixing,
-             allow-uninitialized-decls, constant-propagation,
-             expression-propagation, copy-propagation, dead-code-elimination,
-             partial-evaluation, lazy-code-motion, ad-levels,
-             preserve-stability or soa.
+             constant-propagation, expression-propagation, copy-propagation,
+             dead-code-elimination, partial-evaluation, lazy-code-motion,
+             ad-levels, preserve-stability or soa.
   
   EXIT STATUS
          0   on success.

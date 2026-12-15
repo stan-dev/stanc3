@@ -204,10 +204,8 @@ class off_small_model final : public model_base_crtp<off_small_model> {
       auto sigma_y =
         in__.template read_constrain_lub<local_scalar_t__, jacobian__>(0,
           100, lp__);
-      Eigen::Matrix<local_scalar_t__,-1,1> a1 =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(J, DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,1> a2 =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(J, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> a1;
+      Eigen::Matrix<local_scalar_t__,-1,1> a2;
       Eigen::Matrix<local_scalar_t__,-1,1> y_hat =
         Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
       current_statement__ = 12;
@@ -309,10 +307,8 @@ class off_small_model final : public model_base_crtp<off_small_model> {
       auto sigma_y =
         in__.template read_constrain_lub<local_scalar_t__, jacobian__>(0,
           100, lp__);
-      Eigen::Matrix<local_scalar_t__,-1,1> a1 =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(J, DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,1> a2 =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(J, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> a1;
+      Eigen::Matrix<local_scalar_t__,-1,1> a2;
       Eigen::Matrix<local_scalar_t__,-1,1> y_hat =
         Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
       current_statement__ = 12;
@@ -425,12 +421,8 @@ class off_small_model final : public model_base_crtp<off_small_model> {
       auto sigma_y =
         in__.template read_constrain_lub<local_scalar_t__, jacobian__>(0,
           100, lp__);
-      Eigen::Matrix<double,-1,1> a1 =
-        Eigen::Matrix<double,-1,1>::Constant(J,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,1> a2 =
-        Eigen::Matrix<double,-1,1>::Constant(J,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,1> a1;
+      Eigen::Matrix<double,-1,1> a2;
       Eigen::Matrix<double,-1,1> y_hat =
         Eigen::Matrix<double,-1,1>::Constant(N,
           std::numeric_limits<double>::quiet_NaN());

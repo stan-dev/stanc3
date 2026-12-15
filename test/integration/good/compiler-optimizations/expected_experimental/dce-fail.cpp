@@ -351,9 +351,7 @@ class dce_fail_model final : public model_base_crtp<dce_fail_model> {
         current_statement__ = 19;
         stan::math::validate_non_negative_index("b_state_hat", "n_state",
           n_state);
-        Eigen::Matrix<local_scalar_t__,-1,1> b_state_hat =
-          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_state,
-            DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,1> b_state_hat;
         current_statement__ = 21;
         lp_accum__.add(stan::math::normal_lpdf<propto__>(b_0,
                          static_cast<double>(0), static_cast<double>(100)));
@@ -577,10 +575,7 @@ class dce_fail_model final : public model_base_crtp<dce_fail_model> {
         current_statement__ = 19;
         stan::math::validate_non_negative_index("b_state_hat", "n_state",
           n_state);
-        stan::math::var_value<Eigen::Matrix<double,-1,1>> b_state_hat =
-          stan::math::var_value<Eigen::Matrix<double,-1,1>>(Eigen::Matrix<double,-1,1>::Constant(n_state,
-                                                              std::numeric_limits<double>::quiet_NaN(
-                                                                )));
+        stan::math::var_value<Eigen::Matrix<double,-1,1>> b_state_hat;
         current_statement__ = 21;
         lp_accum__.add(stan::math::normal_lpdf<propto__>(b_0,
                          static_cast<double>(0), static_cast<double>(100)));

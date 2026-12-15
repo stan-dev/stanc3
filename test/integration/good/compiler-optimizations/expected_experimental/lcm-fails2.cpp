@@ -365,7 +365,6 @@ class lcm_fails2_model final : public model_base_crtp<lcm_fails2_model> {
       current_statement__ = 36;
       stan::math::check_less_or_equal(function__, "y", y, 1);
       current_statement__ = 37;
-      n_occ_minus_1 = std::numeric_limits<int>::min();
       lcm126__ = (n_occasions - 1);
       n_occ_minus_1 = lcm126__;
       current_statement__ = 38;
@@ -496,9 +495,7 @@ class lcm_fails2_model final : public model_base_crtp<lcm_fails2_model> {
       Eigen::Matrix<local_scalar_t__,-1,-1> p =
         Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, (n_occasions -
           1), DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> chi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occasions,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> chi;
       lcm112__ = stan::math::logical_gte(nind, 1);
       if (lcm112__) {
         lcm121__ = stan::model::rvalue(first, "first",
@@ -863,9 +860,7 @@ class lcm_fails2_model final : public model_base_crtp<lcm_fails2_model> {
       Eigen::Matrix<local_scalar_t__,-1,-1> p =
         Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, (n_occasions -
           1), DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> chi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occasions,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> chi;
       lcm72__ = stan::math::logical_gte(nind, 1);
       if (lcm72__) {
         lcm81__ = stan::model::rvalue(first, "first",
@@ -1235,9 +1230,7 @@ class lcm_fails2_model final : public model_base_crtp<lcm_fails2_model> {
       Eigen::Matrix<double,-1,-1> p =
         Eigen::Matrix<double,-1,-1>::Constant(nind, (n_occasions - 1),
           std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> chi =
-        Eigen::Matrix<double,-1,-1>::Constant(nind, n_occasions,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,-1> chi;
       out__.write(mean_phi);
       out__.write(mean_p);
       if (stan::math::logical_negation(

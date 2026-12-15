@@ -42,9 +42,6 @@ class unenforce_initialize_should_fail_model final : public model_base_crtp<unen
       int pos__;
       pos__ = 1;
       current_statement__ = 7;
-      inputs = std::vector<Eigen::Matrix<double,-1,1>>(2,
-                 Eigen::Matrix<double,-1,1>::Constant(5,
-                   std::numeric_limits<double>::quiet_NaN()));
       current_statement__ = 7;
       stan::model::assign(inputs,
         stan::math::rep_array(stan::math::zeros_vector(5), 2),
@@ -88,10 +85,7 @@ class unenforce_initialize_should_fail_model final : public model_base_crtp<unen
       std::vector<Eigen::Matrix<double,-1,1>> lcm23__;
       current_statement__ = 1;
       auto param = in__.template read<local_scalar_t__>();
-      std::vector<Eigen::Matrix<double,-1,1>> local =
-        std::vector<Eigen::Matrix<double,-1,1>>(2,
-          Eigen::Matrix<double,-1,1>::Constant(5,
-            std::numeric_limits<double>::quiet_NaN()));
+      std::vector<Eigen::Matrix<double,-1,1>> local;
       stan::model::assign(lcm23__,
         stan::math::rep_array(stan::math::zeros_vector(5), 2),
         "assigning variable lcm23__");
@@ -206,10 +200,7 @@ class unenforce_initialize_should_fail_model final : public model_base_crtp<unen
       std::vector<Eigen::Matrix<double,-1,1>> lcm17__;
       current_statement__ = 1;
       auto param = in__.template read<local_scalar_t__>();
-      std::vector<Eigen::Matrix<double,-1,1>> local =
-        std::vector<Eigen::Matrix<double,-1,1>>(2,
-          Eigen::Matrix<double,-1,1>::Constant(5,
-            std::numeric_limits<double>::quiet_NaN()));
+      std::vector<Eigen::Matrix<double,-1,1>> local;
       stan::model::assign(lcm17__,
         stan::math::rep_array(stan::math::zeros_vector(5), 2),
         "assigning variable lcm17__");
@@ -335,10 +326,7 @@ class unenforce_initialize_should_fail_model final : public model_base_crtp<unen
       std::vector<Eigen::Matrix<double,-1,1>> lcm11__;
       current_statement__ = 1;
       auto param = in__.template read<local_scalar_t__>();
-      std::vector<Eigen::Matrix<double,-1,1>> local =
-        std::vector<Eigen::Matrix<double,-1,1>>(2,
-          Eigen::Matrix<double,-1,1>::Constant(5,
-            std::numeric_limits<double>::quiet_NaN()));
+      std::vector<Eigen::Matrix<double,-1,1>> local;
       out__.write(param);
       if (stan::math::logical_negation(
             (stan::math::primitive_value(emit_transformed_parameters__) ||

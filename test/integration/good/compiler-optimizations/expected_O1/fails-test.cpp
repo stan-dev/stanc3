@@ -426,9 +426,7 @@ class fails_test_model final : public model_base_crtp<fails_test_model> {
       Eigen::Matrix<local_scalar_t__,-1,-1> p =
         Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occ_minus_1,
           DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> chi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occasions,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> chi;
       current_statement__ = 15;
       for (int i = 1; i <= nind; ++i) {
         current_statement__ = 9;
@@ -613,9 +611,7 @@ class fails_test_model final : public model_base_crtp<fails_test_model> {
       Eigen::Matrix<local_scalar_t__,-1,-1> p =
         Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occ_minus_1,
           DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> chi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occasions,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> chi;
       current_statement__ = 15;
       for (int i = 1; i <= nind; ++i) {
         current_statement__ = 9;
@@ -810,9 +806,7 @@ class fails_test_model final : public model_base_crtp<fails_test_model> {
       Eigen::Matrix<double,-1,-1> p =
         Eigen::Matrix<double,-1,-1>::Constant(nind, n_occ_minus_1,
           std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> chi =
-        Eigen::Matrix<double,-1,-1>::Constant(nind, n_occasions,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,-1> chi;
       out__.write(mean_p);
       out__.write(beta);
       if (stan::math::logical_negation(

@@ -826,12 +826,8 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
       Eigen::Matrix<local_scalar_t__,-1,-1> phi =
         Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(M, phi_2dim__,
           DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> p =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(M, n_occasions,
-          DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> chi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(M, n_occasions,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> p;
+      Eigen::Matrix<local_scalar_t__,-1,-1> chi;
       current_statement__ = 18;
       for (int t = 1; t <= (n_occasions - 1); ++t) {
         current_statement__ = 17;
@@ -1233,12 +1229,8 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
       Eigen::Matrix<local_scalar_t__,-1,-1> phi =
         Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(M, phi_2dim__,
           DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> p =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(M, n_occasions,
-          DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> chi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(M, n_occasions,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> p;
+      Eigen::Matrix<local_scalar_t__,-1,-1> chi;
       current_statement__ = 18;
       for (int t = 1; t <= (n_occasions - 1); ++t) {
         current_statement__ = 17;
@@ -1651,12 +1643,8 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
       Eigen::Matrix<double,-1,-1> phi =
         Eigen::Matrix<double,-1,-1>::Constant(M, phi_2dim__,
           std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> p =
-        Eigen::Matrix<double,-1,-1>::Constant(M, n_occasions,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> chi =
-        Eigen::Matrix<double,-1,-1>::Constant(M, n_occasions,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,-1> p;
+      Eigen::Matrix<double,-1,-1> chi;
       out__.write(mean_phi);
       out__.write(mean_p);
       out__.write(gamma);
@@ -1771,12 +1759,10 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
       if (stan::math::logical_negation(emit_generated_quantities__)) {
         return ;
       }
-      double sigma2 = std::numeric_limits<double>::quiet_NaN();
-      double psi = std::numeric_limits<double>::quiet_NaN();
-      Eigen::Matrix<double,-1,1> b =
-        Eigen::Matrix<double,-1,1>::Constant(n_occasions,
-          std::numeric_limits<double>::quiet_NaN());
-      int Nsuper = std::numeric_limits<int>::min();
+      double sigma2;
+      double psi;
+      Eigen::Matrix<double,-1,1> b;
+      int Nsuper;
       std::vector<int> N =
         std::vector<int>(n_occasions, std::numeric_limits<int>::min());
       std::vector<int> B =
@@ -1789,7 +1775,7 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
         int q;
         current_statement__ = 35;
         q = 1;
-        double mu2 = std::numeric_limits<double>::quiet_NaN();
+        double mu2;
         current_statement__ = 37;
         stan::model::assign(z,
           stan::math::bernoulli_rng(
@@ -1858,9 +1844,7 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
         current_statement__ = 57;
         stan::math::validate_non_negative_index("recruit", "n_occasions",
           n_occasions);
-        std::vector<std::vector<int>> recruit =
-          std::vector<std::vector<int>>(M,
-            std::vector<int>(n_occasions, std::numeric_limits<int>::min()));
+        std::vector<std::vector<int>> recruit;
         current_statement__ = 58;
         stan::model::assign(recruit,
           stan::math::rep_array(0, M, n_occasions),

@@ -5,7 +5,7 @@ namespace optimizations_model_namespace {
 using stan::model::model_base_crtp;
 using namespace stan::math;
 stan::math::profile_map profiles__;
-static constexpr std::array<const char*, 101> locations_array__ =
+static constexpr std::array<const char*, 102> locations_array__ =
   {" (found before start of program)",
   " (in '../optimizations.stan', line 20, column 4 to column 15)",
   " (in '../optimizations.stan', line 21, column 4 to column 13)",
@@ -74,6 +74,7 @@ static constexpr std::array<const char*, 101> locations_array__ =
   " (in '../optimizations.stan', line 15, column 8 to column 20)",
   " (in '../optimizations.stan', line 95, column 4 to column 27)",
   " (in '../optimizations.stan', line 97, column 20 to column 26)",
+  " (in '../optimizations.stan', line 97, column 4 to column 26)",
   " (in '../optimizations.stan', line 98, column 4 to column 28)",
   " (in '../optimizations.stan', line 98, column 22 to column 28)",
   " (in '../optimizations.stan', line 100, column 6 to column 15)",
@@ -164,10 +165,10 @@ rfun(const T0__& y, std::ostream* pstream__) {
   try {
     current_statement__ = 12;
     if (stan::math::logical_gt(y, 2)) {
-      current_statement__ = 97;
+      current_statement__ = 98;
       return (y + 24);
     }
-    current_statement__ = 98;
+    current_statement__ = 99;
     return (y + 2);
   } catch (const std::exception& e) {
     stan::lang::rethrow_located(e, locations_array__[current_statement__]);
@@ -186,7 +187,7 @@ rfun_lp(T_lp__& lp__, T_lp_accum__& lp_accum__, std::ostream* pstream__) {
   try {
     current_statement__ = 65;
     lp_accum__.add(2);
-    current_statement__ = 99;
+    current_statement__ = 100;
     return 24;
   } catch (const std::exception& e) {
     stan::lang::rethrow_located(e, locations_array__[current_statement__]);
@@ -262,7 +263,7 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
         in__.template read_constrain_cov_matrix<
           Eigen::Matrix<local_scalar_t__,-1,-1>, jacobian__>(lp__, 2);
       {
-        local_scalar_t__ x = DUMMY_VAR__;
+        local_scalar_t__ x;
         for (int inline_nrfun_lp_iterator31__ = 1; inline_nrfun_lp_iterator31__
              <= 1; ++inline_nrfun_lp_iterator31__) {
           current_statement__ = 8;
@@ -457,7 +458,7 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
           current_statement__ = 65;
           lp_accum__.add(2);
         }
-        current_statement__ = 67;
+        current_statement__ = 68;
         while (576) {
           break;
         }
@@ -465,6 +466,7 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
           current_statement__ = 65;
           lp_accum__.add(2);
         }
+        current_statement__ = 69;
         while (24) {
           {
             break;
@@ -474,19 +476,19 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
             lp_accum__.add(2);
           }
         }
-        current_statement__ = 71;
+        current_statement__ = 72;
         for (int i = 31; i <= 225; ++i) {
           continue;
-        }
-        current_statement__ = 73;
-        for (int i = 31; i <= 225; ++i) {
-          break;
-        }
-        {
-          current_statement__ = 65;
-          lp_accum__.add(2);
         }
         current_statement__ = 74;
+        for (int i = 31; i <= 225; ++i) {
+          break;
+        }
+        {
+          current_statement__ = 65;
+          lp_accum__.add(2);
+        }
+        current_statement__ = 75;
         for (int i = 24; i <= 225; ++i) {
           continue;
         }
@@ -494,7 +496,7 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
           current_statement__ = 65;
           lp_accum__.add(2);
         }
-        current_statement__ = 76;
+        current_statement__ = 77;
         for (int i = 24; i <= 225; ++i) {
           break;
         }
@@ -503,40 +505,40 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
           lp_accum__.add(2);
         }
         {
-          current_statement__ = 79;
-          lp_accum__.add(1);
           current_statement__ = 80;
+          lp_accum__.add(1);
+          current_statement__ = 81;
           lp_accum__.add(24);
         }
         {
-          current_statement__ = 82;
+          current_statement__ = 83;
           lp_accum__.add(1);
         }
         {
-          current_statement__ = 85;
+          current_statement__ = 86;
           if (pstream__) {
             stan::math::stan_print(pstream__, "hello");
             *(pstream__) << std::endl;
           }
         }
-        current_statement__ = 90;
+        current_statement__ = 91;
         for (int i = 2; i <= 3; ++i) {
-          current_statement__ = 87;
-          lp_accum__.add(stan::math::promote_scalar<local_scalar_t__>(4));
           current_statement__ = 88;
+          lp_accum__.add(stan::math::promote_scalar<local_scalar_t__>(4));
+          current_statement__ = 89;
           lp_accum__.add(stan::math::promote_scalar<local_scalar_t__>(6));
         }
         local_scalar_t__ dataonlyvar;
-        current_statement__ = 91;
-        dataonlyvar = 3;
         current_statement__ = 92;
+        dataonlyvar = 3;
+        current_statement__ = 93;
         lp_accum__.add(dataonlyvar);
-        local_scalar_t__ paramvar = DUMMY_VAR__;
+        local_scalar_t__ paramvar;
         {
-          current_statement__ = 94;
+          current_statement__ = 95;
           paramvar = (theta * 34);
         }
-        current_statement__ = 96;
+        current_statement__ = 97;
         lp_accum__.add(paramvar);
       }
     } catch (const std::exception& e) {
@@ -587,7 +589,7 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
           stan::math::var_value<Eigen::Matrix<double,-1,-1>>,
           jacobian__>(lp__, 2);
       {
-        local_scalar_t__ x = DUMMY_VAR__;
+        local_scalar_t__ x;
         for (int inline_nrfun_lp_iterator2__ = 1; inline_nrfun_lp_iterator2__
              <= 1; ++inline_nrfun_lp_iterator2__) {
           current_statement__ = 8;
@@ -782,7 +784,7 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
           current_statement__ = 65;
           lp_accum__.add(2);
         }
-        current_statement__ = 67;
+        current_statement__ = 68;
         while (576) {
           break;
         }
@@ -790,6 +792,7 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
           current_statement__ = 65;
           lp_accum__.add(2);
         }
+        current_statement__ = 69;
         while (24) {
           {
             break;
@@ -799,19 +802,19 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
             lp_accum__.add(2);
           }
         }
-        current_statement__ = 71;
+        current_statement__ = 72;
         for (int i = 31; i <= 225; ++i) {
           continue;
-        }
-        current_statement__ = 73;
-        for (int i = 31; i <= 225; ++i) {
-          break;
-        }
-        {
-          current_statement__ = 65;
-          lp_accum__.add(2);
         }
         current_statement__ = 74;
+        for (int i = 31; i <= 225; ++i) {
+          break;
+        }
+        {
+          current_statement__ = 65;
+          lp_accum__.add(2);
+        }
+        current_statement__ = 75;
         for (int i = 24; i <= 225; ++i) {
           continue;
         }
@@ -819,7 +822,7 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
           current_statement__ = 65;
           lp_accum__.add(2);
         }
-        current_statement__ = 76;
+        current_statement__ = 77;
         for (int i = 24; i <= 225; ++i) {
           break;
         }
@@ -828,40 +831,40 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
           lp_accum__.add(2);
         }
         {
-          current_statement__ = 79;
-          lp_accum__.add(1);
           current_statement__ = 80;
+          lp_accum__.add(1);
+          current_statement__ = 81;
           lp_accum__.add(24);
         }
         {
-          current_statement__ = 82;
+          current_statement__ = 83;
           lp_accum__.add(1);
         }
         {
-          current_statement__ = 85;
+          current_statement__ = 86;
           if (pstream__) {
             stan::math::stan_print(pstream__, "hello");
             *(pstream__) << std::endl;
           }
         }
-        current_statement__ = 90;
+        current_statement__ = 91;
         for (int i = 2; i <= 3; ++i) {
-          current_statement__ = 87;
-          lp_accum__.add(stan::math::promote_scalar<local_scalar_t__>(4));
           current_statement__ = 88;
+          lp_accum__.add(stan::math::promote_scalar<local_scalar_t__>(4));
+          current_statement__ = 89;
           lp_accum__.add(stan::math::promote_scalar<local_scalar_t__>(6));
         }
         local_scalar_t__ dataonlyvar;
-        current_statement__ = 91;
-        dataonlyvar = 3;
         current_statement__ = 92;
+        dataonlyvar = 3;
+        current_statement__ = 93;
         lp_accum__.add(dataonlyvar);
-        local_scalar_t__ paramvar = DUMMY_VAR__;
+        local_scalar_t__ paramvar;
         {
-          current_statement__ = 94;
+          current_statement__ = 95;
           paramvar = (theta * 34);
         }
-        current_statement__ = 96;
+        current_statement__ = 97;
         lp_accum__.add(paramvar);
       }
     } catch (const std::exception& e) {

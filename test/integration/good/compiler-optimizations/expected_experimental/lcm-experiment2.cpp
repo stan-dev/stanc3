@@ -73,7 +73,7 @@ class lcm_experiment2_model final : public model_base_crtp<lcm_experiment2_model
       current_statement__ = 1;
       auto x = in__.template read<local_scalar_t__>();
       {
-        local_scalar_t__ y = DUMMY_VAR__;
+        local_scalar_t__ y;
         lcm6__ = stan::math::log(x);
         {
           current_statement__ = 3;
@@ -120,7 +120,7 @@ class lcm_experiment2_model final : public model_base_crtp<lcm_experiment2_model
       current_statement__ = 1;
       auto x = in__.template read<local_scalar_t__>();
       {
-        local_scalar_t__ y = DUMMY_VAR__;
+        local_scalar_t__ y;
         lcm3__ = stan::math::log(x);
         {
           current_statement__ = 3;

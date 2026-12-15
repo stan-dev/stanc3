@@ -371,7 +371,6 @@ class expr_prop_fail5_model final : public model_base_crtp<expr_prop_fail5_model
       current_statement__ = 41;
       stan::math::check_less_or_equal(function__, "y", y, 1);
       current_statement__ = 42;
-      n_occ_minus_1 = std::numeric_limits<int>::min();
       lcm138__ = (n_occasions - 1);
       n_occ_minus_1 = lcm138__;
       current_statement__ = 43;
@@ -514,10 +513,8 @@ class expr_prop_fail5_model final : public model_base_crtp<expr_prop_fail5_model
       Eigen::Matrix<local_scalar_t__,-1,-1> p =
         Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, (n_occasions -
           1), DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> chi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occasions,
-          DUMMY_VAR__);
-      local_scalar_t__ mu = DUMMY_VAR__;
+      Eigen::Matrix<local_scalar_t__,-1,-1> chi;
+      local_scalar_t__ mu;
       lcm110__ = stan::math::logit(mean_phi);
       mu = lcm110__;
       lcm124__ = stan::math::logical_gte(nind, 1);
@@ -901,10 +898,8 @@ class expr_prop_fail5_model final : public model_base_crtp<expr_prop_fail5_model
       Eigen::Matrix<local_scalar_t__,-1,-1> p =
         Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, (n_occasions -
           1), DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> chi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occasions,
-          DUMMY_VAR__);
-      local_scalar_t__ mu = DUMMY_VAR__;
+      Eigen::Matrix<local_scalar_t__,-1,-1> chi;
+      local_scalar_t__ mu;
       lcm66__ = stan::math::logit(mean_phi);
       mu = lcm66__;
       lcm80__ = stan::math::logical_gte(nind, 1);
@@ -1294,10 +1289,8 @@ class expr_prop_fail5_model final : public model_base_crtp<expr_prop_fail5_model
       Eigen::Matrix<double,-1,-1> p =
         Eigen::Matrix<double,-1,-1>::Constant(nind, (n_occasions - 1),
           std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> chi =
-        Eigen::Matrix<double,-1,-1>::Constant(nind, n_occasions,
-          std::numeric_limits<double>::quiet_NaN());
-      double mu = std::numeric_limits<double>::quiet_NaN();
+      Eigen::Matrix<double,-1,-1> chi;
+      double mu;
       out__.write(mean_phi);
       out__.write(mean_p);
       out__.write(epsilon);
@@ -1529,7 +1522,7 @@ class expr_prop_fail5_model final : public model_base_crtp<expr_prop_fail5_model
       if (stan::math::logical_negation(emit_generated_quantities__)) {
         return ;
       }
-      double sigma2 = std::numeric_limits<double>::quiet_NaN();
+      double sigma2;
       lcm29__ = stan::math::square(sigma);
       sigma2 = lcm29__;
       current_statement__ = 9;

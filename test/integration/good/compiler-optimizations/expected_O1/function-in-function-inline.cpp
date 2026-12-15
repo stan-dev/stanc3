@@ -138,7 +138,7 @@ class function_in_function_inline_model final : public model_base_crtp<function_
     // suppress unused var warning
     (void) function__;
     try {
-      local_scalar_t__ ret = DUMMY_VAR__;
+      local_scalar_t__ ret;
       double inline_outer_lpdf_return5__;
       {
         double inline_inner_lpdf_return6__;
@@ -183,7 +183,7 @@ class function_in_function_inline_model final : public model_base_crtp<function_
     // suppress unused var warning
     (void) function__;
     try {
-      local_scalar_t__ ret = DUMMY_VAR__;
+      local_scalar_t__ ret;
       double inline_outer_lpdf_return1__;
       {
         double inline_inner_lpdf_return2__;

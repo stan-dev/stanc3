@@ -229,10 +229,8 @@ class off_dce_model final : public model_base_crtp<off_dce_model> {
       auto alpha_p = in__.template read<local_scalar_t__>();
       current_statement__ = 4;
       auto beta_p = in__.template read<local_scalar_t__>();
-      Eigen::Matrix<local_scalar_t__,-1,1> logit_psi =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(R, DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> logit_p =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(R, T, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> logit_psi;
+      Eigen::Matrix<local_scalar_t__,-1,-1> logit_p;
       stan::model::assign(lcm35__, stan::math::fma(beta_occ, X, alpha_occ),
         "assigning variable lcm35__");
       stan::model::assign(logit_psi, lcm35__, "assigning variable logit_psi");
@@ -337,10 +335,8 @@ class off_dce_model final : public model_base_crtp<off_dce_model> {
       auto alpha_p = in__.template read<local_scalar_t__>();
       current_statement__ = 4;
       auto beta_p = in__.template read<local_scalar_t__>();
-      Eigen::Matrix<local_scalar_t__,-1,1> logit_psi =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(R, DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> logit_p =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(R, T, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> logit_psi;
+      Eigen::Matrix<local_scalar_t__,-1,-1> logit_p;
       stan::model::assign(lcm24__, stan::math::fma(beta_occ, X, alpha_occ),
         "assigning variable lcm24__");
       stan::model::assign(logit_psi, lcm24__, "assigning variable logit_psi");
@@ -463,12 +459,8 @@ class off_dce_model final : public model_base_crtp<off_dce_model> {
       auto alpha_p = in__.template read<local_scalar_t__>();
       current_statement__ = 4;
       auto beta_p = in__.template read<local_scalar_t__>();
-      Eigen::Matrix<double,-1,1> logit_psi =
-        Eigen::Matrix<double,-1,1>::Constant(R,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> logit_p =
-        Eigen::Matrix<double,-1,-1>::Constant(R, T,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,1> logit_psi;
+      Eigen::Matrix<double,-1,-1> logit_p;
       out__.write(alpha_occ);
       out__.write(beta_occ);
       out__.write(alpha_p);
@@ -492,7 +484,7 @@ class off_dce_model final : public model_base_crtp<off_dce_model> {
       if (stan::math::logical_negation(emit_generated_quantities__)) {
         return ;
       }
-      int occ_fs = std::numeric_limits<int>::min();
+      int occ_fs;
       std::vector<double> psi_con =
         std::vector<double>(R, std::numeric_limits<double>::quiet_NaN());
       std::vector<int> z =

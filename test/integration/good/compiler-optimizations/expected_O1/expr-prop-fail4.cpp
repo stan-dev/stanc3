@@ -353,7 +353,7 @@ class expr_prop_fail4_model final : public model_base_crtp<expr_prop_fail4_model
       auto phi_std_raw =
         in__.template read<
           Eigen::Matrix<local_scalar_t__,-1,1>>(phi_std_raw_1dim__);
-      double sigma_phi = std::numeric_limits<double>::quiet_NaN();
+      double sigma_phi;
       Eigen::Matrix<double,-1,1> phi =
         Eigen::Matrix<double,-1,1>::Constant(N,
           std::numeric_limits<double>::quiet_NaN());
@@ -386,13 +386,11 @@ class expr_prop_fail4_model final : public model_base_crtp<expr_prop_fail4_model
       if (stan::math::logical_negation(emit_generated_quantities__)) {
         return ;
       }
-      double beta0 = std::numeric_limits<double>::quiet_NaN();
-      double beta1 = std::numeric_limits<double>::quiet_NaN();
-      double tau_theta = std::numeric_limits<double>::quiet_NaN();
-      double sigma_theta = std::numeric_limits<double>::quiet_NaN();
-      Eigen::Matrix<double,-1,1> theta =
-        Eigen::Matrix<double,-1,1>::Constant(N,
-          std::numeric_limits<double>::quiet_NaN());
+      double beta0;
+      double beta1;
+      double tau_theta;
+      double sigma_theta;
+      Eigen::Matrix<double,-1,1> theta;
       Eigen::Matrix<double,-1,1> theta_std =
         Eigen::Matrix<double,-1,1>::Constant(N,
           std::numeric_limits<double>::quiet_NaN());
