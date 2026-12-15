@@ -370,9 +370,7 @@ class partial_eval_model final : public model_base_crtp<partial_eval_model> {
       auto sigma_y =
         in__.template read_constrain_lub<local_scalar_t__, jacobian__>(0,
           100, lp__);
-      Eigen::Matrix<double,-1,1> y_hat =
-        Eigen::Matrix<double,-1,1>::Constant(N,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,1> y_hat;
       out__.write(a);
       out__.write(beta);
       out__.write(mu_a);

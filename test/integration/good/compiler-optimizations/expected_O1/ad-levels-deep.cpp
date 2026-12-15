@@ -191,13 +191,9 @@ class ad_levels_deep_model final : public model_base_crtp<ad_levels_deep_model> 
       current_statement__ = 1;
       auto X_p =
         in__.template read<Eigen::Matrix<local_scalar_t__,-1,-1>>(10, 10);
-      Eigen::Matrix<double,-1,-1> X_tp1 =
-        Eigen::Matrix<double,-1,-1>::Constant(10, 10,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> X_tp2 =
-        Eigen::Matrix<double,-1,-1>::Constant(10, 10,
-          std::numeric_limits<double>::quiet_NaN());
-      double z = std::numeric_limits<double>::quiet_NaN();
+      Eigen::Matrix<double,-1,-1> X_tp1;
+      Eigen::Matrix<double,-1,-1> X_tp2;
+      double z;
       out__.write(X_p);
       if (stan::math::logical_negation(
             (stan::math::primitive_value(emit_transformed_parameters__) ||

@@ -100,33 +100,23 @@ class ad_level_deep_dependence_model final : public model_base_crtp<ad_level_dee
       Eigen::Matrix<local_scalar_t__,-1,-1> X_tp1;
       current_statement__ = 2;
       stan::model::assign(X_tp1, X_d, "assigning variable X_tp1");
-      Eigen::Matrix<double,-1,-1> X_tp2 =
-        Eigen::Matrix<double,-1,-1>::Constant(10, 10,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,-1> X_tp2;
       stan::model::assign(lcm15__, stan::math::exp(X_d),
         "assigning variable lcm15__");
       stan::model::assign(X_tp2, lcm15__, "assigning variable X_tp2");
-      Eigen::Matrix<double,-1,-1> X_tp3 =
-        Eigen::Matrix<double,-1,-1>::Constant(10, 10,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,-1> X_tp3;
       stan::model::assign(lcm16__, stan::math::exp(lcm15__),
         "assigning variable lcm16__");
       stan::model::assign(X_tp3, lcm16__, "assigning variable X_tp3");
-      Eigen::Matrix<double,-1,-1> X_tp4 =
-        Eigen::Matrix<double,-1,-1>::Constant(10, 10,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,-1> X_tp4;
       stan::model::assign(lcm17__, stan::math::exp(lcm16__),
         "assigning variable lcm17__");
       stan::model::assign(X_tp4, lcm17__, "assigning variable X_tp4");
-      Eigen::Matrix<double,-1,-1> X_tp5 =
-        Eigen::Matrix<double,-1,-1>::Constant(10, 10,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,-1> X_tp5;
       stan::model::assign(lcm18__, stan::math::exp(lcm17__),
         "assigning variable lcm18__");
       stan::model::assign(X_tp5, lcm18__, "assigning variable X_tp5");
-      Eigen::Matrix<double,-1,-1> X_tp6 =
-        Eigen::Matrix<double,-1,-1>::Constant(10, 10,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,-1> X_tp6;
       stan::model::assign(lcm19__, stan::math::exp(lcm18__),
         "assigning variable lcm19__");
       stan::model::assign(X_tp6, lcm19__, "assigning variable X_tp6");
@@ -178,33 +168,23 @@ class ad_level_deep_dependence_model final : public model_base_crtp<ad_level_dee
       stan::math::var_value<Eigen::Matrix<double,-1,-1>> X_tp1;
       current_statement__ = 2;
       stan::model::assign(X_tp1, X_d, "assigning variable X_tp1");
-      Eigen::Matrix<double,-1,-1> X_tp2 =
-        Eigen::Matrix<double,-1,-1>::Constant(10, 10,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,-1> X_tp2;
       stan::model::assign(lcm9__, stan::math::exp(X_d),
         "assigning variable lcm9__");
       stan::model::assign(X_tp2, lcm9__, "assigning variable X_tp2");
-      Eigen::Matrix<double,-1,-1> X_tp3 =
-        Eigen::Matrix<double,-1,-1>::Constant(10, 10,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,-1> X_tp3;
       stan::model::assign(lcm10__, stan::math::exp(lcm9__),
         "assigning variable lcm10__");
       stan::model::assign(X_tp3, lcm10__, "assigning variable X_tp3");
-      Eigen::Matrix<double,-1,-1> X_tp4 =
-        Eigen::Matrix<double,-1,-1>::Constant(10, 10,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,-1> X_tp4;
       stan::model::assign(lcm11__, stan::math::exp(lcm10__),
         "assigning variable lcm11__");
       stan::model::assign(X_tp4, lcm11__, "assigning variable X_tp4");
-      Eigen::Matrix<double,-1,-1> X_tp5 =
-        Eigen::Matrix<double,-1,-1>::Constant(10, 10,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,-1> X_tp5;
       stan::model::assign(lcm12__, stan::math::exp(lcm11__),
         "assigning variable lcm12__");
       stan::model::assign(X_tp5, lcm12__, "assigning variable X_tp5");
-      Eigen::Matrix<double,-1,-1> X_tp6 =
-        Eigen::Matrix<double,-1,-1>::Constant(10, 10,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,-1> X_tp6;
       stan::model::assign(lcm13__, stan::math::exp(lcm12__),
         "assigning variable lcm13__");
       stan::model::assign(X_tp6, lcm13__, "assigning variable X_tp6");
@@ -264,27 +244,13 @@ class ad_level_deep_dependence_model final : public model_base_crtp<ad_level_dee
       current_statement__ = 1;
       auto X_p =
         in__.template read<Eigen::Matrix<local_scalar_t__,-1,-1>>(10, 10);
-      Eigen::Matrix<double,-1,-1> X_tp1 =
-        Eigen::Matrix<double,-1,-1>::Constant(10, 10,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> X_tp2 =
-        Eigen::Matrix<double,-1,-1>::Constant(10, 10,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> X_tp3 =
-        Eigen::Matrix<double,-1,-1>::Constant(10, 10,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> X_tp4 =
-        Eigen::Matrix<double,-1,-1>::Constant(10, 10,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> X_tp5 =
-        Eigen::Matrix<double,-1,-1>::Constant(10, 10,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> X_tp6 =
-        Eigen::Matrix<double,-1,-1>::Constant(10, 10,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> X_tp7 =
-        Eigen::Matrix<double,-1,-1>::Constant(10, 10,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,-1> X_tp1;
+      Eigen::Matrix<double,-1,-1> X_tp2;
+      Eigen::Matrix<double,-1,-1> X_tp3;
+      Eigen::Matrix<double,-1,-1> X_tp4;
+      Eigen::Matrix<double,-1,-1> X_tp5;
+      Eigen::Matrix<double,-1,-1> X_tp6;
+      Eigen::Matrix<double,-1,-1> X_tp7;
       out__.write(X_p);
       if (stan::math::logical_negation(
             (stan::math::primitive_value(emit_transformed_parameters__) ||

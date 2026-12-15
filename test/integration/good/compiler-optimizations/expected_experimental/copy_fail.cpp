@@ -534,9 +534,7 @@ class copy_fail_model final : public model_base_crtp<copy_fail_model> {
       Eigen::Matrix<local_scalar_t__,-1,-1> p =
         Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, (n_occasions -
           1), DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> chi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occasions,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> chi;
       lcm117__ = stan::math::logical_gte(nind, 1);
       if (lcm117__) {
         lcm130__ = stan::model::rvalue(first, "first",
@@ -921,9 +919,7 @@ class copy_fail_model final : public model_base_crtp<copy_fail_model> {
       Eigen::Matrix<local_scalar_t__,-1,-1> p =
         Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, (n_occasions -
           1), DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> chi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occasions,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> chi;
       lcm74__ = stan::math::logical_gte(nind, 1);
       if (lcm74__) {
         lcm87__ = stan::model::rvalue(first, "first",
@@ -1313,9 +1309,7 @@ class copy_fail_model final : public model_base_crtp<copy_fail_model> {
       Eigen::Matrix<double,-1,-1> p =
         Eigen::Matrix<double,-1,-1>::Constant(nind, (n_occasions - 1),
           std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> chi =
-        Eigen::Matrix<double,-1,-1>::Constant(nind, n_occasions,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,-1> chi;
       out__.write(mean_p);
       out__.write(beta);
       if (stan::math::logical_negation(

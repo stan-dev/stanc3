@@ -774,21 +774,15 @@ class expr_prop_fail6_model final : public model_base_crtp<expr_prop_fail6_model
       auto sigma =
         in__.template read_constrain_lub<local_scalar_t__, jacobian__>(0, 5,
           lp__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> phi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(M, phi_2dim__,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> phi;
       Eigen::Matrix<local_scalar_t__,-1,-1> p =
         Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(M, n_occasions,
           DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,1> b =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_occasions,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> b;
       Eigen::Matrix<local_scalar_t__,-1,1> nu =
         Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_occasions,
           DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> chi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(M, n_occasions,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> chi;
       current_statement__ = 17;
       stan::model::assign(phi,
         stan::math::rep_matrix(mean_phi, M, (n_occasions - 1)),
@@ -1216,21 +1210,15 @@ class expr_prop_fail6_model final : public model_base_crtp<expr_prop_fail6_model
       auto sigma =
         in__.template read_constrain_lub<local_scalar_t__, jacobian__>(0, 5,
           lp__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> phi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(M, phi_2dim__,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> phi;
       Eigen::Matrix<local_scalar_t__,-1,-1> p =
         Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(M, n_occasions,
           DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,1> b =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_occasions,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> b;
       Eigen::Matrix<local_scalar_t__,-1,1> nu =
         Eigen::Matrix<local_scalar_t__,-1,1>::Constant(n_occasions,
           DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> chi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(M, n_occasions,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> chi;
       current_statement__ = 17;
       stan::model::assign(phi,
         stan::math::rep_matrix(mean_phi, M, (n_occasions - 1)),
@@ -1669,21 +1657,15 @@ class expr_prop_fail6_model final : public model_base_crtp<expr_prop_fail6_model
       auto sigma =
         in__.template read_constrain_lub<local_scalar_t__, jacobian__>(0, 5,
           lp__);
-      Eigen::Matrix<double,-1,-1> phi =
-        Eigen::Matrix<double,-1,-1>::Constant(M, phi_2dim__,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,-1> phi;
       Eigen::Matrix<double,-1,-1> p =
         Eigen::Matrix<double,-1,-1>::Constant(M, n_occasions,
           std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,1> b =
-        Eigen::Matrix<double,-1,1>::Constant(n_occasions,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,1> b;
       Eigen::Matrix<double,-1,1> nu =
         Eigen::Matrix<double,-1,1>::Constant(n_occasions,
           std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> chi =
-        Eigen::Matrix<double,-1,-1>::Constant(M, n_occasions,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,-1> chi;
       out__.write(mean_phi);
       out__.write(mean_p);
       out__.write(psi);
@@ -1830,8 +1812,8 @@ class expr_prop_fail6_model final : public model_base_crtp<expr_prop_fail6_model
       if (stan::math::logical_negation(emit_generated_quantities__)) {
         return ;
       }
-      double sigma2 = std::numeric_limits<double>::quiet_NaN();
-      int Nsuper = std::numeric_limits<int>::min();
+      double sigma2;
+      int Nsuper;
       std::vector<int> N =
         std::vector<int>(n_occasions, std::numeric_limits<int>::min());
       std::vector<int> B =
@@ -1886,9 +1868,7 @@ class expr_prop_fail6_model final : public model_base_crtp<expr_prop_fail6_model
         current_statement__ = 58;
         stan::math::validate_non_negative_index("recruit", "n_occasions",
           n_occasions);
-        std::vector<std::vector<int>> recruit =
-          std::vector<std::vector<int>>(M,
-            std::vector<int>(n_occasions, std::numeric_limits<int>::min()));
+        std::vector<std::vector<int>> recruit;
         current_statement__ = 59;
         stan::model::assign(recruit,
           stan::math::rep_array(0, M, n_occasions),

@@ -50,11 +50,8 @@ class expr_prop_experiment_model final : public model_base_crtp<expr_prop_experi
       current_statement__ = 1;
       stan::io::read_from_context(j, context__, "j");
       current_statement__ = 2;
-      z = std::numeric_limits<double>::quiet_NaN();
       current_statement__ = 3;
-      x = std::numeric_limits<double>::quiet_NaN();
       current_statement__ = 4;
-      y = std::numeric_limits<double>::quiet_NaN();
       current_statement__ = 5;
       current_statement__ = 5;
       i = stan::math::normal_rng(5, 1, base_rng__);

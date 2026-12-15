@@ -250,8 +250,7 @@ class expr_prop_fail7_model final : public model_base_crtp<expr_prop_fail7_model
         if (stan::math::logical_gte(I, 1)) {
           current_statement__ = 13;
           stan::math::validate_non_negative_index("log_q", "K", K);
-          Eigen::Matrix<local_scalar_t__,-1,1> log_q =
-            Eigen::Matrix<local_scalar_t__,-1,1>::Constant(K, DUMMY_VAR__);
+          Eigen::Matrix<local_scalar_t__,-1,1> log_q;
           stan::model::assign(lcm43__, stan::math::log(pi),
             "assigning variable lcm43__");
           stan::model::assign(log_q, lcm43__, "assigning variable log_q");
@@ -420,10 +419,7 @@ class expr_prop_fail7_model final : public model_base_crtp<expr_prop_fail7_model
         if (stan::math::logical_gte(I, 1)) {
           current_statement__ = 13;
           stan::math::validate_non_negative_index("log_q", "K", K);
-          stan::math::var_value<Eigen::Matrix<double,-1,1>> log_q =
-            stan::math::var_value<Eigen::Matrix<double,-1,1>>(Eigen::Matrix<double,-1,1>::Constant(K,
-                                                                std::numeric_limits<double>::quiet_NaN(
-                                                                  )));
+          stan::math::var_value<Eigen::Matrix<double,-1,1>> log_q;
           stan::model::assign(lcm29__, stan::math::log(pi),
             "assigning variable lcm29__");
           stan::model::assign(log_q, lcm29__, "assigning variable log_q");
@@ -631,9 +627,7 @@ class expr_prop_fail7_model final : public model_base_crtp<expr_prop_fail7_model
       if (lcm7__) {
         current_statement__ = 4;
         stan::math::validate_non_negative_index("log_q", "K", K);
-        Eigen::Matrix<double,-1,1> log_q =
-          Eigen::Matrix<double,-1,1>::Constant(K,
-            std::numeric_limits<double>::quiet_NaN());
+        Eigen::Matrix<double,-1,1> log_q;
         stan::model::assign(lcm1__, stan::math::log(pi),
           "assigning variable lcm1__");
         stan::model::assign(log_q, lcm1__, "assigning variable log_q");
