@@ -1,6 +1,7 @@
 open Middle
 
-(** The accumulators and whether the loop can exit early. *)
+(** The accumulators, whether the loop can exit early, and the dependences that
+    decide which statements can move. *)
 type loop_info
 
 val hoist_invariant_assignments :

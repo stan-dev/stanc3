@@ -4,15 +4,36 @@ open Mir_utils
 open Dataflow_types
 open Dependence_analysis
 
-type loop_info = {accumulators: string Set.Poly.t; has_early_exit: bool}
+type loop_info =
+  { accumulators: string Set.Poly.t
+  ; has_early_exit: bool
+  ; immutable_vars: string Set.Poly.t
+  ; lower_bound_vars: string Set.Poly.t
+  ; blocked: label Set.Poly.t
+  ; reaching_writers:
+      ((Dependence.location * label Set.Poly.t) list
+      * (Dependence.location * label Set.Poly.t) list)
+      LabelMap.t }
 
-let reads_loopvar loopvar (accesses : Dependence.accesses) =
+type statement_map =
+  ((Expr.Typed.t, label) Stmt.Pattern.t * node_dep_info) LabelMap.t
+
+type pass =
+     string
+  -> Expr.Typed.t
+  -> Expr.Typed.t
+  -> loop_info
+  -> Dependence.accesses
+  -> Stmt.Located.t
+  -> Stmt.Located.t option
+
+let reads_loopvar (loopvar : string) (accesses : Dependence.accesses) =
   List.exists accesses.reads ~f:(fun (read : Dependence.location) ->
       String.equal read.variable loopvar)
 
 (* Even a plain user-defined function can print or reject. Moving the call can
    change how many times it runs. *)
-let can_move_expr expr =
+let can_move_expr (expr : Expr.Typed.t) =
   can_duplicate_expr expr
   && not
        (Expr.Helpers.contains_fn_kind
@@ -30,14 +51,63 @@ let rec contains_return (stmt : Stmt.Located.t) : bool =
 let contains_early_exit (stmt : Stmt.Located.t) : bool =
   contains_top_break_or_continue stmt || contains_return stmt
 
-let rec add_subtree_labels statements labels label =
+let rec add_subtree_labels (statements : statement_map)
+    (labels : label Set.Poly.t) (label : label) =
   let pattern, _ = LabelMap.find label statements in
   Stmt.Pattern.fold Fun.const
     (add_subtree_labels statements)
     (Set.Poly.add label labels)
     pattern
 
-let rec split_body statements loopvar can_move transform earlier label =
+let overlap_distance (loopvar : string) (immutable_vars : string Set.Poly.t)
+    (first : Dependence.location) (second : Dependence.location) =
+  if Dependence.Location.same_var first second then
+    Dependence.may_overlap loopvar immutable_vars first.path second.path
+  else Some Dependence.Independent
+
+let accesses_conflict (loopvar : string) (accumulators : string Set.Poly.t)
+    (immutable_vars : string Set.Poly.t) (check_distance : int -> bool)
+    (first : Dependence.location) (second : Dependence.location) =
+  if Set.Poly.mem first.variable accumulators then false
+  else
+    match overlap_distance loopvar immutable_vars first second with
+    | Some Independent -> false
+    | Some (Distance {pattern= Lit (Int, offset); _}) ->
+        offset |> Int.of_string |> check_distance
+    | Some (Distance _) | None -> true
+
+let can_move (statements : statement_map) (loopvar : string) (info : loop_info)
+    (earlier : label Set.Poly.t) (label : label) =
+  if Set.Poly.mem label info.blocked then false
+  else
+    let reads, writes = LabelMap.find label info.reaching_writers in
+    let writes_lower_bound_var =
+      List.exists writes ~f:(fun ((write : Dependence.location), _) ->
+          Set.Poly.mem write.variable info.lower_bound_vars) in
+    let conflict =
+      accesses_conflict loopvar info.accumulators info.immutable_vars
+        (fun distance -> distance = 0) in
+    let would_cross_write
+        ((access, writers) : Dependence.location * label Set.Poly.t) =
+      Set.Poly.exists writers ~f:(fun writer ->
+          let _, (writer_node : node_dep_info) =
+            LabelMap.find writer statements in
+          Set.Poly.mem writer earlier
+          && List.exists writer_node.accesses.writes ~f:(conflict access)) in
+    (* A write must also stay after any read of the old value. *)
+    not
+      (writes_lower_bound_var
+      || List.exists reads ~f:would_cross_write
+      || List.exists writes ~f:would_cross_write
+      || List.exists writes ~f:(fun (write, _) ->
+          Set.Poly.exists earlier ~f:(fun reader ->
+              let _, (reader_node : node_dep_info) =
+                LabelMap.find reader statements in
+              List.exists reader_node.accesses.reads ~f:(conflict write))))
+
+let rec split_body (statements : statement_map) (loopvar : string)
+    (lower : Expr.Typed.t) (upper : Expr.Typed.t) (info : loop_info)
+    (passes : pass list) (earlier : label Set.Poly.t) (label : label) =
   let rebuild =
     Dataflow_utils.build_recursive_statement
       (fun pattern (node : node_dep_info) -> Stmt.{pattern; meta= node.meta})
@@ -45,10 +115,10 @@ let rec split_body statements loopvar can_move transform earlier label =
   let pattern, node = LabelMap.find label statements in
   match pattern with
   | SList labels ->
-      split_children statements loopvar can_move transform earlier labels
+      split_children statements loopvar lower upper info passes earlier labels
   | Block labels ->
       let hoisted, remaining, kept =
-        split_children statements loopvar can_move transform earlier labels
+        split_children statements loopvar lower upper info passes earlier labels
       in
       let inside_loop =
         match remaining with
@@ -57,25 +127,26 @@ let rec split_body statements loopvar can_move transform earlier label =
       (hoisted, inside_loop, kept)
   | Profile (name, labels) ->
       let hoisted, remaining, kept =
-        split_children statements loopvar can_move transform earlier labels
+        split_children statements loopvar lower upper info passes earlier labels
       in
-      let profiled_block = function
+      let profiled_block (stmts : Stmt.Located.t list) =
+        match stmts with
         | [] -> []
-        | stmts -> [Stmt.{pattern= Profile (name, stmts); meta= node.meta}]
-      in
+        | _ -> [Stmt.{pattern= Profile (name, stmts); meta= node.meta}] in
       (profiled_block hoisted, profiled_block remaining, kept)
   | IfElse (guard, then_label, None)
     when can_move_expr guard
          && (not (reads_loopvar loopvar node.accesses))
-         && can_move earlier label -> (
+         && can_move statements loopvar info earlier label -> (
       match LabelMap.find then_label statements with
       | Block labels, block ->
           let hoisted, remaining, kept =
-            split_children statements loopvar can_move transform earlier labels
-          in
-          let guarded_block = function
+            split_children statements loopvar lower upper info passes earlier
+              labels in
+          let guarded_block (stmts : Stmt.Located.t list) =
+            match stmts with
             | [] -> []
-            | stmts ->
+            | _ ->
                 let then_block = Stmt.{pattern= Block stmts; meta= block.meta} in
                 [ Stmt.
                     {pattern= IfElse (guard, then_block, None); meta= node.meta}
@@ -93,23 +164,31 @@ let rec split_body statements loopvar can_move transform earlier label =
           (fun safe expr -> safe && can_move_expr expr)
           Fun.const true stmt.pattern in
       let moved =
-        if can_move_expressions && can_move earlier label then
-          transform node.accesses stmt
+        if
+          can_move_expressions && can_move statements loopvar info earlier label
+        then
+          List.find_map passes ~f:(fun pass ->
+              pass loopvar lower upper info node.accesses stmt)
         else None in
       match moved with
       | Some transformed -> ([transformed], [], earlier)
       | None -> ([], [stmt], Set.Poly.add label earlier))
 
-and split_children statements loopvar can_move transform earlier labels =
+and split_children (statements : statement_map) (loopvar : string)
+    (lower : Expr.Typed.t) (upper : Expr.Typed.t) (info : loop_info)
+    (passes : pass list) (earlier : label Set.Poly.t) (labels : label list) =
   let rebuild =
     Dataflow_utils.build_recursive_statement
       (fun pattern (node : node_dep_info) -> Stmt.{pattern; meta= node.meta})
       statements in
-  let rec visit earlier hoisted_rev remaining_rev = function
+  let rec visit (earlier : label Set.Poly.t) (hoisted_rev : Stmt.Located.t list)
+      (remaining_rev : Stmt.Located.t list) (unvisited : label list) =
+    match unvisited with
     | [] -> (List.rev hoisted_rev, List.rev remaining_rev, earlier)
     | label :: rest ->
         let moved, remaining, kept_labels =
-          split_body statements loopvar can_move transform earlier label in
+          split_body statements loopvar lower upper info passes earlier label
+        in
         let hoisted_rev = List.rev_append moved hoisted_rev in
         let remaining_rev = List.rev_append remaining remaining_rev in
         if List.exists remaining ~f:contains_early_exit then
@@ -118,9 +197,9 @@ and split_children statements loopvar can_move transform earlier labels =
         else visit kept_labels hoisted_rev remaining_rev rest in
   visit earlier [] [] labels
 
-let hoist_invariant_assignments (loopvar : string) _lower _upper
-    (info : loop_info) (accesses : Dependence.accesses) (stmt : Stmt.Located.t)
-    : Stmt.Located.t option =
+let hoist_invariant_assignments (loopvar : string) (_lower : Expr.Typed.t)
+    (_upper : Expr.Typed.t) (info : loop_info) (accesses : Dependence.accesses)
+    (stmt : Stmt.Located.t) : Stmt.Located.t option =
   match stmt.pattern with
   | Assignment ((LVariable var, _), _, _)
     when not (Set.Poly.mem var info.accumulators) ->
@@ -136,23 +215,24 @@ let make_vectorized_call (meta : Expr.Typed.Meta.t)
       Some Expr.{pattern= FunApp (fn, args); meta}
   | _ -> None
 
-let expr_does_not_use_loopvar (loopvar : string) (expr : Expr.Typed.t) : bool =
-  expr |> expr_var_names_set |> Set.Poly.mem loopvar |> not
-
 let rec try_vectorize_expr (loopvar : string) (lower : Expr.Typed.t)
     (upper : Expr.Typed.t) (expr : Expr.Typed.t) : Expr.Typed.t option =
   let open Option.Syntax in
   if not (UnsizedType.is_scalar_type expr.meta.type_) then None
-  else if expr_does_not_use_loopvar loopvar expr then Some expr
+  else if not (Set.Poly.mem loopvar (expr_var_names_set expr)) then Some expr
   else
     match expr.pattern with
-    | Indexed (base, indices) when expr_does_not_use_loopvar loopvar base ->
+    | Indexed (base, indices)
+      when not (Set.Poly.mem loopvar (expr_var_names_set base)) ->
         let* slice_indices, slice_type =
           try_vectorize_slice loopvar lower upper base.meta.type_ indices in
         let meta = {expr.meta with type_= slice_type} in
         Some Expr.{pattern= Indexed (base, slice_indices); meta}
     | FunApp (Operator op, args) ->
-        let* vectorized_args = try_vectorize_args loopvar lower upper args in
+        let* vectorized_args =
+          args
+          |> List.map ~f:(try_vectorize_expr loopvar lower upper)
+          |> Option.all in
         let candidates =
           match op with
           | Times -> [Operator.Times; Operator.EltTimes]
@@ -165,20 +245,22 @@ let rec try_vectorize_expr (loopvar : string) (lower : Expr.Typed.t)
             make_vectorized_call expr.meta (Operator candidate) vectorized_args
               return_type)
     | FunApp ((StanLib (name, FnPlain) as fn), args) ->
-        let* vectorized_args = try_vectorize_args loopvar lower upper args in
+        let* vectorized_args =
+          args
+          |> List.map ~f:(try_vectorize_expr loopvar lower upper)
+          |> Option.all in
         let* return_type =
           Partial_evaluator.stan_math_return_type name vectorized_args in
         make_vectorized_call expr.meta fn vectorized_args return_type
     | _ -> None
 
-and try_vectorize_args loopvar lower upper args =
-  args |> List.map ~f:(try_vectorize_expr loopvar lower upper) |> Option.all
-
-and try_vectorize_slice loopvar lower upper base_type
+and try_vectorize_slice (loopvar : string) (lower : Expr.Typed.t)
+    (upper : Expr.Typed.t) (base_type : UnsizedType.t)
     (indices : Expr.Typed.t Index.t list) =
   let open Option.Syntax in
-  let fixed_index = function
-    | Index.Single expr -> expr_does_not_use_loopvar loopvar expr
+  let fixed_index (index : Expr.Typed.t Index.t) =
+    match index with
+    | Index.Single expr -> not (Set.Poly.mem loopvar (expr_var_names_set expr))
     | All | Upfrom _ | Between _ | MultiIndex _ -> false in
   let prefix = List.take_while indices ~f:fixed_index in
   let remaining = List.drop_while indices ~f:fixed_index in
@@ -198,8 +280,8 @@ and try_vectorize_slice loopvar lower upper base_type
   | _ -> None
 
 let vectorize_indexed_assignment (loopvar : string) (lower : Expr.Typed.t)
-    (upper : Expr.Typed.t) (info : loop_info) _accesses (stmt : Stmt.Located.t)
-    : Stmt.Located.t option =
+    (upper : Expr.Typed.t) (info : loop_info) (_accesses : Dependence.accesses)
+    (stmt : Stmt.Located.t) : Stmt.Located.t option =
   let open Option.Syntax in
   match stmt.pattern with
   | _ when info.has_early_exit -> None
@@ -225,7 +307,7 @@ let sum_over_iterations (loopvar : string) (lower : Expr.Typed.t)
   let open Option.Syntax in
   let increment_type = increment.meta.type_ in
   match increment.pattern with
-  | _ when expr_does_not_use_loopvar loopvar increment ->
+  | _ when not (Set.Poly.mem loopvar (expr_var_names_set increment)) ->
       let trip_count =
         Expr.Helpers.(binop upper Minus (binop lower Minus one)) in
       let args = [trip_count; increment] in
@@ -234,7 +316,10 @@ let sum_over_iterations (loopvar : string) (lower : Expr.Typed.t)
         Some {increment with pattern= FunApp (Operator Times, args)}
       else None
   | FunApp ((StanLib (name, FnDist _) as density), args) ->
-      let* vectorized_args = try_vectorize_args loopvar lower upper args in
+      let* vectorized_args =
+        args
+        |> List.map ~f:(try_vectorize_expr loopvar lower upper)
+        |> Option.all in
       let* result =
         Partial_evaluator.stan_math_return_type name vectorized_args in
       if UnsizedType.equal_returntype result (ReturnType UReal) then
@@ -248,18 +333,9 @@ let sum_over_iterations (loopvar : string) (lower : Expr.Typed.t)
           {increment with pattern= FunApp (StanLib ("sum", FnPlain), [values])}
       else None
 
-let get_accumulator_update (variable : string) (rhs : Expr.Typed.t) =
-  match rhs.pattern with
-  | FunApp (Operator ((Plus | Minus) as op), [previous; increment]) -> (
-      match previous.pattern with
-      | Var name when String.equal name variable ->
-          Some (op, previous, increment)
-      | _ -> None)
-  | _ -> None
-
 let vectorize_reduction (loopvar : string) (lower : Expr.Typed.t)
-    (upper : Expr.Typed.t) (info : loop_info) _accesses (stmt : Stmt.Located.t)
-    : Stmt.Located.t option =
+    (upper : Expr.Typed.t) (info : loop_info) (_accesses : Dependence.accesses)
+    (stmt : Stmt.Located.t) : Stmt.Located.t option =
   let open Option.Syntax in
   match stmt.pattern with
   | _ when info.has_early_exit -> None
@@ -271,19 +347,28 @@ let vectorize_reduction (loopvar : string) (lower : Expr.Typed.t)
       {stmt with pattern= JacobianPE total}
   | Assignment (((LVariable variable, []) as lhs), var_type, rhs)
     when Set.Poly.mem variable info.accumulators ->
-      let* op, previous, increment = get_accumulator_update variable rhs in
+      let* op, previous, increment =
+        match rhs.pattern with
+        | FunApp (Operator ((Plus | Minus) as op), [previous; increment]) -> (
+            match previous.pattern with
+            | Var name when String.equal name variable ->
+                Some (op, previous, increment)
+            | _ -> None)
+        | _ -> None in
       let* total = sum_over_iterations loopvar lower upper increment in
       let update = {rhs with pattern= FunApp (Operator op, [previous; total])} in
       Some {stmt with pattern= Assignment (lhs, var_type, update)}
   | _ -> None
 
-let get_loop_info loopvar lower body read_vars written_vars body_statements :
-    loop_info * (label Set.Poly.t -> label -> bool) =
+let get_loop_info (loopvar : string) (lower : Expr.Typed.t)
+    (body : Stmt.Located.t) (read_vars : string Set.Poly.t)
+    (written_vars : string Set.Poly.t) (body_statements : statement_map) :
+    loop_info =
   (* In flags[1] = flags[1] + flags[2], only the first read can see the previous
      iteration's write. Keep each read with its writers. *)
   let reaching_writers =
     LabelMap.mapi body_statements ~f:(fun label (_, node) ->
-        let writers_of access =
+        let writers_of (access : Dependence.location) =
           access
           |> reaching_defn_lookup node.reaching_defn_entry
           |> Set.Poly.filter ~f:(fun writer ->
@@ -296,13 +381,9 @@ let get_loop_info loopvar lower body read_vars written_vars body_statements :
           List.map node.accesses.writes ~f:(fun write ->
               (write, write |> writers_of |> Set.Poly.remove label)) in
         (reads, writes)) in
-  let writes_at label =
+  let writes_at (label : label) =
     let _, node = LabelMap.find label body_statements in
     node.accesses.writes in
-  let overlap_distance immutable_vars first second =
-    if Dependence.Location.same_var first second then
-      Dependence.may_overlap loopvar immutable_vars first.path second.path
-    else Some Dependence.Independent in
   (* Writing keys[k] leaves keys[k + 1] unchanged when k is read-only. We can
      then use keys[k + 1] as a fixed index. *)
   let immutable_vars =
@@ -314,8 +395,8 @@ let get_loop_info loopvar lower body read_vars written_vars body_statements :
             let modified =
               Set.Poly.exists writers ~f:(fun writer ->
                   List.exists (writes_at writer) ~f:(fun write ->
-                      overlap_distance read_only read write <> Some Independent))
-            in
+                      overlap_distance loopvar read_only read write
+                      <> Some Independent)) in
             if modified then Set.Poly.remove read.variable unchanged
             else unchanged)) in
   (* A reduction is valid only if no other statement observes the running
@@ -328,8 +409,15 @@ let get_loop_info loopvar lower body read_vars written_vars body_statements :
           let {Dependence.reads; writes} = node.accesses in
           let incremented, other_accesses =
             match pattern with
-            | Assignment ((LVariable variable, []), (UInt | UReal), rhs)
-              when rhs |> get_accumulator_update variable |> Option.is_some -> (
+            | Assignment
+                ( (LVariable variable, [])
+                , (UInt | UReal)
+                , Expr.
+                    { pattern=
+                        FunApp
+                          (Operator (Plus | Minus), [{pattern= Var name; _}; _])
+                    ; _ } )
+              when String.equal name variable -> (
                 (* In [s += x[i]] the only read of [s] is its previous value. *)
                 let self_reads, other_reads =
                   List.partition reads ~f:(fun (read : Dependence.location) ->
@@ -345,18 +433,12 @@ let get_loop_info loopvar lower body read_vars written_vars body_statements :
           let other = Dependence.variables_of ~init:other other_accesses in
           (incremented, other)) in
     Set.Poly.diff incremented accessed_otherwise in
-  let accesses_conflict check_distance (first : Dependence.location) second =
-    if Set.Poly.mem first.variable accumulators then false
-    else
-      match overlap_distance immutable_vars first second with
-      | Some Independent -> false
-      | Some (Distance {pattern= Lit (Int, offset); _}) ->
-          offset |> Int.of_string |> check_distance
-      | Some (Distance _) | None -> true in
   (* A later write can supply a value to the next iteration. Neither end of such
      a dependency can move out of the loop. *)
   let blocked =
-    let conflict = accesses_conflict (fun distance -> distance <> 0) in
+    let conflict =
+      accesses_conflict loopvar accumulators immutable_vars (fun distance ->
+          distance <> 0) in
     LabelMap.fold reaching_writers ~init:Set.Poly.empty
       ~f:(fun ~key:label ~data:(reads, writes) blocked ->
         List.fold_left (reads @ writes) ~init:blocked
@@ -365,39 +447,20 @@ let get_loop_info loopvar lower body read_vars written_vars body_statements :
                 if List.exists (writes_at writer) ~f:(conflict access) then
                   blocked |> Set.Poly.add label |> Set.Poly.add writer
                 else blocked))) in
-  let lower_bound_vars = expr_var_names_set lower in
-  let can_move earlier label =
-    if Set.Poly.mem label blocked then false
-    else
-      let reads, writes = LabelMap.find label reaching_writers in
-      let writes_lower_bound_var =
-        List.exists writes ~f:(fun ((write : Dependence.location), _) ->
-            Set.Poly.mem write.variable lower_bound_vars) in
-      let conflict = accesses_conflict (fun distance -> distance = 0) in
-      let would_cross_write (access, writers) =
-        Set.Poly.exists writers ~f:(fun writer ->
-            Set.Poly.mem writer earlier
-            && List.exists (writes_at writer) ~f:(conflict access)) in
-      (* A write must also stay after any read of the old value. *)
-      not
-        (writes_lower_bound_var
-        || List.exists reads ~f:would_cross_write
-        || List.exists writes ~f:would_cross_write
-        || List.exists writes ~f:(fun (write, _) ->
-            Set.Poly.exists earlier ~f:(fun reader ->
-                let _, node = LabelMap.find reader body_statements in
-                List.exists node.accesses.reads ~f:(conflict write)))) in
-  let info = {accumulators; has_early_exit= contains_early_exit body} in
-  (info, can_move)
+  { accumulators
+  ; has_early_exit= contains_early_exit body
+  ; immutable_vars
+  ; lower_bound_vars= expr_var_names_set lower
+  ; blocked
+  ; reaching_writers }
 
-let optimize_loop_body passes loopvar lower upper statements body_label
-    (info, can_move) : Stmt.Located.t list * Stmt.Located.t list =
-  let try_passes accesses stmt =
-    List.find_map passes ~f:(fun pass ->
-        pass loopvar lower upper info accesses stmt) in
+let optimize_loop_body (passes : pass list) (loopvar : string)
+    (lower : Expr.Typed.t) (upper : Expr.Typed.t) (statements : statement_map)
+    (body_label : label) (info : loop_info) :
+    Stmt.Located.t list * Stmt.Located.t list =
   let hoisted, remaining, _ =
-    split_body statements loopvar can_move try_passes Set.Poly.empty body_label
-  in
+    split_body statements loopvar lower upper info passes Set.Poly.empty
+      body_label in
   (hoisted, remaining)
 
 let rebuild_loop (stmt : Stmt.Located.t)
@@ -419,7 +482,8 @@ let rebuild_loop (stmt : Stmt.Located.t)
           {stmt with pattern= SList [guarded; remaining_loop]})
   | _ -> stmt
 
-let optimize_loops passes (program : Program.Typed.t) : Program.Typed.t =
+let optimize_loops (passes : pass list) (program : Program.Typed.t) :
+    Program.Typed.t =
   let rewrite_stmt (stmt : Stmt.Located.t) =
     match stmt.pattern with
     | For {loopvar; lower; upper; body}
