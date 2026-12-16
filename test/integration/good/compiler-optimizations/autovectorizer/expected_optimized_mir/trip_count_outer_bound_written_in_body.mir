@@ -18,7 +18,7 @@ log_prob {
     M = N;
     for(i in 1:M) {
       M = (M - 2);
-      if((i <= M)) {
+      if((M >= i)) {
         count = (count + ((M - (i - 1)) * 1));
       }
     }
@@ -36,7 +36,7 @@ rev_log_prob {
     M = N;
     for(i in 1:M) {
       M = (M - 2);
-      if((i <= M)) {
+      if((M >= i)) {
         count = (count + ((M - (i - 1)) * 1));
       }
     }

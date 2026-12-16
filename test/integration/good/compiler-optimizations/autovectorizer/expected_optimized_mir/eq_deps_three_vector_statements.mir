@@ -48,7 +48,7 @@ log_prob {
     vector[N] mu1;
     FnValidateSize__("muj1", "N", N);
     vector[N] muj1;
-    if((1 <= N)) {
+    if((N >= 1)) {
       muj1[:] = fma(log_uppm, beta[1], alpha[county_idx]);
       mu1[:] = fma(floor_measure, beta[2], muj1);
       target += normal_lpdf(log_radon, mu1, sigma_y);
@@ -70,7 +70,7 @@ rev_log_prob {
     vector[N] mu1;
     FnValidateSize__("muj1", "N", N);
     vector[N] muj1;
-    if((1 <= N)) {
+    if((N >= 1)) {
       muj1[:] = fma(log_uppm, beta[1], alpha[county_idx]);
       mu1[:] = fma(floor_measure, beta[2], muj1);
       target += normal_lpdf(log_radon, mu1, sigma_y);

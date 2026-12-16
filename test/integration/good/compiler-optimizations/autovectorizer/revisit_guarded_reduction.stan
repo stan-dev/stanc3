@@ -1,6 +1,6 @@
 // Updating column 2 never changes a[1, 1]. We can test the condition
 // once and sum x before updating the second column.
-//   if (1 <= N) {
+//   if (N >= 1) {
 //     if (a[1, 1] > 0) {
 //       target += sum(x);
 //     }

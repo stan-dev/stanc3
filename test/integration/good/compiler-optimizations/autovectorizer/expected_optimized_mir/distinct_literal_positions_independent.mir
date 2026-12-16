@@ -20,7 +20,7 @@ log_prob {
     v10 = rep_matrix(promote(0, real, data), N, 2);
     FnValidateSize__("w10", "N", N);
     vector[N] w10;
-    if((1 <= N)) {
+    if((N >= 1)) {
       v10[:, 1] = x;
       w10[:] = v10[:, 2];
     }
@@ -34,7 +34,7 @@ rev_log_prob {
     v10 = rep_matrix(promote(0, real, data), N, 2);
     FnValidateSize__("w10", "N", N);
     vector[N] w10;
-    if((1 <= N)) {
+    if((N >= 1)) {
       v10[:, 1] = x;
       w10[:] = v10[:, 2];
     }

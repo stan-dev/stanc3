@@ -35,7 +35,7 @@ log_prob {
     vector[N] oya1;
     FnValidateSize__("oyb1", "N", N);
     vector[N] oyb1;
-    if((1 <= N)) {
+    if((N >= 1)) {
       mya1[:] = fma(ia, oxa, (ib .* oxb));
       myb1[:] = fma(-(ia), oxb, (ib .* oxa));
       oya1[:] = (mya1 / promote(1024, real, data));
@@ -54,7 +54,7 @@ rev_log_prob {
     vector[N] oya1;
     FnValidateSize__("oyb1", "N", N);
     vector[N] oyb1;
-    if((1 <= N)) {
+    if((N >= 1)) {
       mya1[:] = fma(ia, oxa, (ib .* oxb));
       myb1[:] = fma(-(ia), oxb, (ib .* oxa));
       oya1[:] = (mya1 / promote(1024, real, data));

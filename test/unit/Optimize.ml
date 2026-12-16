@@ -114,7 +114,7 @@ let%expect_test "an empty if still checks the index in its guard" =
     {
       int ran;
       ran = 0;
-      if((1 <= 3)) {
+      if((3 >= 1)) {
         ran = 1;
       }
       for(i in 1:3) {
@@ -181,7 +181,7 @@ let%expect_test "only the assignment without a print moves before the loop" =
     {|
     {
       array[int, 2] flags;
-      if((1 <= 3)) {
+      if((3 >= 1)) {
         flags[2] = 1;
       }
       for(i in 1:3) {
@@ -248,7 +248,7 @@ let%expect_test "only the invariant assignment before the break is hoisted" =
       finished = 0;
       FnValidateSize__("y", "N", N);
       vector[N] y;
-      if((1 <= N)) {
+      if((N >= 1)) {
         ran = 1;
       }
       for(i in 1:N) {

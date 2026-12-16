@@ -22,7 +22,7 @@ log_prob {
     sigma = (FnReadParam(constrain(Lower 0))(dims())(mem_pattern AoS))__(
     );
   {
-    if((1 <= N)) {
+    if((N >= 1)) {
       profile("lik"){
         target += normal_lpdf(y, x, sigma);
       }
@@ -34,7 +34,7 @@ rev_log_prob {
     sigma = (FnReadParam(constrain(Lower 0))(dims())(mem_pattern AoS))__(
     );
   {
-    if((1 <= N)) {
+    if((N >= 1)) {
       profile("lik"){
         target += normal_lpdf(y, x, sigma);
       }

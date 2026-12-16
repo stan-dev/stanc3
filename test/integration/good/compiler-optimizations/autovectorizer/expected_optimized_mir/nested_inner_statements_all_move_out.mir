@@ -30,8 +30,8 @@ log_prob {
     vector[M] a;
     FnValidateSize__("c", "M", M);
     vector[M] c;
-    if((1 <= N)) {
-      if((1 <= M)) {
+    if((N >= 1)) {
+      if((M >= 1)) {
         a[:] = b;
         c[:] = d;
       }
@@ -48,8 +48,8 @@ rev_log_prob {
     vector[M] a;
     FnValidateSize__("c", "M", M);
     vector[M] c;
-    if((1 <= N)) {
-      if((1 <= M)) {
+    if((N >= 1)) {
+      if((M >= 1)) {
         a[:] = b;
         c[:] = d;
       }

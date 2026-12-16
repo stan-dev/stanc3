@@ -27,13 +27,13 @@ log_prob {
     FnValidateSize__("m", "M", M);
     FnValidateSize__("m", "N", N);
     matrix[M, N] m;
-    if((1 <= N)) {
-      if((1 <= M)) {
+    if((N >= 1)) {
+      if((M >= 1)) {
         a[:] = b;
       }
     }
     for(i in 1:N) {
-      if((1 <= M)) {
+      if((M >= 1)) {
         m[:, i] = b;
       }
     }
@@ -51,13 +51,13 @@ rev_log_prob {
     FnValidateSize__("m", "M", M);
     FnValidateSize__("m", "N", N);
     matrix[M, N] m;
-    if((1 <= N)) {
-      if((1 <= M)) {
+    if((N >= 1)) {
+      if((M >= 1)) {
         a[:] = b;
       }
     }
     for(i in 1:N) {
-      if((1 <= M)) {
+      if((M >= 1)) {
         m[:, i] = b;
       }
     }

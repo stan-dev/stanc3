@@ -18,7 +18,7 @@ log_prob {
   {
     int count;
     count = 0;
-    if((M <= N)) {
+    if((N >= M)) {
       count = (count + ((N - (M - 1)) * 1));
     }
     target += (promote(count, real, data) * alpha);
@@ -31,7 +31,7 @@ rev_log_prob {
   {
     int count;
     count = 0;
-    if((M <= N)) {
+    if((N >= M)) {
       count = (count + ((N - (M - 1)) * 1));
     }
     target += (promote(count, real, data) * alpha);

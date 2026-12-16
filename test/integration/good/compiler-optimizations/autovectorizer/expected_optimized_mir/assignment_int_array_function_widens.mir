@@ -12,7 +12,7 @@ prepare_data {
   FnReadData__(b, context__, "b");
   FnValidateSize__("a", "N", N);
   data array[int, N] a;
-  if((1 <= N)) {
+  if((N >= 1)) {
     a[:] = abs(b);
   } }
 

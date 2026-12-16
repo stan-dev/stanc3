@@ -19,7 +19,7 @@ log_prob {
     sigma = (FnReadParam(constrain(Lower 0))(dims())(mem_pattern AoS))__(
     );
   {
-    if((1 <= cols(x))) {
+    if((cols(x) >= 1)) {
       target += normal_lpdf(x[1, 1:cols(x)], mu, sigma);
     }
   } }
@@ -30,7 +30,7 @@ rev_log_prob {
     sigma = (FnReadParam(constrain(Lower 0))(dims())(mem_pattern AoS))__(
     );
   {
-    if((1 <= cols(x))) {
+    if((cols(x) >= 1)) {
       target += normal_lpdf(x[1, 1:cols(x)], mu, sigma);
     }
   } }

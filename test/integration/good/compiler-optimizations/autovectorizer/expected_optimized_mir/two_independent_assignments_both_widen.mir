@@ -26,7 +26,7 @@ log_prob {
     vector[N] v;
     FnValidateSize__("w", "N", N);
     vector[N] w;
-    if((1 <= N)) {
+    if((N >= 1)) {
       v[:] = (x + alpha);
       w[:] = (y * promote(2, real, data));
     }
@@ -42,7 +42,7 @@ rev_log_prob {
     vector[N] v;
     FnValidateSize__("w", "N", N);
     vector[N] w;
-    if((1 <= N)) {
+    if((N >= 1)) {
       v[:] = (x + alpha);
       w[:] = (y * promote(2, real, data));
     }

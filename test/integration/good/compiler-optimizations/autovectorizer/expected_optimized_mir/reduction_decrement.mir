@@ -17,7 +17,7 @@ log_prob {
   {
     real neg7;
     neg7 = promote(0, real, var);
-    if((1 <= N)) {
+    if((N >= 1)) {
       neg7 = (neg7 - sum(a));
     }
     target += neg7;
@@ -27,7 +27,7 @@ rev_log_prob {
   {
     real neg7;
     neg7 = promote(0, real, var);
-    if((1 <= N)) {
+    if((N >= 1)) {
       neg7 = (neg7 - sum(a));
     }
     target += neg7;

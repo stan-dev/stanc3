@@ -14,7 +14,7 @@ log_prob {
     z = (FnReadParam(constrain Identity)(dims(N))(mem_pattern AoS))__(
     );
   vector[N] x;
-  if((1 <= N)) {
+  if((N >= 1)) {
     x[:] = exp(z);
     jacobian += sum(z);
   }
@@ -27,7 +27,7 @@ rev_log_prob {
     z = (FnReadParam(constrain Identity)(dims(N))(mem_pattern AoS))__(
     );
   vector[N] x;
-  if((1 <= N)) {
+  if((N >= 1)) {
     x[:] = exp(z);
     jacobian += sum(z);
   }
@@ -44,7 +44,7 @@ generate_quantities {
   if(!(emit_transformed_parameters__ || emit_generated_quantities__)) {
     return;
   }
-  if((1 <= N)) {
+  if((N >= 1)) {
     x[:] = exp(z);
     jacobian += sum(z);
   }

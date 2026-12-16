@@ -15,7 +15,7 @@ log_prob {
   {
     real s;
     s = promote(0, real, var);
-    if((1 <= N)) {
+    if((N >= 1)) {
       s = fma((N - 0), w, s);
     }
     target += normal_lupdf(mu, s, promote(1, real, data));
@@ -26,7 +26,7 @@ rev_log_prob {
   {
     real s;
     s = promote(0, real, var);
-    if((1 <= N)) {
+    if((N >= 1)) {
       s = fma((N - 0), w, s);
     }
     target += normal_lupdf(mu, s, promote(1, real, data));

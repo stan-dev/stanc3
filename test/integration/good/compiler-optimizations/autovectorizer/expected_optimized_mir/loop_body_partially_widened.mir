@@ -17,7 +17,7 @@ log_prob {
   {
     FnValidateSize__("a", "N", N);
     vector[N] a;
-    if((1 <= N)) {
+    if((N >= 1)) {
       target += std_normal_lupdf(x);
       a[:] = exp(x);
     }
@@ -30,7 +30,7 @@ rev_log_prob {
   {
     FnValidateSize__("a", "N", N);
     vector[N] a;
-    if((1 <= N)) {
+    if((N >= 1)) {
       target += std_normal_lupdf(x);
       a[:] = exp(x);
     }

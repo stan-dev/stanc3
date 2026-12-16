@@ -24,7 +24,7 @@ log_prob {
     vector[a4_1dim__] a4;
     real total4;
     total4 = promote(0, real, var);
-    if((1 <= N)) {
+    if((N >= 1)) {
       total4 = (total4 + sum(d));
     }
     for(n in 1:N) {
@@ -40,7 +40,7 @@ rev_log_prob {
     vector[a4_1dim__] a4;
     real total4;
     total4 = promote(0, real, var);
-    if((1 <= N)) {
+    if((N >= 1)) {
       total4 = (total4 + sum(d));
     }
     for(n in 1:N) {

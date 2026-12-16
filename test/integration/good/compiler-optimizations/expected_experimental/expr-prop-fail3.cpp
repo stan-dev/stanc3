@@ -357,7 +357,7 @@ class expr_prop_fail3_model final : public model_base_crtp<expr_prop_fail3_model
       Eigen::Matrix<local_scalar_t__,-1,1> y_hat =
         Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
       current_statement__ = 14;
-      if (stan::math::logical_lte(1, N)) {
+      if (stan::math::logical_gte(N, 1)) {
         current_statement__ = 13;
         stan::model::assign(y_hat,
           stan::math::add(
@@ -488,7 +488,7 @@ class expr_prop_fail3_model final : public model_base_crtp<expr_prop_fail3_model
                                                             std::numeric_limits<double>::quiet_NaN(
                                                               )));
       current_statement__ = 14;
-      if (stan::math::logical_lte(1, N)) {
+      if (stan::math::logical_gte(N, 1)) {
         current_statement__ = 13;
         stan::model::assign(y_hat,
           stan::math::add(
@@ -639,7 +639,7 @@ class expr_prop_fail3_model final : public model_base_crtp<expr_prop_fail3_model
         return ;
       }
       current_statement__ = 14;
-      if (stan::math::logical_lte(1, N)) {
+      if (stan::math::logical_gte(N, 1)) {
         current_statement__ = 13;
         stan::model::assign(y_hat,
           stan::math::add(

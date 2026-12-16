@@ -37,7 +37,7 @@ log_prob {
     FnValidateSize__("a4", "N", N);
     vector[N] a4;
     a4 = a0;
-    if((1 <= N)) {
+    if((N >= 1)) {
       a4[ip] = fma(c, d, b);
     }
     target += sum(a4);
@@ -48,7 +48,7 @@ rev_log_prob {
     FnValidateSize__("a4", "N", N);
     vector[N] a4;
     a4 = a0;
-    if((1 <= N)) {
+    if((N >= 1)) {
       a4[ip] = fma(c, d, b);
     }
     target += sum(a4);

@@ -219,7 +219,7 @@ class off_small_model final : public model_base_crtp<off_small_model> {
         "assigning variable lcm17__");
       stan::model::assign(a2, lcm17__, "assigning variable a2");
       current_statement__ = 13;
-      if (stan::math::logical_lte(1, N)) {
+      if (stan::math::logical_gte(N, 1)) {
         current_statement__ = 12;
         stan::model::assign(y_hat,
           stan::math::fma(
@@ -328,7 +328,7 @@ class off_small_model final : public model_base_crtp<off_small_model> {
         "assigning variable lcm7__");
       stan::model::assign(a2, lcm7__, "assigning variable a2");
       current_statement__ = 13;
-      if (stan::math::logical_lte(1, N)) {
+      if (stan::math::logical_gte(N, 1)) {
         current_statement__ = 12;
         stan::model::assign(y_hat,
           stan::math::fma(
@@ -454,7 +454,7 @@ class off_small_model final : public model_base_crtp<off_small_model> {
         "assigning variable lcm1__");
       stan::model::assign(a2, lcm1__, "assigning variable a2");
       current_statement__ = 13;
-      if (stan::math::logical_lte(1, N)) {
+      if (stan::math::logical_gte(N, 1)) {
         current_statement__ = 12;
         stan::model::assign(y_hat,
           stan::math::fma(

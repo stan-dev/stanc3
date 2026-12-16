@@ -20,7 +20,7 @@ prepare_data {
 log_prob {
   real mu = (FnReadParam(constrain Identity)(dims())(mem_pattern AoS))__();
   {
-    if((K <= N)) {
+    if((N >= K)) {
       target += normal_lpdf(y[K:], mu, promote(1, real, data));
     }
   } }
@@ -28,7 +28,7 @@ log_prob {
 rev_log_prob {
   real mu = (FnReadParam(constrain Identity)(dims())(mem_pattern AoS))__();
   {
-    if((K <= N)) {
+    if((N >= K)) {
       target += normal_lpdf(y[K:], mu, promote(1, real, data));
     }
   } }

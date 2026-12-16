@@ -69,9 +69,9 @@ static constexpr std::array<const char*, 61> locations_array__ =
   " (in '../vectorize-loops.stan', line 23, column 9 to column 10)"};
 class vectorize_loops_model final : public model_base_crtp<vectorize_loops_model> {
  private:
-  Eigen::Matrix<double,-1,1> lcm43___data__;
-  int lcm42__;
-  int lcm41__;
+  Eigen::Matrix<double,-1,1> lcm41___data__;
+  int lcm40__;
+  int lcm39__;
   int N;
   int J;
   Eigen::Matrix<double,-1,1> x_data__;
@@ -81,7 +81,7 @@ class vectorize_loops_model final : public model_base_crtp<vectorize_loops_model
   int M;
   Eigen::Matrix<double,-1,1> copied_data__;
   Eigen::Matrix<double,-1,1> shorter_data__;
-  Eigen::Map<Eigen::Matrix<double,-1,1>> lcm43__{nullptr, 0};
+  Eigen::Map<Eigen::Matrix<double,-1,1>> lcm41__{nullptr, 0};
   Eigen::Map<Eigen::Matrix<double,-1,1>> x{nullptr, 0};
   Eigen::Map<Eigen::Matrix<double,-1,1>> y{nullptr, 0};
   Eigen::Map<Eigen::Matrix<double,-1,1>> copied{nullptr, 0};
@@ -180,21 +180,21 @@ class vectorize_loops_model final : public model_base_crtp<vectorize_loops_model
         Eigen::Map<Eigen::Matrix<double,-1,1>>(copied_data__.data(), N);
       current_statement__ = 54;
       stan::model::assign(copied, x, "assigning variable copied");
-      lcm41__ = (N - 1);
-      M = lcm41__;
+      lcm39__ = (N - 1);
+      M = lcm39__;
       current_statement__ = 55;
-      stan::math::validate_non_negative_index("shorter", "M", lcm41__);
+      stan::math::validate_non_negative_index("shorter", "M", lcm39__);
       current_statement__ = 56;
-      shorter_data__ = Eigen::Matrix<double,-1,1>::Constant(lcm41__,
+      shorter_data__ = Eigen::Matrix<double,-1,1>::Constant(lcm39__,
                          std::numeric_limits<double>::quiet_NaN());
       new (&shorter)
         Eigen::Map<Eigen::Matrix<double,-1,1>>(shorter_data__.data(),
-        lcm41__);
+        lcm39__);
       current_statement__ = 58;
-      if (stan::math::logical_lte(1, lcm41__)) {
+      if (stan::math::logical_gte(lcm39__, 1)) {
         current_statement__ = 57;
         stan::model::assign(shorter,
-          stan::model::rvalue(x, "x", stan::model::index_min_max(1, lcm41__)),
+          stan::model::rvalue(x, "x", stan::model::index_min_max(1, lcm39__)),
           "assigning variable shorter");
       }
       current_statement__ = 59;
@@ -237,7 +237,7 @@ class vectorize_loops_model final : public model_base_crtp<vectorize_loops_model
     // suppress unused var warning
     (void) function__;
     try {
-      int lcm37__;
+      int lcm36__;
       current_statement__ = 1;
       auto alpha = in__.template read<local_scalar_t__>();
       current_statement__ = 2;
@@ -267,14 +267,14 @@ class vectorize_loops_model final : public model_base_crtp<vectorize_loops_model
         stan::math::validate_non_negative_index("walk", "N", N);
         Eigen::Matrix<local_scalar_t__,-1,1> walk =
           Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
-        lcm37__ = stan::math::logical_lte(1, N);
-        if (lcm37__) {
+        lcm36__ = stan::math::logical_gte(N, 1);
+        if (lcm36__) {
           current_statement__ = 14;
           stan::model::assign(mu, stan::math::fma(beta, x, alpha),
             "assigning variable mu");
         }
         current_statement__ = 17;
-        if (lcm37__) {
+        if (lcm36__) {
           current_statement__ = 16;
           stan::model::assign(shrunk,
             stan::math::add(
@@ -283,31 +283,31 @@ class vectorize_loops_model final : public model_base_crtp<vectorize_loops_model
             "assigning variable shrunk");
         }
         current_statement__ = 19;
-        if (lcm37__) {
+        if (lcm36__) {
           current_statement__ = 18;
           lp_accum__.add(stan::math::normal_lpdf<false>(y, mu, sigma));
         }
         current_statement__ = 21;
-        if (lcm37__) {
+        if (lcm36__) {
           current_statement__ = 20;
           lp_accum__.add(stan::math::bernoulli_logit_lpmf<propto__>(z, eta));
         }
         current_statement__ = 23;
-        if (stan::math::logical_lte(3, N)) {
+        if (stan::math::logical_gte(N, 3)) {
           current_statement__ = 22;
           lp_accum__.add(stan::math::normal_lpdf<propto__>(
                            stan::model::rvalue(y, "y",
                              stan::model::index_min(3)), alpha, sigma));
         }
         current_statement__ = 25;
-        if (lcm37__) {
+        if (lcm36__) {
           current_statement__ = 24;
           lp_accum__.add(stan::math::normal_lpdf<propto__>(y,
                            stan::model::rvalue(a, "a",
                              stan::model::index_multi(county)), sigma));
         }
         current_statement__ = 28;
-        if (lcm37__) {
+        if (lcm36__) {
           current_statement__ = 26;
           stan::model::assign(scratch, stan::math::add(alpha, eta),
             "assigning variable scratch");
@@ -316,7 +316,7 @@ class vectorize_loops_model final : public model_base_crtp<vectorize_loops_model
             "assigning variable walk");
         }
         current_statement__ = 31;
-        if (lcm37__) {
+        if (lcm36__) {
           current_statement__ = 30;
           {
             stan::math::profile<local_scalar_t__> profile__("vectorized",
@@ -327,7 +327,7 @@ class vectorize_loops_model final : public model_base_crtp<vectorize_loops_model
           }
         }
         current_statement__ = 34;
-        if (lcm37__) {
+        if (lcm36__) {
           current_statement__ = 32;
           stan::model::assign(scratch, stan::math::add(alpha, eta),
             "assigning variable scratch");
@@ -351,7 +351,7 @@ class vectorize_loops_model final : public model_base_crtp<vectorize_loops_model
           }
         }
         current_statement__ = 40;
-        if (stan::math::logical_gte(N, 1)) {
+        if (lcm36__) {
           current_statement__ = 38;
           lp_accum__.add(stan::math::normal_lpdf<false>(
                            stan::model::rvalue(y, "y",
@@ -430,7 +430,7 @@ class vectorize_loops_model final : public model_base_crtp<vectorize_loops_model
         stan::math::validate_non_negative_index("walk", "N", N);
         Eigen::Matrix<local_scalar_t__,-1,1> walk =
           Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
-        lcm18__ = stan::math::logical_lte(1, N);
+        lcm18__ = stan::math::logical_gte(N, 1);
         if (lcm18__) {
           current_statement__ = 14;
           stan::model::assign(mu, stan::math::fma(beta, x, alpha),
@@ -456,7 +456,7 @@ class vectorize_loops_model final : public model_base_crtp<vectorize_loops_model
           lp_accum__.add(stan::math::bernoulli_logit_lpmf<propto__>(z, eta));
         }
         current_statement__ = 23;
-        if (stan::math::logical_lte(3, N)) {
+        if (stan::math::logical_gte(N, 3)) {
           current_statement__ = 22;
           lp_accum__.add(stan::math::normal_lpdf<propto__>(
                            stan::model::rvalue(y, "y",
@@ -514,7 +514,7 @@ class vectorize_loops_model final : public model_base_crtp<vectorize_loops_model
           }
         }
         current_statement__ = 40;
-        if (stan::math::logical_gte(N, 1)) {
+        if (lcm18__) {
           current_statement__ = 38;
           lp_accum__.add(stan::math::normal_lpdf<false>(
                            stan::model::rvalue(y, "y",

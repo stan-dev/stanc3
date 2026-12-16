@@ -242,7 +242,7 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
     // suppress unused var warning
     (void) function__;
     try {
-      int lcm44__;
+      int lcm42__;
       int lcm34__;
       int lcm33__;
       int lcm32__;
@@ -409,14 +409,14 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
             }
             {
               current_statement__ = 22;
-              if (stan::math::logical_lte(2, (2 * 2))) {
+              if (stan::math::logical_gte((2 * 2), 2)) {
                 current_statement__ = 21;
                 lp_accum__.add((((2 * 2) - (2 - 1)) * 53));
               }
             }
             {
               current_statement__ = 22;
-              if (stan::math::logical_lte(3, (3 * 2))) {
+              if (stan::math::logical_gte((3 * 2), 3)) {
                 current_statement__ = 21;
                 lp_accum__.add((((3 * 2) - (3 - 1)) * 53));
               }
@@ -426,7 +426,7 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
             lcm33__ = (2 + 2);
             if (stan::math::logical_gte(lcm33__, 2)) {
               current_statement__ = 22;
-              if (stan::math::logical_lte(2, (2 * 2))) {
+              if (stan::math::logical_gte((2 * 2), 2)) {
                 {
                   current_statement__ = 21;
                   lp_accum__.add((((2 * 2) - (2 - 1)) * 53));
@@ -437,7 +437,7 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
               }
               for (int j = lcm32__; j <= lcm33__; ++j) {
                 current_statement__ = 22;
-                if (stan::math::logical_lte(j, (j * 2))) {
+                if (stan::math::logical_gte((j * 2), j)) {
                   current_statement__ = 21;
                   lp_accum__.add((((j * 2) - (j - 1)) * 53));
                 }
@@ -448,7 +448,7 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
             lcm33__ = (3 + 2);
             if (stan::math::logical_gte(lcm33__, 3)) {
               current_statement__ = 22;
-              if (stan::math::logical_lte(3, (3 * 2))) {
+              if (stan::math::logical_gte((3 * 2), 3)) {
                 {
                   current_statement__ = 21;
                   lp_accum__.add((((3 * 2) - (3 - 1)) * 53));
@@ -459,7 +459,7 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
               }
               for (int j = lcm32__; j <= lcm33__; ++j) {
                 current_statement__ = 22;
-                if (stan::math::logical_lte(j, (j * 2))) {
+                if (stan::math::logical_gte((j * 2), j)) {
                   current_statement__ = 21;
                   lp_accum__.add((((j * 2) - (j - 1)) * 53));
                 }
@@ -470,7 +470,7 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
             lcm33__ = (4 + 2);
             if (stan::math::logical_gte(lcm33__, 4)) {
               current_statement__ = 22;
-              if (stan::math::logical_lte(4, (4 * 2))) {
+              if (stan::math::logical_gte((4 * 2), 4)) {
                 {
                   current_statement__ = 21;
                   lp_accum__.add((((4 * 2) - (4 - 1)) * 53));
@@ -481,7 +481,7 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
               }
               for (int j = lcm32__; j <= lcm33__; ++j) {
                 current_statement__ = 22;
-                if (stan::math::logical_lte(j, (j * 2))) {
+                if (stan::math::logical_gte((j * 2), j)) {
                   current_statement__ = 21;
                   lp_accum__.add((((j * 2) - (j - 1)) * 53));
                 }
@@ -492,7 +492,7 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
             lcm33__ = (5 + 2);
             if (stan::math::logical_gte(lcm33__, 5)) {
               current_statement__ = 22;
-              if (stan::math::logical_lte(5, (5 * 2))) {
+              if (stan::math::logical_gte((5 * 2), 5)) {
                 {
                   current_statement__ = 21;
                   lp_accum__.add((((5 * 2) - (5 - 1)) * 53));
@@ -503,7 +503,7 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
               }
               for (int j = lcm32__; j <= lcm33__; ++j) {
                 current_statement__ = 22;
-                if (stan::math::logical_lte(j, (j * 2))) {
+                if (stan::math::logical_gte((j * 2), j)) {
                   current_statement__ = 21;
                   lp_accum__.add((((j * 2) - (j - 1)) * 53));
                 }
@@ -553,8 +553,8 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
         x = static_cast<double>(576);
         current_statement__ = 45;
         lp_accum__.add(static_cast<double>(576));
-        lcm44__ = stan::math::logical_gt(theta, 46);
-        if (lcm44__) {
+        lcm42__ = stan::math::logical_gt(theta, 46);
+        if (lcm42__) {
           current_statement__ = 46;
           x = static_cast<double>(5880);
         }
@@ -566,7 +566,7 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
         current_statement__ = 50;
         lp_accum__.add(x);
         current_statement__ = 52;
-        if (lcm44__) {
+        if (lcm42__) {
           current_statement__ = 51;
           z = x;
         }
@@ -701,7 +701,7 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
     // suppress unused var warning
     (void) function__;
     try {
-      int lcm19__;
+      int lcm17__;
       int lcm9__;
       int lcm8__;
       int lcm7__;
@@ -871,14 +871,14 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
             }
             {
               current_statement__ = 22;
-              if (stan::math::logical_lte(2, (2 * 2))) {
+              if (stan::math::logical_gte((2 * 2), 2)) {
                 current_statement__ = 21;
                 lp_accum__.add((((2 * 2) - (2 - 1)) * 53));
               }
             }
             {
               current_statement__ = 22;
-              if (stan::math::logical_lte(3, (3 * 2))) {
+              if (stan::math::logical_gte((3 * 2), 3)) {
                 current_statement__ = 21;
                 lp_accum__.add((((3 * 2) - (3 - 1)) * 53));
               }
@@ -888,7 +888,7 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
             lcm8__ = (2 + 2);
             if (stan::math::logical_gte(lcm8__, 2)) {
               current_statement__ = 22;
-              if (stan::math::logical_lte(2, (2 * 2))) {
+              if (stan::math::logical_gte((2 * 2), 2)) {
                 {
                   current_statement__ = 21;
                   lp_accum__.add((((2 * 2) - (2 - 1)) * 53));
@@ -899,7 +899,7 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
               }
               for (int j = lcm7__; j <= lcm8__; ++j) {
                 current_statement__ = 22;
-                if (stan::math::logical_lte(j, (j * 2))) {
+                if (stan::math::logical_gte((j * 2), j)) {
                   current_statement__ = 21;
                   lp_accum__.add((((j * 2) - (j - 1)) * 53));
                 }
@@ -910,7 +910,7 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
             lcm8__ = (3 + 2);
             if (stan::math::logical_gte(lcm8__, 3)) {
               current_statement__ = 22;
-              if (stan::math::logical_lte(3, (3 * 2))) {
+              if (stan::math::logical_gte((3 * 2), 3)) {
                 {
                   current_statement__ = 21;
                   lp_accum__.add((((3 * 2) - (3 - 1)) * 53));
@@ -921,7 +921,7 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
               }
               for (int j = lcm7__; j <= lcm8__; ++j) {
                 current_statement__ = 22;
-                if (stan::math::logical_lte(j, (j * 2))) {
+                if (stan::math::logical_gte((j * 2), j)) {
                   current_statement__ = 21;
                   lp_accum__.add((((j * 2) - (j - 1)) * 53));
                 }
@@ -932,7 +932,7 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
             lcm8__ = (4 + 2);
             if (stan::math::logical_gte(lcm8__, 4)) {
               current_statement__ = 22;
-              if (stan::math::logical_lte(4, (4 * 2))) {
+              if (stan::math::logical_gte((4 * 2), 4)) {
                 {
                   current_statement__ = 21;
                   lp_accum__.add((((4 * 2) - (4 - 1)) * 53));
@@ -943,7 +943,7 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
               }
               for (int j = lcm7__; j <= lcm8__; ++j) {
                 current_statement__ = 22;
-                if (stan::math::logical_lte(j, (j * 2))) {
+                if (stan::math::logical_gte((j * 2), j)) {
                   current_statement__ = 21;
                   lp_accum__.add((((j * 2) - (j - 1)) * 53));
                 }
@@ -954,7 +954,7 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
             lcm8__ = (5 + 2);
             if (stan::math::logical_gte(lcm8__, 5)) {
               current_statement__ = 22;
-              if (stan::math::logical_lte(5, (5 * 2))) {
+              if (stan::math::logical_gte((5 * 2), 5)) {
                 {
                   current_statement__ = 21;
                   lp_accum__.add((((5 * 2) - (5 - 1)) * 53));
@@ -965,7 +965,7 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
               }
               for (int j = lcm7__; j <= lcm8__; ++j) {
                 current_statement__ = 22;
-                if (stan::math::logical_lte(j, (j * 2))) {
+                if (stan::math::logical_gte((j * 2), j)) {
                   current_statement__ = 21;
                   lp_accum__.add((((j * 2) - (j - 1)) * 53));
                 }
@@ -1015,8 +1015,8 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
         x = static_cast<double>(576);
         current_statement__ = 45;
         lp_accum__.add(static_cast<double>(576));
-        lcm19__ = stan::math::logical_gt(theta, 46);
-        if (lcm19__) {
+        lcm17__ = stan::math::logical_gt(theta, 46);
+        if (lcm17__) {
           current_statement__ = 46;
           x = static_cast<double>(5880);
         }
@@ -1028,7 +1028,7 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
         current_statement__ = 50;
         lp_accum__.add(x);
         current_statement__ = 52;
-        if (lcm19__) {
+        if (lcm17__) {
           current_statement__ = 51;
           z = x;
         }

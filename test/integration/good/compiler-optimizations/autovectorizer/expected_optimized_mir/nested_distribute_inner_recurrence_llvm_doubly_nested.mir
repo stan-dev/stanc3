@@ -44,7 +44,7 @@ log_prob {
     FnValidateSize__("md3", "J", J);
     matrix[N, J] md3;
     for(i in 1:N) {
-      if((1 <= J)) {
+      if((J >= 1)) {
         md3[i, :] = (me[i] .* mf[i]);
       }
       for(j in 1:J) {
@@ -64,7 +64,7 @@ rev_log_prob {
     FnValidateSize__("md3", "J", J);
     matrix[N, J] md3;
     for(i in 1:N) {
-      if((1 <= J)) {
+      if((J >= 1)) {
         md3[i, :] = (me[i] .* mf[i]);
       }
       for(j in 1:J) {

@@ -192,7 +192,7 @@ class partial_eval_model final : public model_base_crtp<partial_eval_model> {
       Eigen::Matrix<local_scalar_t__,-1,1> y_hat =
         Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
       current_statement__ = 8;
-      if (stan::math::logical_lte(1, N)) {
+      if (stan::math::logical_gte(N, 1)) {
         current_statement__ = 7;
         stan::model::assign(y_hat,
           stan::math::fma(
@@ -286,7 +286,7 @@ class partial_eval_model final : public model_base_crtp<partial_eval_model> {
                                                             std::numeric_limits<double>::quiet_NaN(
                                                               )));
       current_statement__ = 8;
-      if (stan::math::logical_lte(1, N)) {
+      if (stan::math::logical_gte(N, 1)) {
         current_statement__ = 7;
         stan::model::assign(y_hat,
           stan::math::fma(
@@ -395,7 +395,7 @@ class partial_eval_model final : public model_base_crtp<partial_eval_model> {
         return ;
       }
       current_statement__ = 8;
-      if (stan::math::logical_lte(1, N)) {
+      if (stan::math::logical_gte(N, 1)) {
         current_statement__ = 7;
         stan::model::assign(y_hat,
           stan::math::fma(

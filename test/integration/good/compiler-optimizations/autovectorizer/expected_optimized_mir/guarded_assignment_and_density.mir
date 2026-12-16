@@ -28,7 +28,7 @@ log_prob {
     FnValidateSize__("mu", "N", N);
     vector[N] mu;
     mu = rep_vector(promote(0, real, data), N);
-    if((first <= N)) {
+    if((N >= first)) {
       mu[first:] = (alpha + x[first:]);
       target += normal_lpdf(x[first:], mu[first:], sigma);
     }
@@ -42,7 +42,7 @@ rev_log_prob {
     FnValidateSize__("mu", "N", N);
     vector[N] mu;
     mu = rep_vector(promote(0, real, data), N);
-    if((first <= N)) {
+    if((N >= first)) {
       mu[first:] = (alpha + x[first:]);
       target += normal_lpdf(x[first:], mu[first:], sigma);
     }

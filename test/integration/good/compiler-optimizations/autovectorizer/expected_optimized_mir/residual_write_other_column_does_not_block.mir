@@ -30,7 +30,7 @@ log_prob {
     a = a0;
     FnValidateSize__("b", "N", N);
     vector[N] b;
-    if((1 <= N)) {
+    if((N >= 1)) {
       b[:] = a[:, 2];
     }
     for(n in 1:N) {
@@ -46,7 +46,7 @@ rev_log_prob {
     a = a0;
     FnValidateSize__("b", "N", N);
     vector[N] b;
-    if((1 <= N)) {
+    if((N >= 1)) {
       b[:] = a[:, 2];
     }
     for(n in 1:N) {

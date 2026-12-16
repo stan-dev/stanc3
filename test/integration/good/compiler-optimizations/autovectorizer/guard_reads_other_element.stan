@@ -1,6 +1,6 @@
 // Writing flags[1] cannot change the condition on flags[2].
 // Both statements should move out of the loop under the same entry test.
-//   if (1 <= N) {
+//   if (N >= 1) {
 //     flags[1] = 1;
 //     if (flags[2]) y[:] = x;
 //   }

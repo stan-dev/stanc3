@@ -295,7 +295,7 @@ class dce_fail_model final : public model_base_crtp<dce_fail_model> {
     // suppress unused var warning
     (void) function__;
     try {
-      int lcm37__;
+      int lcm39__;
       current_statement__ = 1;
       auto sigma =
         in__.template read_constrain_lb<local_scalar_t__, jacobian__>(0,
@@ -380,8 +380,8 @@ class dce_fail_model final : public model_base_crtp<dce_fail_model> {
                          static_cast<double>(0), sigma_region));
         current_statement__ = 31;
         if (stan::math::logical_gte(n_age, 1)) {
-          lcm37__ = stan::math::logical_lte(1, n_edu);
-          if (lcm37__) {
+          lcm39__ = stan::math::logical_gte(n_edu, 1);
+          if (lcm39__) {
             current_statement__ = 28;
             lp_accum__.add(stan::math::normal_lpdf<propto__>(
                              stan::model::rvalue(b_age_edu, "b_age_edu",
@@ -390,7 +390,7 @@ class dce_fail_model final : public model_base_crtp<dce_fail_model> {
           }
           for (int j = 2; j <= n_age; ++j) {
             current_statement__ = 29;
-            if (lcm37__) {
+            if (lcm39__) {
               current_statement__ = 28;
               lp_accum__.add(stan::math::normal_lpdf<propto__>(
                                stan::model::rvalue(b_age_edu, "b_age_edu",
@@ -403,7 +403,7 @@ class dce_fail_model final : public model_base_crtp<dce_fail_model> {
         lp_accum__.add(stan::math::normal_lpdf<propto__>(b_v_prev,
                          static_cast<double>(0), static_cast<double>(100)));
         current_statement__ = 34;
-        if (stan::math::logical_lte(1, n_state)) {
+        if (stan::math::logical_gte(n_state, 1)) {
           current_statement__ = 33;
           stan::model::assign(b_state_hat,
             stan::math::fma(b_v_prev, v_prev,
@@ -530,7 +530,7 @@ class dce_fail_model final : public model_base_crtp<dce_fail_model> {
     // suppress unused var warning
     (void) function__;
     try {
-      int lcm18__;
+      int lcm20__;
       current_statement__ = 1;
       auto sigma =
         in__.template read_constrain_lb<local_scalar_t__, jacobian__>(0,
@@ -617,8 +617,8 @@ class dce_fail_model final : public model_base_crtp<dce_fail_model> {
                          static_cast<double>(0), sigma_region));
         current_statement__ = 31;
         if (stan::math::logical_gte(n_age, 1)) {
-          lcm18__ = stan::math::logical_lte(1, n_edu);
-          if (lcm18__) {
+          lcm20__ = stan::math::logical_gte(n_edu, 1);
+          if (lcm20__) {
             current_statement__ = 28;
             lp_accum__.add(stan::math::normal_lpdf<propto__>(
                              stan::model::rvalue(b_age_edu, "b_age_edu",
@@ -627,7 +627,7 @@ class dce_fail_model final : public model_base_crtp<dce_fail_model> {
           }
           for (int j = 2; j <= n_age; ++j) {
             current_statement__ = 29;
-            if (lcm18__) {
+            if (lcm20__) {
               current_statement__ = 28;
               lp_accum__.add(stan::math::normal_lpdf<propto__>(
                                stan::model::rvalue(b_age_edu, "b_age_edu",
@@ -640,7 +640,7 @@ class dce_fail_model final : public model_base_crtp<dce_fail_model> {
         lp_accum__.add(stan::math::normal_lpdf<propto__>(b_v_prev,
                          static_cast<double>(0), static_cast<double>(100)));
         current_statement__ = 34;
-        if (stan::math::logical_lte(1, n_state)) {
+        if (stan::math::logical_gte(n_state, 1)) {
           current_statement__ = 33;
           stan::model::assign(b_state_hat,
             stan::math::fma(b_v_prev, v_prev,

@@ -1,5 +1,5 @@
 // A density with a gather alpha[county[n]] in a loop that starts at 2.
-// Desired outcome: if (2 <= N) guards both the outcome slice y[2:N] and
+// Desired outcome: if (N >= 2) guards both the outcome slice y[2:N] and
 // the gather alpha[county[2:N]].
 data {
   int<lower=1> N;

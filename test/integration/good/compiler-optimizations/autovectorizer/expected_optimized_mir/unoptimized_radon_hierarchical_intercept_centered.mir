@@ -63,7 +63,7 @@ log_prob {
     target += normal_lupdf(beta, promote(0, real, data),
                            promote(10, real, data));
     target += normal_lupdf(alpha, mu_alpha, sigma_alpha);
-    if((1 <= N)) {
+    if((N >= 1)) {
       muj[:] = fma(log_uppm, beta[1], alpha[county_idx]);
       mu[:] = fma(floor_measure, beta[2], muj);
       target += normal_lpdf(log_radon, mu, sigma_y);
@@ -100,7 +100,7 @@ rev_log_prob {
     target += normal_lupdf(beta, promote(0, real, data),
                            promote(10, real, data));
     target += normal_lupdf(alpha, mu_alpha, sigma_alpha);
-    if((1 <= N)) {
+    if((N >= 1)) {
       muj[:] = fma(log_uppm, beta[1], alpha[county_idx]);
       mu[:] = fma(floor_measure, beta[2], muj);
       target += normal_lpdf(log_radon, mu, sigma_y);

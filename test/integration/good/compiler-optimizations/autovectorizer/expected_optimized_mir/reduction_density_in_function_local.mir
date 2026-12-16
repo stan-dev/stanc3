@@ -4,7 +4,7 @@ functions {
     {
       real lp1;
       lp1 = promote(0, real, var);
-      if((1 <= num_elements(y))) {
+      if((num_elements(y) >= 1)) {
         lp1 = (lp1 + normal_lpdf(y[1:num_elements(y)], mu[1:num_elements(y)],
                                  sigma));
       }

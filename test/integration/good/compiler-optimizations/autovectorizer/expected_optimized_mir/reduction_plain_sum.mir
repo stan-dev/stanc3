@@ -17,7 +17,7 @@ log_prob {
   {
     real total3;
     total3 = promote(0, real, var);
-    if((1 <= N)) {
+    if((N >= 1)) {
       total3 = (total3 + sum(a));
     }
     target += total3;
@@ -27,7 +27,7 @@ rev_log_prob {
   {
     real total3;
     total3 = promote(0, real, var);
-    if((1 <= N)) {
+    if((N >= 1)) {
       total3 = (total3 + sum(a));
     }
     target += total3;

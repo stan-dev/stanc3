@@ -18,7 +18,7 @@ log_prob {
     z = 0;
     int w;
     w = 0;
-    if((1 <= N)) {
+    if((N >= 1)) {
       if(stop) {
         z = 1;
       }
@@ -38,7 +38,7 @@ rev_log_prob {
     z = 0;
     int w;
     w = 0;
-    if((1 <= N)) {
+    if((N >= 1)) {
       if(stop) {
         z = 1;
       }

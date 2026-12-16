@@ -24,7 +24,7 @@ log_prob {
   {
     real dot4;
     dot4 = promote(0, real, var);
-    if((1 <= N)) {
+    if((N >= 1)) {
       dot4 = (dot4 + sum((a .* b)));
     }
     target += (dot4 * alpha);
@@ -37,7 +37,7 @@ rev_log_prob {
   {
     real dot4;
     dot4 = promote(0, real, var);
-    if((1 <= N)) {
+    if((N >= 1)) {
       dot4 = (dot4 + sum((a .* b)));
     }
     target += (dot4 * alpha);

@@ -28,7 +28,7 @@ log_prob {
   {
     real lp2;
     lp2 = promote(0, real, var);
-    if((1 <= N)) {
+    if((N >= 1)) {
       lp2 = (lp2 + normal_lpdf(y, fma(beta, x, alpha), sigma));
     }
     target += lp2;
@@ -45,7 +45,7 @@ rev_log_prob {
   {
     real lp2;
     lp2 = promote(0, real, var);
-    if((1 <= N)) {
+    if((N >= 1)) {
       lp2 = (lp2 + normal_lpdf(y, fma(beta, x, alpha), sigma));
     }
     target += lp2;

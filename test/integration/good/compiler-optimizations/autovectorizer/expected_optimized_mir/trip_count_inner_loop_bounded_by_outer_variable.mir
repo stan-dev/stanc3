@@ -21,7 +21,7 @@ log_prob {
     for(i in 1:N) {
       real running;
       running = promote(0, real, var);
-      if((1 <= i)) {
+      if((i >= 1)) {
         running = (running + sum(x[1:i]));
       }
       partial[i] = running;
@@ -37,7 +37,7 @@ rev_log_prob {
     for(i in 1:N) {
       real running;
       running = promote(0, real, var);
-      if((1 <= i)) {
+      if((i >= 1)) {
         running = (running + sum(x[1:i]));
       }
       partial[i] = running;

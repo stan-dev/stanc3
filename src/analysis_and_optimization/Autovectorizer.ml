@@ -468,7 +468,7 @@ let rebuild_loop (stmt : Stmt.Located.t)
     Stmt.Located.t =
   match (stmt.pattern, hoisted) with
   | For loop, _ :: _ -> (
-      let loop_runs = Expr.Helpers.binop loop.lower Leq loop.upper in
+      let loop_runs = Expr.Helpers.binop loop.upper Geq loop.lower in
       let moved_body = {stmt with pattern= Block hoisted} in
       let guarded = {stmt with pattern= IfElse (loop_runs, moved_body, None)} in
       match remaining with

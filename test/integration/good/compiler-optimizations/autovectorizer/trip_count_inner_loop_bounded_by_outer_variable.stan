@@ -1,5 +1,5 @@
 // The inner loop ends at the current value of the outer loop variable.
-// Desired outcome: keep if (1 <= i) { running += sum(x[1:i]); } inside
+// Desired outcome: keep if (i >= 1) { running += sum(x[1:i]); } inside
 // the outer loop, where running is declared.
 data {
   int<lower=0> N;

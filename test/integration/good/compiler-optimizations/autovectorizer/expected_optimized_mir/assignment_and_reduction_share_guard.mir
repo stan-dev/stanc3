@@ -11,7 +11,7 @@ log_prob {
   {
     int z;
     z = 0;
-    if((1 <= N)) {
+    if((N >= 1)) {
       z = 1;
       target += ((N - 0) * 2.5);
     }
@@ -22,7 +22,7 @@ rev_log_prob {
   {
     int z;
     z = 0;
-    if((1 <= N)) {
+    if((N >= 1)) {
       z = 1;
       target += ((N - 0) * 2.5);
     }

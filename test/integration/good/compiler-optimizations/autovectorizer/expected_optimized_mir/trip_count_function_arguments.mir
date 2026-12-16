@@ -4,7 +4,7 @@ functions {
     {
       real lp;
       lp = promote(0, real, var);
-      if((lo <= hi)) {
+      if((hi >= lo)) {
         lp = fma((hi - (lo - 1)), normal_lpdf(y, mu, promote(1, real, data)),
                  lp);
       }

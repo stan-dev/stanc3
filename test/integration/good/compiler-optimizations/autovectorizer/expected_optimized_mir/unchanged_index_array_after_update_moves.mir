@@ -29,10 +29,10 @@ log_prob {
     FnValidateSize__("v", "N + 1", v_1dim__);
     vector[v_1dim__] v;
     v = v0;
-    if((1 <= N)) {
+    if((N >= 1)) {
       keys[2, :] = abs(keys[2]);
     }
-    if((1 <= N)) {
+    if((N >= 1)) {
       v[keys[1, 1]] = v[(keys[1, 1] + 1)];
     }
     target += (promote(sum(keys[2]), real, data) + sum(v));
@@ -47,10 +47,10 @@ rev_log_prob {
     FnValidateSize__("v", "N + 1", v_1dim__);
     vector[v_1dim__] v;
     v = v0;
-    if((1 <= N)) {
+    if((N >= 1)) {
       keys[2, :] = abs(keys[2]);
     }
-    if((1 <= N)) {
+    if((N >= 1)) {
       v[keys[1, 1]] = v[(keys[1, 1] + 1)];
     }
     target += (promote(sum(keys[2]), real, data) + sum(v));

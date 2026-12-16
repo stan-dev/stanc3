@@ -36,7 +36,7 @@ log_prob {
     FnValidateSize__("e2", "N", N);
     vector[N] e2;
     e2 = e0;
-    if((2 <= N)) {
+    if((N >= 2)) {
       a2[2:] = fma(b2[2:], c[2:], a2[2:]);
       a2[2:] = (a2[2:] - (b2[2:] .* c[2:]));
     }
@@ -58,7 +58,7 @@ rev_log_prob {
     FnValidateSize__("e2", "N", N);
     vector[N] e2;
     e2 = e0;
-    if((2 <= N)) {
+    if((N >= 2)) {
       a2[2:] = fma(b2[2:], c[2:], a2[2:]);
       a2[2:] = (a2[2:] - (b2[2:] .* c[2:]));
     }

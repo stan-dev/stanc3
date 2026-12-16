@@ -28,7 +28,7 @@ log_prob {
     for(i in first:last) {
       first = 1;
       last = N;
-      if((i <= last)) {
+      if((last >= i)) {
         y[i:last] = x[i:last];
       }
     }
@@ -50,7 +50,7 @@ rev_log_prob {
     for(i in first:last) {
       first = 1;
       last = N;
-      if((i <= last)) {
+      if((last >= i)) {
         y[i:last] = x[i:last];
       }
     }

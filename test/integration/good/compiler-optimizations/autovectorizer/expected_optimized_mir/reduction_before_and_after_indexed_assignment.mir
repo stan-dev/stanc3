@@ -26,7 +26,7 @@ log_prob {
     sum_before = promote(0, real, var);
     real sum_after;
     sum_after = promote(0, real, var);
-    if((1 <= N)) {
+    if((N >= 1)) {
       sum_before = (sum_before + sum(x));
       x[:] = y;
       sum_after = (sum_after + sum(x));
@@ -43,7 +43,7 @@ rev_log_prob {
     sum_before = promote(0, real, var);
     real sum_after;
     sum_after = promote(0, real, var);
-    if((1 <= N)) {
+    if((N >= 1)) {
       sum_before = (sum_before + sum(x));
       x[:] = y;
       sum_after = (sum_after + sum(x));

@@ -1,5 +1,5 @@
 // A matrix with zero columns gives an empty range.
-// Desired outcome: if (1 <= cols(x)) guards the vectorized density on
+// Desired outcome: if (cols(x) >= 1) guards the vectorized density on
 // x[1, 1:cols(x)].
 data {
   int<lower=0> K;

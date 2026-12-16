@@ -5,7 +5,7 @@ prepare_data {
   K = 0;
   data real s;
   s = promote(0, real, data);
-  if((3 <= K)) {
+  if((K >= 3)) {
     s = fma((K - 2), 1, s);
   }
   K = 2;

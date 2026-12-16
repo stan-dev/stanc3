@@ -19,7 +19,7 @@ log_prob {
     eta = (FnReadParam(constrain Identity)(dims(N))(mem_pattern AoS))__(
     );
   {
-    if((1 <= N)) {
+    if((N >= 1)) {
       target += bernoulli_logit_lupmf(y, eta);
     }
   } }
@@ -29,7 +29,7 @@ rev_log_prob {
     eta = (FnReadParam(constrain Identity)(dims(N))(mem_pattern AoS))__(
     );
   {
-    if((1 <= N)) {
+    if((N >= 1)) {
       target += bernoulli_logit_lupmf(y, eta);
     }
   } }

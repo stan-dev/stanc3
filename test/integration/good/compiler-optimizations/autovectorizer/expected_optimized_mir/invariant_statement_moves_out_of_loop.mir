@@ -17,8 +17,8 @@ log_prob {
   {
     FnValidateSize__("mu", "N", N);
     vector[N] mu;
-    if((1 <= N)) {
-      if((1 <= N)) {
+    if((N >= 1)) {
+      if((N >= 1)) {
         mu[:] = (promote(2, real, data) * x);
       }
     }
@@ -29,8 +29,8 @@ rev_log_prob {
   {
     FnValidateSize__("mu", "N", N);
     vector[N] mu;
-    if((1 <= N)) {
-      if((1 <= N)) {
+    if((N >= 1)) {
+      if((N >= 1)) {
         mu[:] = (promote(2, real, data) * x);
       }
     }
