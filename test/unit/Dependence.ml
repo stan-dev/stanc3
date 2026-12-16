@@ -299,9 +299,9 @@ let assert_overwritten statement_map written_vars previous_label next_label
     , (Dependence.collect_accesses second).writes )
   with
   | [previous], [next] ->
-      assert (Dependence.Location.same_var previous next);
+      assert (Dependence.same_var previous next);
       assert (
-        Dependence.may_overlap "" Set.Poly.empty previous.path next.path
+        Dependence.may_overlap Set.Poly.empty previous.path next.path
         <> Some Dependence.Independent = may_overlap);
       assert (
         Dependence.is_overwritten written_vars previous next
@@ -1005,16 +1005,16 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 4));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 5));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 6));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 6) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 7));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 7) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 8));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 8) (path 3))
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 4));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 4) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 5));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 5) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 6));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 6) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 7));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 7) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 8));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 8) (path 3))
 
 let%expect_test "A whole dimension overlaps an open-ended range" =
   let source =
@@ -1047,14 +1047,14 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 4));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 5));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 6));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 6) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 7));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 7) (path 3))
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 4));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 4) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 5));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 5) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 6));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 6) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 7));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 7) (path 3))
 
 let%expect_test "v[:] overlaps the nonempty range v[2:4]" =
   let source =
@@ -1089,14 +1089,14 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 4));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 5));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 6));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 6) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 7));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 7) (path 3))
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 4));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 4) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 5));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 5) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 6));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 6) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 7));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 7) (path 3))
 
 let%expect_test "A whole dimension overlaps an index array that can be nonempty"
     =
@@ -1136,16 +1136,16 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 4));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 5));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 6));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 6) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 7));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 7) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 8));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 8) (path 3))
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 4));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 4) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 5));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 5) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 6));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 6) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 7));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 7) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 8));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 8) (path 3))
 
 let%expect_test "Two literal indices overlap exactly when they are equal" =
   let source =
@@ -1176,25 +1176,25 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 4));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 4));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 4) (path 3));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 5));
+    = Dependence.may_overlap Set.Poly.empty (path 3) (path 5));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 6) (path 7));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 7) (path 6));
+    = Dependence.may_overlap Set.Poly.empty (path 5) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 6) (path 7));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 7) (path 6));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 6));
+    = Dependence.may_overlap Set.Poly.empty (path 5) (path 6));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 6));
+    = Dependence.may_overlap Set.Poly.empty (path 3) (path 6));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 6) (path 3))
+    = Dependence.may_overlap Set.Poly.empty (path 6) (path 3))
 
 let%expect_test "Identical scalar index expressions overlap" =
   let source =
@@ -1231,12 +1231,12 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 4));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 6));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 6) (path 5));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 7) (path 8));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 8) (path 7))
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 4));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 4) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 5) (path 6));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 6) (path 5));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 7) (path 8));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 8) (path 7))
 
 let%expect_test
     "An unknown scalar index can match a literal or another variable" =
@@ -1268,10 +1268,10 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 4));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 5))
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 4));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 4) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 5) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 5))
 
 let%expect_test "Even and odd scalar indices are disjoint" =
   let source =
@@ -1314,34 +1314,34 @@ model {
   let path = read_path_of_v statement_map in
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 4));
+    = Dependence.may_overlap Set.Poly.empty (path 3) (path 4));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 3));
+    = Dependence.may_overlap Set.Poly.empty (path 4) (path 3));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 5));
+    = Dependence.may_overlap Set.Poly.empty (path 3) (path 5));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 3));
+    = Dependence.may_overlap Set.Poly.empty (path 5) (path 3));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 6) (path 7));
+    = Dependence.may_overlap Set.Poly.empty (path 6) (path 7));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 7) (path 6));
+    = Dependence.may_overlap Set.Poly.empty (path 7) (path 6));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 8) (path 5));
+    = Dependence.may_overlap Set.Poly.empty (path 8) (path 5));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 8));
+    = Dependence.may_overlap Set.Poly.empty (path 5) (path 8));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 9));
+    = Dependence.may_overlap Set.Poly.empty (path 3) (path 9));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 10))
+    = Dependence.may_overlap Set.Poly.empty (path 5) (path 10))
 
 let%expect_test "Matching or unknown parity allows scalar indices to overlap" =
   let source =
@@ -1382,20 +1382,20 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 4));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 6));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 6) (path 5));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 7) (path 8));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 8) (path 7));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 7) (path 9));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 9) (path 7));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 8));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 4));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 4) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 5) (path 6));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 6) (path 5));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 7) (path 8));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 8) (path 7));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 7) (path 9));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 9) (path 7));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 5) (path 8));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 9));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 10) (path 6));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 6) (path 10))
+    = Dependence.may_overlap Set.Poly.empty (path 5) (path 9));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 10) (path 6));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 6) (path 10))
 
 let%expect_test "v[3] overlaps v[2:] because 3 is above its lower bound" =
   let source =
@@ -1430,22 +1430,22 @@ model {
   let path = read_path_of_v statement_map in
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 4));
+    = Dependence.may_overlap Set.Poly.empty (path 3) (path 4));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 4));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 5));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 6) (path 4));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 6));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 7) (path 8));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 8) (path 7));
+    = Dependence.may_overlap Set.Poly.empty (path 4) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 5) (path 4));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 4) (path 5));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 6) (path 4));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 4) (path 6));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 7) (path 8));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 8) (path 7));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 8));
+    = Dependence.may_overlap Set.Poly.empty (path 3) (path 8));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 8) (path 3))
+    = Dependence.may_overlap Set.Poly.empty (path 8) (path 3))
 
 let%expect_test
     "A scalar and an open-ended range can overlap when either index is unknown"
@@ -1482,12 +1482,12 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 4));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 6));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 6) (path 5));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 7));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 7) (path 3))
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 4));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 4) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 5) (path 6));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 6) (path 5));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 7));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 7) (path 3))
 
 let%expect_test "v[3] overlaps v[2:4] because 3 is inside the range" =
   let source =
@@ -1522,28 +1522,28 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 6));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 6) (path 5));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 4));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 5) (path 6));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 6) (path 5));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 4));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 4) (path 3));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 4));
+    = Dependence.may_overlap Set.Poly.empty (path 5) (path 4));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 5));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 6));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 6) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 7) (path 6));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 6) (path 7));
+    = Dependence.may_overlap Set.Poly.empty (path 4) (path 5));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 6));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 6) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 7) (path 6));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 6) (path 7));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 8) (path 6));
+    = Dependence.may_overlap Set.Poly.empty (path 8) (path 6));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 6) (path 8));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 9));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 9) (path 5))
+    = Dependence.may_overlap Set.Poly.empty (path 6) (path 8));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 5) (path 9));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 9) (path 5))
 
 let%expect_test "A scalar can fall in a range with an unknown index or bound" =
   let source =
@@ -1574,10 +1574,10 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 4));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 6));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 6) (path 5))
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 4));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 4) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 5) (path 6));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 6) (path 5))
 
 let%expect_test "A scalar overlaps an index array when it matches any element" =
   let source =
@@ -1616,28 +1616,28 @@ model {
   let path = read_path_of_v statement_map in
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 4));
+    = Dependence.may_overlap Set.Poly.empty (path 3) (path 4));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 4));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 5));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 6) (path 7));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 7) (path 6));
+    = Dependence.may_overlap Set.Poly.empty (path 4) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 5) (path 4));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 4) (path 5));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 6) (path 7));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 7) (path 6));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 7));
+    = Dependence.may_overlap Set.Poly.empty (path 3) (path 7));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 7) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 8) (path 9));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 9) (path 8));
+    = Dependence.may_overlap Set.Poly.empty (path 7) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 8) (path 9));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 9) (path 8));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 8) (path 10));
+    = Dependence.may_overlap Set.Poly.empty (path 8) (path 10));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 10) (path 8))
+    = Dependence.may_overlap Set.Poly.empty (path 10) (path 8))
 
 let%expect_test "An unknown scalar or array element can be a match" =
   let source =
@@ -1672,12 +1672,12 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 4));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 6));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 6) (path 5));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 7));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 7) (path 3))
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 4));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 4) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 5) (path 6));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 6) (path 5));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 7));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 7) (path 3))
 
 let%expect_test "Two open-ended ranges can always overlap" =
   let source =
@@ -1720,18 +1720,18 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 4));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 6));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 6) (path 5));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 7));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 7) (path 4));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 8));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 8) (path 5));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 8) (path 9));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 9) (path 8));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 10) (path 11));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 11) (path 10))
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 4));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 4) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 5) (path 6));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 6) (path 5));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 4) (path 7));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 7) (path 4));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 5) (path 8));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 8) (path 5));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 8) (path 9));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 9) (path 8));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 10) (path 11));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 11) (path 10))
 
 let%expect_test "v[4:] and v[2:4] overlap at 4" =
   let source =
@@ -1768,18 +1768,18 @@ model {
   let path = read_path_of_v statement_map in
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 4));
+    = Dependence.may_overlap Set.Poly.empty (path 3) (path 4));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 5));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 6));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 6) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 7));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 7) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 8) (path 9));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 9) (path 8))
+    = Dependence.may_overlap Set.Poly.empty (path 4) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 5));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 5) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 6));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 6) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 7));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 7) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 8) (path 9));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 9) (path 8))
 
 let%expect_test
     "Unknown bounds can leave the intersection of two ranges undecided" =
@@ -1817,12 +1817,12 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 4));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 6));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 6) (path 5));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 7) (path 8));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 8) (path 7))
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 4));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 4) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 5) (path 6));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 6) (path 5));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 7) (path 8));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 8) (path 7))
 
 let%expect_test
     "An index array overlaps an open-ended range if any element reaches its \
@@ -1859,24 +1859,24 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 4));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 4));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 4) (path 3));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 5));
+    = Dependence.may_overlap Set.Poly.empty (path 3) (path 5));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 6));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 6) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 7) (path 8));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 8) (path 7));
+    = Dependence.may_overlap Set.Poly.empty (path 5) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 6));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 6) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 7) (path 8));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 8) (path 7));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 7) (path 9));
+    = Dependence.may_overlap Set.Poly.empty (path 7) (path 9));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 9) (path 7))
+    = Dependence.may_overlap Set.Poly.empty (path 9) (path 7))
 
 let%expect_test "An unknown lower bound or array element can allow overlap" =
   let source =
@@ -1911,12 +1911,12 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 4));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 6));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 6) (path 5));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 7));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 7) (path 5))
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 4));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 4) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 5) (path 6));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 6) (path 5));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 5) (path 7));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 7) (path 5))
 
 let%expect_test "v[2:4] and v[4:6] overlap at 4" =
   let source =
@@ -1945,10 +1945,10 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 4));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 6));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 6) (path 5))
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 4));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 4) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 5) (path 6));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 6) (path 5))
 
 let%expect_test "Ranges are disjoint when one ends before the other starts" =
   let source =
@@ -1975,10 +1975,10 @@ model {
   let path = read_path_of_v statement_map in
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 4));
+    = Dependence.may_overlap Set.Poly.empty (path 3) (path 4));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 3))
+    = Dependence.may_overlap Set.Poly.empty (path 4) (path 3))
 
 let%expect_test "Two ranges overlap when one contains the other" =
   let source =
@@ -2013,14 +2013,14 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 4));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 6));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 6) (path 5));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 7) (path 5));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 7));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 8) (path 9));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 9) (path 8))
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 4));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 4) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 5) (path 6));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 6) (path 5));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 7) (path 5));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 5) (path 7));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 8) (path 9));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 9) (path 8))
 
 let%expect_test
     "A known bound can prove disjointness even if the other bound is unknown" =
@@ -2070,46 +2070,46 @@ model {
   let path = read_path_of_v statement_map in
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 4));
+    = Dependence.may_overlap Set.Poly.empty (path 3) (path 4));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 3));
+    = Dependence.may_overlap Set.Poly.empty (path 4) (path 3));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 6));
+    = Dependence.may_overlap Set.Poly.empty (path 5) (path 6));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 6) (path 5));
+    = Dependence.may_overlap Set.Poly.empty (path 6) (path 5));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 7) (path 8));
+    = Dependence.may_overlap Set.Poly.empty (path 7) (path 8));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 8) (path 7));
+    = Dependence.may_overlap Set.Poly.empty (path 8) (path 7));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 8) (path 9));
+    = Dependence.may_overlap Set.Poly.empty (path 8) (path 9));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 9) (path 8));
+    = Dependence.may_overlap Set.Poly.empty (path 9) (path 8));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 10) (path 11));
+    = Dependence.may_overlap Set.Poly.empty (path 10) (path 11));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 11) (path 10));
+    = Dependence.may_overlap Set.Poly.empty (path 11) (path 10));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 8) (path 12));
+    = Dependence.may_overlap Set.Poly.empty (path 8) (path 12));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 12) (path 8));
+    = Dependence.may_overlap Set.Poly.empty (path 12) (path 8));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 9) (path 13));
+    = Dependence.may_overlap Set.Poly.empty (path 9) (path 13));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 13) (path 9))
+    = Dependence.may_overlap Set.Poly.empty (path 13) (path 9))
 
 let%expect_test "A reversed range is empty" =
   let source =
@@ -2148,46 +2148,46 @@ model {
   let path = read_path_of_v statement_map in
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 4));
+    = Dependence.may_overlap Set.Poly.empty (path 3) (path 4));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 3));
+    = Dependence.may_overlap Set.Poly.empty (path 4) (path 3));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 5));
+    = Dependence.may_overlap Set.Poly.empty (path 3) (path 5));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 3));
+    = Dependence.may_overlap Set.Poly.empty (path 5) (path 3));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 6) (path 7));
+    = Dependence.may_overlap Set.Poly.empty (path 6) (path 7));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 7) (path 6));
+    = Dependence.may_overlap Set.Poly.empty (path 7) (path 6));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 8) (path 7));
+    = Dependence.may_overlap Set.Poly.empty (path 8) (path 7));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 7) (path 8));
+    = Dependence.may_overlap Set.Poly.empty (path 7) (path 8));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 9));
+    = Dependence.may_overlap Set.Poly.empty (path 4) (path 9));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 9) (path 4));
+    = Dependence.may_overlap Set.Poly.empty (path 9) (path 4));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 7));
+    = Dependence.may_overlap Set.Poly.empty (path 4) (path 7));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 7) (path 4));
+    = Dependence.may_overlap Set.Poly.empty (path 7) (path 4));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 10));
+    = Dependence.may_overlap Set.Poly.empty (path 4) (path 10));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 10) (path 4))
+    = Dependence.may_overlap Set.Poly.empty (path 10) (path 4))
 
 let%expect_test
     "A bounded range overlaps an index array if it contains any element" =
@@ -2227,24 +2227,24 @@ model {
   let path = read_path_of_v statement_map in
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 4));
+    = Dependence.may_overlap Set.Poly.empty (path 3) (path 4));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 4));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 5));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 6) (path 7));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 7) (path 6));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 6) (path 8));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 8) (path 6));
+    = Dependence.may_overlap Set.Poly.empty (path 4) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 5) (path 4));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 4) (path 5));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 6) (path 7));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 7) (path 6));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 6) (path 8));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 8) (path 6));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 6) (path 9));
+    = Dependence.may_overlap Set.Poly.empty (path 6) (path 9));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 9) (path 6));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 6) (path 10));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 10) (path 6))
+    = Dependence.may_overlap Set.Poly.empty (path 9) (path 6));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 6) (path 10));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 10) (path 6))
 
 let%expect_test
     "An unknown index array or array element can intersect a bounded range" =
@@ -2278,10 +2278,10 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 4));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 6));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 6) (path 5))
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 4));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 4) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 5) (path 6));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 6) (path 5))
 
 let%expect_test "Two index arrays overlap when they share an element" =
   let source =
@@ -2318,22 +2318,22 @@ model {
   let path = read_path_of_v statement_map in
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 4));
+    = Dependence.may_overlap Set.Poly.empty (path 3) (path 4));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 5));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 6));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 6) (path 3));
+    = Dependence.may_overlap Set.Poly.empty (path 4) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 5));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 5) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 6));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 6) (path 3));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 7) (path 8));
+    = Dependence.may_overlap Set.Poly.empty (path 7) (path 8));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 8) (path 7));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 7) (path 9));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 9) (path 7))
+    = Dependence.may_overlap Set.Poly.empty (path 8) (path 7));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 7) (path 9));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 9) (path 7))
 
 let%expect_test "Array order and repeated indices do not change overlap" =
   let source =
@@ -2366,14 +2366,14 @@ model {
   let path = read_path_of_v statement_map in
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 4));
+    = Dependence.may_overlap Set.Poly.empty (path 3) (path 4));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 6));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 6) (path 5));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 7));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 7) (path 3))
+    = Dependence.may_overlap Set.Poly.empty (path 4) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 5) (path 6));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 6) (path 5));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 7));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 7) (path 3))
 
 let%expect_test "An unknown element can belong to both index arrays" =
   let source =
@@ -2414,14 +2414,14 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 4));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 5));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 3));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 6) (path 7));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 7) (path 6));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 8) (path 9));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 9) (path 8))
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 4));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 4) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 5));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 5) (path 3));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 6) (path 7));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 7) (path 6));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 8) (path 9));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 9) (path 8))
 
 let%expect_test "Different columns remain disjoint after All" =
   let source =
@@ -2448,10 +2448,10 @@ model {
   let path = read_path_of_v statement_map in
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 4));
+    = Dependence.may_overlap Set.Poly.empty (path 3) (path 4));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 3))
+    = Dependence.may_overlap Set.Poly.empty (path 4) (path 3))
 
 let%expect_test "Overlapping row ranges share a column" =
   let source =
@@ -2476,8 +2476,8 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 4));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 3))
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 4));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 4) (path 3))
 
 let%expect_test "Different columns separate unknown row selections" =
   let source =
@@ -2508,10 +2508,10 @@ model {
   let path = read_path_of_v statement_map in
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 4));
+    = Dependence.may_overlap Set.Poly.empty (path 3) (path 4));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 3))
+    = Dependence.may_overlap Set.Poly.empty (path 4) (path 3))
 
 let%expect_test "Disjoint column ranges separate matching row arrays" =
   let source =
@@ -2538,10 +2538,10 @@ model {
   let path = read_path_of_v statement_map in
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 4));
+    = Dependence.may_overlap Set.Poly.empty (path 3) (path 4));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 3))
+    = Dependence.may_overlap Set.Poly.empty (path 4) (path 3))
 
 let%expect_test "A whole column overlaps a whole row at their intersection" =
   let source =
@@ -2566,8 +2566,8 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 4));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 3))
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 4));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 4) (path 3))
 
 let%expect_test "A whole row is disjoint from an element in another row" =
   let source =
@@ -2594,10 +2594,10 @@ model {
   let path = read_path_of_v statement_map in
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 4));
+    = Dependence.may_overlap Set.Poly.empty (path 3) (path 4));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 3))
+    = Dependence.may_overlap Set.Poly.empty (path 4) (path 3))
 
 let%expect_test "A whole row overlaps an element in that row" =
   let source =
@@ -2622,8 +2622,8 @@ model {
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 3) (path 4));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 3))
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 3) (path 4));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 4) (path 3))
 
 let%expect_test "An omitted lower bound starts at one" =
   let source = {|model {
@@ -2644,10 +2644,10 @@ let%expect_test "An omitted lower bound starts at one" =
   let path = read_path_of_v statement_map in
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 5));
+    = Dependence.may_overlap Set.Poly.empty (path 4) (path 5));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 4))
+    = Dependence.may_overlap Set.Poly.empty (path 5) (path 4))
 
 let%expect_test "Nested slice: position one overlaps original element two" =
   let source = {|model {
@@ -2666,8 +2666,8 @@ let%expect_test "Nested slice: position one overlaps original element two" =
     }
     |}];
   let path = read_path_of_v statement_map in
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 5));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 4))
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 4) (path 5));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 5) (path 4))
 
 let%expect_test "Nested slice: an element outside the base slice is disjoint" =
   let source = {|model {
@@ -2688,10 +2688,10 @@ let%expect_test "Nested slice: an element outside the base slice is disjoint" =
   let path = read_path_of_v statement_map in
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 5));
+    = Dependence.may_overlap Set.Poly.empty (path 4) (path 5));
   assert (
     Some Dependence.Independent
-    = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 4))
+    = Dependence.may_overlap Set.Poly.empty (path 5) (path 4))
 
 let%expect_test "Nested slice: the retained base slice can overestimate overlap"
     =
@@ -2712,8 +2712,8 @@ let%expect_test "Nested slice: the retained base slice can overestimate overlap"
     |}];
   (* The analysis keeps the whole slice v[2:4] when reading v[2:4][1]. *)
   let path = read_path_of_v statement_map in
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 4) (path 5));
-  assert (None = Dependence.may_overlap "" Set.Poly.empty (path 5) (path 4))
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 4) (path 5));
+  assert (None = Dependence.may_overlap Set.Poly.empty (path 5) (path 4))
 
 let%expect_test "Empty selections never overlap any index form" =
   let source =
@@ -2761,13 +2761,13 @@ model {
   List.iter selections ~f:(fun selection ->
       assert (
         Some Dependence.Independent
-        = Dependence.may_overlap "" Set.Poly.empty empty selection);
+        = Dependence.may_overlap Set.Poly.empty empty selection);
       assert (
         Some Dependence.Independent
-        = Dependence.may_overlap "" Set.Poly.empty selection empty);
+        = Dependence.may_overlap Set.Poly.empty selection empty);
       assert (
         Some Dependence.Independent
-        = Dependence.may_overlap "" Set.Poly.empty reversed selection);
+        = Dependence.may_overlap Set.Poly.empty reversed selection);
       assert (
         Some Dependence.Independent
-        = Dependence.may_overlap "" Set.Poly.empty selection reversed))
+        = Dependence.may_overlap Set.Poly.empty selection reversed))

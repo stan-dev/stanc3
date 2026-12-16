@@ -24,8 +24,8 @@ let reaching_defn_lookup (rds : reaching_defn Set.Poly.t)
     (read : Dependence.location) : label Set.Poly.t =
   Set.Poly.map
     (Set.Poly.filter rds ~f:(fun (write, _) ->
-         Dependence.Location.same_var write read
-         && Dependence.may_overlap "" Set.Poly.empty write.path read.path
+         Dependence.same_var write read
+         && Dependence.may_overlap Set.Poly.empty write.path read.path
             <> Some Dependence.Independent))
     ~f:snd
 

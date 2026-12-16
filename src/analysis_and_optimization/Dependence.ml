@@ -2,14 +2,12 @@ open Std
 open Middle
 
 type access_step = Subscript of Expr.Typed.t Index.t | TupleField of int
-type 'e distance = Independent | Distance of 'e
+type distance = Independent | Distance of Expr.Typed.t
 type location = {variable: string; path: access_step list}
 type accesses = {reads: location list; writes: location list}
 
-module Location = struct
-  let same_var (first : location) (second : location) : bool =
-    String.equal first.variable second.variable
-end
+let same_var (first : location) (second : location) : bool =
+  String.equal first.variable second.variable
 
 let variables_of ?(init = Set.Poly.empty) (locations : location list) :
     string Set.Poly.t =
@@ -154,9 +152,9 @@ let may_be_less_or_equal (immutable_vars : string Set.Poly.t) (x : Expr.Typed.t)
       [v[n + 1]] give [Distance -1], because the second index [v[n + 1]] reaches
       element [n] one iteration earlier. [Distance 0] means they meet only
       within one iteration. *)
-let rec may_indices_overlap (loopvar : string)
-    (immutable_vars : string Set.Poly.t) (first_index : Expr.Typed.t Index.t)
-    (second_index : Expr.Typed.t Index.t) : Expr.Typed.t distance option =
+let rec may_indices_overlap ?(loopvar = "") (immutable_vars : string Set.Poly.t)
+    (first_index : Expr.Typed.t Index.t) (second_index : Expr.Typed.t Index.t) :
+    distance option =
   let open Expr.Helpers in
   let fixed_vars = Set.Poly.remove loopvar immutable_vars in
   (* v[i:i] selects v[i]. Two RNG calls in the bounds can yield different
@@ -256,13 +254,13 @@ let rec may_indices_overlap (loopvar : string)
     ->
       if
         List.exists elements ~f:(fun e ->
-            may_indices_overlap loopvar immutable_vars (Single e) other
+            may_indices_overlap ~loopvar immutable_vars (Single e) other
             <> Some Independent)
       then None
       else Some Independent
   (* An unknown index array can select any element. *)
   | MultiIndex _, other | other, MultiIndex _ ->
-      may_indices_overlap loopvar immutable_vars All other
+      may_indices_overlap ~loopvar immutable_vars All other
   (* v[:] and v[2:4] *)
   | All, Between (lo, hi) | Between (lo, hi), All ->
       (* Both bounds of this one slice see the same variable values. *)
@@ -285,19 +283,19 @@ let rec may_indices_overlap (loopvar : string)
       then None
       else Some Independent
 
-let rec may_overlap (loopvar : string) (immutable_vars : string Set.Poly.t)
+let rec may_overlap ?(loopvar = "") (immutable_vars : string Set.Poly.t)
     (first_path : access_step list) (second_path : access_step list) :
-    Expr.Typed.t distance option =
+    distance option =
   match (first_path, second_path) with
   | Subscript first_index :: first_tail, Subscript second_index :: second_tail
     -> (
       match
-        may_indices_overlap loopvar immutable_vars first_index second_index
+        may_indices_overlap ~loopvar immutable_vars first_index second_index
       with
       | Some Independent -> Some Independent
       | head -> (
           match
-            (head, may_overlap loopvar immutable_vars first_tail second_tail)
+            (head, may_overlap ~loopvar immutable_vars first_tail second_tail)
           with
           | Some Independent, _ | _, Some Independent -> Some Independent
           | None, rest | rest, None -> rest
@@ -308,7 +306,7 @@ let rec may_overlap (loopvar : string) (immutable_vars : string Set.Poly.t)
           | Some (Distance _), Some (Distance _) -> head))
   | TupleField first :: first_tail, TupleField second :: second_tail ->
       if first = second then
-        may_overlap loopvar immutable_vars first_tail second_tail
+        may_overlap ~loopvar immutable_vars first_tail second_tail
       else Some Independent
   (* One access covers the whole of the other. *)
   | [], _ | _, [] -> None
@@ -341,5 +339,5 @@ let%test_unit "a whole field overwrites its element" =
 
 let is_overwritten (written_vars : string Set.Poly.t) (previous : location)
     (write : location) : bool =
-  Location.same_var previous write
+  same_var previous write
   && is_path_overwritten written_vars previous.path write.path

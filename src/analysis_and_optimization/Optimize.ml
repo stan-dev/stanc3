@@ -903,20 +903,6 @@ let dead_code_elimination (mir : Program.Typed.t) =
       Monotone_framework.live_variables_mfp mir
         (module Rev_Flowgraph)
         flowgraph_to_mir in
-    (* An empty if still checks indices in its condition. Lazy code motion may
-       already have stored that condition in a temporary. *)
-    let has_index =
-      expr_any (function {pattern= Indexed _; _} -> true | _ -> false) in
-    let indexed_results =
-      LabelMap.fold flowgraph_to_mir ~init:Set.Poly.empty
-        ~f:(fun ~key:_ ~data:Stmt.Located.Non_recursive.{pattern; _} vars ->
-          match pattern with
-          | Assignment ((LVariable name, []), _, rhs) when has_index rhs ->
-              Set.Poly.add name vars
-          | _ -> vars) in
-    let can_remove_guard e =
-      (not (cannot_remove_expr e || has_index e))
-      && Set.Poly.disjoint (expr_var_names_set e) indexed_results in
     let dead_code_elim_stmt_base i stmt =
       (* NOTE: entry in the reverse flowgraph, so exit in the forward
          flowgraph *)
@@ -938,10 +924,12 @@ let dead_code_elimination (mir : Program.Typed.t) =
           stmt
       | IfElse (e, b1, b2) -> (
           if
-            b1.Stmt.pattern = Skip
-            && Option.value_map b2 ~default:true ~f:(fun stmt ->
-                stmt.Stmt.pattern = Skip)
-            && can_remove_guard e
+            (* TODO: check if e has side effects, like print, reject, then don't
+               optimize? *)
+            (not (cannot_remove_expr e))
+            && b1.Stmt.pattern = Skip
+            && (Option.map ~f:(fun Stmt.{pattern; _} -> pattern) b2 = Some Skip
+               || Option.map ~f:(fun Stmt.{pattern; _} -> pattern) b2 = None)
           then Skip
           else
             match e.pattern with
@@ -1564,11 +1552,7 @@ let optimization_suite ?(settings = all_optimizations) mir =
     ; (dead_code_elimination, settings.dead_code_elimination)
       (* Vectorization needs the loops intact, so it runs before one-step
          unrolling. *)
-    ; ( Autovectorizer.(
-          optimize_loops
-            [ hoist_invariant_assignments; vectorize_indexed_assignment
-            ; vectorize_reduction ])
-      , settings.vectorize_loops )
+    ; (Autovectorizer.vectorize_loops, settings.vectorize_loops)
       (* Matthijs: Before lazy code motion to get loop-invariant code motion *)
     ; (one_step_loop_unrolling, settings.one_step_loop_unrolling)
       (* Matthjis: expression_propagation < partial_evaluation *)

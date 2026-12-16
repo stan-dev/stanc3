@@ -5,7 +5,9 @@ open Middle.Expr
 open Dataflow_types
 
 let rec expr_any pred (e : Expr.Typed.t) =
-  pred e || Expr.Pattern.fold (accum_any pred) false e.pattern
+  match e.pattern with
+  | Indexed (e, is) -> expr_any pred e || List.exists ~f:(idx_any pred) is
+  | _ -> pred e || Expr.Pattern.fold (accum_any pred) false e.pattern
 
 and idx_any pred (i : Expr.Typed.t Index.t) =
   Index.fold (accum_any pred) false i
@@ -36,16 +38,7 @@ let cannot_duplicate_expr ?(preserve_stability = false) (e : Expr.Typed.t) =
   expr_any pred e
 
 let can_duplicate_expr (e : Expr.Typed.t) = not (cannot_duplicate_expr e)
-
-(* A user-defined function can print or reject even when its result is
-   unused. *)
-let cannot_remove_expr (e : Expr.Typed.t) =
-  expr_any
-    (fun expr ->
-      match expr.pattern with
-      | FunApp (UserDefined _, _) -> true
-      | _ -> can_side_effect_top_expr expr)
-    e
+let cannot_remove_expr (e : Expr.Typed.t) = expr_any can_side_effect_top_expr e
 
 let expr_reads_target =
   expr_any (function

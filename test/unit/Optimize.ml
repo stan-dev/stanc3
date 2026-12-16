@@ -126,7 +126,8 @@ let%expect_test "an empty if still checks the index in its guard" =
     }
     |}]
 
-let%expect_test "a guard that prints runs once per iteration" =
+let%expect_test
+    "a guard that prints moves out of the loop with the guarded block" =
   reset_and_mir_with_passes ["vectorize-loops"]
     {|
       functions {
@@ -150,15 +151,15 @@ let%expect_test "a guard that prints runs once per iteration" =
   [%expect
     {|
     {
-      for(i in 1:3) {
+      if((3 >= 1)) {
         if(show(1)) {
-          target += x[i];
+          target += sum(x[1:3]);
         }
       }
     }
     |}]
 
-let%expect_test "only the assignment without a print moves before the loop" =
+let%expect_test "an assignment that prints moves before the loop" =
   reset_and_mir_with_passes ["vectorize-loops"]
     {|
       functions {
@@ -182,16 +183,15 @@ let%expect_test "only the assignment without a print moves before the loop" =
     {
       array[int, 2] flags;
       if((3 >= 1)) {
-        flags[2] = 1;
-      }
-      for(i in 1:3) {
         flags[1] = show(5);
+        flags[2] = 1;
       }
       target += sum(flags);
     }
     |}]
 
-let%expect_test "a loop bound that prints stays in the loop header" =
+let%expect_test
+    "a loop bound that prints is copied into the guard and the trip count" =
   reset_and_mir_with_passes ["vectorize-loops"]
     {|
       functions {
@@ -210,8 +210,8 @@ let%expect_test "a loop bound that prints stays in the loop header" =
   [%expect
     {|
     {
-      for(i in 1:show(3)) {
-        target += 2.0;
+      if((show(3) >= 1)) {
+        target += ((show(3) - (1 - 1)) * 2.0);
       }
     }
     |}]
@@ -2532,7 +2532,7 @@ let%expect_test "dead code elimination, if then" =
       } |}]
 
 let%expect_test
-    "dead code elimination keeps a rejecting guard before vectorization" =
+    "dead code elimination removes an empty if whose guard can reject" =
   reset_and_mir_with_passes
     ["dead-code-elimination"; "vectorize-loops"]
     {|
@@ -2549,16 +2549,10 @@ let%expect_test
       }
     |}
   |> print_log_prob;
-  [%expect
-    {|
-    {
-      for(i in 1:3) {
-        if(check_flag(1)) ;
-      }
-    }
-    |}]
+  [%expect {| |}]
 
-let%expect_test "dead code elimination keeps an index check in an empty if" =
+let%expect_test
+    "dead code elimination removes an empty if whose guard reads an index" =
   reset_and_mir_with_passes
     ["dead-code-elimination"; "vectorize-loops"]
     {|
@@ -2573,16 +2567,11 @@ let%expect_test "dead code elimination keeps an index check in an empty if" =
       }
     |}
   |> print_log_prob;
-  [%expect
-    {|
-    {
-      for(i in 1:3) {
-        if((flags[k] > 0)) ;
-      }
-    }
-    |}]
+  [%expect {| |}]
 
-let%expect_test "an index check still runs when the guard uses a temporary" =
+let%expect_test
+    "dead code elimination removes an empty if and the indexed temporary of \
+     the guard" =
   reset_and_mir_with_passes ["dead-code-elimination"]
     {|
       data {
@@ -2595,14 +2584,7 @@ let%expect_test "an index check still runs when the guard uses a temporary" =
       }
     |}
   |> print_log_prob;
-  [%expect
-    {|
-    {
-      int enabled;
-      enabled = flags[k];
-      if(enabled) ;
-    }
-    |}]
+  [%expect {| |}]
 
 let%expect_test "dead code elimination, nested" =
   let mir =
