@@ -32,7 +32,7 @@ log_prob {
     if((1 <= N)) {
       keys[2, :] = abs(keys[2]);
     }
-    for(i in 1:N) {
+    if((1 <= N)) {
       v[keys[1, 1]] = v[(keys[1, 1] + 1)];
     }
     target += (promote(sum(keys[2]), real, data) + sum(v));
@@ -50,7 +50,7 @@ rev_log_prob {
     if((1 <= N)) {
       keys[2, :] = abs(keys[2]);
     }
-    for(i in 1:N) {
+    if((1 <= N)) {
       v[keys[1, 1]] = v[(keys[1, 1] + 1)];
     }
     target += (promote(sum(keys[2]), real, data) + sum(v));

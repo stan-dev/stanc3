@@ -482,7 +482,7 @@ let rebuild_loop (stmt : Stmt.Located.t)
           {stmt with pattern= SList [guarded; remaining_loop]})
   | _ -> stmt
 
-let optimize_loops (passes : pass list) (program : Program.Typed.t) :
+let rec optimize_loops (passes : pass list) (program : Program.Typed.t) :
     Program.Typed.t =
   let rewrite_stmt (stmt : Stmt.Located.t) =
     match stmt.pattern with
@@ -522,6 +522,8 @@ let optimize_loops (passes : pass list) (program : Program.Typed.t) :
           (*Stage 3: Rebuild the loop with hoisted and remaining statements*)
           |> rebuild_loop stmt
     | _ -> stmt in
-  Program.map Fun.id
-    (Stmt.rewrite_bottom_up ~f:Fun.id ~g:rewrite_stmt)
-    Fun.id program
+  let rewritten =
+    Program.map Fun.id
+      (Stmt.rewrite_bottom_up ~f:Fun.id ~g:rewrite_stmt)
+      Fun.id program in
+  if rewritten = program then program else optimize_loops passes rewritten
