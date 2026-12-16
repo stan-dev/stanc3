@@ -1,6 +1,6 @@
 // The copy into column 2 never touches a[1, 1]. We can set a[1, 1] to
 // zero once and then copy x into column 2.
-//   if (1 <= N) {
+//   if (N >= 1) {
 //     a[1, 1] = 0;
 //     a[:, 2] = x;
 //   }

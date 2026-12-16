@@ -24,11 +24,11 @@ log_prob {
   {
     FnValidateSize__("v", "N", N);
     vector[N] v;
-    for(n in 1:N) {
+    if((N >= 1)) {
       profile("mu"){
-        v[n] = (x[n] + promote(1, real, data));
+        v[:] = (x + promote(1, real, data));
       }
-      target += normal_lpdf(y[n], v[n], sigma);
+      target += normal_lpdf(y, v, sigma);
     }
   } }
 
@@ -39,11 +39,11 @@ rev_log_prob {
   {
     FnValidateSize__("v", "N", N);
     vector[N] v;
-    for(n in 1:N) {
+    if((N >= 1)) {
       profile("mu"){
-        v[n] = (x[n] + promote(1, real, data));
+        v[:] = (x + promote(1, real, data));
       }
-      target += normal_lpdf(y[n], v[n], sigma);
+      target += normal_lpdf(y, v, sigma);
     }
   } }
 

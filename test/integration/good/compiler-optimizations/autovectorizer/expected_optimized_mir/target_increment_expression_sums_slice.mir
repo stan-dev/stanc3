@@ -16,16 +16,16 @@ prepare_data {
 log_prob {
   real mu = (FnReadParam(constrain Identity)(dims())(mem_pattern AoS))__();
   {
-    for(n in 1:N) {
-      target += (-0.5 * square((y[n] - mu)));
+    if((N >= 1)) {
+      target += sum((-0.5 * square((y - mu))));
     }
   } }
 
 rev_log_prob {
   real mu = (FnReadParam(constrain Identity)(dims())(mem_pattern AoS))__();
   {
-    for(n in 1:N) {
-      target += (-0.5 * square((y[n] - mu)));
+    if((N >= 1)) {
+      target += sum((-0.5 * square((y - mu))));
     }
   } }
 

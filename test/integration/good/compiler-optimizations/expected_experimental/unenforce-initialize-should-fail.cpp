@@ -16,7 +16,7 @@ static constexpr std::array<const char*, 8> locations_array__ =
   " (in '../unenforce-initialize-should-fail.stan', line 2, column 2 to column 60)"};
 class unenforce_initialize_should_fail_model final : public model_base_crtp<unenforce_initialize_should_fail_model> {
  private:
-  std::vector<Eigen::Matrix<double,-1,1>> lcm24__;
+  std::vector<Eigen::Matrix<double,-1,1>> lcm18__;
   std::vector<Eigen::Matrix<double,-1,1>> inputs;
  public:
   ~unenforce_initialize_should_fail_model() {}
@@ -85,88 +85,35 @@ class unenforce_initialize_should_fail_model final : public model_base_crtp<unen
     // suppress unused var warning
     (void) function__;
     try {
-      std::vector<Eigen::Matrix<double,-1,1>> lcm18__;
+      std::vector<Eigen::Matrix<double,-1,1>> lcm14__;
       current_statement__ = 1;
       auto param = in__.template read<local_scalar_t__>();
       std::vector<Eigen::Matrix<double,-1,1>> local =
         std::vector<Eigen::Matrix<double,-1,1>>(2,
           Eigen::Matrix<double,-1,1>::Constant(5,
             std::numeric_limits<double>::quiet_NaN()));
-      stan::model::assign(lcm18__,
+      stan::model::assign(lcm14__,
         stan::math::rep_array(stan::math::zeros_vector(5), 2),
-        "assigning variable lcm18__");
-      stan::model::assign(local, lcm18__, "assigning variable local");
+        "assigning variable lcm14__");
+      stan::model::assign(local, lcm14__, "assigning variable local");
       {
         {
           current_statement__ = 3;
           stan::model::assign(local,
-            (stan::model::rvalue(lcm18__, "lcm18__",
-               stan::model::index_uni(1), stan::model::index_uni(1)) + 1),
-            "assigning variable local", stan::model::index_uni(1),
-            stan::model::index_uni(1));
-          {
-            current_statement__ = 3;
-            stan::model::assign(local,
-              (stan::model::rvalue(local, "local", stan::model::index_uni(1),
-                 stan::model::index_uni(2)) + 1), "assigning variable local",
-              stan::model::index_uni(1), stan::model::index_uni(2));
-          }
-          {
-            current_statement__ = 3;
-            stan::model::assign(local,
-              (stan::model::rvalue(local, "local", stan::model::index_uni(1),
-                 stan::model::index_uni(3)) + 1), "assigning variable local",
-              stan::model::index_uni(1), stan::model::index_uni(3));
-          }
-          {
-            current_statement__ = 3;
-            stan::model::assign(local,
-              (stan::model::rvalue(local, "local", stan::model::index_uni(1),
-                 stan::model::index_uni(4)) + 1), "assigning variable local",
-              stan::model::index_uni(1), stan::model::index_uni(4));
-          }
-          {
-            current_statement__ = 3;
-            stan::model::assign(local,
-              (stan::model::rvalue(local, "local", stan::model::index_uni(1),
-                 stan::model::index_uni(5)) + 1), "assigning variable local",
-              stan::model::index_uni(1), stan::model::index_uni(5));
-          }
+            stan::math::add(
+              stan::model::rvalue(lcm14__, "lcm14__",
+                stan::model::index_uni(1), stan::model::index_min_max(1, 5)),
+              1), "assigning variable local", stan::model::index_uni(1),
+            stan::model::index_omni());
         }
         {
           current_statement__ = 3;
           stan::model::assign(local,
-            (stan::model::rvalue(local, "local", stan::model::index_uni(2),
-               stan::model::index_uni(1)) + 1), "assigning variable local",
-            stan::model::index_uni(2), stan::model::index_uni(1));
-          {
-            current_statement__ = 3;
-            stan::model::assign(local,
-              (stan::model::rvalue(local, "local", stan::model::index_uni(2),
-                 stan::model::index_uni(2)) + 1), "assigning variable local",
-              stan::model::index_uni(2), stan::model::index_uni(2));
-          }
-          {
-            current_statement__ = 3;
-            stan::model::assign(local,
-              (stan::model::rvalue(local, "local", stan::model::index_uni(2),
-                 stan::model::index_uni(3)) + 1), "assigning variable local",
-              stan::model::index_uni(2), stan::model::index_uni(3));
-          }
-          {
-            current_statement__ = 3;
-            stan::model::assign(local,
-              (stan::model::rvalue(local, "local", stan::model::index_uni(2),
-                 stan::model::index_uni(4)) + 1), "assigning variable local",
-              stan::model::index_uni(2), stan::model::index_uni(4));
-          }
-          {
-            current_statement__ = 3;
-            stan::model::assign(local,
-              (stan::model::rvalue(local, "local", stan::model::index_uni(2),
-                 stan::model::index_uni(5)) + 1), "assigning variable local",
-              stan::model::index_uni(2), stan::model::index_uni(5));
-          }
+            stan::math::add(
+              stan::model::deep_copy(
+                stan::model::rvalue(local, "local", stan::model::index_uni(2))),
+              1), "assigning variable local", stan::model::index_uni(2),
+            stan::model::index_omni());
         }
       }
       {
@@ -203,88 +150,35 @@ class unenforce_initialize_should_fail_model final : public model_base_crtp<unen
     // suppress unused var warning
     (void) function__;
     try {
-      std::vector<Eigen::Matrix<double,-1,1>> lcm12__;
+      std::vector<Eigen::Matrix<double,-1,1>> lcm10__;
       current_statement__ = 1;
       auto param = in__.template read<local_scalar_t__>();
       std::vector<Eigen::Matrix<double,-1,1>> local =
         std::vector<Eigen::Matrix<double,-1,1>>(2,
           Eigen::Matrix<double,-1,1>::Constant(5,
             std::numeric_limits<double>::quiet_NaN()));
-      stan::model::assign(lcm12__,
+      stan::model::assign(lcm10__,
         stan::math::rep_array(stan::math::zeros_vector(5), 2),
-        "assigning variable lcm12__");
-      stan::model::assign(local, lcm12__, "assigning variable local");
+        "assigning variable lcm10__");
+      stan::model::assign(local, lcm10__, "assigning variable local");
       {
         {
           current_statement__ = 3;
           stan::model::assign(local,
-            (stan::model::rvalue(lcm12__, "lcm12__",
-               stan::model::index_uni(1), stan::model::index_uni(1)) + 1),
-            "assigning variable local", stan::model::index_uni(1),
-            stan::model::index_uni(1));
-          {
-            current_statement__ = 3;
-            stan::model::assign(local,
-              (stan::model::rvalue(local, "local", stan::model::index_uni(1),
-                 stan::model::index_uni(2)) + 1), "assigning variable local",
-              stan::model::index_uni(1), stan::model::index_uni(2));
-          }
-          {
-            current_statement__ = 3;
-            stan::model::assign(local,
-              (stan::model::rvalue(local, "local", stan::model::index_uni(1),
-                 stan::model::index_uni(3)) + 1), "assigning variable local",
-              stan::model::index_uni(1), stan::model::index_uni(3));
-          }
-          {
-            current_statement__ = 3;
-            stan::model::assign(local,
-              (stan::model::rvalue(local, "local", stan::model::index_uni(1),
-                 stan::model::index_uni(4)) + 1), "assigning variable local",
-              stan::model::index_uni(1), stan::model::index_uni(4));
-          }
-          {
-            current_statement__ = 3;
-            stan::model::assign(local,
-              (stan::model::rvalue(local, "local", stan::model::index_uni(1),
-                 stan::model::index_uni(5)) + 1), "assigning variable local",
-              stan::model::index_uni(1), stan::model::index_uni(5));
-          }
+            stan::math::add(
+              stan::model::rvalue(lcm10__, "lcm10__",
+                stan::model::index_uni(1), stan::model::index_min_max(1, 5)),
+              1), "assigning variable local", stan::model::index_uni(1),
+            stan::model::index_omni());
         }
         {
           current_statement__ = 3;
           stan::model::assign(local,
-            (stan::model::rvalue(local, "local", stan::model::index_uni(2),
-               stan::model::index_uni(1)) + 1), "assigning variable local",
-            stan::model::index_uni(2), stan::model::index_uni(1));
-          {
-            current_statement__ = 3;
-            stan::model::assign(local,
-              (stan::model::rvalue(local, "local", stan::model::index_uni(2),
-                 stan::model::index_uni(2)) + 1), "assigning variable local",
-              stan::model::index_uni(2), stan::model::index_uni(2));
-          }
-          {
-            current_statement__ = 3;
-            stan::model::assign(local,
-              (stan::model::rvalue(local, "local", stan::model::index_uni(2),
-                 stan::model::index_uni(3)) + 1), "assigning variable local",
-              stan::model::index_uni(2), stan::model::index_uni(3));
-          }
-          {
-            current_statement__ = 3;
-            stan::model::assign(local,
-              (stan::model::rvalue(local, "local", stan::model::index_uni(2),
-                 stan::model::index_uni(4)) + 1), "assigning variable local",
-              stan::model::index_uni(2), stan::model::index_uni(4));
-          }
-          {
-            current_statement__ = 3;
-            stan::model::assign(local,
-              (stan::model::rvalue(local, "local", stan::model::index_uni(2),
-                 stan::model::index_uni(5)) + 1), "assigning variable local",
-              stan::model::index_uni(2), stan::model::index_uni(5));
-          }
+            stan::math::add(
+              stan::model::deep_copy(
+                stan::model::rvalue(local, "local", stan::model::index_uni(2))),
+              1), "assigning variable local", stan::model::index_uni(2),
+            stan::model::index_omni());
         }
       }
       {
@@ -353,72 +247,20 @@ class unenforce_initialize_should_fail_model final : public model_base_crtp<unen
         {
           current_statement__ = 3;
           stan::model::assign(local,
-            (stan::model::rvalue(lcm1__, "lcm1__", stan::model::index_uni(1),
-               stan::model::index_uni(1)) + 1), "assigning variable local",
-            stan::model::index_uni(1), stan::model::index_uni(1));
-          {
-            current_statement__ = 3;
-            stan::model::assign(local,
-              (stan::model::rvalue(local, "local", stan::model::index_uni(1),
-                 stan::model::index_uni(2)) + 1), "assigning variable local",
-              stan::model::index_uni(1), stan::model::index_uni(2));
-          }
-          {
-            current_statement__ = 3;
-            stan::model::assign(local,
-              (stan::model::rvalue(local, "local", stan::model::index_uni(1),
-                 stan::model::index_uni(3)) + 1), "assigning variable local",
-              stan::model::index_uni(1), stan::model::index_uni(3));
-          }
-          {
-            current_statement__ = 3;
-            stan::model::assign(local,
-              (stan::model::rvalue(local, "local", stan::model::index_uni(1),
-                 stan::model::index_uni(4)) + 1), "assigning variable local",
-              stan::model::index_uni(1), stan::model::index_uni(4));
-          }
-          {
-            current_statement__ = 3;
-            stan::model::assign(local,
-              (stan::model::rvalue(local, "local", stan::model::index_uni(1),
-                 stan::model::index_uni(5)) + 1), "assigning variable local",
-              stan::model::index_uni(1), stan::model::index_uni(5));
-          }
+            stan::math::add(
+              stan::model::rvalue(lcm1__, "lcm1__",
+                stan::model::index_uni(1), stan::model::index_min_max(1, 5)),
+              1), "assigning variable local", stan::model::index_uni(1),
+            stan::model::index_omni());
         }
         {
           current_statement__ = 3;
           stan::model::assign(local,
-            (stan::model::rvalue(local, "local", stan::model::index_uni(2),
-               stan::model::index_uni(1)) + 1), "assigning variable local",
-            stan::model::index_uni(2), stan::model::index_uni(1));
-          {
-            current_statement__ = 3;
-            stan::model::assign(local,
-              (stan::model::rvalue(local, "local", stan::model::index_uni(2),
-                 stan::model::index_uni(2)) + 1), "assigning variable local",
-              stan::model::index_uni(2), stan::model::index_uni(2));
-          }
-          {
-            current_statement__ = 3;
-            stan::model::assign(local,
-              (stan::model::rvalue(local, "local", stan::model::index_uni(2),
-                 stan::model::index_uni(3)) + 1), "assigning variable local",
-              stan::model::index_uni(2), stan::model::index_uni(3));
-          }
-          {
-            current_statement__ = 3;
-            stan::model::assign(local,
-              (stan::model::rvalue(local, "local", stan::model::index_uni(2),
-                 stan::model::index_uni(4)) + 1), "assigning variable local",
-              stan::model::index_uni(2), stan::model::index_uni(4));
-          }
-          {
-            current_statement__ = 3;
-            stan::model::assign(local,
-              (stan::model::rvalue(local, "local", stan::model::index_uni(2),
-                 stan::model::index_uni(5)) + 1), "assigning variable local",
-              stan::model::index_uni(2), stan::model::index_uni(5));
-          }
+            stan::math::add(
+              stan::model::deep_copy(
+                stan::model::rvalue(local, "local", stan::model::index_uni(2))),
+              1), "assigning variable local", stan::model::index_uni(2),
+            stan::model::index_omni());
         }
       }
       if (emit_transformed_parameters__) {

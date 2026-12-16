@@ -25,7 +25,8 @@ let reaching_defn_lookup (rds : reaching_defn Set.Poly.t)
   Set.Poly.map
     (Set.Poly.filter rds ~f:(fun (write, _) ->
          Dependence.same_var write read
-         && Dependence.may_overlap write.path read.path))
+         && Dependence.may_overlap Set.Poly.empty write.path read.path
+            <> Some Dependence.Independent))
     ~f:snd
 
 let writers_of_reads definitions ~blockers reads : label Set.Poly.t =
@@ -230,10 +231,8 @@ let build_dep_info_map (mir : Program.Typed.t) (stmt : Stmt.Located.t) :
         Dependence.collect_accesses pattern) in
   let written_vars =
     LabelMap.fold accesses_by_statement ~init:Set.Poly.empty
-      ~f:(fun ~key:_ ~data:statement_accesses collected_variables ->
-        List.fold_left statement_accesses.Dependence.writes
-          ~init:collected_variables ~f:(fun variables write_location ->
-            Set.Poly.add write_location.Dependence.variable variables)) in
+      ~f:(fun ~key:_ ~data:{Dependence.writes; _} variables ->
+        Dependence.variables_of ~init:variables writes) in
   let inverse_flowgraph =
     (module struct
       type labels = int

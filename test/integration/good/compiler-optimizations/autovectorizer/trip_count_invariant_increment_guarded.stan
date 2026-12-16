@@ -9,7 +9,7 @@
 // the loop runs at least once, so the density is evaluated only when the loop
 // would evaluate it.
 // Desired outcome: fully vectorized,
-//   `if (1 <= N) { target += (N - (1 - 1)) * normal_lpdf(0.5 | mu, sigma); }`
+//   `if (N >= 1) { target += (N - (1 - 1)) * normal_lpdf(0.5 | mu, sigma); }`
 //   and no loop.
 data {
   int<lower=0> N;

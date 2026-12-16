@@ -1,7 +1,7 @@
 // The outer loop assigns both first and last. The inner loop must use the
 // value of last after the assignment.
 // Desired outcome: keep the outer loop and guard y[i:last] = x[i:last] with
-// if (i <= last) inside it.
+// if (last >= i) inside it.
 data {
   int<lower=1> N;
   vector[N] x;

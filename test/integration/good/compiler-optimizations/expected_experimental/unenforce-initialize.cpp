@@ -92,43 +92,8 @@ class unenforce_initialize_model final : public model_base_crtp<unenforce_initia
       }
       double for_loop_var = std::numeric_limits<double>::quiet_NaN();
       {
+        current_statement__ = 10;
         for_loop_var = static_cast<double>(1);
-        {
-          current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
-        }
-        {
-          current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
-        }
-        {
-          current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
-        }
-        {
-          current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
-        }
-        {
-          current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
-        }
-        {
-          current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
-        }
-        {
-          current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
-        }
-        {
-          current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
-        }
-        {
-          current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
-        }
       }
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
@@ -179,43 +144,8 @@ class unenforce_initialize_model final : public model_base_crtp<unenforce_initia
       }
       double for_loop_var = std::numeric_limits<double>::quiet_NaN();
       {
+        current_statement__ = 10;
         for_loop_var = static_cast<double>(1);
-        {
-          current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
-        }
-        {
-          current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
-        }
-        {
-          current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
-        }
-        {
-          current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
-        }
-        {
-          current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
-        }
-        {
-          current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
-        }
-        {
-          current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
-        }
-        {
-          current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
-        }
-        {
-          current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
-        }
       }
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
@@ -285,43 +215,8 @@ class unenforce_initialize_model final : public model_base_crtp<unenforce_initia
         no_init_if = 1.0;
       }
       {
+        current_statement__ = 10;
         for_loop_var = static_cast<double>(1);
-        {
-          current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
-        }
-        {
-          current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
-        }
-        {
-          current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
-        }
-        {
-          current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
-        }
-        {
-          current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
-        }
-        {
-          current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
-        }
-        {
-          current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
-        }
-        {
-          current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
-        }
-        {
-          current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
-        }
       }
       if (emit_transformed_parameters__) {
         out__.write(no_init);

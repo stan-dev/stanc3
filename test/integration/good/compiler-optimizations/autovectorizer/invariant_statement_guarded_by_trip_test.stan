@@ -3,7 +3,7 @@
 // z keeps its first value. The bounds do not prove the loop runs at least
 // once, so the statement moves in front of the loop under a test that the
 // loop runs at least once.
-// Desired outcome: fully vectorized, `if (1 <= N) { z = 2 * y; }` and no loop.
+// Desired outcome: fully vectorized, `if (N >= 1) { z = 2 * y; }` and no loop.
 data {
   int<lower=0> N;
   vector[3] y;

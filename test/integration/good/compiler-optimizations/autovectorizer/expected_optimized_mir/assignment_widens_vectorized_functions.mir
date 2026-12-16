@@ -21,7 +21,9 @@ log_prob {
   {
     FnValidateSize__("v", "N", N);
     vector[N] v;
-    v[:] = (exp(x) + sqrt(square(u)));
+    if((N >= 1)) {
+      v[:] = (exp(x) + sqrt(square(u)));
+    }
     target += normal_lpdf(v, promote(0, real, data), promote(1, real, data));
   } }
 
@@ -32,7 +34,9 @@ rev_log_prob {
   {
     FnValidateSize__("v", "N", N);
     vector[N] v;
-    v[:] = (exp(x) + sqrt(square(u)));
+    if((N >= 1)) {
+      v[:] = (exp(x) + sqrt(square(u)));
+    }
     target += normal_lpdf(v, promote(0, real, data), promote(1, real, data));
   } }
 

@@ -15,14 +15,18 @@ log_prob {
   {
     FnValidateSize__("a", "N", N);
     array[array[array[int, 2], 2], N] a;
-    a[:, 1, 1] = x;
+    if((N >= 1)) {
+      a[:, 1, 1] = x;
+    }
   } }
 
 rev_log_prob {
   {
     FnValidateSize__("a", "N", N);
     array[array[array[int, 2], 2], N] a;
-    a[:, 1, 1] = x;
+    if((N >= 1)) {
+      a[:, 1, 1] = x;
+    }
   } }
 
 generate_quantities {

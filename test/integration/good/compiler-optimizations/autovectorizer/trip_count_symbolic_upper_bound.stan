@@ -1,5 +1,5 @@
 // M has a symbolic upper bound N.
-// Desired outcome: if (M <= N) guards the update to count, even though
+// Desired outcome: if (N >= M) guards the update to count, even though
 // the data constraint guarantees the range is nonempty.
 data {
   int<lower=0> N;

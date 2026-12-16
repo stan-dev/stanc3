@@ -4,8 +4,9 @@ functions {
     {
       real lp;
       lp = promote(0, real, var);
-      for(n in lo:hi) {
-        lp = (lp + normal_lpdf(y, mu, promote(1, real, data)));
+      if((hi >= lo)) {
+        lp = fma((hi - (lo - 1)), normal_lpdf(y, mu, promote(1, real, data)),
+                 lp);
       }
       return lp;
     }

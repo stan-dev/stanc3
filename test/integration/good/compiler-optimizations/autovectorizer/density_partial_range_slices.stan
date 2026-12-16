@@ -1,5 +1,5 @@
 // The range 3:N is empty for N = 2.
-// Desired outcome: if (3 <= N) guards the vectorized density on y[3:N].
+// Desired outcome: if (N >= 3) guards the vectorized density on y[3:N].
 data {
   int<lower=2> N;
   vector[N] y;

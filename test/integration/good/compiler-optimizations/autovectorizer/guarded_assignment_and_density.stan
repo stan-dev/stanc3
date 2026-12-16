@@ -1,6 +1,6 @@
 // No constraint relates first to N. When first > N the loop skips both
 // statements, even if sigma would be invalid for the density.
-// Desired outcome: one if (first <= N) around the slice assignment and
+// Desired outcome: one if (N >= first) around the slice assignment and
 // the density, in that order.
 data {
   int<lower=0> N;

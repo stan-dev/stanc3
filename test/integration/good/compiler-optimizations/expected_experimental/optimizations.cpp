@@ -243,12 +243,9 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
     (void) function__;
     try {
       int lcm42__;
-      int lcm38__;
-      int lcm37__;
-      int lcm36__;
-      int lcm35__;
       int lcm34__;
       int lcm33__;
+      int lcm32__;
       current_statement__ = 1;
       auto theta = in__.template read<local_scalar_t__>();
       current_statement__ = 2;
@@ -353,19 +350,19 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
               lp_accum__.add(3);
             }
           }
-          lcm35__ = (inline_rfun_return38__ + 1);
+          lcm34__ = (inline_rfun_return38__ + 1);
           for (int inline_rfun_iterator43__ = 1; inline_rfun_iterator43__ <=
                1; ++inline_rfun_iterator43__) {
             {
               inline_rfun_return41__ = 29;
-              lcm35__ = (inline_rfun_return38__ + 1);
+              lcm34__ = (inline_rfun_return38__ + 1);
               break;
             }
             inline_rfun_return41__ = 7;
-            lcm35__ = (inline_rfun_return38__ + 1);
+            lcm34__ = (inline_rfun_return38__ + 1);
             break;
           }
-          for (int i = lcm35__; i <= inline_rfun_return41__; ++i) {
+          for (int i = lcm34__; i <= inline_rfun_return41__; ++i) {
             {
               int inline_rfun_return44__;
               for (int inline_rfun_iterator46__ = 1; inline_rfun_iterator46__
@@ -402,161 +399,113 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
         }
         {
           current_statement__ = 19;
-          lp_accum__.add(53);
-          {
-            current_statement__ = 19;
-            lp_accum__.add(53);
-          }
-          {
-            current_statement__ = 19;
-            lp_accum__.add(53);
-          }
-          {
-            current_statement__ = 19;
-            lp_accum__.add(53);
-          }
-          {
-            current_statement__ = 19;
-            lp_accum__.add(53);
-          }
+          lp_accum__.add(265);
         }
         {
           {
             {
               current_statement__ = 21;
-              lp_accum__.add(53);
-              {
+              lp_accum__.add(106);
+            }
+            {
+              current_statement__ = 22;
+              if (stan::math::logical_gte((2 * 2), 2)) {
                 current_statement__ = 21;
-                lp_accum__.add(53);
+                lp_accum__.add((((2 * 2) - (2 - 1)) * 53));
               }
             }
             {
-              lcm38__ = (2 * 2);
-              if (stan::math::logical_gte(lcm38__, 2)) {
-                lcm36__ = (2 + 1);
-                lp_accum__.add(53);
-                for (int k = lcm36__; k <= lcm38__; ++k) {
-                  current_statement__ = 21;
-                  lp_accum__.add(53);
-                }
+              current_statement__ = 22;
+              if (stan::math::logical_gte((3 * 2), 3)) {
+                current_statement__ = 21;
+                lp_accum__.add((((3 * 2) - (3 - 1)) * 53));
               }
             }
-            {
-              lcm38__ = (3 * 2);
-              if (stan::math::logical_gte(lcm38__, 3)) {
-                lcm36__ = (3 + 1);
-                lp_accum__.add(53);
-                for (int k = lcm36__; k <= lcm38__; ++k) {
+          }
+          {
+            lcm33__ = (2 + 2);
+            if (stan::math::logical_gte(lcm33__, 2)) {
+              current_statement__ = 22;
+              if (stan::math::logical_gte((2 * 2), 2)) {
+                {
                   current_statement__ = 21;
-                  lp_accum__.add(53);
+                  lp_accum__.add((((2 * 2) - (2 - 1)) * 53));
+                }
+                lcm32__ = (2 + 1);
+              } else {
+                lcm32__ = (2 + 1);
+              }
+              for (int j = lcm32__; j <= lcm33__; ++j) {
+                current_statement__ = 22;
+                if (stan::math::logical_gte((j * 2), j)) {
+                  current_statement__ = 21;
+                  lp_accum__.add((((j * 2) - (j - 1)) * 53));
                 }
               }
             }
           }
           {
-            lcm34__ = (2 + 2);
-            if (stan::math::logical_gte(lcm34__, 2)) {
-              lcm37__ = (2 * 2);
-              if (stan::math::logical_gte(lcm37__, 2)) {
-                lcm33__ = (2 + 1);
-                lp_accum__.add(53);
-                for (int k = lcm33__; k <= lcm37__; ++k) {
+            lcm33__ = (3 + 2);
+            if (stan::math::logical_gte(lcm33__, 3)) {
+              current_statement__ = 22;
+              if (stan::math::logical_gte((3 * 2), 3)) {
+                {
                   current_statement__ = 21;
-                  lp_accum__.add(53);
+                  lp_accum__.add((((3 * 2) - (3 - 1)) * 53));
                 }
+                lcm32__ = (3 + 1);
               } else {
-                lcm33__ = (2 + 1);
+                lcm32__ = (3 + 1);
               }
-              for (int j = lcm33__; j <= lcm34__; ++j) {
-                lcm38__ = (j * 2);
-                if (stan::math::logical_gte(lcm38__, j)) {
-                  lcm36__ = (j + 1);
-                  lp_accum__.add(53);
-                  for (int k = lcm36__; k <= lcm38__; ++k) {
-                    current_statement__ = 21;
-                    lp_accum__.add(53);
-                  }
+              for (int j = lcm32__; j <= lcm33__; ++j) {
+                current_statement__ = 22;
+                if (stan::math::logical_gte((j * 2), j)) {
+                  current_statement__ = 21;
+                  lp_accum__.add((((j * 2) - (j - 1)) * 53));
                 }
               }
             }
           }
           {
-            lcm34__ = (3 + 2);
-            if (stan::math::logical_gte(lcm34__, 3)) {
-              lcm37__ = (3 * 2);
-              if (stan::math::logical_gte(lcm37__, 3)) {
-                lcm33__ = (3 + 1);
-                lp_accum__.add(53);
-                for (int k = lcm33__; k <= lcm37__; ++k) {
+            lcm33__ = (4 + 2);
+            if (stan::math::logical_gte(lcm33__, 4)) {
+              current_statement__ = 22;
+              if (stan::math::logical_gte((4 * 2), 4)) {
+                {
                   current_statement__ = 21;
-                  lp_accum__.add(53);
+                  lp_accum__.add((((4 * 2) - (4 - 1)) * 53));
                 }
+                lcm32__ = (4 + 1);
               } else {
-                lcm33__ = (3 + 1);
+                lcm32__ = (4 + 1);
               }
-              for (int j = lcm33__; j <= lcm34__; ++j) {
-                lcm38__ = (j * 2);
-                if (stan::math::logical_gte(lcm38__, j)) {
-                  lcm36__ = (j + 1);
-                  lp_accum__.add(53);
-                  for (int k = lcm36__; k <= lcm38__; ++k) {
-                    current_statement__ = 21;
-                    lp_accum__.add(53);
-                  }
+              for (int j = lcm32__; j <= lcm33__; ++j) {
+                current_statement__ = 22;
+                if (stan::math::logical_gte((j * 2), j)) {
+                  current_statement__ = 21;
+                  lp_accum__.add((((j * 2) - (j - 1)) * 53));
                 }
               }
             }
           }
           {
-            lcm34__ = (4 + 2);
-            if (stan::math::logical_gte(lcm34__, 4)) {
-              lcm37__ = (4 * 2);
-              if (stan::math::logical_gte(lcm37__, 4)) {
-                lcm33__ = (4 + 1);
-                lp_accum__.add(53);
-                for (int k = lcm33__; k <= lcm37__; ++k) {
+            lcm33__ = (5 + 2);
+            if (stan::math::logical_gte(lcm33__, 5)) {
+              current_statement__ = 22;
+              if (stan::math::logical_gte((5 * 2), 5)) {
+                {
                   current_statement__ = 21;
-                  lp_accum__.add(53);
+                  lp_accum__.add((((5 * 2) - (5 - 1)) * 53));
                 }
+                lcm32__ = (5 + 1);
               } else {
-                lcm33__ = (4 + 1);
+                lcm32__ = (5 + 1);
               }
-              for (int j = lcm33__; j <= lcm34__; ++j) {
-                lcm38__ = (j * 2);
-                if (stan::math::logical_gte(lcm38__, j)) {
-                  lcm36__ = (j + 1);
-                  lp_accum__.add(53);
-                  for (int k = lcm36__; k <= lcm38__; ++k) {
-                    current_statement__ = 21;
-                    lp_accum__.add(53);
-                  }
-                }
-              }
-            }
-          }
-          {
-            lcm34__ = (5 + 2);
-            if (stan::math::logical_gte(lcm34__, 5)) {
-              lcm37__ = (5 * 2);
-              if (stan::math::logical_gte(lcm37__, 5)) {
-                lcm33__ = (5 + 1);
-                lp_accum__.add(53);
-                for (int k = lcm33__; k <= lcm37__; ++k) {
+              for (int j = lcm32__; j <= lcm33__; ++j) {
+                current_statement__ = 22;
+                if (stan::math::logical_gte((j * 2), j)) {
                   current_statement__ = 21;
-                  lp_accum__.add(53);
-                }
-              } else {
-                lcm33__ = (5 + 1);
-              }
-              for (int j = lcm33__; j <= lcm34__; ++j) {
-                lcm38__ = (j * 2);
-                if (stan::math::logical_gte(lcm38__, j)) {
-                  lcm36__ = (j + 1);
-                  lp_accum__.add(53);
-                  for (int k = lcm36__; k <= lcm38__; ++k) {
-                    current_statement__ = 21;
-                    lp_accum__.add(53);
-                  }
+                  lp_accum__.add((((j * 2) - (j - 1)) * 53));
                 }
               }
             }
@@ -704,14 +653,10 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
           }
         }
         {
-          lp_accum__.add(static_cast<double>(4));
-          lp_accum__.add(static_cast<double>(6));
-          {
-            current_statement__ = 83;
-            lp_accum__.add(static_cast<double>(4));
-            current_statement__ = 84;
-            lp_accum__.add(static_cast<double>(6));
-          }
+          current_statement__ = 83;
+          lp_accum__.add((2 * 4));
+          current_statement__ = 84;
+          lp_accum__.add((2 * 6));
         }
         double dataonlyvar;
         current_statement__ = 86;
@@ -756,10 +701,7 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
     // suppress unused var warning
     (void) function__;
     try {
-      int lcm16__;
-      int lcm12__;
-      int lcm11__;
-      int lcm10__;
+      int lcm17__;
       int lcm9__;
       int lcm8__;
       int lcm7__;
@@ -919,80 +861,47 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
         }
         {
           current_statement__ = 19;
-          lp_accum__.add(53);
-          {
-            current_statement__ = 19;
-            lp_accum__.add(53);
-          }
-          {
-            current_statement__ = 19;
-            lp_accum__.add(53);
-          }
-          {
-            current_statement__ = 19;
-            lp_accum__.add(53);
-          }
-          {
-            current_statement__ = 19;
-            lp_accum__.add(53);
-          }
+          lp_accum__.add(265);
         }
         {
           {
             {
               current_statement__ = 21;
-              lp_accum__.add(53);
-              {
+              lp_accum__.add(106);
+            }
+            {
+              current_statement__ = 22;
+              if (stan::math::logical_gte((2 * 2), 2)) {
                 current_statement__ = 21;
-                lp_accum__.add(53);
+                lp_accum__.add((((2 * 2) - (2 - 1)) * 53));
               }
             }
             {
-              lcm12__ = (2 * 2);
-              if (stan::math::logical_gte(lcm12__, 2)) {
-                lcm10__ = (2 + 1);
-                lp_accum__.add(53);
-                for (int k = lcm10__; k <= lcm12__; ++k) {
-                  current_statement__ = 21;
-                  lp_accum__.add(53);
-                }
-              }
-            }
-            {
-              lcm12__ = (3 * 2);
-              if (stan::math::logical_gte(lcm12__, 3)) {
-                lcm10__ = (3 + 1);
-                lp_accum__.add(53);
-                for (int k = lcm10__; k <= lcm12__; ++k) {
-                  current_statement__ = 21;
-                  lp_accum__.add(53);
-                }
+              current_statement__ = 22;
+              if (stan::math::logical_gte((3 * 2), 3)) {
+                current_statement__ = 21;
+                lp_accum__.add((((3 * 2) - (3 - 1)) * 53));
               }
             }
           }
           {
             lcm8__ = (2 + 2);
             if (stan::math::logical_gte(lcm8__, 2)) {
-              lcm11__ = (2 * 2);
-              if (stan::math::logical_gte(lcm11__, 2)) {
-                lcm7__ = (2 + 1);
-                lp_accum__.add(53);
-                for (int k = lcm7__; k <= lcm11__; ++k) {
+              current_statement__ = 22;
+              if (stan::math::logical_gte((2 * 2), 2)) {
+                {
                   current_statement__ = 21;
-                  lp_accum__.add(53);
+                  lp_accum__.add((((2 * 2) - (2 - 1)) * 53));
                 }
+                lcm7__ = (2 + 1);
               } else {
                 lcm7__ = (2 + 1);
               }
               for (int j = lcm7__; j <= lcm8__; ++j) {
-                lcm12__ = (j * 2);
-                if (stan::math::logical_gte(lcm12__, j)) {
-                  lcm10__ = (j + 1);
-                  lp_accum__.add(53);
-                  for (int k = lcm10__; k <= lcm12__; ++k) {
-                    current_statement__ = 21;
-                    lp_accum__.add(53);
-                  }
+                current_statement__ = 22;
+                if (stan::math::logical_gte((j * 2), j)) {
+                  current_statement__ = 21;
+                  lp_accum__.add((((j * 2) - (j - 1)) * 53));
                 }
               }
             }
@@ -1000,26 +909,21 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
           {
             lcm8__ = (3 + 2);
             if (stan::math::logical_gte(lcm8__, 3)) {
-              lcm11__ = (3 * 2);
-              if (stan::math::logical_gte(lcm11__, 3)) {
-                lcm7__ = (3 + 1);
-                lp_accum__.add(53);
-                for (int k = lcm7__; k <= lcm11__; ++k) {
+              current_statement__ = 22;
+              if (stan::math::logical_gte((3 * 2), 3)) {
+                {
                   current_statement__ = 21;
-                  lp_accum__.add(53);
+                  lp_accum__.add((((3 * 2) - (3 - 1)) * 53));
                 }
+                lcm7__ = (3 + 1);
               } else {
                 lcm7__ = (3 + 1);
               }
               for (int j = lcm7__; j <= lcm8__; ++j) {
-                lcm12__ = (j * 2);
-                if (stan::math::logical_gte(lcm12__, j)) {
-                  lcm10__ = (j + 1);
-                  lp_accum__.add(53);
-                  for (int k = lcm10__; k <= lcm12__; ++k) {
-                    current_statement__ = 21;
-                    lp_accum__.add(53);
-                  }
+                current_statement__ = 22;
+                if (stan::math::logical_gte((j * 2), j)) {
+                  current_statement__ = 21;
+                  lp_accum__.add((((j * 2) - (j - 1)) * 53));
                 }
               }
             }
@@ -1027,26 +931,21 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
           {
             lcm8__ = (4 + 2);
             if (stan::math::logical_gte(lcm8__, 4)) {
-              lcm11__ = (4 * 2);
-              if (stan::math::logical_gte(lcm11__, 4)) {
-                lcm7__ = (4 + 1);
-                lp_accum__.add(53);
-                for (int k = lcm7__; k <= lcm11__; ++k) {
+              current_statement__ = 22;
+              if (stan::math::logical_gte((4 * 2), 4)) {
+                {
                   current_statement__ = 21;
-                  lp_accum__.add(53);
+                  lp_accum__.add((((4 * 2) - (4 - 1)) * 53));
                 }
+                lcm7__ = (4 + 1);
               } else {
                 lcm7__ = (4 + 1);
               }
               for (int j = lcm7__; j <= lcm8__; ++j) {
-                lcm12__ = (j * 2);
-                if (stan::math::logical_gte(lcm12__, j)) {
-                  lcm10__ = (j + 1);
-                  lp_accum__.add(53);
-                  for (int k = lcm10__; k <= lcm12__; ++k) {
-                    current_statement__ = 21;
-                    lp_accum__.add(53);
-                  }
+                current_statement__ = 22;
+                if (stan::math::logical_gte((j * 2), j)) {
+                  current_statement__ = 21;
+                  lp_accum__.add((((j * 2) - (j - 1)) * 53));
                 }
               }
             }
@@ -1054,26 +953,21 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
           {
             lcm8__ = (5 + 2);
             if (stan::math::logical_gte(lcm8__, 5)) {
-              lcm11__ = (5 * 2);
-              if (stan::math::logical_gte(lcm11__, 5)) {
-                lcm7__ = (5 + 1);
-                lp_accum__.add(53);
-                for (int k = lcm7__; k <= lcm11__; ++k) {
+              current_statement__ = 22;
+              if (stan::math::logical_gte((5 * 2), 5)) {
+                {
                   current_statement__ = 21;
-                  lp_accum__.add(53);
+                  lp_accum__.add((((5 * 2) - (5 - 1)) * 53));
                 }
+                lcm7__ = (5 + 1);
               } else {
                 lcm7__ = (5 + 1);
               }
               for (int j = lcm7__; j <= lcm8__; ++j) {
-                lcm12__ = (j * 2);
-                if (stan::math::logical_gte(lcm12__, j)) {
-                  lcm10__ = (j + 1);
-                  lp_accum__.add(53);
-                  for (int k = lcm10__; k <= lcm12__; ++k) {
-                    current_statement__ = 21;
-                    lp_accum__.add(53);
-                  }
+                current_statement__ = 22;
+                if (stan::math::logical_gte((j * 2), j)) {
+                  current_statement__ = 21;
+                  lp_accum__.add((((j * 2) - (j - 1)) * 53));
                 }
               }
             }
@@ -1121,8 +1015,8 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
         x = static_cast<double>(576);
         current_statement__ = 45;
         lp_accum__.add(static_cast<double>(576));
-        lcm16__ = stan::math::logical_gt(theta, 46);
-        if (lcm16__) {
+        lcm17__ = stan::math::logical_gt(theta, 46);
+        if (lcm17__) {
           current_statement__ = 46;
           x = static_cast<double>(5880);
         }
@@ -1134,7 +1028,7 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
         current_statement__ = 50;
         lp_accum__.add(x);
         current_statement__ = 52;
-        if (lcm16__) {
+        if (lcm17__) {
           current_statement__ = 51;
           z = x;
         }
@@ -1221,14 +1115,10 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
           }
         }
         {
-          lp_accum__.add(static_cast<double>(4));
-          lp_accum__.add(static_cast<double>(6));
-          {
-            current_statement__ = 83;
-            lp_accum__.add(static_cast<double>(4));
-            current_statement__ = 84;
-            lp_accum__.add(static_cast<double>(6));
-          }
+          current_statement__ = 83;
+          lp_accum__.add((2 * 4));
+          current_statement__ = 84;
+          lp_accum__.add((2 * 6));
         }
         double dataonlyvar;
         current_statement__ = 86;

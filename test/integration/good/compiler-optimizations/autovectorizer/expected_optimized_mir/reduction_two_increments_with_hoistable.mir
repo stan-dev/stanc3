@@ -28,10 +28,10 @@ log_prob {
     vector[N] mu6;
     real s6;
     s6 = promote(0, real, var);
-    for(n in 1:N) {
-      mu6[n] = fma(beta, x[n], alpha);
-      s6 = (s6 + mu6[n]);
-      s6 = (s6 + w[n]);
+    if((N >= 1)) {
+      mu6[:] = fma(beta, x, alpha);
+      s6 = (s6 + sum(mu6));
+      s6 = (s6 + sum(w));
     }
     target += s6;
   } }
@@ -46,10 +46,10 @@ rev_log_prob {
     vector[N] mu6;
     real s6;
     s6 = promote(0, real, var);
-    for(n in 1:N) {
-      mu6[n] = fma(beta, x[n], alpha);
-      s6 = (s6 + mu6[n]);
-      s6 = (s6 + w[n]);
+    if((N >= 1)) {
+      mu6[:] = fma(beta, x, alpha);
+      s6 = (s6 + sum(mu6));
+      s6 = (s6 + sum(w));
     }
     target += s6;
   } }

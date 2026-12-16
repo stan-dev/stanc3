@@ -26,10 +26,10 @@ log_prob {
     sum_before = promote(0, real, var);
     real sum_after;
     sum_after = promote(0, real, var);
-    for(n in 1:N) {
-      sum_before = (sum_before + x[n]);
-      x[n] = y[n];
-      sum_after = (sum_after + x[n]);
+    if((N >= 1)) {
+      sum_before = (sum_before + sum(x));
+      x[:] = y;
+      sum_after = (sum_after + sum(x));
     }
     target += (sum_after - sum_before);
   } }
@@ -43,10 +43,10 @@ rev_log_prob {
     sum_before = promote(0, real, var);
     real sum_after;
     sum_after = promote(0, real, var);
-    for(n in 1:N) {
-      sum_before = (sum_before + x[n]);
-      x[n] = y[n];
-      sum_after = (sum_after + x[n]);
+    if((N >= 1)) {
+      sum_before = (sum_before + sum(x));
+      x[:] = y;
+      sum_after = (sum_after + sum(x));
     }
     target += (sum_after - sum_before);
   } }

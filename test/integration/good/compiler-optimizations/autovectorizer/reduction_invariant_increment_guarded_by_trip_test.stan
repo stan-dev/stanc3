@@ -4,7 +4,7 @@
 // once, so the summed update moves in front of the loop under a test that
 // the loop runs at least once.
 // Desired outcome: fully vectorized,
-//   `if (1 <= N) { s += (N - (1 - 1)) * w; }` and no loop.
+//   `if (N >= 1) { s += (N - (1 - 1)) * w; }` and no loop.
 data {
   int<lower=0> N;
   real w;

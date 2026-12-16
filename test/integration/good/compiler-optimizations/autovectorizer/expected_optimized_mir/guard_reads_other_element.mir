@@ -25,10 +25,10 @@ log_prob {
     FnValidateSize__("y", "N", N);
     vector[N] y;
     y = rep_vector(0.0, N);
-    for(n in 1:N) {
+    if((N >= 1)) {
       flags[1] = 1;
       if(flags[2]) {
-        y[n] = x[n];
+        y[:] = x;
       }
     }
     target += (promote(flags[1], real, data) + sum(y));
@@ -41,10 +41,10 @@ rev_log_prob {
     FnValidateSize__("y", "N", N);
     vector[N] y;
     y = rep_vector(0.0, N);
-    for(n in 1:N) {
+    if((N >= 1)) {
       flags[1] = 1;
       if(flags[2]) {
-        y[n] = x[n];
+        y[:] = x;
       }
     }
     target += (promote(flags[1], real, data) + sum(y));

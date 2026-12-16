@@ -5,7 +5,7 @@ namespace partial_eval_model_namespace {
 using stan::model::model_base_crtp;
 using namespace stan::math;
 stan::math::profile_map profiles__;
-static constexpr std::array<const char*, 27> locations_array__ =
+static constexpr std::array<const char*, 28> locations_array__ =
   {" (found before start of program)",
   " (in '../partial-eval.stan', line 10, column 2 to column 19)",
   " (in '../partial-eval.stan', line 11, column 2 to column 17)",
@@ -14,6 +14,7 @@ static constexpr std::array<const char*, 27> locations_array__ =
   " (in '../partial-eval.stan', line 14, column 2 to column 35)",
   " (in '../partial-eval.stan', line 17, column 2 to column 18)",
   " (in '../partial-eval.stan', line 20, column 4 to column 75)",
+  " (in '../partial-eval.stan', line 19, column 2 to line 20, column 75)",
   " (in '../partial-eval.stan', line 24, column 2 to column 22)",
   " (in '../partial-eval.stan', line 25, column 2 to column 34)",
   " (in '../partial-eval.stan', line 26, column 2 to column 24)",
@@ -66,74 +67,74 @@ class partial_eval_model final : public model_base_crtp<partial_eval_model> {
     try {
       int pos__;
       pos__ = 1;
-      current_statement__ = 15;
+      current_statement__ = 16;
       context__.validate_dims("data initialization", "N", "int",
         std::vector<size_t>{});
       N = std::numeric_limits<int>::min();
-      current_statement__ = 15;
-      stan::io::read_from_context(N, context__, "N");
-      current_statement__ = 15;
-      stan::math::check_greater_or_equal(function__, "N", N, 0);
       current_statement__ = 16;
+      stan::io::read_from_context(N, context__, "N");
+      current_statement__ = 16;
+      stan::math::check_greater_or_equal(function__, "N", N, 0);
+      current_statement__ = 17;
       context__.validate_dims("data initialization", "n_pair", "int",
         std::vector<size_t>{});
       n_pair = std::numeric_limits<int>::min();
-      current_statement__ = 16;
-      stan::io::read_from_context(n_pair, context__, "n_pair");
-      current_statement__ = 16;
-      stan::math::check_greater_or_equal(function__, "n_pair", n_pair, 0);
       current_statement__ = 17;
-      stan::math::validate_non_negative_index("pair", "N", N);
+      stan::io::read_from_context(n_pair, context__, "n_pair");
+      current_statement__ = 17;
+      stan::math::check_greater_or_equal(function__, "n_pair", n_pair, 0);
       current_statement__ = 18;
+      stan::math::validate_non_negative_index("pair", "N", N);
+      current_statement__ = 19;
       context__.validate_dims("data initialization", "pair", "int",
         std::vector<size_t>{static_cast<size_t>(N)});
       pair = std::vector<int>(N, std::numeric_limits<int>::min());
-      current_statement__ = 18;
-      stan::io::read_from_context(pair, context__, "pair");
-      current_statement__ = 18;
-      stan::math::check_greater_or_equal(function__, "pair", pair, 1);
-      current_statement__ = 18;
-      stan::math::check_less_or_equal(function__, "pair", pair, n_pair);
       current_statement__ = 19;
-      stan::math::validate_non_negative_index("pre_test", "N", N);
+      stan::io::read_from_context(pair, context__, "pair");
+      current_statement__ = 19;
+      stan::math::check_greater_or_equal(function__, "pair", pair, 1);
+      current_statement__ = 19;
+      stan::math::check_less_or_equal(function__, "pair", pair, n_pair);
       current_statement__ = 20;
+      stan::math::validate_non_negative_index("pre_test", "N", N);
+      current_statement__ = 21;
       context__.validate_dims("data initialization", "pre_test", "double",
         std::vector<size_t>{static_cast<size_t>(N)});
       pre_test_data__ = Eigen::Matrix<double,-1,1>::Constant(N,
                           std::numeric_limits<double>::quiet_NaN());
       new (&pre_test)
         Eigen::Map<Eigen::Matrix<double,-1,1>>(pre_test_data__.data(), N);
-      current_statement__ = 20;
-      stan::io::read_from_context(pre_test, context__, "pre_test");
       current_statement__ = 21;
-      stan::math::validate_non_negative_index("treatment", "N", N);
+      stan::io::read_from_context(pre_test, context__, "pre_test");
       current_statement__ = 22;
+      stan::math::validate_non_negative_index("treatment", "N", N);
+      current_statement__ = 23;
       context__.validate_dims("data initialization", "treatment", "double",
         std::vector<size_t>{static_cast<size_t>(N)});
       treatment_data__ = Eigen::Matrix<double,-1,1>::Constant(N,
                            std::numeric_limits<double>::quiet_NaN());
       new (&treatment)
         Eigen::Map<Eigen::Matrix<double,-1,1>>(treatment_data__.data(), N);
-      current_statement__ = 22;
+      current_statement__ = 23;
       stan::io::read_from_context(treatment, context__, "treatment");
-      current_statement__ = 22;
+      current_statement__ = 23;
       stan::math::check_greater_or_equal(function__, "treatment", treatment,
         0);
-      current_statement__ = 22;
-      stan::math::check_less_or_equal(function__, "treatment", treatment, 1);
       current_statement__ = 23;
-      stan::math::validate_non_negative_index("y", "N", N);
+      stan::math::check_less_or_equal(function__, "treatment", treatment, 1);
       current_statement__ = 24;
+      stan::math::validate_non_negative_index("y", "N", N);
+      current_statement__ = 25;
       context__.validate_dims("data initialization", "y", "double",
         std::vector<size_t>{static_cast<size_t>(N)});
       y_data__ = Eigen::Matrix<double,-1,1>::Constant(N,
                    std::numeric_limits<double>::quiet_NaN());
       new (&y) Eigen::Map<Eigen::Matrix<double,-1,1>>(y_data__.data(), N);
-      current_statement__ = 24;
-      stan::io::read_from_context(y, context__, "y");
       current_statement__ = 25;
-      stan::math::validate_non_negative_index("a", "n_pair", n_pair);
+      stan::io::read_from_context(y, context__, "y");
       current_statement__ = 26;
+      stan::math::validate_non_negative_index("a", "n_pair", n_pair);
+      current_statement__ = 27;
       stan::math::validate_non_negative_index("y_hat", "N", N);
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
@@ -171,8 +172,8 @@ class partial_eval_model final : public model_base_crtp<partial_eval_model> {
     // suppress unused var warning
     (void) function__;
     try {
-      std::complex<double> lcm19__;
-      std::complex<double> lcm18__;
+      std::complex<double> lcm21__;
+      std::complex<double> lcm20__;
       current_statement__ = 1;
       auto a =
         in__.template read<Eigen::Matrix<local_scalar_t__,-1,1>>(n_pair);
@@ -188,39 +189,43 @@ class partial_eval_model final : public model_base_crtp<partial_eval_model> {
       auto sigma_y =
         in__.template read_constrain_lub<local_scalar_t__, jacobian__>(0,
           100, lp__);
-      Eigen::Matrix<local_scalar_t__,-1,1> y_hat;
-      current_statement__ = 7;
-      stan::model::assign(y_hat,
-        stan::math::fma(
-          stan::model::rvalue(beta, "beta", stan::model::index_uni(2)),
-          pre_test,
+      Eigen::Matrix<local_scalar_t__,-1,1> y_hat =
+        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
+      current_statement__ = 8;
+      if (stan::math::logical_gte(N, 1)) {
+        current_statement__ = 7;
+        stan::model::assign(y_hat,
           stan::math::fma(
-            stan::model::rvalue(beta, "beta", stan::model::index_uni(1)),
-            treatment,
-            stan::model::rvalue(a, "a", stan::model::index_multi(pair)))),
-        "assigning variable y_hat");
+            stan::model::rvalue(beta, "beta", stan::model::index_uni(2)),
+            pre_test,
+            stan::math::fma(
+              stan::model::rvalue(beta, "beta", stan::model::index_uni(1)),
+              treatment,
+              stan::model::rvalue(a, "a", stan::model::index_multi(pair)))),
+          "assigning variable y_hat");
+      }
       {
-        current_statement__ = 8;
+        current_statement__ = 9;
         lp_accum__.add(stan::math::normal_lpdf<propto__>(mu_a,
                          static_cast<double>(0), static_cast<double>(1)));
-        current_statement__ = 9;
+        current_statement__ = 10;
         lp_accum__.add(stan::math::normal_lpdf<propto__>(a, (100 * mu_a),
                          sigma_a));
-        current_statement__ = 10;
+        current_statement__ = 11;
         lp_accum__.add(stan::math::normal_lpdf<propto__>(beta,
                          static_cast<double>(0), static_cast<double>(100)));
-        current_statement__ = 11;
-        lp_accum__.add(stan::math::normal_lpdf<propto__>(y, y_hat, sigma_y));
-        lcm19__ = stan::math::to_complex(7, 5);
         current_statement__ = 12;
+        lp_accum__.add(stan::math::normal_lpdf<propto__>(y, y_hat, sigma_y));
+        lcm21__ = stan::math::to_complex(7, 5);
+        current_statement__ = 13;
         if (pstream__) {
-          stan::math::stan_print(pstream__, lcm19__);
+          stan::math::stan_print(pstream__, lcm21__);
           *(pstream__) << std::endl;
         }
-        lcm18__ = stan::math::to_complex(5, 4);
-        current_statement__ = 13;
-        lp_accum__.add(stan::math::get_real(lcm18__));
+        lcm20__ = stan::math::to_complex(5, 4);
         current_statement__ = 14;
+        lp_accum__.add(stan::math::get_real(lcm20__));
+        current_statement__ = 15;
         if (pstream__) {
           stan::math::stan_print(pstream__, 0);
           *(pstream__) << std::endl;
@@ -256,8 +261,8 @@ class partial_eval_model final : public model_base_crtp<partial_eval_model> {
     // suppress unused var warning
     (void) function__;
     try {
+      std::complex<double> lcm12__;
       std::complex<double> lcm11__;
-      std::complex<double> lcm10__;
       current_statement__ = 1;
       auto a =
         in__.template read<
@@ -276,39 +281,45 @@ class partial_eval_model final : public model_base_crtp<partial_eval_model> {
       auto sigma_y =
         in__.template read_constrain_lub<local_scalar_t__, jacobian__>(0,
           100, lp__);
-      stan::math::var_value<Eigen::Matrix<double,-1,1>> y_hat;
-      current_statement__ = 7;
-      stan::model::assign(y_hat,
-        stan::math::fma(
-          stan::model::rvalue(beta, "beta", stan::model::index_uni(2)),
-          pre_test,
+      stan::math::var_value<Eigen::Matrix<double,-1,1>> y_hat =
+        stan::math::var_value<Eigen::Matrix<double,-1,1>>(Eigen::Matrix<double,-1,1>::Constant(N,
+                                                            std::numeric_limits<double>::quiet_NaN(
+                                                              )));
+      current_statement__ = 8;
+      if (stan::math::logical_gte(N, 1)) {
+        current_statement__ = 7;
+        stan::model::assign(y_hat,
           stan::math::fma(
-            stan::model::rvalue(beta, "beta", stan::model::index_uni(1)),
-            treatment,
-            stan::model::rvalue(a, "a", stan::model::index_multi(pair)))),
-        "assigning variable y_hat");
+            stan::model::rvalue(beta, "beta", stan::model::index_uni(2)),
+            pre_test,
+            stan::math::fma(
+              stan::model::rvalue(beta, "beta", stan::model::index_uni(1)),
+              treatment,
+              stan::model::rvalue(a, "a", stan::model::index_multi(pair)))),
+          "assigning variable y_hat");
+      }
       {
-        current_statement__ = 8;
+        current_statement__ = 9;
         lp_accum__.add(stan::math::normal_lpdf<propto__>(mu_a,
                          static_cast<double>(0), static_cast<double>(1)));
-        current_statement__ = 9;
+        current_statement__ = 10;
         lp_accum__.add(stan::math::normal_lpdf<propto__>(a, (100 * mu_a),
                          sigma_a));
-        current_statement__ = 10;
+        current_statement__ = 11;
         lp_accum__.add(stan::math::normal_lpdf<propto__>(beta,
                          static_cast<double>(0), static_cast<double>(100)));
-        current_statement__ = 11;
-        lp_accum__.add(stan::math::normal_lpdf<propto__>(y, y_hat, sigma_y));
-        lcm11__ = stan::math::to_complex(7, 5);
         current_statement__ = 12;
+        lp_accum__.add(stan::math::normal_lpdf<propto__>(y, y_hat, sigma_y));
+        lcm12__ = stan::math::to_complex(7, 5);
+        current_statement__ = 13;
         if (pstream__) {
-          stan::math::stan_print(pstream__, lcm11__);
+          stan::math::stan_print(pstream__, lcm12__);
           *(pstream__) << std::endl;
         }
-        lcm10__ = stan::math::to_complex(5, 4);
-        current_statement__ = 13;
-        lp_accum__.add(stan::math::get_real(lcm10__));
+        lcm11__ = stan::math::to_complex(5, 4);
         current_statement__ = 14;
+        lp_accum__.add(stan::math::get_real(lcm11__));
+        current_statement__ = 15;
         if (pstream__) {
           stan::math::stan_print(pstream__, 0);
           *(pstream__) << std::endl;
@@ -383,16 +394,19 @@ class partial_eval_model final : public model_base_crtp<partial_eval_model> {
             stan::math::primitive_value(emit_generated_quantities__)))) {
         return ;
       }
-      current_statement__ = 7;
-      stan::model::assign(y_hat,
-        stan::math::fma(
-          stan::model::rvalue(beta, "beta", stan::model::index_uni(2)),
-          pre_test,
+      current_statement__ = 8;
+      if (stan::math::logical_gte(N, 1)) {
+        current_statement__ = 7;
+        stan::model::assign(y_hat,
           stan::math::fma(
-            stan::model::rvalue(beta, "beta", stan::model::index_uni(1)),
-            treatment,
-            stan::model::rvalue(a, "a", stan::model::index_multi(pair)))),
-        "assigning variable y_hat");
+            stan::model::rvalue(beta, "beta", stan::model::index_uni(2)),
+            pre_test,
+            stan::math::fma(
+              stan::model::rvalue(beta, "beta", stan::model::index_uni(1)),
+              treatment,
+              stan::model::rvalue(a, "a", stan::model::index_multi(pair)))),
+          "assigning variable y_hat");
+      }
       if (emit_transformed_parameters__) {
         out__.write(y_hat);
       }

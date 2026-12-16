@@ -26,9 +26,11 @@ log_prob {
     a = rep_vector(promote(0, real, data), (N + 2));
     FnValidateSize__("b", "N", N);
     vector[N] b;
+    if((N >= 1)) {
+      b[:] = (a[k] * x);
+    }
     for(n in 1:N) {
       a[(k + 1)] = x[n];
-      b[n] = (a[k] * x[n]);
     }
     target += (sum(a) + sum(b));
   } }
@@ -41,9 +43,11 @@ rev_log_prob {
     a = rep_vector(promote(0, real, data), (N + 2));
     FnValidateSize__("b", "N", N);
     vector[N] b;
+    if((N >= 1)) {
+      b[:] = (a[k] * x);
+    }
     for(n in 1:N) {
       a[(k + 1)] = x[n];
-      b[n] = (a[k] * x[n]);
     }
     target += (sum(a) + sum(b));
   } }

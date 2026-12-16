@@ -1,5 +1,5 @@
 // M and N are checked against separate draws of poisson_rng(5).
-// Desired outcome: guard the vectorized increment with if (M <= N).
+// Desired outcome: guard the vectorized increment with if (N >= M).
 // The guard uses the variables and never repeats either random draw.
 transformed data {
   int<upper=poisson_rng(5)> M = 0;

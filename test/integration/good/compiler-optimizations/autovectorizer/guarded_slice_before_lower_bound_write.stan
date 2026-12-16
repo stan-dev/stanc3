@@ -1,6 +1,6 @@
 // The loop reads start once. Moving start = N before the slice would skip
 // all but the last element, even when the original range starts at 1.
-// Desired outcome: guard the slice with if (start <= N) and leave the
+// Desired outcome: guard the slice with if (N >= start) and leave the
 // assignment to start in the residual loop.
 data {
   int<lower=0> N;

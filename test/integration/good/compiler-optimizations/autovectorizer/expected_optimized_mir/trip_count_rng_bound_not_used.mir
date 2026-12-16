@@ -17,8 +17,8 @@ log_prob {
   {
     int count;
     count = 0;
-    for(n in M:N) {
-      count = (count + 1);
+    if((N >= M)) {
+      count = (count + ((N - (M - 1)) * 1));
     }
     target += (promote(count, real, data) * alpha);
   } }
@@ -30,8 +30,8 @@ rev_log_prob {
   {
     int count;
     count = 0;
-    for(n in M:N) {
-      count = (count + 1);
+    if((N >= M)) {
+      count = (count + ((N - (M - 1)) * 1));
     }
     target += (promote(count, real, data) * alpha);
   } }

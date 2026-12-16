@@ -33,8 +33,10 @@ log_prob {
     FnValidateSize__("b1", "N", N);
     vector[N] b1;
     b1 = b0;
+    if((N >= 2)) {
+      a1[2:] = fma(c[2:], d[2:], a1[2:]);
+    }
     for(n in 2:N) {
-      a1[n] = fma(c[n], d[n], a1[n]);
       b1[n] = ((b1[(n - 1)] + a1[n]) + d[n]);
     }
     target += sum(a1);
@@ -49,8 +51,10 @@ rev_log_prob {
     FnValidateSize__("b1", "N", N);
     vector[N] b1;
     b1 = b0;
+    if((N >= 2)) {
+      a1[2:] = fma(c[2:], d[2:], a1[2:]);
+    }
     for(n in 2:N) {
-      a1[n] = fma(c[n], d[n], a1[n]);
       b1[n] = ((b1[(n - 1)] + a1[n]) + d[n]);
     }
     target += sum(a1);

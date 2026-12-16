@@ -8,14 +8,14 @@ prepare_data {
   (FnCheck(trans(Lower 0))(var_name N)(var N))__(0); }
 log_prob {
   {
-    for(i in 1:N) {
-      target += 2.5;
+    if((N >= 1)) {
+      target += ((N - 0) * 2.5);
     }
   } }
 rev_log_prob {
   {
-    for(i in 1:N) {
-      target += 2.5;
+    if((N >= 1)) {
+      target += ((N - 0) * 2.5);
     }
   } }
 

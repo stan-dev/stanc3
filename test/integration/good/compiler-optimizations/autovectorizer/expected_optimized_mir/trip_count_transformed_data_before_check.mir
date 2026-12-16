@@ -5,8 +5,8 @@ prepare_data {
   K = 0;
   data real s;
   s = promote(0, real, data);
-  for(n in 3:K) {
-    s = (s + 1);
+  if((K >= 3)) {
+    s = fma((K - 2), 1, s);
   }
   K = 2;
   FnPrint__(s);

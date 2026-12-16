@@ -14,8 +14,8 @@ log_prob {
   {
     int count;
     count = 0;
-    for(n in 3:N) {
-      count = (count + 1);
+    if((N >= 3)) {
+      count = (count + ((N - (3 - 1)) * 1));
     }
     target += (promote(count, real, data) * alpha);
     target += normal_lupdf(alpha, promote(0, real, data),
@@ -29,8 +29,8 @@ rev_log_prob {
   {
     int count;
     count = 0;
-    for(n in 3:N) {
-      count = (count + 1);
+    if((N >= 3)) {
+      count = (count + ((N - (3 - 1)) * 1));
     }
     target += (promote(count, real, data) * alpha);
     target += normal_lupdf(alpha, promote(0, real, data),

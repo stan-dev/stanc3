@@ -2,10 +2,10 @@
 // v[keys[1, 1]] stays in the loop on the first visit. After the update has
 // moved out, nothing in the loop writes keys and a second visit moves the
 // copy as well.
-//   if (1 <= N) {
+//   if (N >= 1) {
 //     keys[2, :] = abs(keys[2, :]);
 //   }
-//   if (1 <= N) {
+//   if (N >= 1) {
 //     v[keys[1, 1]] = v[keys[1, 1] + 1];
 //   }
 data {

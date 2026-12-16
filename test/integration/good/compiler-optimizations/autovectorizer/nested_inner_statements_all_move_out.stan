@@ -1,5 +1,5 @@
 // Neither inner assignment uses i. Both move out of the outer loop together.
-// Desired outcome: guard the two slice assignments with 1 <= N and 1 <= M
+// Desired outcome: guard the two slice assignments with N >= 1 and M >= 1
 // and leave no loop. In particular M = 0 skips both assignments.
 data {
   int<lower=1> N;

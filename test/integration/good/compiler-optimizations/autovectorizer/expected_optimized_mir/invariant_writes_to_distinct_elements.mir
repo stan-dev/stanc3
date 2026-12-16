@@ -16,7 +16,7 @@ log_prob {
   {
     vector[2] v;
     v = v0;
-    for(n in 1:N) {
+    if((N >= 1)) {
       v[1] = promote(0, real, var);
       v[2] = promote(1, real, var);
     }
@@ -27,7 +27,7 @@ rev_log_prob {
   {
     vector[2] v;
     v = v0;
-    for(n in 1:N) {
+    if((N >= 1)) {
       v[1] = promote(0, real, var);
       v[2] = promote(1, real, var);
     }

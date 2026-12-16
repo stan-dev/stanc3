@@ -28,7 +28,9 @@ log_prob {
     vector[a2_1dim__] a2;
     FnValidateSize__("c2", "N", N);
     vector[N] c2;
-    c2[:] = (d .* e);
+    if((N >= 1)) {
+      c2[:] = (d .* e);
+    }
     for(n in 1:N) {
       a2[(n + 1)] = (a2[n] * b[n]);
     }
@@ -42,7 +44,9 @@ rev_log_prob {
     vector[a2_1dim__] a2;
     FnValidateSize__("c2", "N", N);
     vector[N] c2;
-    c2[:] = (d .* e);
+    if((N >= 1)) {
+      c2[:] = (d .* e);
+    }
     for(n in 1:N) {
       a2[(n + 1)] = (a2[n] * b[n]);
     }

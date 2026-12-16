@@ -1,6 +1,6 @@
 // Each iteration sets the same two elements to the same values.
 // If N is zero, both elements must keep their initial values.
-//   if (1 <= N) {
+//   if (N >= 1) {
 //     v[1] = 0;
 //     v[2] = 1;
 //   }

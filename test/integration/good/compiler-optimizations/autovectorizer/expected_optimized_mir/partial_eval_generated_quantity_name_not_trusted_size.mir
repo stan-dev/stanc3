@@ -4,14 +4,18 @@ log_prob {
   {
     vector[3] x;
     x = rep_vector(1.0, 3);
-    target += std_normal_lupdf(x[1:2]);
+    if(1) {
+      target += std_normal_lupdf(x[1:2]);
+    }
   } }
 
 rev_log_prob {
   {
     vector[3] x;
     x = rep_vector(1.0, 3);
-    target += std_normal_lupdf(x[1:2]);
+    if(1) {
+      target += std_normal_lupdf(x[1:2]);
+    }
   } }
 
 generate_quantities {

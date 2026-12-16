@@ -1,6 +1,6 @@
 // The outer loop reads first on entry and writes it inside the loop.
 // Desired outcome: leave that assignment in the outer loop and vectorize
-// the inner loop to if (i <= N) { y[i:N] = x[i:N]; }.
+// the inner loop to if (N >= i) { y[i:N] = x[i:N]; }.
 data {
   int<lower=1> N;
   vector[N] x;

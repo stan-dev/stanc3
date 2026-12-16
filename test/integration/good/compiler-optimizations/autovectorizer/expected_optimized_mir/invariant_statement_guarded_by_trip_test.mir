@@ -16,7 +16,7 @@ log_prob {
   {
     vector[3] z;
     z = rep_vector(promote(0, real, data), 3);
-    for(i in 1:N) {
+    if((N >= 1)) {
       z = (promote(2, real, data) * y);
     }
     target += normal_lpdf(z, promote(0, real, data), promote(1, real, data));
@@ -26,7 +26,7 @@ rev_log_prob {
   {
     vector[3] z;
     z = rep_vector(promote(0, real, data), 3);
-    for(i in 1:N) {
+    if((N >= 1)) {
       z = (promote(2, real, data) * y);
     }
     target += normal_lpdf(z, promote(0, real, data), promote(1, real, data));
