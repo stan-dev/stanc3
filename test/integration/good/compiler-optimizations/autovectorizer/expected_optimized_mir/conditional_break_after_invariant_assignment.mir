@@ -1,0 +1,54 @@
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../conditional_break_after_invariant_assignment.stan : [exit 0] */
+input_vars {
+  int N;
+  int stop; }
+
+prepare_data {
+  data int N;
+  FnReadData__(N, context__, "N");
+  (FnCheck(trans(Lower 0))(var_name N)(var N))__(0);
+  data int stop;
+  FnReadData__(stop, context__, "stop");
+  (FnCheck(trans(Lower 0))(var_name stop)(var stop))__(0);
+  (FnCheck(trans(Upper 1))(var_name stop)(var stop))__(1); }
+
+log_prob {
+  {
+    int z;
+    z = 0;
+    int w;
+    w = 0;
+    for(i in 1:N) {
+      if(stop) {
+        z = 1;
+        break;
+      }
+      w = 1;
+    }
+    target += (z - w);
+  } }
+
+rev_log_prob {
+  {
+    int z;
+    z = 0;
+    int w;
+    w = 0;
+    for(i in 1:N) {
+      if(stop) {
+        z = 1;
+        break;
+      }
+      w = 1;
+    }
+    target += (z - w);
+  } }
+
+generate_quantities {
+  if(!(emit_transformed_parameters__ || emit_generated_quantities__)) {
+    return;
+  }
+  if(!(emit_generated_quantities__)) {
+    return;
+  } }
+

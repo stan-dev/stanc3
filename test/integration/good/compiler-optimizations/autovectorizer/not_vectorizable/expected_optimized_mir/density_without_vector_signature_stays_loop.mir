@@ -1,0 +1,63 @@
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../density_without_vector_signature_stays_loop.stan : [exit 0] */
+input_vars {
+  int K;
+  array[int, K] successes;
+  int draws;
+  int good;
+  int bad; }
+
+prepare_data {
+  data int K;
+  FnReadData__(K, context__, "K");
+  (FnCheck(trans(Lower 0))(var_name K)(var K))__(0);
+  FnValidateSize__("successes", "K", K);
+  data array[int, K] successes;
+  FnReadData__(successes, context__, "successes");
+  (FnCheck(trans(Lower 0))(var_name successes)(var successes))__(0);
+  data int draws;
+  FnReadData__(draws, context__, "draws");
+  (FnCheck(trans(Lower 0))(var_name draws)(var draws))__(0);
+  data int good;
+  FnReadData__(good, context__, "good");
+  (FnCheck(trans(Lower 0))(var_name good)(var good))__(0);
+  data int bad;
+  FnReadData__(bad, context__, "bad");
+  (FnCheck(trans(Lower 0))(var_name bad)(var bad))__(0); }
+
+log_prob {
+  real mu = (FnReadParam(constrain Identity)(dims())(mem_pattern AoS))__();
+  {
+    for(k in 1:K) {
+      target += hypergeometric_lpmf(successes[k], draws, good, bad);
+    }
+    target += normal_lupdf(mu, promote(0, real, data), promote(1, real, data));
+  } }
+
+rev_log_prob {
+  real mu = (FnReadParam(constrain Identity)(dims())(mem_pattern AoS))__();
+  {
+    for(k in 1:K) {
+      target += hypergeometric_lpmf(successes[k], draws, good, bad);
+    }
+    target += normal_lupdf(mu, promote(0, real, data), promote(1, real, data));
+  } }
+
+generate_quantities {
+  data real
+    mu = (FnReadParam(constrain Identity)(dims())(mem_pattern AoS))__(
+    );
+  (FnWriteParam(unconstrain_opt())(var mu))__();
+  if(!(emit_transformed_parameters__ || emit_generated_quantities__)) {
+    return;
+  }
+  if(!(emit_generated_quantities__)) {
+    return;
+  } }
+
+transform_inits {
+  real mu;
+  FnReadData__(mu, context__, "mu");
+  (FnWriteParam(unconstrain_opt(Identity))(var mu))__(); }
+output_vars {
+  parameters real mu; //real
+}

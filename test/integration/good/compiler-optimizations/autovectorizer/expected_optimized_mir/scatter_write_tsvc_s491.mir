@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../scatter_write_tsvc_s491.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../scatter_write_tsvc_s491.stan : [exit 0] */
 
 input_vars {
   int N;
@@ -37,7 +37,7 @@ log_prob {
     FnValidateSize__("a4", "N", N);
     vector[N] a4;
     a4 = a0;
-    a4[ip[1:N]] = (b[1:N] + (c[1:N] .* d[1:N]));
+    a4[ip] = fma(c, d, b);
     target += sum(a4);
   } }
 
@@ -46,7 +46,7 @@ rev_log_prob {
     FnValidateSize__("a4", "N", N);
     vector[N] a4;
     a4 = a0;
-    a4[ip[1:N]] = (b[1:N] + (c[1:N] .* d[1:N]));
+    a4[ip] = fma(c, d, b);
     target += sum(a4);
   } }
 

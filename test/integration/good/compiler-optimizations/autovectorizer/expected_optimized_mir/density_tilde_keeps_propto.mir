@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../density_tilde_keeps_propto.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../density_tilde_keeps_propto.stan : [exit 0] */
 input_vars {
   int N;
   vector[N] y; }
@@ -22,7 +22,7 @@ log_prob {
     sigma = (FnReadParam(constrain(Lower 0))(dims())(mem_pattern AoS))__(
     );
   {
-    target += normal_lupdf(y[1:N], mu[1:N], sigma);
+    target += normal_lupdf(y, mu, sigma);
   } }
 
 rev_log_prob {
@@ -33,7 +33,7 @@ rev_log_prob {
     sigma = (FnReadParam(constrain(Lower 0))(dims())(mem_pattern AoS))__(
     );
   {
-    target += normal_lupdf(y[1:N], mu[1:N], sigma);
+    target += normal_lupdf(y, mu, sigma);
   } }
 
 generate_quantities {

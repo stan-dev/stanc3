@@ -1,10 +1,8 @@
-// A density whose arguments do not depend on the loop variable. Every
-// iteration adds the same value. The loop becomes one call scaled by the
-// number of iterations.
-// Desired outcome: fully vectorized.
-//   `target += (N - (1 - 1)) * normal_lpdf(0.5, mu, sigma)`
+// Every iteration adds the same density. The guard also applies when
+// the data constrain N to be positive.
+// Desired outcome: if (1 <= N) { target += N * normal_lpdf(0.5 | mu, sigma); }
 data {
-  int<lower=0> N;
+  int<lower=1> N;
 }
 parameters {
   real mu;

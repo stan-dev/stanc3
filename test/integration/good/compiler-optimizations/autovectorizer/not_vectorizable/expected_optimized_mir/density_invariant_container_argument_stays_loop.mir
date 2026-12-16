@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../density_invariant_container_argument_stays_loop.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../density_invariant_container_argument_stays_loop.stan : [exit 0] */
 input_vars {
   int N;
   vector[N] y; }

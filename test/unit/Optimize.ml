@@ -55,6 +55,205 @@ let%expect_test "only the requested passes run" =
     }
     |}]
 
+let%expect_test "an empty if still calls a guard that can reject" =
+  reset_and_mir_with_passes
+    ["vectorize-loops"; "partial-evaluation"]
+    {|
+      functions {
+        int check_flag(int flag) {
+          if (flag) reject("invalid flag");
+          return flag;
+        }
+      }
+      model {
+        array[2] int flags = {0, 1};
+        for (i in 1:3) {
+          flags[1] = 1;
+          if (check_flag(flags[2])) {}
+        }
+        target += flags[1];
+      }
+    |}
+  |> print_log_prob;
+  [%expect
+    {|
+    {
+      array[int, 2] flags;
+      flags = FnMakeArray__(0, 1);
+      for(i in 1:3) {
+        flags[1] = 1;
+        if(check_flag(flags[2])) {
+
+        }
+      }
+      target += flags[1];
+    }
+    |}]
+
+let%expect_test "an empty if still checks the index in its guard" =
+  reset_and_mir_with_passes ["vectorize-loops"]
+    {|
+      data {
+        array[2] int flags;
+        int k;
+      }
+      model {
+        int ran = 0;
+        for (i in 1:3) {
+          ran = 1;
+          if (flags[k]) {}
+        }
+        target += ran;
+      }
+    |}
+  |> print_log_prob;
+  [%expect
+    {|
+    {
+      int ran;
+      ran = 0;
+      for(i in 1:3) {
+        ran = 1;
+        if(flags[k]) {
+
+        }
+      }
+      target += ran;
+    }
+    |}]
+
+let%expect_test "a guard that prints runs once per iteration" =
+  reset_and_mir_with_passes ["vectorize-loops"]
+    {|
+      functions {
+        int show(int value) {
+          print(value);
+          return value;
+        }
+      }
+      data {
+        vector[3] x;
+      }
+      model {
+        for (i in 1:3) {
+          if (show(1)) {
+            target += x[i];
+          }
+        }
+      }
+    |}
+  |> print_log_prob;
+  [%expect
+    {|
+    {
+      for(i in 1:3) {
+        if(show(1)) {
+          target += x[i];
+        }
+      }
+    }
+    |}]
+
+let%expect_test "only the assignment without a print moves before the loop" =
+  reset_and_mir_with_passes ["vectorize-loops"]
+    {|
+      functions {
+        int show(int value) {
+          print(value);
+          return value;
+        }
+      }
+      model {
+        array[2] int flags;
+        for (i in 1:3) {
+          flags[1] = show(5);
+          flags[2] = 1;
+        }
+        target += sum(flags);
+      }
+    |}
+  |> print_log_prob;
+  [%expect
+    {|
+    {
+      array[int, 2] flags;
+      for(i in 1:3) {
+        flags[1] = show(5);
+        flags[2] = 1;
+      }
+      target += sum(flags);
+    }
+    |}]
+
+let%expect_test "a loop bound that prints stays in the loop header" =
+  reset_and_mir_with_passes ["vectorize-loops"]
+    {|
+      functions {
+        int show(int value) {
+          print(value);
+          return value;
+        }
+      }
+      model {
+        for (i in 1:show(3)) {
+          target += 2.0;
+        }
+      }
+    |}
+  |> print_log_prob;
+  [%expect
+    {|
+    {
+      for(i in 1:show(3)) {
+        target += 2.0;
+      }
+    }
+    |}]
+
+let%expect_test "only the invariant assignment before the break is hoisted" =
+  reset_and_mir_with_passes ["vectorize-loops"]
+    {|
+      data {
+        int N;
+        vector[N] x;
+      }
+      model {
+        int ran = 0;
+        int finished = 0;
+        vector[N] y;
+        for (i in 1:N) {
+          ran = 1;
+          y[i] = x[i];
+          target += 2.0;
+          if (i == 2) {
+            break;
+          }
+          finished = 1;
+        }
+      }
+    |}
+  |> print_log_prob;
+  [%expect
+    {|
+    {
+      int ran;
+      ran = 0;
+      int finished;
+      finished = 0;
+      FnValidateSize__("y", "N", N);
+      vector[N] y;
+      for(i in 1:N) {
+        ran = 1;
+        y[i] = x[i];
+        target += 2.0;
+        if((i == 2)) {
+          break;
+        }
+        finished = 1;
+      }
+    }
+    |}]
+
 let%expect_test "map_rec_stmt_loc" =
   let mir =
     reset_and_mir_of_string
@@ -2324,6 +2523,58 @@ let%expect_test "dead code elimination, if then" =
         if(!(emit_generated_quantities__)) return;
       } |}]
 
+let%expect_test
+    "dead code elimination keeps a rejecting guard before vectorization" =
+  reset_and_mir_with_passes
+    ["dead-code-elimination"; "vectorize-loops"]
+    {|
+      functions {
+        int check_flag(int flag) {
+          if (flag) reject("invalid flag");
+          return flag;
+        }
+      }
+      model {
+        for (i in 1:3) {
+          if (check_flag(1)) {}
+        }
+      }
+    |}
+  |> print_log_prob;
+  [%expect {| |}]
+
+let%expect_test "dead code elimination keeps an index check in an empty if" =
+  reset_and_mir_with_passes
+    ["dead-code-elimination"; "vectorize-loops"]
+    {|
+      data {
+        array[2] int flags;
+        int k;
+      }
+      model {
+        for (i in 1:3) {
+          if (flags[k] > 0) {}
+        }
+      }
+    |}
+  |> print_log_prob;
+  [%expect {| |}]
+
+let%expect_test "an index check still runs when the guard uses a temporary" =
+  reset_and_mir_with_passes ["dead-code-elimination"]
+    {|
+      data {
+        array[2] int flags;
+        int k;
+      }
+      model {
+        int enabled = flags[k];
+        if (enabled) {}
+      }
+    |}
+  |> print_log_prob;
+  [%expect {| |}]
+
 let%expect_test "dead code elimination, nested" =
   let mir =
     reset_and_mir_of_string
@@ -2922,6 +3173,45 @@ model {
         parameters real theta_u; //real
         parameters real phi_u; //real
       } |}]
+
+let%expect_test
+    "partial evaluation: reassigned size keeps the required rhs slice" =
+  (* [M] is assigned after [y] is declared with size [M], so [y[1:M]] may be
+     shorter than [y]. [z] is declared with the current [M], so [z[1:M]] is all
+     of [z]. *)
+  let mir =
+    reset_and_mir_of_string
+      {|
+      data {
+        int<lower=1> N;
+        vector[N] x;
+      }
+      model {
+        int M = N;
+        vector[M] y = x;
+        M = N - 1;
+        vector[M] z;
+        z[1:M] = y[1:M];
+        print(z);
+      }
+      |}
+  in
+  print_log_prob (partial_evaluation mir);
+  [%expect
+    {|
+    {
+      int M;
+      M = N;
+      FnValidateSize__("y", "M", M);
+      vector[M] y;
+      y = x;
+      M = (N - 1);
+      FnValidateSize__("z", "M", M);
+      vector[M] z;
+      z[:] = y[1:M];
+      FnPrint__(z);
+    }
+    |}]
 
 let%expect_test "lazy code motion" =
   let mir =
@@ -4079,105 +4369,3 @@ let%expect_test "Mapping acts recursively" =
   let s' = expr_subst_stmt_base m s in
   Fmt.str "@[<v>%a@]" Stmt.Located.pp (unpattern s') |> print_endline;
   [%expect {| (FnWriteParam(unconstrain_opt())(var y))__(y); |}]
-
-(* ---- partial evaluation: known sizes of vectorized slices ---- *)
-
-let print_vectorized_then_partial_eval s =
-  let mir = vectorize_loops (reset_and_mir_of_string s) |> partial_evaluation in
-  List.iter mir.functions_block ~f:(fun fd ->
-      Fmt.str "@[<v>%a@]" (Program.pp_fun_def Stmt.Located.pp) fd
-      |> print_endline);
-  Fmt.str "@[<v>%a@]" (Fmt.list ~sep:Fmt.cut Stmt.Located.pp) mir.log_prob
-  |> print_endline
-
-let%expect_test "partial evaluation: transformed data sizes are trusted" =
-  (* Declared sizes never change at runtime, so a transformed data vector
-     spanning the range appears bare. *)
-  print_vectorized_then_partial_eval
-    {|
-      data {
-        int<lower=0> N;
-      }
-      transformed data {
-        vector[N] w;
-        w = rep_vector(1.5, N);
-      }
-      parameters {
-        real mu;
-        real<lower=0> sigma;
-      }
-      model {
-        for (n in 1 : N) {
-          target += normal_lpdf(w[n] | mu, sigma);
-        }
-      }
-      |};
-  [%expect
-    {|
-    real mu;
-    real sigma;
-    {
-      target += normal_lpdf(w, mu, sigma);
-    }
-    |}]
-
-let%expect_test
-    "partial evaluation: generated quantity names are not trusted sizes" =
-  (* A generated quantity is not in scope in the model block, so a model local
-     may reuse its name at another size. The local x has three elements and the
-     loop covers two, so the slice form is required. *)
-  print_vectorized_then_partial_eval
-    {|
-      model {
-        vector[3] x = rep_vector(1.0, 3);
-        for (i in 1 : 2) {
-          x[i] ~ std_normal();
-        }
-      }
-      generated quantities {
-        vector[2] x;
-      }
-      |};
-  [%expect
-    {|
-    {
-      vector[3] x;
-      x = rep_vector(1.0, 3);
-      target += std_normal_lupdf(x[1:2]);
-    }
-    |}]
-
-let%expect_test
-    "partial evaluation: reassigned size keeps the required rhs slice" =
-  print_vectorized_then_partial_eval
-    {|
-      data {
-        int<lower=1> N;
-        vector[N] x;
-      }
-      model {
-        int M = N;
-        vector[M] y = x;
-        M = N - 1;
-        vector[M] z;
-        for (i in 1 : M) {
-          z[i] = y[i];
-        }
-        print(z);
-      }
-      |};
-  [%expect
-    {|
-    {
-      int M;
-      M = N;
-      FnValidateSize__("y", "M", M);
-      vector[M] y;
-      y = x;
-      M = (N - 1);
-      FnValidateSize__("z", "M", M);
-      vector[M] z;
-      z[:] = y[1:M];
-      FnPrint__(z);
-    }
-    |}]

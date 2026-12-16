@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../self_recurrence_distance_1_tsvc_s321.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../self_recurrence_distance_1_tsvc_s321.stan : [exit 0] */
 input_vars {
   int N;
   vector[N] a0;
@@ -23,7 +23,7 @@ log_prob {
     vector[N] a1;
     a1 = a0;
     for(n in 2:N) {
-      a1[n] = (a1[n] + (a1[(n - 1)] * b[n]));
+      a1[n] = fma(a1[(n - 1)], b[n], a1[n]);
     }
     target += sum(a1);
   } }
@@ -34,7 +34,7 @@ rev_log_prob {
     vector[N] a1;
     a1 = a0;
     for(n in 2:N) {
-      a1[n] = (a1[n] + (a1[(n - 1)] * b[n]));
+      a1[n] = fma(a1[(n - 1)], b[n], a1[n]);
     }
     target += sum(a1);
   } }

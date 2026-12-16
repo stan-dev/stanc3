@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../distribute_recurrence_in_middle_tsvc_s222.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../distribute_recurrence_in_middle_tsvc_s222.stan : [exit 0] */
 input_vars {
   int N;
   vector[N] a0;
@@ -37,7 +37,7 @@ log_prob {
     vector[N] e2;
     e2 = e0;
     for(n in 2:N) {
-      a2[n] = (a2[n] + (b2[n] .* c[n]));
+      a2[n] = fma(b2[n], c[n], a2[n]);
       e2[n] = (e2[(n - 1)] * e2[(n - 1)]);
       a2[n] = (a2[n] - (b2[n] .* c[n]));
     }
@@ -57,7 +57,7 @@ rev_log_prob {
     vector[N] e2;
     e2 = e0;
     for(n in 2:N) {
-      a2[n] = (a2[n] + (b2[n] .* c[n]));
+      a2[n] = fma(b2[n], c[n], a2[n]);
       e2[n] = (e2[(n - 1)] * e2[(n - 1)]);
       a2[n] = (a2[n] - (b2[n] .* c[n]));
     }

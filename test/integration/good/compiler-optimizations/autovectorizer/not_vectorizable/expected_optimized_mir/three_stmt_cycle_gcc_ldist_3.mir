@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../three_stmt_cycle_gcc_ldist_3.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../three_stmt_cycle_gcc_ldist_3.stan : [exit 0] */
 input_vars {
   int N;
   int k; }

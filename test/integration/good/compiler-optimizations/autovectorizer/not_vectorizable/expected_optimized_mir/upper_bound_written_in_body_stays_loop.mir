@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../upper_bound_written_in_body_stays_loop.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../upper_bound_written_in_body_stays_loop.stan : [exit 0] */
 input_vars {
   int M; }
 

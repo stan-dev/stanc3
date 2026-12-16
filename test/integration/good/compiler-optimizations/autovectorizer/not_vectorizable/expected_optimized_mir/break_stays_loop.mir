@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../break_stays_loop.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../break_stays_loop.stan : [exit 0] */
 input_vars {
   int N;
   vector[N] x; }

@@ -1,9 +1,8 @@
-// A density with a gather `alpha[county[n]]` in a loop that starts at 2.
-// The outcome and the index array are both sliced to the iterated range.
-// Desired outcome: fully vectorized.
-//   `target += normal_lpdf(y[2:N], alpha[county[2:N]], sigma)`
+// A density with a gather alpha[county[n]] in a loop that starts at 2.
+// Desired outcome: if (2 <= N) guards both the outcome slice y[2:N] and
+// the gather alpha[county[2:N]].
 data {
-  int<lower=0> N;
+  int<lower=1> N;
   int<lower=1> J;
   array[N] int<lower=1, upper=J> county;
   vector[N] y;

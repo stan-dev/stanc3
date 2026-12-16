@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../true_anti_cycle_sum_tsvc_s1244.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../true_anti_cycle_sum_tsvc_s1244.stan : [exit 0] */
 input_vars {
   int N;
   vector[(N + 1)] a0;
@@ -39,7 +39,7 @@ log_prob {
     vector[N] d5;
     d5 = d0;
     for(n in 1:N) {
-      a5[n] = (b5[n] + (c[n] .* c[n]));
+      a5[n] = fma(c[n], c[n], b5[n]);
       d5[n] = (a5[n] + a5[(n + 1)]);
     }
     target += sum(a5);
@@ -59,7 +59,7 @@ rev_log_prob {
     vector[N] d5;
     d5 = d0;
     for(n in 1:N) {
-      a5[n] = (b5[n] + (c[n] .* c[n]));
+      a5[n] = fma(c[n], c[n], b5[n]);
       d5[n] = (a5[n] + a5[(n + 1)]);
     }
     target += sum(a5);

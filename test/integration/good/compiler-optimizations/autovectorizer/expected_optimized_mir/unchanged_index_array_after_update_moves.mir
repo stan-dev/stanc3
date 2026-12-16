@@ -1,0 +1,62 @@
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../unchanged_index_array_after_update_moves.stan : [exit 0] */
+input_vars {
+  int N;
+  array[array[int, N], 2] keys0;
+  vector[(N + 1)] v0; }
+
+prepare_data {
+  data int pos__;
+  pos__ = 1;
+  data int N;
+  FnReadData__(N, context__, "N");
+  (FnCheck(trans(Lower 1))(var_name N)(var N))__(1);
+  FnValidateSize__("keys0", "N", N);
+  data array[array[int, N], 2] keys0;
+  FnReadData__(keys0, context__, "keys0");
+  (FnCheck(trans(Lower 1))(var_name keys0)(var keys0))__(1);
+  (FnCheck(trans(Upper N))(var_name keys0)(var keys0))__(N);
+  data int v0_1dim__ = (N + 1);
+  FnValidateSize__("v0", "N + 1", v0_1dim__);
+  data vector[v0_1dim__] v0;
+  FnReadData__(v0, context__, "v0"); }
+
+log_prob {
+  {
+    FnValidateSize__("keys", "N", N);
+    array[array[int, N], 2] keys;
+    keys = keys0;
+    data int v_1dim__ = (N + 1);
+    FnValidateSize__("v", "N + 1", v_1dim__);
+    vector[v_1dim__] v;
+    v = v0;
+    for(i in 1:N) {
+      v[keys[1, 1]] = v[(keys[1, 1] + 1)];
+      keys[2, i] = abs(keys[2, i]);
+    }
+    target += (promote(sum(keys[2]), real, data) + sum(v));
+  } }
+
+rev_log_prob {
+  {
+    FnValidateSize__("keys", "N", N);
+    array[array[int, N], 2] keys;
+    keys = keys0;
+    data int v_1dim__ = (N + 1);
+    FnValidateSize__("v", "N + 1", v_1dim__);
+    vector[v_1dim__] v;
+    v = v0;
+    for(i in 1:N) {
+      v[keys[1, 1]] = v[(keys[1, 1] + 1)];
+      keys[2, i] = abs(keys[2, i]);
+    }
+    target += (promote(sum(keys[2]), real, data) + sum(v));
+  } }
+
+generate_quantities {
+  if(!(emit_transformed_parameters__ || emit_generated_quantities__)) {
+    return;
+  }
+  if(!(emit_generated_quantities__)) {
+    return;
+  } }
+

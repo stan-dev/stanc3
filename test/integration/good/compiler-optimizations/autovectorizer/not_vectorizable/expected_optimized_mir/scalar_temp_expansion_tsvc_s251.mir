@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../scalar_temp_expansion_tsvc_s251.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../scalar_temp_expansion_tsvc_s251.stan : [exit 0] */
 input_vars {
   int N;
   vector[N] a0;
@@ -32,7 +32,7 @@ log_prob {
     a1 = a0;
     for(n in 1:N) {
       real s1;
-      s1 = (b[n] + (c[n] * d[n]));
+      s1 = fma(c[n], d[n], b[n]);
       a1[n] = (s1 * s1);
     }
     target += sum(a1);
@@ -45,7 +45,7 @@ rev_log_prob {
     a1 = a0;
     for(n in 1:N) {
       real s1;
-      s1 = (b[n] + (c[n] * d[n]));
+      s1 = fma(c[n], d[n], b[n]);
       a1[n] = (s1 * s1);
     }
     target += sum(a1);

@@ -1,9 +1,9 @@
 // A profile block writes `v[n]` and the next statement reads `v[n]` in a
-// density. The write inside the profile block still counts as a write of `v`
-// in the loop.
-// Desired outcome: left as a loop.
-// The pass does not widen a container that the same loop both writes and
-// reads, so neither statement is rewritten.
+// density. Both accesses select element n in iteration n, so the dependence
+// stays within one iteration and both statements widen in source order.
+// Desired outcome: fully vectorized.
+//   `profile("mu") { v[1:N] = x[1:N] + 1; }` then
+//   `target += normal_lpdf(y[1:N] | v[1:N], sigma)`
 data {
   int<lower=0> N;
   vector[N] x;
