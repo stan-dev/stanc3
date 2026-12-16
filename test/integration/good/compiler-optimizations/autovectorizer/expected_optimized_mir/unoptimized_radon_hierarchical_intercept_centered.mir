@@ -63,10 +63,10 @@ log_prob {
     target += normal_lupdf(beta, promote(0, real, data),
                            promote(10, real, data));
     target += normal_lupdf(alpha, mu_alpha, sigma_alpha);
-    for(n in 1:N) {
-      muj[n] = fma(log_uppm[n], beta[1], alpha[county_idx[n]]);
-      mu[n] = fma(floor_measure[n], beta[2], muj[n]);
-      target += normal_lpdf(log_radon[n], mu[n], sigma_y);
+    if((1 <= N)) {
+      muj[:] = fma(log_uppm, beta[1], alpha[county_idx]);
+      mu[:] = fma(floor_measure, beta[2], muj);
+      target += normal_lpdf(log_radon, mu, sigma_y);
     }
   } }
 
@@ -100,10 +100,10 @@ rev_log_prob {
     target += normal_lupdf(beta, promote(0, real, data),
                            promote(10, real, data));
     target += normal_lupdf(alpha, mu_alpha, sigma_alpha);
-    for(n in 1:N) {
-      muj[n] = fma(log_uppm[n], beta[1], alpha[county_idx[n]]);
-      mu[n] = fma(floor_measure[n], beta[2], muj[n]);
-      target += normal_lpdf(log_radon[n], mu[n], sigma_y);
+    if((1 <= N)) {
+      muj[:] = fma(log_uppm, beta[1], alpha[county_idx]);
+      mu[:] = fma(floor_measure, beta[2], muj);
+      target += normal_lpdf(log_radon, mu, sigma_y);
     }
   } }
 

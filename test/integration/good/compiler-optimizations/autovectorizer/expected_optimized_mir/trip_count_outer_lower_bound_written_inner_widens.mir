@@ -25,7 +25,9 @@ log_prob {
     y = rep_vector(promote(0, real, data), N);
     for(i in first:N) {
       first = 1;
-      y[i:] = x[i:];
+      if((i <= N)) {
+        y[i:] = x[i:];
+      }
     }
     target += normal_lpdf(y, promote(0, real, data), sigma);
   } }
@@ -42,7 +44,9 @@ rev_log_prob {
     y = rep_vector(promote(0, real, data), N);
     for(i in first:N) {
       first = 1;
-      y[i:] = x[i:];
+      if((i <= N)) {
+        y[i:] = x[i:];
+      }
     }
     target += normal_lpdf(y, promote(0, real, data), sigma);
   } }

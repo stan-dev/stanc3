@@ -28,7 +28,9 @@ log_prob {
     sigma = (FnReadParam(constrain(Lower 0))(dims())(mem_pattern AoS))__(
     );
   {
-    target += normal_lpdf(a_data, b[ip], sigma);
+    if((1 <= N)) {
+      target += normal_lpdf(a_data, b[ip], sigma);
+    }
   } }
 
 rev_log_prob {
@@ -36,7 +38,9 @@ rev_log_prob {
     sigma = (FnReadParam(constrain(Lower 0))(dims())(mem_pattern AoS))__(
     );
   {
-    target += normal_lpdf(a_data, b[ip], sigma);
+    if((1 <= N)) {
+      target += normal_lpdf(a_data, b[ip], sigma);
+    }
   } }
 
 generate_quantities {

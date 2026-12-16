@@ -26,8 +26,10 @@ log_prob {
     vector[N] v;
     FnValidateSize__("w", "N", N);
     vector[N] w;
-    v[:] = (x + alpha);
-    w[:] = (y * promote(2, real, data));
+    if((1 <= N)) {
+      v[:] = (x + alpha);
+      w[:] = (y * promote(2, real, data));
+    }
     target += normal_lpdf(v, w, promote(1, real, data));
   } }
 
@@ -40,8 +42,10 @@ rev_log_prob {
     vector[N] v;
     FnValidateSize__("w", "N", N);
     vector[N] w;
-    v[:] = (x + alpha);
-    w[:] = (y * promote(2, real, data));
+    if((1 <= N)) {
+      v[:] = (x + alpha);
+      w[:] = (y * promote(2, real, data));
+    }
     target += normal_lpdf(v, w, promote(1, real, data));
   } }
 

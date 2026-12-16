@@ -17,7 +17,9 @@ log_prob {
   {
     FnValidateSize__("b", "N", N);
     vector[N] b;
-    b[:] = exp(x);
+    if((1 <= N)) {
+      b[:] = exp(x);
+    }
     for(i in 1:N) {
       while(1) {
         break;
@@ -29,7 +31,9 @@ rev_log_prob {
   {
     FnValidateSize__("b", "N", N);
     vector[N] b;
-    b[:] = exp(x);
+    if((1 <= N)) {
+      b[:] = exp(x);
+    }
     for(i in 1:N) {
       while(1) {
         break;
