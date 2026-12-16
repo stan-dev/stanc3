@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../reduction_density_in_function_local.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../reduction_density_in_function_local.stan : [exit 0] */
 functions {
   real normal_loop1_lpdf(vector y, vector mu, real sigma) {
     {
@@ -39,7 +39,7 @@ log_prob {
   {
     FnValidateSize__("mu1", "N", N);
     vector[N] mu1;
-    mu1 = (alpha + (beta * x));
+    mu1 = fma(beta, x, alpha);
     target += normal_loop1_lpdf(y, mu1, sigma);
   } }
 
@@ -54,7 +54,7 @@ rev_log_prob {
   {
     FnValidateSize__("mu1", "N", N);
     vector[N] mu1;
-    mu1 = (alpha + (beta * x));
+    mu1 = fma(beta, x, alpha);
     target += normal_loop1_lpdf(y, mu1, sigma);
   } }
 

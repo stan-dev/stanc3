@@ -1,0 +1,29 @@
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../constant_target_increment.stan : [exit 0] */
+input_vars {
+  int N; }
+
+prepare_data {
+  data int N;
+  FnReadData__(N, context__, "N");
+  (FnCheck(trans(Lower 0))(var_name N)(var N))__(0); }
+log_prob {
+  {
+    for(i in 1:N) {
+      target += 2.5;
+    }
+  } }
+rev_log_prob {
+  {
+    for(i in 1:N) {
+      target += 2.5;
+    }
+  } }
+
+generate_quantities {
+  if(!(emit_transformed_parameters__ || emit_generated_quantities__)) {
+    return;
+  }
+  if(!(emit_generated_quantities__)) {
+    return;
+  } }
+

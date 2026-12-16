@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../density_of_widened_function_argument.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../density_of_widened_function_argument.stan : [exit 0] */
 input_vars {
   int M; }
 
@@ -13,7 +13,7 @@ log_prob {
     g = (FnReadParam(constrain Identity)(dims(M))(mem_pattern AoS))__(
     );
   {
-    target += std_normal_lupdf(exp(g[1:M]));
+    target += std_normal_lupdf(exp(g));
   } }
 
 rev_log_prob {
@@ -21,7 +21,7 @@ rev_log_prob {
     g = (FnReadParam(constrain Identity)(dims(M))(mem_pattern AoS))__(
     );
   {
-    target += std_normal_lupdf(exp(g[1:M]));
+    target += std_normal_lupdf(exp(g));
   } }
 
 generate_quantities {

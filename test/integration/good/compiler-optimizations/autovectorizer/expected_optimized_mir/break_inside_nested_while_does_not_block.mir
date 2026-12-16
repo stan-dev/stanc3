@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../break_inside_nested_while_does_not_block.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../break_inside_nested_while_does_not_block.stan : [exit 0] */
 input_vars {
   int N;
   vector[N] x; }
@@ -17,7 +17,7 @@ log_prob {
   {
     FnValidateSize__("b", "N", N);
     vector[N] b;
-    b[1:N] = exp(x[1:N]);
+    b[:] = exp(x);
     for(i in 1:N) {
       while(1) {
         break;
@@ -29,7 +29,7 @@ rev_log_prob {
   {
     FnValidateSize__("b", "N", N);
     vector[N] b;
-    b[1:N] = exp(x[1:N]);
+    b[:] = exp(x);
     for(i in 1:N) {
       while(1) {
         break;

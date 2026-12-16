@@ -1,0 +1,36 @@
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../update_reads_both_flag_elements.stan : [exit 0] */
+input_vars {
+  array[int, 2] initial_flags; }
+
+prepare_data {
+  data array[int, 2] initial_flags;
+  FnReadData__(initial_flags, context__, "initial_flags"); }
+
+log_prob {
+  {
+    array[int, 2] flags;
+    flags = initial_flags;
+    for(i in 1:2) {
+      flags[1] = (flags[1] + flags[2]);
+    }
+    target += flags[1];
+  } }
+
+rev_log_prob {
+  {
+    array[int, 2] flags;
+    flags = initial_flags;
+    for(i in 1:2) {
+      flags[1] = (flags[1] + flags[2]);
+    }
+    target += flags[1];
+  } }
+
+generate_quantities {
+  if(!(emit_transformed_parameters__ || emit_generated_quantities__)) {
+    return;
+  }
+  if(!(emit_generated_quantities__)) {
+    return;
+  } }
+

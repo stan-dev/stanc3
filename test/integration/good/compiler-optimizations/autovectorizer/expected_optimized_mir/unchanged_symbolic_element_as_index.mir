@@ -1,0 +1,49 @@
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../unchanged_symbolic_element_as_index.stan : [exit 0] */
+input_vars {
+  int k;
+  vector[3] v0; }
+
+prepare_data {
+  data int pos__;
+  pos__ = 1;
+  data int k;
+  FnReadData__(k, context__, "k");
+  (FnCheck(trans(Lower 1))(var_name k)(var k))__(1);
+  (FnCheck(trans(Upper 2))(var_name k)(var k))__(2);
+  data vector[3] v0;
+  FnReadData__(v0, context__, "v0"); }
+
+log_prob {
+  {
+    array[int, 3] keys;
+    keys = FnMakeArray__(2, 2, 1);
+    vector[3] v;
+    v = v0;
+    for(i in 1:2) {
+      keys[k] = 1;
+      v[keys[(k + 1)]] = v[(keys[(k + 1)] + 1)];
+    }
+    target += (promote(keys[k], real, data) + sum(v));
+  } }
+
+rev_log_prob {
+  {
+    array[int, 3] keys;
+    keys = FnMakeArray__(2, 2, 1);
+    vector[3] v;
+    v = v0;
+    for(i in 1:2) {
+      keys[k] = 1;
+      v[keys[(k + 1)]] = v[(keys[(k + 1)] + 1)];
+    }
+    target += (promote(keys[k], real, data) + sum(v));
+  } }
+
+generate_quantities {
+  if(!(emit_transformed_parameters__ || emit_generated_quantities__)) {
+    return;
+  }
+  if(!(emit_generated_quantities__)) {
+    return;
+  } }
+

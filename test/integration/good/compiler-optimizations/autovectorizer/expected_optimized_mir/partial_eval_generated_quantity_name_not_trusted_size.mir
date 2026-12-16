@@ -1,0 +1,28 @@
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../partial_eval_generated_quantity_name_not_trusted_size.stan : [exit 0] */
+
+log_prob {
+  {
+    vector[3] x;
+    x = rep_vector(1.0, 3);
+    target += std_normal_lupdf(x[1:2]);
+  } }
+
+rev_log_prob {
+  {
+    vector[3] x;
+    x = rep_vector(1.0, 3);
+    target += std_normal_lupdf(x[1:2]);
+  } }
+
+generate_quantities {
+  if(!(emit_transformed_parameters__ || emit_generated_quantities__)) {
+    return;
+  }
+  if(!(emit_generated_quantities__)) {
+    return;
+  }
+  data vector[2] x;
+  (FnWriteParam(unconstrain_opt())(var x))__(); }
+output_vars {
+  generated_quantities vector[2] x; //vector[2]
+}

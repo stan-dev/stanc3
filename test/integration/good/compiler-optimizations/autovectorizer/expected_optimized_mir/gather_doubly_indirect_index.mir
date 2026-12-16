@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../gather_doubly_indirect_index.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../gather_doubly_indirect_index.stan : [exit 0] */
 input_vars {
   int N;
   int J;
@@ -38,7 +38,7 @@ log_prob {
     sigma = (FnReadParam(constrain(Lower 0))(dims())(mem_pattern AoS))__(
     );
   {
-    target += normal_lpdf(y[1:N], alpha[county[site[1:N]]], sigma);
+    target += normal_lpdf(y, alpha[county[site]], sigma);
   } }
 
 rev_log_prob {
@@ -49,7 +49,7 @@ rev_log_prob {
     sigma = (FnReadParam(constrain(Lower 0))(dims())(mem_pattern AoS))__(
     );
   {
-    target += normal_lpdf(y[1:N], alpha[county[site[1:N]]], sigma);
+    target += normal_lpdf(y, alpha[county[site]], sigma);
   } }
 
 generate_quantities {

@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../density_inside_profile_block.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../density_inside_profile_block.stan : [exit 0] */
 input_vars {
   int N;
   vector[N] x;
@@ -23,7 +23,7 @@ log_prob {
     );
   {
     profile("lik"){
-      target += normal_lpdf(y[1:N], x[1:N], sigma);
+      target += normal_lpdf(y, x, sigma);
     }
   } }
 
@@ -33,7 +33,7 @@ rev_log_prob {
     );
   {
     profile("lik"){
-      target += normal_lpdf(y[1:N], x[1:N], sigma);
+      target += normal_lpdf(y, x, sigma);
     }
   } }
 

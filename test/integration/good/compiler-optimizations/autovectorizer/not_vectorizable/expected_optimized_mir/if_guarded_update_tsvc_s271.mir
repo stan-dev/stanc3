@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../if_guarded_update_tsvc_s271.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../if_guarded_update_tsvc_s271.stan : [exit 0] */
 input_vars {
   int N;
   vector[N] a0;
@@ -28,7 +28,7 @@ log_prob {
     a3 = a0;
     for(n in 1:N) {
       if((b0[n] > 0)) {
-        a3[n] = (a3[n] + (b0[n] * c[n]));
+        a3[n] = fma(b0[n], c[n], a3[n]);
       }
     }
     target += sum(a3);
@@ -41,7 +41,7 @@ rev_log_prob {
     a3 = a0;
     for(n in 1:N) {
       if((b0[n] > 0)) {
-        a3[n] = (a3[n] + (b0[n] * c[n]));
+        a3[n] = fma(b0[n], c[n], a3[n]);
       }
     }
     target += sum(a3);

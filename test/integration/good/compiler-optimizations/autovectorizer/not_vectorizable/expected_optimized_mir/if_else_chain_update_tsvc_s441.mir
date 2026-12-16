@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../if_else_chain_update_tsvc_s441.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../if_else_chain_update_tsvc_s441.stan : [exit 0] */
 input_vars {
   int N;
   vector[N] a0;
@@ -32,12 +32,12 @@ log_prob {
     a4 = a0;
     for(n in 1:N) {
       if((d[n] < 0)) {
-        a4[n] = (a4[n] + (b0[n] * c[n]));
+        a4[n] = fma(b0[n], c[n], a4[n]);
       } else {
         if((d[n] == 0)) {
-          a4[n] = (a4[n] + (b0[n] * b0[n]));
+          a4[n] = fma(b0[n], b0[n], a4[n]);
         } else {
-          a4[n] = (a4[n] + (c[n] * c[n]));
+          a4[n] = fma(c[n], c[n], a4[n]);
         }
       }
     }
@@ -51,12 +51,12 @@ rev_log_prob {
     a4 = a0;
     for(n in 1:N) {
       if((d[n] < 0)) {
-        a4[n] = (a4[n] + (b0[n] * c[n]));
+        a4[n] = fma(b0[n], c[n], a4[n]);
       } else {
         if((d[n] == 0)) {
-          a4[n] = (a4[n] + (b0[n] * b0[n]));
+          a4[n] = fma(b0[n], b0[n], a4[n]);
         } else {
-          a4[n] = (a4[n] + (c[n] * c[n]));
+          a4[n] = fma(c[n], c[n], a4[n]);
         }
       }
     }
