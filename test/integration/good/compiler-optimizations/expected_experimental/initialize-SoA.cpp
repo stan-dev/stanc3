@@ -75,8 +75,7 @@ class initialize_SoA_model final : public model_base_crtp<initialize_SoA_model> 
       auto arr_vec =
         in__.template read<
           std::vector<Eigen::Matrix<local_scalar_t__,-1,1>>>(3, 4);
-      Eigen::Matrix<local_scalar_t__,-1,1> x =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(3, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> x;
       stan::model::assign(lcm15__, y, "assigning variable lcm15__");
       stan::model::assign(x, lcm15__, "assigning variable x");
       {
@@ -141,10 +140,7 @@ class initialize_SoA_model final : public model_base_crtp<initialize_SoA_model> 
         in__.template read<
           std::vector<stan::math::var_value<Eigen::Matrix<double,-1,1>>>>(3,
           4);
-      stan::math::var_value<Eigen::Matrix<double,-1,1>> x =
-        stan::math::var_value<Eigen::Matrix<double,-1,1>>(Eigen::Matrix<double,-1,1>::Constant(3,
-                                                            std::numeric_limits<double>::quiet_NaN(
-                                                              )));
+      stan::math::var_value<Eigen::Matrix<double,-1,1>> x;
       stan::model::assign(lcm11__, y, "assigning variable lcm11__");
       stan::model::assign(x, lcm11__, "assigning variable x");
       {
@@ -217,9 +213,7 @@ class initialize_SoA_model final : public model_base_crtp<initialize_SoA_model> 
       auto arr_vec =
         in__.template read<
           std::vector<Eigen::Matrix<local_scalar_t__,-1,1>>>(3, 4);
-      Eigen::Matrix<double,-1,1> x =
-        Eigen::Matrix<double,-1,1>::Constant(3,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,1> x;
       out__.write(y);
       {
         {

@@ -126,8 +126,7 @@ class inliner_same_names_model final : public model_base_crtp<inliner_same_names
     try {
       Eigen::Matrix<local_scalar_t__,-1,1> R =
         Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,1> out =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> out;
       {
         int inline_foo_ot10__;
         current_statement__ = 3;
@@ -171,10 +170,7 @@ class inliner_same_names_model final : public model_base_crtp<inliner_same_names
         stan::math::var_value<Eigen::Matrix<double,-1,1>>(Eigen::Matrix<double,-1,1>::Constant(N,
                                                             std::numeric_limits<double>::quiet_NaN(
                                                               )));
-      stan::math::var_value<Eigen::Matrix<double,-1,1>> out =
-        stan::math::var_value<Eigen::Matrix<double,-1,1>>(Eigen::Matrix<double,-1,1>::Constant(N,
-                                                            std::numeric_limits<double>::quiet_NaN(
-                                                              )));
+      stan::math::var_value<Eigen::Matrix<double,-1,1>> out;
       {
         int inline_foo_ot6__;
         current_statement__ = 3;
@@ -228,9 +224,7 @@ class inliner_same_names_model final : public model_base_crtp<inliner_same_names
       Eigen::Matrix<double,-1,1> R =
         Eigen::Matrix<double,-1,1>::Constant(N,
           std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,1> out =
-        Eigen::Matrix<double,-1,1>::Constant(N,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,1> out;
       if (stan::math::logical_negation(
             (stan::math::primitive_value(emit_transformed_parameters__) ||
             stan::math::primitive_value(emit_generated_quantities__)))) {

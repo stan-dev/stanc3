@@ -307,9 +307,7 @@ class ad_level_failing_model final : public model_base_crtp<ad_level_failing_mod
       auto delta =
         in__.template read_constrain_lb<local_scalar_t__, jacobian__>(0,
           lp__);
-      std::vector<std::vector<local_scalar_t__>> y =
-        std::vector<std::vector<local_scalar_t__>>(N_t,
-          std::vector<local_scalar_t__>(4, DUMMY_VAR__));
+      std::vector<std::vector<local_scalar_t__>> y;
       {
         std::vector<local_scalar_t__> theta;
         current_statement__ = 6;
@@ -413,9 +411,7 @@ class ad_level_failing_model final : public model_base_crtp<ad_level_failing_mod
       auto delta =
         in__.template read_constrain_lb<local_scalar_t__, jacobian__>(0,
           lp__);
-      std::vector<std::vector<local_scalar_t__>> y =
-        std::vector<std::vector<local_scalar_t__>>(N_t,
-          std::vector<local_scalar_t__>(4, DUMMY_VAR__));
+      std::vector<std::vector<local_scalar_t__>> y;
       {
         std::vector<local_scalar_t__> theta;
         current_statement__ = 6;
@@ -530,9 +526,7 @@ class ad_level_failing_model final : public model_base_crtp<ad_level_failing_mod
       auto delta =
         in__.template read_constrain_lb<local_scalar_t__, jacobian__>(0,
           lp__);
-      std::vector<std::vector<double>> y =
-        std::vector<std::vector<double>>(N_t,
-          std::vector<double>(4, std::numeric_limits<double>::quiet_NaN()));
+      std::vector<std::vector<double>> y;
       out__.write(beta);
       out__.write(gamma);
       out__.write(xi);

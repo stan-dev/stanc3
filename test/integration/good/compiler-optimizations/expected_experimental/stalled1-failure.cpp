@@ -124,7 +124,6 @@ class stalled1_failure_model final : public model_base_crtp<stalled1_failure_mod
       current_statement__ = 25;
       stan::io::read_from_context(x2, context__, "x2");
       current_statement__ = 26;
-      K = std::numeric_limits<int>::min();
       current_statement__ = 27;
       stan::math::validate_non_negative_index("x1x2", "I", I);
       current_statement__ = 28;
@@ -194,7 +193,7 @@ class stalled1_failure_model final : public model_base_crtp<stalled1_failure_mod
       auto b =
         in__.template read<
           std::vector<Eigen::Matrix<local_scalar_t__,-1,1>>>(I, 8);
-      local_scalar_t__ sigma = DUMMY_VAR__;
+      local_scalar_t__ sigma;
       lcm29__ = (1 / stan::math::sqrt(tau));
       sigma = lcm29__;
       {
@@ -308,7 +307,7 @@ class stalled1_failure_model final : public model_base_crtp<stalled1_failure_mod
         in__.template read<
           std::vector<stan::math::var_value<Eigen::Matrix<double,-1,1>>>>(I,
           8);
-      local_scalar_t__ sigma = DUMMY_VAR__;
+      local_scalar_t__ sigma;
       lcm18__ = (1 / stan::math::sqrt(tau));
       sigma = lcm18__;
       {
@@ -433,7 +432,7 @@ class stalled1_failure_model final : public model_base_crtp<stalled1_failure_mod
       auto b =
         in__.template read<
           std::vector<Eigen::Matrix<local_scalar_t__,-1,1>>>(I, 8);
-      double sigma = std::numeric_limits<double>::quiet_NaN();
+      double sigma;
       out__.write(alpha0);
       out__.write(alpha1);
       out__.write(alpha2);
@@ -590,9 +589,9 @@ class stalled1_failure_model final : public model_base_crtp<stalled1_failure_mod
       out__.write_free_lb(0, tau);
       std::vector<Eigen::Matrix<local_scalar_t__,-1,1>> b =
         std::vector<Eigen::Matrix<local_scalar_t__,-1,1>>(I,
-          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(K, DUMMY_VAR__));
+          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(8, DUMMY_VAR__));
       current_statement__ = 6;
-      for (int idx1__ = 1; idx1__ <= K; ++idx1__) {
+      for (int idx1__ = 1; idx1__ <= 8; ++idx1__) {
         for (int idx2__ = 1; idx2__ <= I; ++idx2__) {
           current_statement__ = 6;
           stan::model::assign(b, in__.read<local_scalar_t__>(),

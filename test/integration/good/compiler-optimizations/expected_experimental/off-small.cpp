@@ -203,12 +203,9 @@ class off_small_model final : public model_base_crtp<off_small_model> {
       auto sigma_y =
         in__.template read_constrain_lub<local_scalar_t__, jacobian__>(0,
           100, lp__);
-      Eigen::Matrix<local_scalar_t__,-1,1> a1 =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(J, DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,1> a2 =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(J, DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,1> y_hat =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> a1;
+      Eigen::Matrix<local_scalar_t__,-1,1> a2;
+      Eigen::Matrix<local_scalar_t__,-1,1> y_hat;
       stan::model::assign(lcm17__,
         stan::math::fma(static_cast<double>(10), mu_a1,
           stan::math::multiply(sigma_a1, eta1)), "assigning variable lcm17__");
@@ -302,18 +299,9 @@ class off_small_model final : public model_base_crtp<off_small_model> {
       auto sigma_y =
         in__.template read_constrain_lub<local_scalar_t__, jacobian__>(0,
           100, lp__);
-      stan::math::var_value<Eigen::Matrix<double,-1,1>> a1 =
-        stan::math::var_value<Eigen::Matrix<double,-1,1>>(Eigen::Matrix<double,-1,1>::Constant(J,
-                                                            std::numeric_limits<double>::quiet_NaN(
-                                                              )));
-      stan::math::var_value<Eigen::Matrix<double,-1,1>> a2 =
-        stan::math::var_value<Eigen::Matrix<double,-1,1>>(Eigen::Matrix<double,-1,1>::Constant(J,
-                                                            std::numeric_limits<double>::quiet_NaN(
-                                                              )));
-      stan::math::var_value<Eigen::Matrix<double,-1,1>> y_hat =
-        stan::math::var_value<Eigen::Matrix<double,-1,1>>(Eigen::Matrix<double,-1,1>::Constant(N,
-                                                            std::numeric_limits<double>::quiet_NaN(
-                                                              )));
+      stan::math::var_value<Eigen::Matrix<double,-1,1>> a1;
+      stan::math::var_value<Eigen::Matrix<double,-1,1>> a2;
+      stan::math::var_value<Eigen::Matrix<double,-1,1>> y_hat;
       stan::model::assign(lcm8__,
         stan::math::fma(static_cast<double>(10), mu_a1,
           stan::math::multiply(sigma_a1, eta1)), "assigning variable lcm8__");
@@ -414,15 +402,9 @@ class off_small_model final : public model_base_crtp<off_small_model> {
       auto sigma_y =
         in__.template read_constrain_lub<local_scalar_t__, jacobian__>(0,
           100, lp__);
-      Eigen::Matrix<double,-1,1> a1 =
-        Eigen::Matrix<double,-1,1>::Constant(J,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,1> a2 =
-        Eigen::Matrix<double,-1,1>::Constant(J,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,1> y_hat =
-        Eigen::Matrix<double,-1,1>::Constant(N,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,1> a1;
+      Eigen::Matrix<double,-1,1> a2;
+      Eigen::Matrix<double,-1,1> y_hat;
       out__.write(beta);
       out__.write(eta1);
       out__.write(eta2);

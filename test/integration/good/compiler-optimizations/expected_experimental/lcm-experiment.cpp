@@ -48,11 +48,9 @@ class lcm_experiment_model final : public model_base_crtp<lcm_experiment_model> 
       current_statement__ = 1;
       stan::io::read_from_context(j, context__, "j");
       current_statement__ = 2;
-      z = std::numeric_limits<double>::quiet_NaN();
       lcm4__ = static_cast<double>(1);
       z = static_cast<double>(1);
       current_statement__ = 3;
-      x = std::numeric_limits<double>::quiet_NaN();
       {
         current_statement__ = 4;
         x = stan::math::normal_rng(123, 1, base_rng__);

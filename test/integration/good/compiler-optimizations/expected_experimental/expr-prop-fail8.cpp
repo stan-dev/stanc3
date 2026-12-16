@@ -183,7 +183,7 @@ class expr_prop_fail8_model final : public model_base_crtp<expr_prop_fail8_model
       current_statement__ = 6;
       auto phi_std_raw =
         in__.template read<Eigen::Matrix<local_scalar_t__,-1,1>>(N);
-      local_scalar_t__ sigma_phi = DUMMY_VAR__;
+      local_scalar_t__ sigma_phi;
       lcm9__ = stan::math::inv_sqrt(tau_phi);
       sigma_phi = lcm9__;
       Eigen::Matrix<local_scalar_t__,-1,1> phi;
@@ -252,7 +252,7 @@ class expr_prop_fail8_model final : public model_base_crtp<expr_prop_fail8_model
       auto phi_std_raw =
         in__.template read<
           stan::math::var_value<Eigen::Matrix<double,-1,1>>>(N);
-      local_scalar_t__ sigma_phi = DUMMY_VAR__;
+      local_scalar_t__ sigma_phi;
       lcm6__ = stan::math::inv_sqrt(tau_phi);
       sigma_phi = lcm6__;
       stan::math::var_value<Eigen::Matrix<double,-1,1>> phi;
@@ -330,10 +330,8 @@ class expr_prop_fail8_model final : public model_base_crtp<expr_prop_fail8_model
       current_statement__ = 6;
       auto phi_std_raw =
         in__.template read<Eigen::Matrix<local_scalar_t__,-1,1>>(N);
-      double sigma_phi = std::numeric_limits<double>::quiet_NaN();
-      Eigen::Matrix<double,-1,1> phi =
-        Eigen::Matrix<double,-1,1>::Constant(N,
-          std::numeric_limits<double>::quiet_NaN());
+      double sigma_phi;
+      Eigen::Matrix<double,-1,1> phi;
       out__.write(beta0);
       out__.write(beta1);
       out__.write(tau_theta);
