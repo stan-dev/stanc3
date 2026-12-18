@@ -23,10 +23,10 @@ log_prob {
     vector[N] mu2;
     FnValidateSize__("v2", "N", N);
     vector[N] v2;
-    v2 = v0;
+    v2 = promote(v0, real, var);
     for(n in 1:N) {
       mu2[n] = (v2[n] + promote(1, real, data));
-      v2[n] = x[n];
+      v2[n] = promote(x[n], real, var);
     }
     target += (sum(mu2) + sum(v2));
   } }
@@ -37,10 +37,10 @@ rev_log_prob {
     vector[N] mu2;
     FnValidateSize__("v2", "N", N);
     vector[N] v2;
-    v2 = v0;
+    v2 = promote(v0, real, var);
     for(n in 1:N) {
       mu2[n] = (v2[n] + promote(1, real, data));
-      v2[n] = x[n];
+      v2[n] = promote(x[n], real, var);
     }
     target += (sum(mu2) + sum(v2));
   } }

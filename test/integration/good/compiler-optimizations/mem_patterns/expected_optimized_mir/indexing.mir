@@ -1244,7 +1244,11 @@ vector[N] tp_aos_loop_vec_v_multi_uni_idx: AoS
              ((pattern (Lit Int 1))
               (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
           UVector
-          ((pattern (Lit Real 2.0))
+          ((pattern
+            (Promotion
+             ((pattern (Lit Real 2.0))
+              (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
+             UReal AutoDiffable))
            (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))))
         (meta <opaque>))
        ((pattern
@@ -2641,7 +2645,11 @@ vector[N] tp_aos_loop_vec_v_multi_uni_idx: AoS
              ((pattern (Lit Int 1))
               (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
           UVector
-          ((pattern (Lit Real 2.0))
+          ((pattern
+            (Promotion
+             ((pattern (Lit Real 2.0))
+              (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
+             UReal AutoDiffable))
            (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))))
         (meta <opaque>))
        ((pattern

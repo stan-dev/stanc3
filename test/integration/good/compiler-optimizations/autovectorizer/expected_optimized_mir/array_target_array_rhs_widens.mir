@@ -18,7 +18,7 @@ log_prob {
   {
     FnValidateSize__("v", "N", N);
     array[real, N] v;
-    v[:] = exp(x);
+    v[:] = promote(exp(x), real, var);
     target += normal_lpdf(v, promote(0, real, data), sigma);
   } }
 
@@ -29,7 +29,7 @@ rev_log_prob {
   {
     FnValidateSize__("v", "N", N);
     array[real, N] v;
-    v[:] = exp(x);
+    v[:] = promote(exp(x), real, var);
     target += normal_lpdf(v, promote(0, real, data), sigma);
   } }
 

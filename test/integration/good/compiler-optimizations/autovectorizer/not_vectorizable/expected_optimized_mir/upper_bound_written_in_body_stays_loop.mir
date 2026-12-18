@@ -13,7 +13,7 @@ log_prob {
     g = (FnReadParam(constrain Identity)(dims(M))(mem_pattern AoS))__(
     );
   {
-    int m;
+    data int m;
     m = M;
     for(k in 1:m) {
       target += std_normal_lupdf(g[k]);
@@ -26,7 +26,7 @@ rev_log_prob {
     g = (FnReadParam(constrain Identity)(dims(M))(mem_pattern AoS))__(
     );
   {
-    int m;
+    data int m;
     m = M;
     for(k in 1:m) {
       target += std_normal_lupdf(g[k]);

@@ -404,26 +404,26 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
           lp_accum__.add(2);
         }
         current_statement__ = 41;
-        x = stan::math::promote_scalar<local_scalar_t__>(3);
+        x = 3;
         current_statement__ = 42;
         lp_accum__.add(stan::math::promote_scalar<local_scalar_t__>(3));
         current_statement__ = 44;
         if (stan::math::logical_gt(theta, 2)) {
           current_statement__ = 43;
-          x = stan::math::promote_scalar<local_scalar_t__>(2);
+          x = 2;
         }
         current_statement__ = 45;
         lp_accum__.add(x);
         current_statement__ = 46;
         lp_accum__.add(stan::math::promote_scalar<local_scalar_t__>(247));
         current_statement__ = 47;
-        x = stan::math::promote_scalar<local_scalar_t__>(576);
+        x = 576;
         current_statement__ = 48;
         lp_accum__.add(stan::math::promote_scalar<local_scalar_t__>(576));
         current_statement__ = 50;
         if (stan::math::logical_gt(theta, 46)) {
           current_statement__ = 49;
-          x = stan::math::promote_scalar<local_scalar_t__>(5880);
+          x = 5880;
         }
         current_statement__ = 51;
         lp_accum__.add(x);
@@ -528,7 +528,7 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
         }
         local_scalar_t__ dataonlyvar;
         current_statement__ = 91;
-        dataonlyvar = stan::math::promote_scalar<local_scalar_t__>(3);
+        dataonlyvar = 3;
         current_statement__ = 92;
         lp_accum__.add(dataonlyvar);
         local_scalar_t__ paramvar = DUMMY_VAR__;
@@ -729,26 +729,26 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
           lp_accum__.add(2);
         }
         current_statement__ = 41;
-        x = stan::math::promote_scalar<local_scalar_t__>(3);
+        x = 3;
         current_statement__ = 42;
         lp_accum__.add(stan::math::promote_scalar<local_scalar_t__>(3));
         current_statement__ = 44;
         if (stan::math::logical_gt(theta, 2)) {
           current_statement__ = 43;
-          x = stan::math::promote_scalar<local_scalar_t__>(2);
+          x = 2;
         }
         current_statement__ = 45;
         lp_accum__.add(x);
         current_statement__ = 46;
         lp_accum__.add(stan::math::promote_scalar<local_scalar_t__>(247));
         current_statement__ = 47;
-        x = stan::math::promote_scalar<local_scalar_t__>(576);
+        x = 576;
         current_statement__ = 48;
         lp_accum__.add(stan::math::promote_scalar<local_scalar_t__>(576));
         current_statement__ = 50;
         if (stan::math::logical_gt(theta, 46)) {
           current_statement__ = 49;
-          x = stan::math::promote_scalar<local_scalar_t__>(5880);
+          x = 5880;
         }
         current_statement__ = 51;
         lp_accum__.add(x);
@@ -853,7 +853,7 @@ class optimizations_model final : public model_base_crtp<optimizations_model> {
         }
         local_scalar_t__ dataonlyvar;
         current_statement__ = 91;
-        dataonlyvar = stan::math::promote_scalar<local_scalar_t__>(3);
+        dataonlyvar = 3;
         current_statement__ = 92;
         lp_accum__.add(dataonlyvar);
         local_scalar_t__ paramvar = DUMMY_VAR__;

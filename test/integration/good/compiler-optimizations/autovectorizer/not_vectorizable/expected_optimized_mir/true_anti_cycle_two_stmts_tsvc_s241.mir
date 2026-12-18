@@ -31,13 +31,13 @@ log_prob {
     data int a2_1dim__ = (N + 1);
     FnValidateSize__("a2", "N + 1", a2_1dim__);
     vector[a2_1dim__] a2;
-    a2 = a0;
+    a2 = promote(a0, real, var);
     FnValidateSize__("b2", "N", N);
     vector[N] b2;
-    b2 = b0;
+    b2 = promote(b0, real, var);
     FnValidateSize__("d2", "N", N);
     vector[N] d2;
-    d2 = d0;
+    d2 = promote(d0, real, var);
     for(n in 1:N) {
       a2[n] = ((b2[n] .* c[n]) .* d2[n]);
       b2[n] = ((a2[n] .* a2[(n + 1)]) .* d2[n]);
@@ -51,13 +51,13 @@ rev_log_prob {
     data int a2_1dim__ = (N + 1);
     FnValidateSize__("a2", "N + 1", a2_1dim__);
     vector[a2_1dim__] a2;
-    a2 = a0;
+    a2 = promote(a0, real, var);
     FnValidateSize__("b2", "N", N);
     vector[N] b2;
-    b2 = b0;
+    b2 = promote(b0, real, var);
     FnValidateSize__("d2", "N", N);
     vector[N] d2;
-    d2 = d0;
+    d2 = promote(d0, real, var);
     for(n in 1:N) {
       a2[n] = ((b2[n] .* c[n]) .* d2[n]);
       b2[n] = ((a2[n] .* a2[(n + 1)]) .* d2[n]);

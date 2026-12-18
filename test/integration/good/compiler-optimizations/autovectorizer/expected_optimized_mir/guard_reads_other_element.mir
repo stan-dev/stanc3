@@ -20,15 +20,15 @@ prepare_data {
 
 log_prob {
   {
-    array[int, 2] flags;
+    data array[int, 2] flags;
     flags = FnMakeArray__(0, enabled);
     FnValidateSize__("y", "N", N);
     vector[N] y;
-    y = rep_vector(0.0, N);
+    y = promote(rep_vector(0.0, N), real, var);
     for(n in 1:N) {
       flags[1] = 1;
       if(flags[2]) {
-        y[n] = x[n];
+        y[n] = promote(x[n], real, var);
       }
     }
     target += (promote(flags[1], real, data) + sum(y));
@@ -36,15 +36,15 @@ log_prob {
 
 rev_log_prob {
   {
-    array[int, 2] flags;
+    data array[int, 2] flags;
     flags = FnMakeArray__(0, enabled);
     FnValidateSize__("y", "N", N);
     vector[N] y;
-    y = rep_vector(0.0, N);
+    y = promote(rep_vector(0.0, N), real, var);
     for(n in 1:N) {
       flags[1] = 1;
       if(flags[2]) {
-        y[n] = x[n];
+        y[n] = promote(x[n], real, var);
       }
     }
     target += (promote(flags[1], real, data) + sum(y));

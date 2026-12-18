@@ -214,11 +214,16 @@ let throw_exn exn_type args =
   Stmts.block ((stream_decl :: List.map ~f:add_to_string args) @ [throw])
 
 let rec lower_statement Stmt.{pattern; meta} : stmt list =
-  let remove_promotions (e : 'a Expr.t) =
+  let remove_promotions (e : Expr.Typed.t) =
     (* assignment handles one level of promotion internally, don't do it
        twice *)
     match e.pattern with
-    | Promotion (_, UTuple _, _) -> e
+    | Promotion (inner, UComplex, _)
+      when UnsizedType.is_scalar_type (Expr.Typed.type_of inner) ->
+        e
+    | Promotion (inner, (UTuple _ as t), _)
+      when UnsizedType.equal (Expr.Typed.type_of inner) t ->
+        e
     | Promotion (e, _, _) -> e
     | _ -> e in
   let location =
@@ -247,10 +252,13 @@ let rec lower_statement Stmt.{pattern; meta} : stmt list =
       , (( {meta= {Expr.Typed.Meta.type_= UInt | UReal | UComplex; _}; _}
          | {pattern= FunApp (CompilerInternal (FnReadParam _), _); _} ) as rhs)
       ) ->
-      Assign (lower_nonrange_lbase lhs, lower_expr rhs) |> wrap_e
+      Assign (lower_nonrange_lbase lhs, lower_expr (remove_promotions rhs))
+      |> wrap_e
   | Assignment ((LVariable assignee, idcs), (UInt | UReal | UComplex), rhs)
     when List.for_all ~f:is_single_index idcs ->
-      Assign (lower_indexed_simple (Var assignee) idcs, lower_expr rhs)
+      Assign
+        ( lower_indexed_simple (Var assignee) idcs
+        , lower_expr (remove_promotions rhs) )
       |> wrap_e
   | Assignment (lhs, _, rhs) ->
       (* Assignments of arrays, vectors etc. need to use `assign()` and worry about deep copies *)

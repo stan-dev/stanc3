@@ -1341,30 +1341,27 @@ let check_assignment_operator loc assop lhs rhs =
         | LValue ({lmeta= {type_; ad_level; _}; _} as lval), _ -> (
             verify_assignment_non_function loc (name_of_lval lval) rhs.type_;
             match
-              SignatureMismatch.check_of_same_type_mod_conv type_ rhs.type_
+              SignatureMismatch.check_convertable_types (ad_level, type_)
+                (rhs.ad_level, rhs.type_)
             with
-            | Ok p -> (p, ad_level)
+            | Ok p -> p
             | Error _ -> err lhs Equals rhs)
         | ( LTuplePack {lvals; _}
           , {type_= UnsizedType.UTuple tps; ad_level= TupleAD ads; loc} ) ->
-            let proms, ad_levels =
+            let proms =
               let rvs =
                 List.map2 ~f:(fun t ad -> {type_= t; ad_level= ad; loc}) tps ads
               in
-              match List.map2 ~f:typechk lvals rvs with
-              | exception Invalid_argument _ -> err lhs Equals rhs
-              | l -> List.split l in
+              try List.map2 ~f:typechk lvals rvs
+              with Invalid_argument _ -> err lhs Equals rhs in
             if
               List.exists
                 ~f:(function Promotion.NoPromotion -> false | _ -> true)
                 proms
-            then (TuplePromotion proms, TupleAD ad_levels)
-            else (NoPromotion, TupleAD ad_levels)
+            then TuplePromotion proms
+            else NoPromotion
         | LTuplePack _, _ -> err lhs Equals rhs in
-      let prom, ad_level = typechk lhs rhs.emeta in
-      let rhs =
-        (* Hack: need RHS to properly get promoted to var if needed *)
-        {rhs with emeta= {rhs.emeta with ad_level}} in
+      let prom = typechk lhs rhs.emeta in
       Promotion.promote rhs prom
   | OperatorAssign op -> (
       let args =
@@ -1701,16 +1698,14 @@ let check_return loc cf tenv e =
   | Returning (_, expected) -> (
       let te = check_expression cf tenv e in
       let actual = te.emeta.type_ in
-      match SignatureMismatch.check_of_same_type_mod_conv expected actual with
-      | Ok _ ->
-          (* we ignore the promotion from SignatureMismatch so we can get one
-             that _also_ ensures our returns use local_scalar_t *)
-          let promotions =
-            Promotion.get_type_promotion_exn
-              ( UnsizedType.fill_adtype_for_type UnsizedType.AutoDiffable
-                  expected
-              , expected )
-              (te.emeta.ad_level, actual) in
+      match
+        SignatureMismatch.check_convertable_types
+          ( (* ensures our returns use local_scalar_t *)
+            UnsizedType.fill_adtype_for_type UnsizedType.AutoDiffable expected
+          , expected )
+          (te.emeta.ad_level, actual)
+      with
+      | Ok promotions ->
           let promoted = Promotion.promote te promotions in
           mk_typed_statement ~stmt:(Return promoted)
             ~flow_type:(complete (CReturn loc)) ~loc
@@ -1956,12 +1951,10 @@ and check_var_decl_initial_value cf tenv {identifier; initial_value} =
         check_lvalue cf tenv
           {lval= LVariable identifier; lmeta= {loc= identifier.id_loc}} in
       let rhs = check_expression cf tenv e in
-      let rhs =
-        (* Hack: need the RHS to be promoted correctly to vars if needed *)
-        {rhs with emeta= {rhs.emeta with ad_level= lhs.lmeta.ad_level}} in
       match
-        SignatureMismatch.check_of_same_type_mod_conv lhs.lmeta.type_
-          rhs.emeta.type_
+        SignatureMismatch.check_convertable_types
+          (lhs.lmeta.ad_level, lhs.lmeta.type_)
+          (rhs.emeta.ad_level, rhs.emeta.type_)
       with
       | Ok p -> Ast.{identifier; initial_value= Some (Promotion.promote rhs p)}
       | Error _ ->

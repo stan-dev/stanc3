@@ -40,7 +40,7 @@ let%expect_test "Prefix-Op-Example" =
     (((pattern
        (Block
         (((pattern
-           (Decl (decl_adtype AutoDiffable) (decl_id i) (decl_type (Sized SInt))
+           (Decl (decl_adtype DataOnly) (decl_id i) (decl_type (Sized SInt))
             (initialize Default) (decl_annotations ())))
           (meta <opaque>))
          ((pattern

@@ -12,7 +12,7 @@ log_prob {
     alpha = (FnReadParam(constrain Identity)(dims())(mem_pattern AoS))__(
     );
   {
-    int last;
+    data int last;
     last = N;
     real z;
     z = promote(0, real, var);
@@ -30,7 +30,7 @@ rev_log_prob {
     alpha = (FnReadParam(constrain Identity)(dims())(mem_pattern AoS))__(
     );
   {
-    int last;
+    data int last;
     last = N;
     real z;
     z = promote(0, real, var);

@@ -25,9 +25,10 @@ log_prob {
   {
     FnValidateSize__("a5", "N", N);
     vector[N] a5;
-    a5 = a0;
+    a5 = promote(a0, real, var);
     for(n in 1:N) {
-      a5[n] = fma(c[n], promote((n + 1), real, data), b0[n]);
+      a5[n] = promote(fma(c[n], promote((n + 1), real, data), b0[n]), real,
+                      var);
     }
     target += sum(a5);
   } }
@@ -36,9 +37,10 @@ rev_log_prob {
   {
     FnValidateSize__("a5", "N", N);
     vector[N] a5;
-    a5 = a0;
+    a5 = promote(a0, real, var);
     for(n in 1:N) {
-      a5[n] = fma(c[n], promote((n + 1), real, data), b0[n]);
+      a5[n] = promote(fma(c[n], promote((n + 1), real, data), b0[n]), real,
+                      var);
     }
     target += sum(a5);
   } }

@@ -18,17 +18,17 @@ log_prob {
     sigma = (FnReadParam(constrain(Lower 0))(dims())(mem_pattern AoS))__(
     );
   {
-    int first;
+    data int first;
     first = 1;
-    int last;
+    data int last;
     last = N;
     FnValidateSize__("y", "N", N);
     vector[N] y;
-    y = rep_vector(promote(0, real, data), N);
+    y = promote(rep_vector(promote(0, real, data), N), real, var);
     for(i in first:last) {
       first = 1;
       last = N;
-      y[i:last] = x[i:last];
+      y[i:last] = promote(x[i:last], real, var);
     }
     target += normal_lpdf(y, promote(0, real, data), sigma);
   } }
@@ -38,17 +38,17 @@ rev_log_prob {
     sigma = (FnReadParam(constrain(Lower 0))(dims())(mem_pattern AoS))__(
     );
   {
-    int first;
+    data int first;
     first = 1;
-    int last;
+    data int last;
     last = N;
     FnValidateSize__("y", "N", N);
     vector[N] y;
-    y = rep_vector(promote(0, real, data), N);
+    y = promote(rep_vector(promote(0, real, data), N), real, var);
     for(i in first:last) {
       first = 1;
       last = N;
-      y[i:last] = x[i:last];
+      y[i:last] = promote(x[i:last], real, var);
     }
     target += normal_lpdf(y, promote(0, real, data), sigma);
   } }

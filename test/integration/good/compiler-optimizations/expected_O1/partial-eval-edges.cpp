@@ -293,7 +293,7 @@ class partial_eval_edges_model final : public model_base_crtp<partial_eval_edges
       ninf_val = stan::math::negative_infinity();
       double q;
       current_statement__ = 3;
-      q = static_cast<double>((((d * N) + 1) / 2));
+      q = (((d * N) + 1) / 2);
       double h;
       current_statement__ = 4;
       h = half(((d * N) + 1), pstream__);
@@ -318,7 +318,7 @@ class partial_eval_edges_model final : public model_base_crtp<partial_eval_edges
       hs = inline_head_sum_return1__;
       double r;
       current_statement__ = 7;
-      r = static_cast<double>(0);
+      r = 0;
       {
         current_statement__ = 14;
         if (stan::math::logical_lt(n, 0)) {

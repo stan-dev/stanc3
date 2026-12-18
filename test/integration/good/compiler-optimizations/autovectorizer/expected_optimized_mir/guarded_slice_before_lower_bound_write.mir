@@ -22,12 +22,12 @@ log_prob {
     alpha = (FnReadParam(constrain Identity)(dims())(mem_pattern AoS))__(
     );
   {
-    int start;
+    data int start;
     start = first;
     FnValidateSize__("y", "N", N);
     vector[N] y;
-    y = rep_vector(promote(0, real, data), N);
-    y[start:] = (promote(2, real, data) * x[start:]);
+    y = promote(rep_vector(promote(0, real, data), N), real, var);
+    y[start:] = promote((promote(2, real, data) * x[start:]), real, var);
     for(n in start:N) {
       start = N;
     }
@@ -39,12 +39,12 @@ rev_log_prob {
     alpha = (FnReadParam(constrain Identity)(dims())(mem_pattern AoS))__(
     );
   {
-    int start;
+    data int start;
     start = first;
     FnValidateSize__("y", "N", N);
     vector[N] y;
-    y = rep_vector(promote(0, real, data), N);
-    y[start:] = (promote(2, real, data) * x[start:]);
+    y = promote(rep_vector(promote(0, real, data), N), real, var);
+    y[start:] = promote((promote(2, real, data) * x[start:]), real, var);
     for(n in start:N) {
       start = N;
     }

@@ -18,7 +18,7 @@ log_prob {
   {
     FnValidateSize__("v8", "N", N);
     vector[N] v8;
-    v8 = w;
+    v8 = promote(w, real, var);
     real s8;
     s8 = promote(0, real, var);
     for(n in 2:N) {
@@ -32,7 +32,7 @@ rev_log_prob {
   {
     FnValidateSize__("v8", "N", N);
     vector[N] v8;
-    v8 = w;
+    v8 = promote(w, real, var);
     real s8;
     s8 = promote(0, real, var);
     for(n in 2:N) {

@@ -26,7 +26,7 @@ log_prob {
     vector[N] v;
     for(n in 1:N) {
       profile("mu"){
-        v[n] = (x[n] + promote(1, real, data));
+        v[n] = promote((x[n] + promote(1, real, data)), real, var);
       }
       target += normal_lpdf(y[n], v[n], sigma);
     }
@@ -41,7 +41,7 @@ rev_log_prob {
     vector[N] v;
     for(n in 1:N) {
       profile("mu"){
-        v[n] = (x[n] + promote(1, real, data));
+        v[n] = promote((x[n] + promote(1, real, data)), real, var);
       }
       target += normal_lpdf(y[n], v[n], sigma);
     }

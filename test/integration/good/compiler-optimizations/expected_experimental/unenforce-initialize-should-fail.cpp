@@ -85,22 +85,22 @@ class unenforce_initialize_should_fail_model final : public model_base_crtp<unen
     // suppress unused var warning
     (void) function__;
     try {
-      std::vector<Eigen::Matrix<double,-1,1>> lcm18__;
+      std::vector<Eigen::Matrix<double,-1,1>> lcm23__;
       current_statement__ = 1;
       auto param = in__.template read<local_scalar_t__>();
       std::vector<Eigen::Matrix<double,-1,1>> local =
         std::vector<Eigen::Matrix<double,-1,1>>(2,
           Eigen::Matrix<double,-1,1>::Constant(5,
             std::numeric_limits<double>::quiet_NaN()));
-      stan::model::assign(lcm18__,
+      stan::model::assign(lcm23__,
         stan::math::rep_array(stan::math::zeros_vector(5), 2),
-        "assigning variable lcm18__");
-      stan::model::assign(local, lcm18__, "assigning variable local");
+        "assigning variable lcm23__");
+      stan::model::assign(local, lcm23__, "assigning variable local");
       {
         {
           current_statement__ = 3;
           stan::model::assign(local,
-            (stan::model::rvalue(lcm18__, "lcm18__",
+            (stan::model::rvalue(lcm23__, "lcm23__",
                stan::model::index_uni(1), stan::model::index_uni(1)) + 1),
             "assigning variable local", stan::model::index_uni(1),
             stan::model::index_uni(1));
@@ -203,22 +203,22 @@ class unenforce_initialize_should_fail_model final : public model_base_crtp<unen
     // suppress unused var warning
     (void) function__;
     try {
-      std::vector<Eigen::Matrix<double,-1,1>> lcm12__;
+      std::vector<Eigen::Matrix<double,-1,1>> lcm17__;
       current_statement__ = 1;
       auto param = in__.template read<local_scalar_t__>();
       std::vector<Eigen::Matrix<double,-1,1>> local =
         std::vector<Eigen::Matrix<double,-1,1>>(2,
           Eigen::Matrix<double,-1,1>::Constant(5,
             std::numeric_limits<double>::quiet_NaN()));
-      stan::model::assign(lcm12__,
+      stan::model::assign(lcm17__,
         stan::math::rep_array(stan::math::zeros_vector(5), 2),
-        "assigning variable lcm12__");
-      stan::model::assign(local, lcm12__, "assigning variable local");
+        "assigning variable lcm17__");
+      stan::model::assign(local, lcm17__, "assigning variable local");
       {
         {
           current_statement__ = 3;
           stan::model::assign(local,
-            (stan::model::rvalue(lcm12__, "lcm12__",
+            (stan::model::rvalue(lcm17__, "lcm17__",
                stan::model::index_uni(1), stan::model::index_uni(1)) + 1),
             "assigning variable local", stan::model::index_uni(1),
             stan::model::index_uni(1));
@@ -332,7 +332,7 @@ class unenforce_initialize_should_fail_model final : public model_base_crtp<unen
     // suppress unused var warning
     (void) function__;
     try {
-      std::vector<Eigen::Matrix<double,-1,1>> lcm1__;
+      std::vector<Eigen::Matrix<double,-1,1>> lcm11__;
       current_statement__ = 1;
       auto param = in__.template read<local_scalar_t__>();
       std::vector<Eigen::Matrix<double,-1,1>> local =
@@ -345,17 +345,18 @@ class unenforce_initialize_should_fail_model final : public model_base_crtp<unen
             stan::math::primitive_value(emit_generated_quantities__)))) {
         return ;
       }
-      stan::model::assign(lcm1__,
+      stan::model::assign(lcm11__,
         stan::math::rep_array(stan::math::zeros_vector(5), 2),
-        "assigning variable lcm1__");
-      stan::model::assign(local, lcm1__, "assigning variable local");
+        "assigning variable lcm11__");
+      stan::model::assign(local, lcm11__, "assigning variable local");
       {
         {
           current_statement__ = 3;
           stan::model::assign(local,
-            (stan::model::rvalue(lcm1__, "lcm1__", stan::model::index_uni(1),
-               stan::model::index_uni(1)) + 1), "assigning variable local",
-            stan::model::index_uni(1), stan::model::index_uni(1));
+            (stan::model::rvalue(lcm11__, "lcm11__",
+               stan::model::index_uni(1), stan::model::index_uni(1)) + 1),
+            "assigning variable local", stan::model::index_uni(1),
+            stan::model::index_uni(1));
           {
             current_statement__ = 3;
             stan::model::assign(local,

@@ -15,7 +15,7 @@ prepare_data {
 log_prob {
   {
     vector[2] v;
-    v = v0;
+    v = promote(v0, real, var);
     for(n in 1:N) {
       v[1] = promote(0, real, var);
       v[2] = promote(1, real, var);
@@ -26,7 +26,7 @@ log_prob {
 rev_log_prob {
   {
     vector[2] v;
-    v = v0;
+    v = promote(v0, real, var);
     for(n in 1:N) {
       v[1] = promote(0, real, var);
       v[2] = promote(1, real, var);

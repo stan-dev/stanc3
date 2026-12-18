@@ -2,10 +2,10 @@
 matrix[10, 10] row_soa: SoA
 matrix[10, 10] udf_input_aos: AoS
 matrix[10, 10] user_func_aos: AoS
-matrix[10, 10] empty_user_func_aos: AoS
+matrix[10, 10] empty_user_func_aos: SoA
 matrix[10, 10] inner_empty_user_func_aos: AoS
-matrix[10, 10] int_aos_mul_aos: AoS
-matrix[10, 10] mul_two_aos: AoS
+matrix[10, 10] int_aos_mul_aos: SoA
+matrix[10, 10] mul_two_aos: SoA
 ((functions_block
   (((fdrt (ReturnType UMatrix)) (fdname empty_user_func) (fdsuffix FnPlain) 
     (fdargs ()) (fdannotations ())
@@ -118,7 +118,11 @@ matrix[10, 10] mul_two_aos: AoS
     (meta <opaque>))
    ((pattern
      (Assignment ((LVariable empty_user_func_aos) ()) UMatrix
-      ((pattern (FunApp (UserDefined empty_user_func FnPlain) ()))
+      ((pattern
+        (Promotion
+         ((pattern (FunApp (UserDefined empty_user_func FnPlain) ()))
+          (meta ((type_ UMatrix) (loc <opaque>) (adlevel DataOnly))))
+         UReal AutoDiffable))
        (meta ((type_ UMatrix) (loc <opaque>) (adlevel AutoDiffable))))))
     (meta <opaque>))
    ((pattern
@@ -268,14 +272,18 @@ matrix[10, 10] mul_two_aos: AoS
      (Decl (decl_adtype AutoDiffable) (decl_id empty_user_func_aos)
       (decl_type
        (Sized
-        (SMatrix AoS
+        (SMatrix SoA
          ((pattern (Lit Int 10)) (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
          ((pattern (Lit Int 10)) (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
       (initialize Default) (decl_annotations ())))
     (meta <opaque>))
    ((pattern
      (Assignment ((LVariable empty_user_func_aos) ()) UMatrix
-      ((pattern (FunApp (UserDefined empty_user_func FnPlain) ()))
+      ((pattern
+        (Promotion
+         ((pattern (FunApp (UserDefined empty_user_func FnPlain) ()))
+          (meta ((type_ UMatrix) (loc <opaque>) (adlevel DataOnly))))
+         UReal AutoDiffable))
        (meta ((type_ UMatrix) (loc <opaque>) (adlevel AutoDiffable))))))
     (meta <opaque>))
    ((pattern
@@ -301,7 +309,7 @@ matrix[10, 10] mul_two_aos: AoS
      (Decl (decl_adtype AutoDiffable) (decl_id int_aos_mul_aos)
       (decl_type
        (Sized
-        (SMatrix AoS
+        (SMatrix SoA
          ((pattern (Lit Int 10)) (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
          ((pattern (Lit Int 10)) (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
       (initialize Default) (decl_annotations ())))
@@ -327,7 +335,7 @@ matrix[10, 10] mul_two_aos: AoS
      (Decl (decl_adtype AutoDiffable) (decl_id mul_two_aos)
       (decl_type
        (Sized
-        (SMatrix AoS
+        (SMatrix SoA
          ((pattern (Lit Int 10)) (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
          ((pattern (Lit Int 10)) (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
       (initialize Default) (decl_annotations ())))
@@ -491,7 +499,11 @@ matrix[10, 10] mul_two_aos: AoS
     (meta <opaque>))
    ((pattern
      (Assignment ((LVariable empty_user_func_aos) ()) UMatrix
-      ((pattern (FunApp (UserDefined empty_user_func FnPlain) ()))
+      ((pattern
+        (Promotion
+         ((pattern (FunApp (UserDefined empty_user_func FnPlain) ()))
+          (meta ((type_ UMatrix) (loc <opaque>) (adlevel DataOnly))))
+         UReal AutoDiffable))
        (meta ((type_ UMatrix) (loc <opaque>) (adlevel AutoDiffable))))))
     (meta <opaque>))
    ((pattern
@@ -807,11 +819,6 @@ matrix[10, 10] mul_two_aos: AoS
 ../return_types_and_udfs_demotes.stan:25:5: warning: Optimization hazard (SoA): Right hand side of assignment to 'user_func_aos' is all AoS: udf_input_aos
 ../return_types_and_udfs_demotes.stan:25:5: warning: Optimization hazard (SoA): Function 'mat_ret_user_func' on right hand side of assignment to 'user_func_aos' is not supported by SoA: udf_input_aos
 ../return_types_and_udfs_demotes.stan:25:5: warning: Optimization hazard (SoA): The left hand side 'user_func_aos' is AoS, so the following values from the right hand side will be demoted: udf_input_aos
-../return_types_and_udfs_demotes.stan:26:5: warning: Optimization hazard (SoA): Function 'empty_user_func' on right hand side of assignment to 'empty_user_func_aos' is not supported by SoA: 
 ../return_types_and_udfs_demotes.stan:27:5: warning: Optimization hazard (SoA): Right hand side of assignment to 'inner_empty_user_func_aos' is all AoS: udf_input_aos
 ../return_types_and_udfs_demotes.stan:27:5: warning: Optimization hazard (SoA): The left hand side 'inner_empty_user_func_aos' is AoS, so the following values from the right hand side will be demoted: udf_input_aos
-../return_types_and_udfs_demotes.stan:28:5: warning: Optimization hazard (SoA): Right hand side of assignment to 'int_aos_mul_aos' is all AoS: empty_user_func_aos
-../return_types_and_udfs_demotes.stan:28:5: warning: Optimization hazard (SoA): The left hand side 'int_aos_mul_aos' is AoS, so the following values from the right hand side will be demoted: empty_user_func_aos
-../return_types_and_udfs_demotes.stan:29:5: warning: Optimization hazard (SoA): Right hand side of assignment to 'mul_two_aos' is all AoS: int_aos_mul_aos, user_func_aos
-../return_types_and_udfs_demotes.stan:29:5: warning: Optimization hazard (SoA): The left hand side 'mul_two_aos' is AoS, so the following values from the right hand side will be demoted: int_aos_mul_aos, user_func_aos
 */
