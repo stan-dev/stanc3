@@ -293,7 +293,7 @@ let is_rhs_promotable rhs =
        for non-matrix autodiff types and some 'dangerous' operations like
        ternaries and the container creation functions *)
     let insufficient = (~ad_matrix:false, ~all_data:false) in
-    let ( + ) (~ad_matrix:m1, ~all_data:d1) (~ad_matrix:m2, ~all_data:d2) =
+    let ( |& ) (~ad_matrix:m1, ~all_data:d1) (~ad_matrix:m2, ~all_data:d2) =
       (~ad_matrix:(m1 || m2), ~all_data:(d1 && d2)) in
     let base adlevel type_ =
       if not (UnsizedType.is_autodifftype adlevel) then data
@@ -306,7 +306,7 @@ let is_rhs_promotable rhs =
       match pattern with
       | FunApp (kind, exprs) -> (
           let check_all exprs =
-            List.fold_left ~init:data ~f:(fun acc e -> acc + check e) exprs
+            List.fold_left ~init:data ~f:(fun acc e -> acc |& check e) exprs
           in
           match kind with
           | Fun_kind.StanLib (name, _) | CompilerInternal (FnReturnSoA name)
@@ -331,7 +331,7 @@ let is_rhs_promotable rhs =
           check expr
       | Var _ | Lit _ -> base adlevel type_
       | TernaryIf _ -> insufficient
-      | EAnd (lhs, rhs) | EOr (lhs, rhs) -> check lhs + check rhs
+      | EAnd (lhs, rhs) | EOr (lhs, rhs) -> check lhs |& check rhs
     else base adlevel type_ in
   let ~ad_matrix, ~all_data = check rhs in
   ad_matrix || all_data
