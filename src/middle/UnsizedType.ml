@@ -295,6 +295,7 @@ let rec fill_adtype_for_type ad ut =
         internal_errorf
           "Attempting to give a non-tuple a TupleAD type: type %t ad %t"
           [pp $ ut; pp_autodifftype $ ad]) [@coverage off]
+  | _, UInt -> DataOnly
   | _, _ -> ad
 
 (** List all possible tuple sub-names for IO purposes. E.g, the decl

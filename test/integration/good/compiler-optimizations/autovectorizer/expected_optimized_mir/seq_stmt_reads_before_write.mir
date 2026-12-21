@@ -21,10 +21,10 @@ log_prob {
   {
     FnValidateSize__("v4", "N", N);
     vector[N] v4;
-    v4 = v0;
+    v4 = promote(v0, real, var);
     for(n in 1:N) {
       FnPrint__(v4[n]);
-      v4[n] = x[n];
+      v4[n] = promote(x[n], real, var);
     }
     target += sum(v4);
   } }
@@ -33,10 +33,10 @@ rev_log_prob {
   {
     FnValidateSize__("v4", "N", N);
     vector[N] v4;
-    v4 = v0;
+    v4 = promote(v0, real, var);
     for(n in 1:N) {
       FnPrint__(v4[n]);
-      v4[n] = x[n];
+      v4[n] = promote(x[n], real, var);
     }
     target += sum(v4);
   } }

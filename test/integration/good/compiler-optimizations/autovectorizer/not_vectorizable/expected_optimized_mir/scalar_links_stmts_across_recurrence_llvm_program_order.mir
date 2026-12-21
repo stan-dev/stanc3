@@ -30,7 +30,7 @@ log_prob {
     vector[N] c5;
     for(n in 1:N) {
       real dd5;
-      dd5 = D[n];
+      dd5 = promote(D[n], real, var);
       a5[(n + 1)] = (a5[n] * b[n]);
       c5[n] = (dd5 * e[n]);
     }
@@ -46,7 +46,7 @@ rev_log_prob {
     vector[N] c5;
     for(n in 1:N) {
       real dd5;
-      dd5 = D[n];
+      dd5 = promote(D[n], real, var);
       a5[(n + 1)] = (a5[n] * b[n]);
       c5[n] = (dd5 * e[n]);
     }

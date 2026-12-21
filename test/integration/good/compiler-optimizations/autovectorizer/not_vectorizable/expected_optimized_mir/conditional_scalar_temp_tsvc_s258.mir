@@ -31,10 +31,10 @@ log_prob {
     s4 = promote(0, real, var);
     FnValidateSize__("b4", "N", N);
     vector[N] b4;
-    b4 = b;
+    b4 = promote(b, real, var);
     for(n in 1:N) {
       if((a0[n] > 0)) {
-        s4 = (d[n] * d[n]);
+        s4 = promote((d[n] * d[n]), real, var);
       }
       b4[n] = fma(s4, c[n], d[n]);
     }
@@ -47,10 +47,10 @@ rev_log_prob {
     s4 = promote(0, real, var);
     FnValidateSize__("b4", "N", N);
     vector[N] b4;
-    b4 = b;
+    b4 = promote(b, real, var);
     for(n in 1:N) {
       if((a0[n] > 0)) {
-        s4 = (d[n] * d[n]);
+        s4 = promote((d[n] * d[n]), real, var);
       }
       b4[n] = fma(s4, c[n], d[n]);
     }

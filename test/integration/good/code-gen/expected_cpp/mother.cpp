@@ -2086,7 +2086,7 @@ foo_1(const T0__& a, std::ostream* pstream__) {
           v = stan::model::rvalue(vs, "vs", stan::model::index_uni(idx1__),
                 stan::model::index_uni(idx2__));
           current_statement__ = 664;
-          z = stan::math::promote_scalar<local_scalar_t__>(0);
+          z = 0;
           break;
         }
       }
@@ -2117,7 +2117,7 @@ foo_1(const T0__& a, std::ostream* pstream__) {
         current_statement__ = 673;
         v = vs[(idx1__ - 1)];
         current_statement__ = 674;
-        z = stan::math::promote_scalar<local_scalar_t__>(0);
+        z = 0;
         break;
       }
       current_statement__ = 676;
@@ -2141,7 +2141,7 @@ foo_1(const T0__& a, std::ostream* pstream__) {
         current_statement__ = 683;
         v = vs[(idx1__ - 1)];
         current_statement__ = 684;
-        z = stan::math::promote_scalar<local_scalar_t__>(0);
+        z = 0;
         break;
       }
       current_statement__ = 686;
@@ -4852,7 +4852,7 @@ class mother_model final : public model_base_crtp<mother_model> {
           current_statement__ = 351;
           v = blocked_tdata_vs[(idx1__ - 1)];
           current_statement__ = 352;
-          z = static_cast<double>(0);
+          z = 0;
         }
         std::vector<int> indices =
           std::vector<int>(4, std::numeric_limits<int>::min());
@@ -4871,7 +4871,7 @@ class mother_model final : public model_base_crtp<mother_model> {
             current_statement__ = 355;
             i = tmp1__[(idx1__ - 1)];
             current_statement__ = 356;
-            z = static_cast<double>(i);
+            z = i;
           }
         }
       }

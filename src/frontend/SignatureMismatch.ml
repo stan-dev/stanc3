@@ -219,7 +219,15 @@ and check_compatible_arguments depth typs args2 :
               else Error (ArgError (i + 1, DataOnlyError)))
       |> Result.all
 
-let check_of_same_type_mod_conv = check_same_type 0
+let check_convertable_types (expected_ad, expected) (actual_ad, actual) =
+  match check_same_type 0 expected actual with
+  | Ok p when UnsizedType.is_dataonlytype expected_ad -> Ok p
+  | Ok _ ->
+      Ok
+        (Promotion.get_type_promotion_exn (expected_ad, expected)
+           (actual_ad, actual))
+  | Error e -> Error e
+
 let check_compatible_arguments_mod_conv = check_compatible_arguments 0
 
 let check_compatible_arguments_no_promotion t1 t2 =

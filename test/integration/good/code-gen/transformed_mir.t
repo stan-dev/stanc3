@@ -348,7 +348,7 @@
                ((pattern
                  (Block
                   (((pattern
-                     (Decl (decl_adtype AutoDiffable) (decl_id b) (decl_type (Sized SInt))
+                     (Decl (decl_adtype DataOnly) (decl_id b) (decl_type (Sized SInt))
                       (initialize Default) (decl_annotations ())))
                     (meta <opaque>))
                    ((pattern
@@ -428,7 +428,7 @@
                ((pattern
                  (Block
                   (((pattern
-                     (Decl (decl_adtype AutoDiffable) (decl_id vs)
+                     (Decl (decl_adtype DataOnly) (decl_id vs)
                       (decl_type
                        (Sized
                         (SArray
@@ -440,7 +440,7 @@
                       (initialize Default) (decl_annotations ())))
                     (meta <opaque>))
                    ((pattern
-                     (Decl (decl_adtype AutoDiffable) (decl_id z) (decl_type (Sized SInt))
+                     (Decl (decl_adtype DataOnly) (decl_id z) (decl_type (Sized SInt))
                       (initialize Default) (decl_annotations ())))
                     (meta <opaque>))
                    ((pattern
@@ -735,7 +735,7 @@
                                              ((pattern (Lit Int 0))
                                               (meta
                                                ((type_ UInt) (loc <opaque>)
-                                                (adlevel AutoDiffable))))
+                                                (adlevel DataOnly))))
                                              UReal AutoDiffable))
                                            (meta
                                             ((type_ UReal) (loc <opaque>)
@@ -817,7 +817,13 @@
                                         (meta <opaque>))
                                        ((pattern
                                          (Assignment ((LVariable z) ()) UReal
-                                          ((pattern (Lit Real 3.1))
+                                          ((pattern
+                                            (Promotion
+                                             ((pattern (Lit Real 3.1))
+                                              (meta
+                                               ((type_ UReal) (loc <opaque>)
+                                                (adlevel DataOnly))))
+                                             UReal AutoDiffable))
                                            (meta
                                             ((type_ UReal) (loc <opaque>)
                                              (adlevel AutoDiffable))))))
@@ -891,7 +897,7 @@
                                     (Promotion
                                      ((pattern (Lit Int 0))
                                       (meta
-                                       ((type_ UInt) (loc <opaque>) (adlevel AutoDiffable))))
+                                       ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
                                      UReal AutoDiffable))
                                    (meta
                                     ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))))
@@ -938,7 +944,12 @@
                                 (meta <opaque>))
                                ((pattern
                                  (Assignment ((LVariable z) ()) UReal
-                                  ((pattern (Lit Real 3.2))
+                                  ((pattern
+                                    (Promotion
+                                     ((pattern (Lit Real 3.2))
+                                      (meta
+                                       ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
+                                     UReal AutoDiffable))
                                    (meta
                                     ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))))
                                 (meta <opaque>))
@@ -1010,7 +1021,7 @@
                                     (Promotion
                                      ((pattern (Lit Int 0))
                                       (meta
-                                       ((type_ UInt) (loc <opaque>) (adlevel AutoDiffable))))
+                                       ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
                                      UReal AutoDiffable))
                                    (meta
                                     ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))))
@@ -1058,7 +1069,12 @@
                                 (meta <opaque>))
                                ((pattern
                                  (Assignment ((LVariable z) ()) UReal
-                                  ((pattern (Lit Real 3.3))
+                                  ((pattern
+                                    (Promotion
+                                     ((pattern (Lit Real 3.3))
+                                      (meta
+                                       ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
+                                     UReal AutoDiffable))
                                    (meta
                                     ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))))
                                 (meta <opaque>))
@@ -1075,7 +1091,7 @@
                ((pattern
                  (Block
                   (((pattern
-                     (Decl (decl_adtype AutoDiffable) (decl_id b) (decl_type (Sized SInt))
+                     (Decl (decl_adtype DataOnly) (decl_id b) (decl_type (Sized SInt))
                       (initialize Default) (decl_annotations ())))
                     (meta <opaque>))
                    ((pattern
@@ -1086,9 +1102,8 @@
                    ((pattern
                      (Block
                       (((pattern
-                         (Decl (decl_adtype AutoDiffable) (decl_id c)
-                          (decl_type (Sized SInt)) (initialize Default)
-                          (decl_annotations ())))
+                         (Decl (decl_adtype DataOnly) (decl_id c) (decl_type (Sized SInt))
+                          (initialize Default) (decl_annotations ())))
                         (meta <opaque>))
                        ((pattern
                          (Assignment ((LVariable c) ()) UInt
@@ -1112,7 +1127,7 @@
        (((pattern
           (Block
            (((pattern
-              (Decl (decl_adtype AutoDiffable) (decl_id vs)
+              (Decl (decl_adtype DataOnly) (decl_id vs)
                (decl_type
                 (Sized
                  (SArray SInt
@@ -1121,7 +1136,7 @@
                (initialize Default) (decl_annotations ())))
              (meta <opaque>))
             ((pattern
-              (Decl (decl_adtype AutoDiffable) (decl_id y) (decl_type (Sized SInt))
+              (Decl (decl_adtype DataOnly) (decl_id y) (decl_type (Sized SInt))
                (initialize Default) (decl_annotations ())))
              (meta <opaque>))
             ((pattern
@@ -1795,7 +1810,7 @@
        (((pattern
           (Block
            (((pattern
-              (Decl (decl_adtype AutoDiffable) (decl_id a) (decl_type (Sized SInt))
+              (Decl (decl_adtype DataOnly) (decl_id a) (decl_type (Sized SInt))
                (initialize Default) (decl_annotations ())))
              (meta <opaque>))
             ((pattern
@@ -2499,7 +2514,11 @@
                   ((pattern (Lit Int 1))
                    (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
                UVector
-               ((pattern (Lit Real 0.0))
+               ((pattern
+                 (Promotion
+                  ((pattern (Lit Real 0.0))
+                   (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
+                  UReal AutoDiffable))
                 (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))))
              (meta <opaque>))
             ((pattern
@@ -8084,7 +8103,13 @@
                                              ((type_ UInt) (loc <opaque>)
                                               (adlevel DataOnly)))))))
                                         (UArray (UArray UMatrix))
-                                        ((pattern (Lit Real 0.4))
+                                        ((pattern
+                                          (Promotion
+                                           ((pattern (Lit Real 0.4))
+                                            (meta
+                                             ((type_ UReal) (loc <opaque>)
+                                              (adlevel DataOnly))))
+                                           UReal AutoDiffable))
                                          (meta
                                           ((type_ UReal) (loc <opaque>)
                                            (adlevel AutoDiffable))))))
@@ -8531,9 +8556,13 @@
          ((pattern
            (Assignment ((LVariable r2) ()) UReal
             ((pattern
-              (FunApp (UserDefined foo_bar1 FnPlain)
-               (((pattern (Var J))
-                 (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly)))))))
+              (Promotion
+               ((pattern
+                 (FunApp (UserDefined foo_bar1 FnPlain)
+                  (((pattern (Var J))
+                    (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly)))))))
+                (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
+               UReal AutoDiffable))
              (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))))
           (meta <opaque>))
          ((pattern
@@ -10209,7 +10238,13 @@
                                              ((type_ UInt) (loc <opaque>)
                                               (adlevel DataOnly)))))))
                                         (UArray (UArray UMatrix))
-                                        ((pattern (Lit Real 0.4))
+                                        ((pattern
+                                          (Promotion
+                                           ((pattern (Lit Real 0.4))
+                                            (meta
+                                             ((type_ UReal) (loc <opaque>)
+                                              (adlevel DataOnly))))
+                                           UReal AutoDiffable))
                                          (meta
                                           ((type_ UReal) (loc <opaque>)
                                            (adlevel AutoDiffable))))))
@@ -10656,9 +10691,13 @@
          ((pattern
            (Assignment ((LVariable r2) ()) UReal
             ((pattern
-              (FunApp (UserDefined foo_bar1 FnPlain)
-               (((pattern (Var J))
-                 (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly)))))))
+              (Promotion
+               ((pattern
+                 (FunApp (UserDefined foo_bar1 FnPlain)
+                  (((pattern (Var J))
+                    (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly)))))))
+                (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
+               UReal AutoDiffable))
              (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))))
           (meta <opaque>))
          ((pattern
@@ -13079,7 +13118,13 @@
                                              ((type_ UInt) (loc <opaque>)
                                               (adlevel DataOnly)))))))
                                         (UArray (UArray UMatrix))
-                                        ((pattern (Lit Real 0.4))
+                                        ((pattern
+                                          (Promotion
+                                           ((pattern (Lit Real 0.4))
+                                            (meta
+                                             ((type_ UReal) (loc <opaque>)
+                                              (adlevel DataOnly))))
+                                           UReal AutoDiffable))
                                          (meta
                                           ((type_ UReal) (loc <opaque>)
                                            (adlevel AutoDiffable))))))

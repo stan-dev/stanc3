@@ -20,12 +20,12 @@ prepare_data {
 log_prob {
   {
     vector[3] mu;
-    mu = rep_vector(promote(0, real, data), 3);
+    mu = promote(rep_vector(promote(0, real, data), 3), real, var);
     for(i in 1:N) {
       if(stop) {
         break;
       }
-      mu = (promote(2, real, data) * x);
+      mu = promote((promote(2, real, data) * x), real, var);
     }
     target += normal_lpdf(mu, promote(0, real, data), promote(1, real, data));
   } }
@@ -33,12 +33,12 @@ log_prob {
 rev_log_prob {
   {
     vector[3] mu;
-    mu = rep_vector(promote(0, real, data), 3);
+    mu = promote(rep_vector(promote(0, real, data), 3), real, var);
     for(i in 1:N) {
       if(stop) {
         break;
       }
-      mu = (promote(2, real, data) * x);
+      mu = promote((promote(2, real, data) * x), real, var);
     }
     target += normal_lpdf(mu, promote(0, real, data), promote(1, real, data));
   } }

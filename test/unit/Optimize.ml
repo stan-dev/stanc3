@@ -78,7 +78,7 @@ let%expect_test "an empty if still calls a guard that can reject" =
   [%expect
     {|
     {
-      array[int, 2] flags;
+      data array[int, 2] flags;
       flags = FnMakeArray__(0, 1);
       for(i in 1:3) {
         flags[1] = 1;
@@ -110,7 +110,7 @@ let%expect_test "an empty if still checks the index in its guard" =
   [%expect
     {|
     {
-      int ran;
+      data int ran;
       ran = 0;
       for(i in 1:3) {
         ran = 1;
@@ -176,7 +176,7 @@ let%expect_test "only the assignment without a print moves before the loop" =
   [%expect
     {|
     {
-      array[int, 2] flags;
+      data array[int, 2] flags;
       for(i in 1:3) {
         flags[1] = show(5);
         flags[2] = 1;
@@ -236,15 +236,15 @@ let%expect_test "only the invariant assignment before the break is hoisted" =
   [%expect
     {|
     {
-      int ran;
+      data int ran;
       ran = 0;
-      int finished;
+      data int finished;
       finished = 0;
       FnValidateSize__("y", "N", N);
       vector[N] y;
       for(i in 1:N) {
         ran = 1;
-        y[i] = x[i];
+        y[i] = promote(x[i], real, var);
         target += 2.0;
         if((i == 2)) {
           break;
@@ -963,9 +963,9 @@ let%expect_test "inline function in while loop" =
 
     log_prob {
       {
-        int i;
+        data int i;
         i = 0;
-        int n;
+        data int n;
         n = 0;
         data int inline_g_return1__;
         data int inline_eand_test3__;
@@ -1040,7 +1040,7 @@ let%expect_test "inline function in while condition, body continues" =
 
     log_prob {
       {
-        int i;
+        data int i;
         i = 0;
         data int inline_g_return1__;
         {
@@ -1440,7 +1440,7 @@ let%expect_test "inline function indices " =
 
     log_prob {
       {
-        array[array[int, 2], 2] a;
+        data array[array[int, 2], 2] a;
         data int inline_f_return3__;
         data int inline_f_return1__;
         {
@@ -2143,7 +2143,7 @@ let%expect_test "constant propagation, local scope" =
 
     log_prob {
       {
-        int j;
+        data int j;
         for(x in 1:42) {
           FnPrint__((42 + j));
         }
@@ -2154,7 +2154,8 @@ let%expect_test "constant propagation, local scope" =
     generate_quantities {
       if(!(emit_transformed_parameters__ || emit_generated_quantities__)) return;
       if(!(emit_generated_quantities__)) return;
-    } |}]
+    }
+    |}]
 
 let%expect_test "constant propagation, model block local scope" =
   let mir =
@@ -2181,9 +2182,9 @@ let%expect_test "constant propagation, model block local scope" =
     {|
     log_prob {
       {
-        int i;
+        data int i;
         i = 42;
-        int j;
+        data int j;
         j = 2;
       }
     }
@@ -2203,7 +2204,8 @@ let%expect_test "constant propagation, model block local scope" =
     output_vars {
       generated_quantities int i; //int
       generated_quantities int j; //int
-    } |}]
+    }
+    |}]
 
 let%expect_test "expression propagation" =
   let mir =
@@ -2265,24 +2267,25 @@ let%expect_test "copy propagation" =
   Fmt.str "@[<v>%a@]" Program.Typed.pp mir |> print_endline;
   [%expect
     {|
-      log_prob {
-        {
-          int i;
-          int j;
-          j = i;
-          int k;
-          k = (2 * i);
-          for(x in 1:i) {
-            FnPrint__(((i + i) + k));
-          }
+    log_prob {
+      {
+        data int i;
+        data int j;
+        j = i;
+        data int k;
+        k = (2 * i);
+        for(x in 1:i) {
+          FnPrint__(((i + i) + k));
         }
       }
+    }
 
 
-      generate_quantities {
-        if(!(emit_transformed_parameters__ || emit_generated_quantities__)) return;
-        if(!(emit_generated_quantities__)) return;
-      } |}]
+    generate_quantities {
+      if(!(emit_transformed_parameters__ || emit_generated_quantities__)) return;
+      if(!(emit_generated_quantities__)) return;
+    }
+    |}]
 
 let%expect_test "copy propagation after assigning a global" =
   let mir =
@@ -2429,18 +2432,19 @@ let%expect_test "dead code elimination, for loop" =
   Fmt.str "@[<v>%a@]" Program.Typed.pp mir |> print_endline;
   [%expect
     {|
-      log_prob {
-        {
-          int i;
-          FnPrint__(i);
-        }
+    log_prob {
+      {
+        data int i;
+        FnPrint__(i);
       }
+    }
 
 
-      generate_quantities {
-        if(!(emit_transformed_parameters__ || emit_generated_quantities__)) return;
-        if(!(emit_generated_quantities__)) return;
-      } |}]
+    generate_quantities {
+      if(!(emit_transformed_parameters__ || emit_generated_quantities__)) return;
+      if(!(emit_generated_quantities__)) return;
+    }
+    |}]
 
 let%expect_test "dead code elimination, while loop" =
   let mir =
@@ -2461,19 +2465,20 @@ let%expect_test "dead code elimination, while loop" =
   Fmt.str "@[<v>%a@]" Program.Typed.pp mir |> print_endline;
   [%expect
     {|
-      log_prob {
-        {
-          int i;
-          FnPrint__(i);
-          while(1) ;
-        }
+    log_prob {
+      {
+        data int i;
+        FnPrint__(i);
+        while(1) ;
       }
+    }
 
 
-      generate_quantities {
-        if(!(emit_transformed_parameters__ || emit_generated_quantities__)) return;
-        if(!(emit_generated_quantities__)) return;
-      } |}]
+    generate_quantities {
+      if(!(emit_transformed_parameters__ || emit_generated_quantities__)) return;
+      if(!(emit_generated_quantities__)) return;
+    }
+    |}]
 
 let%expect_test "dead code elimination, if then" =
   let mir =
@@ -2504,24 +2509,25 @@ let%expect_test "dead code elimination, if then" =
   Fmt.str "@[<v>%a@]" Program.Typed.pp mir |> print_endline;
   [%expect
     {|
-      log_prob {
+    log_prob {
+      {
+        data int i;
+        FnPrint__(i);
         {
-          int i;
-          FnPrint__(i);
-          {
-            FnPrint__("hello");
-          }
-          {
-            FnPrint__("goodbye");
-          }
+          FnPrint__("hello");
+        }
+        {
+          FnPrint__("goodbye");
         }
       }
+    }
 
 
-      generate_quantities {
-        if(!(emit_transformed_parameters__ || emit_generated_quantities__)) return;
-        if(!(emit_generated_quantities__)) return;
-      } |}]
+    generate_quantities {
+      if(!(emit_transformed_parameters__ || emit_generated_quantities__)) return;
+      if(!(emit_generated_quantities__)) return;
+    }
+    |}]
 
 let%expect_test
     "dead code elimination keeps a rejecting guard before vectorization" =
@@ -2592,18 +2598,19 @@ let%expect_test "dead code elimination, nested" =
   Fmt.str "@[<v>%a@]" Program.Typed.pp mir |> print_endline;
   [%expect
     {|
-      log_prob {
-        {
-          int i;
-          FnPrint__(i);
-        }
+    log_prob {
+      {
+        data int i;
+        FnPrint__(i);
       }
+    }
 
 
-      generate_quantities {
-        if(!(emit_transformed_parameters__ || emit_generated_quantities__)) return;
-        if(!(emit_generated_quantities__)) return;
-      } |}]
+    generate_quantities {
+      if(!(emit_transformed_parameters__ || emit_generated_quantities__)) return;
+      if(!(emit_generated_quantities__)) return;
+    }
+    |}]
 
 let%expect_test "dead code elimination, real zero if (direct MIR)" =
   (* Construct MIR directly because Stan's type checker rejects real in
@@ -2709,22 +2716,23 @@ let%expect_test "partial evaluation" =
   Fmt.str "@[<v>%a@]" Program.Typed.pp mir |> print_endline;
   [%expect
     {|
-      log_prob {
-        {
-          if(0) {
-            int i;
-            FnPrint__(3);
-            FnPrint__((i + 3));
-            FnPrint__(log1m(i));
-          }
+    log_prob {
+      {
+        if(0) {
+          data int i;
+          FnPrint__(3);
+          FnPrint__((i + 3));
+          FnPrint__(log1m(i));
         }
       }
+    }
 
 
-      generate_quantities {
-        if(!(emit_transformed_parameters__ || emit_generated_quantities__)) return;
-        if(!(emit_generated_quantities__)) return;
-      } |}]
+    generate_quantities {
+      if(!(emit_transformed_parameters__ || emit_generated_quantities__)) return;
+      if(!(emit_generated_quantities__)) return;
+    }
+    |}]
 
 let%expect_test "partial evaluate reject" =
   let mir =
@@ -2738,18 +2746,19 @@ let%expect_test "partial evaluate reject" =
   Fmt.str "@[<v>%a@]" Program.Typed.pp mir |> print_endline;
   [%expect
     {|
-      log_prob {
-        {
-          int x;
-          FnReject__("Integer division by zero");
-        }
+    log_prob {
+      {
+        data int x;
+        FnReject__("Integer division by zero");
       }
+    }
 
 
-      generate_quantities {
-        if(!(emit_transformed_parameters__ || emit_generated_quantities__)) return;
-        if(!(emit_generated_quantities__)) return;
-      } |}]
+    generate_quantities {
+      if(!(emit_transformed_parameters__ || emit_generated_quantities__)) return;
+      if(!(emit_generated_quantities__)) return;
+    }
+    |}]
 
 let%expect_test "try partially evaluate" =
   let mir =
@@ -2985,194 +2994,243 @@ model {
   Fmt.str "@[<v>%a@]" Program.Typed.pp mir |> print_endline;
   [%expect
     {|
-      log_prob {
-        matrix[3, 2] x_matrix;
-        matrix[2, 4] y_matrix;
-        matrix[4, 2] z_matrix;
-        vector[2] x_vector;
-        vector[3] y_vector;
-        matrix[2, 2] x_cov;
-        real theta_u;
-        real phi_u;
-        {
-          real theta;
-          theta = 34.;
-          real phi;
-          phi = 5.;
-          real x;
-          int i;
-          i = 23;
-          int j;
-          j = 32;
-          array[int, 3] y_arr;
-          y_arr = FnMakeArray__(32, 2, 35);
-          target += 23;
-          target += -23;
-          target += 0;
-          target += 34.;
-          target += -34.;
-          target += 55;
-          target += -9;
-          target += 736;
-          target += 0;
-          target += 0;
-          target += 1;
-          target += 1;
-          target += 1;
-          target += 0;
-          target += 0;
-          target += 1;
-          target += 1;
-          target += 39.;
-          target += 29.;
-          target += 170.;
-          target += 6.8;
-          target += 0;
-          target += 1;
-          target += 0;
-          target += 0;
-          target += 1;
-          target += 1;
-          target += 1;
-          target += 1;
-          target += bernoulli_logit_glm_lpmf(y_arr, x_matrix, 34., x_vector);
-          target += bernoulli_logit_glm_lpmf(y_arr, x_matrix, 34., x_vector);
-          target += bernoulli_logit_glm_lpmf(y_arr, x_matrix, 0, x_vector);
-          target += bernoulli_logit_glm_lupmf(y_arr, x_matrix, 34., x_vector);
-          target += bernoulli_logit_glm_lupmf(y_arr, x_matrix, 34., x_vector);
-          target += bernoulli_logit_glm_lupmf(y_arr, x_matrix, 0, x_vector);
-          target += bernoulli_logit_glm_lpmf(y_arr, x_matrix, 34., x_vector);
-          target += bernoulli_logit_glm_lpmf(y_arr, x_matrix, 34., x_vector);
-          target += bernoulli_logit_glm_lpmf(y_arr, x_matrix, 0, x_vector);
-          target += bernoulli_logit_glm_lupmf(y_arr, x_matrix, 34., x_vector);
-          target += bernoulli_logit_glm_lupmf(y_arr, x_matrix, 34., x_vector);
-          target += bernoulli_logit_glm_lupmf(y_arr, x_matrix, 0, x_vector);
-          target += bernoulli_logit_lpmf(y_arr, x_vector);
-          target += bernoulli_logit_lupmf(y_arr, x_vector);
-          target += binomial_logit_lpmf(y_arr, 32, x_vector);
-          target += binomial_logit_lupmf(y_arr, 32, x_vector);
-          target += categorical_logit_lpmf(y_arr, x_vector);
-          target += categorical_logit_lupmf(y_arr, x_vector);
-          target += columns_dot_self(x_matrix);
-          target += dot_self(x_vector);
-          target += inv_sqrt(x_vector);
-          target += inv_square(x_vector);
-          target += log1m_exp(x_vector);
-          target += log1m_inv_logit(x_vector);
-          target += log1m(x_matrix);
-          target += log1m_exp(x_vector);
-          target += log1m_inv_logit(x_vector);
-          target += log1m(x_matrix);
-          target += log1p_exp(x_vector);
-          target += log1p(x_matrix);
-          target += log_determinant(x_matrix);
-          target += log_diff_exp(34., 34.);
-          target += log_falling_factorial(5., 23);
-          target += log_rising_factorial(5., 23);
-          target += log_inv_logit(34.);
-          target += log_softmax(x_vector);
-          target += log_sum_exp(x_vector);
-          target += log_sum_exp(theta_u, phi_u);
-          target += multi_normal_prec_lpdf(x_vector, x_vector, x_cov);
-          target += multi_normal_prec_lupdf(x_vector, x_vector, x_cov);
-          target += neg_binomial_2_log_glm_lpmf(y_arr, x_matrix, 34., x_vector, 5.);
-          target += neg_binomial_2_log_glm_lpmf(y_arr, x_matrix, 34., x_vector, 5.);
-          target += neg_binomial_2_log_glm_lpmf(y_arr, x_matrix, 0, x_vector, 5.);
-          target += neg_binomial_2_log_glm_lupmf(y_arr, x_matrix, 34., x_vector, 5.);
-          target += neg_binomial_2_log_glm_lupmf(y_arr, x_matrix, 34., x_vector, 5.);
-          target += neg_binomial_2_log_glm_lupmf(y_arr, x_matrix, 0, x_vector, 5.);
-          target += neg_binomial_2_log_glm_lpmf(y_arr, x_matrix, 34., x_vector, 5.);
-          target += neg_binomial_2_log_glm_lpmf(y_arr, x_matrix, 34., x_vector, 5.);
-          target += neg_binomial_2_log_glm_lpmf(y_arr, x_matrix, 0, x_vector, 5.);
-          target += neg_binomial_2_log_glm_lupmf(y_arr, x_matrix, 34., x_vector, 5.);
-          target += neg_binomial_2_log_glm_lupmf(y_arr, x_matrix, 34., x_vector, 5.);
-          target += neg_binomial_2_log_glm_lupmf(y_arr, x_matrix, 0, x_vector, 5.);
-          target += neg_binomial_2_log_lpmf(y_arr, 34., 5.);
-          target += neg_binomial_2_log_lupmf(y_arr, 34., 5.);
-          target += normal_id_glm_lpdf(y_vector, x_matrix, 34., x_vector, 5.);
-          target += normal_id_glm_lpdf(y_vector, x_matrix, 34., x_vector, 5.);
-          target += normal_id_glm_lpdf(y_vector, x_matrix, 0, x_vector, 5.);
-          target += normal_id_glm_lupdf(y_vector, x_matrix, 34., x_vector, 5.);
-          target += normal_id_glm_lupdf(y_vector, x_matrix, 34., x_vector, 5.);
-          target += normal_id_glm_lupdf(y_vector, x_matrix, 0, x_vector, 5.);
-          target += poisson_log_glm_lpmf(y_arr, x_matrix, 34., x_vector);
-          target += poisson_log_glm_lpmf(y_arr, x_matrix, 34., x_vector);
-          target += poisson_log_glm_lpmf(y_arr, x_matrix, 0, x_vector);
-          target += poisson_log_glm_lupmf(y_arr, x_matrix, 34., x_vector);
-          target += poisson_log_glm_lupmf(y_arr, x_matrix, 34., x_vector);
-          target += poisson_log_glm_lupmf(y_arr, x_matrix, 0, x_vector);
-          target += poisson_log_glm_lpmf(y_arr, x_matrix, 34., x_vector);
-          target += poisson_log_glm_lpmf(y_arr, x_matrix, 34., x_vector);
-          target += poisson_log_glm_lpmf(y_arr, x_matrix, 0, x_vector);
-          target += poisson_log_glm_lupmf(y_arr, x_matrix, 34., x_vector);
-          target += poisson_log_glm_lupmf(y_arr, x_matrix, 34., x_vector);
-          target += poisson_log_glm_lupmf(y_arr, x_matrix, 0, x_vector);
-          target += poisson_log_lpmf(y_arr, x_vector);
-          target += poisson_log_lupmf(y_arr, x_vector);
-          target += exp2(34.);
-          target += square(34.);
-          target += sqrt(34.);
-          target += sqrt(34.);
-          target += sqrt(34.);
-          target += sqrt(34.);
-          target += pow(34., 0);
-          target += variance(x_vector);
-          target += sqrt2();
-          target += squared_distance(x_vector, y_vector);
-          target += trace(x_matrix);
-          target += trace_gen_quad_form(x_matrix, z_matrix, y_matrix);
-          target += trace_quad_form(y_matrix, z_matrix);
-          target += erfc(x_vector);
-          target += erfc(x_vector);
-          target += erf(x_vector);
-          target += erf(x_vector);
-          target += expm1(x_vector);
-          target += expm1(x_vector);
-          target += gamma_q(34., 5.);
-          target += gamma_q(34., 5.);
-          target += gamma_p(34., 5.);
-          target += gamma_p(34., 5.);
-          target += scale_matrix_exp_multiply(34., x_matrix, y_matrix);
-          target += scale_matrix_exp_multiply(34., x_matrix, y_matrix);
-          target += matrix_exp_multiply(x_matrix, y_matrix);
-          target += lmultiply(5., 34.);
-          target += lmultiply(5., 34.);
-          target += quad_form_diag(x_cov, x_vector);
-          target += quad_form_diag(x_cov, x_vector);
-          target += quad_form(x_cov, x_vector);
-          target += quad_form(x_cov, x_vector);
-          target += diag_pre_multiply(x_vector, x_cov);
-          target += diag_post_multiply(x_cov, x_vector);
-          target += y_vector;
-          target += x_vector;
-        }
+    log_prob {
+      matrix[3, 2] x_matrix;
+      matrix[2, 4] y_matrix;
+      matrix[4, 2] z_matrix;
+      vector[2] x_vector;
+      vector[3] y_vector;
+      matrix[2, 2] x_cov;
+      real theta_u;
+      real phi_u;
+      {
+        real theta;
+        theta = promote(34., real, var);
+        real phi;
+        phi = promote(5., real, var);
+        real x;
+        data int i;
+        i = 23;
+        data int j;
+        j = 32;
+        data array[int, 3] y_arr;
+        y_arr = FnMakeArray__(32, 2, 35);
+        target += 23;
+        target += -23;
+        target += 0;
+        target += +(promote(34., real, var));
+        target += -(promote(34., real, var));
+        target += 55;
+        target += -9;
+        target += 736;
+        target += 0;
+        target += 0;
+        target += 1;
+        target += 1;
+        target += 1;
+        target += 0;
+        target += 0;
+        target += 1;
+        target += 1;
+        target += (promote(34., real, var) + promote(5., real, var));
+        target += (promote(34., real, var) - promote(5., real, var));
+        target += (promote(34., real, var) * promote(5., real, var));
+        target += (promote(34., real, var) / promote(5., real, var));
+        target += (promote(34., real, var) == promote(5., real, var));
+        target += (promote(34., real, var) != promote(5., real, var));
+        target += (promote(34., real, var) <= promote(5., real, var));
+        target += (promote(34., real, var) < promote(5., real, var));
+        target += (promote(34., real, var) > promote(5., real, var));
+        target += (promote(34., real, var) >= promote(5., real, var));
+        target += (promote(34., real, var) != 0) && (promote(5., real, var) != 0);
+        target += (promote(34., real, var) != 0) || (promote(5., real, var) != 0);
+        target += bernoulli_logit_glm_lpmf(y_arr, x_matrix,
+                                           promote(34., real, var), x_vector);
+        target += bernoulli_logit_glm_lpmf(y_arr, x_matrix,
+                                           promote(34., real, var), x_vector);
+        target += bernoulli_logit_glm_lpmf(y_arr, x_matrix, 0, x_vector);
+        target += bernoulli_logit_glm_lupmf(y_arr, x_matrix,
+                                            promote(34., real, var), x_vector);
+        target += bernoulli_logit_glm_lupmf(y_arr, x_matrix,
+                                            promote(34., real, var), x_vector);
+        target += bernoulli_logit_glm_lupmf(y_arr, x_matrix, 0, x_vector);
+        target += bernoulli_logit_glm_lpmf(y_arr, x_matrix,
+                                           promote(34., real, var), x_vector);
+        target += bernoulli_logit_glm_lpmf(y_arr, x_matrix,
+                                           promote(34., real, var), x_vector);
+        target += bernoulli_logit_glm_lpmf(y_arr, x_matrix, 0, x_vector);
+        target += bernoulli_logit_glm_lupmf(y_arr, x_matrix,
+                                            promote(34., real, var), x_vector);
+        target += bernoulli_logit_glm_lupmf(y_arr, x_matrix,
+                                            promote(34., real, var), x_vector);
+        target += bernoulli_logit_glm_lupmf(y_arr, x_matrix, 0, x_vector);
+        target += bernoulli_logit_lpmf(y_arr, x_vector);
+        target += bernoulli_logit_lupmf(y_arr, x_vector);
+        target += binomial_logit_lpmf(y_arr, 32, x_vector);
+        target += binomial_logit_lupmf(y_arr, 32, x_vector);
+        target += categorical_logit_lpmf(y_arr, x_vector);
+        target += categorical_logit_lupmf(y_arr, x_vector);
+        target += columns_dot_self(x_matrix);
+        target += dot_self(x_vector);
+        target += inv_sqrt(x_vector);
+        target += inv_square(x_vector);
+        target += log1m_exp(x_vector);
+        target += log1m_inv_logit(x_vector);
+        target += log1m(x_matrix);
+        target += log1m_exp(x_vector);
+        target += log1m_inv_logit(x_vector);
+        target += log1m(x_matrix);
+        target += log1p_exp(x_vector);
+        target += log1p(x_matrix);
+        target += log_determinant(x_matrix);
+        target += log_diff_exp(promote(34., real, var), promote(34., real, var));
+        target += log_falling_factorial(promote(5., real, var), 23);
+        target += log_rising_factorial(promote(5., real, var), 23);
+        target += log_inv_logit(promote(34., real, var));
+        target += log_softmax(x_vector);
+        target += log_sum_exp(x_vector);
+        target += log_sum_exp(theta_u, phi_u);
+        target += multi_normal_prec_lpdf(x_vector, x_vector, x_cov);
+        target += multi_normal_prec_lupdf(x_vector, x_vector, x_cov);
+        target += neg_binomial_2_log_glm_lpmf(y_arr, x_matrix,
+                                              promote(34., real, var), x_vector,
+                                              promote(5., real, var));
+        target += neg_binomial_2_log_glm_lpmf(y_arr, x_matrix,
+                                              promote(34., real, var), x_vector,
+                                              promote(5., real, var));
+        target += neg_binomial_2_log_glm_lpmf(y_arr, x_matrix, 0, x_vector,
+                                              promote(5., real, var));
+        target += neg_binomial_2_log_glm_lupmf(y_arr, x_matrix,
+                                               promote(34., real, var), x_vector,
+                                               promote(5., real, var));
+        target += neg_binomial_2_log_glm_lupmf(y_arr, x_matrix,
+                                               promote(34., real, var), x_vector,
+                                               promote(5., real, var));
+        target += neg_binomial_2_log_glm_lupmf(y_arr, x_matrix, 0, x_vector,
+                                               promote(5., real, var));
+        target += neg_binomial_2_log_glm_lpmf(y_arr, x_matrix,
+                                              promote(34., real, var), x_vector,
+                                              promote(5., real, var));
+        target += neg_binomial_2_log_glm_lpmf(y_arr, x_matrix,
+                                              promote(34., real, var), x_vector,
+                                              promote(5., real, var));
+        target += neg_binomial_2_log_glm_lpmf(y_arr, x_matrix, 0, x_vector,
+                                              promote(5., real, var));
+        target += neg_binomial_2_log_glm_lupmf(y_arr, x_matrix,
+                                               promote(34., real, var), x_vector,
+                                               promote(5., real, var));
+        target += neg_binomial_2_log_glm_lupmf(y_arr, x_matrix,
+                                               promote(34., real, var), x_vector,
+                                               promote(5., real, var));
+        target += neg_binomial_2_log_glm_lupmf(y_arr, x_matrix, 0, x_vector,
+                                               promote(5., real, var));
+        target += neg_binomial_2_log_lpmf(y_arr, promote(34., real, var),
+                                          promote(5., real, var));
+        target += neg_binomial_2_log_lupmf(y_arr, promote(34., real, var),
+                                           promote(5., real, var));
+        target += normal_id_glm_lpdf(y_vector, x_matrix, promote(34., real, var),
+                                     x_vector, promote(5., real, var));
+        target += normal_id_glm_lpdf(y_vector, x_matrix, promote(34., real, var),
+                                     x_vector, promote(5., real, var));
+        target += normal_id_glm_lpdf(y_vector, x_matrix, 0, x_vector,
+                                     promote(5., real, var));
+        target += normal_id_glm_lupdf(y_vector, x_matrix,
+                                      promote(34., real, var), x_vector,
+                                      promote(5., real, var));
+        target += normal_id_glm_lupdf(y_vector, x_matrix,
+                                      promote(34., real, var), x_vector,
+                                      promote(5., real, var));
+        target += normal_id_glm_lupdf(y_vector, x_matrix, 0, x_vector,
+                                      promote(5., real, var));
+        target += poisson_log_glm_lpmf(y_arr, x_matrix, promote(34., real, var),
+                                       x_vector);
+        target += poisson_log_glm_lpmf(y_arr, x_matrix, promote(34., real, var),
+                                       x_vector);
+        target += poisson_log_glm_lpmf(y_arr, x_matrix, 0, x_vector);
+        target += poisson_log_glm_lupmf(y_arr, x_matrix, promote(34., real, var),
+                                        x_vector);
+        target += poisson_log_glm_lupmf(y_arr, x_matrix, promote(34., real, var),
+                                        x_vector);
+        target += poisson_log_glm_lupmf(y_arr, x_matrix, 0, x_vector);
+        target += poisson_log_glm_lpmf(y_arr, x_matrix, promote(34., real, var),
+                                       x_vector);
+        target += poisson_log_glm_lpmf(y_arr, x_matrix, promote(34., real, var),
+                                       x_vector);
+        target += poisson_log_glm_lpmf(y_arr, x_matrix, 0, x_vector);
+        target += poisson_log_glm_lupmf(y_arr, x_matrix, promote(34., real, var),
+                                        x_vector);
+        target += poisson_log_glm_lupmf(y_arr, x_matrix, promote(34., real, var),
+                                        x_vector);
+        target += poisson_log_glm_lupmf(y_arr, x_matrix, 0, x_vector);
+        target += poisson_log_lpmf(y_arr, x_vector);
+        target += poisson_log_lupmf(y_arr, x_vector);
+        target += exp2(promote(34., real, var));
+        target += square(promote(34., real, var));
+        target += sqrt(promote(34., real, var));
+        target += sqrt(promote(34., real, var));
+        target += sqrt(promote(34., real, var));
+        target += sqrt(promote(34., real, var));
+        target += pow(promote(34., real, var), 0);
+        target += variance(x_vector);
+        target += sqrt2();
+        target += squared_distance(x_vector, y_vector);
+        target += trace(x_matrix);
+        target += trace_gen_quad_form(x_matrix, z_matrix, y_matrix);
+        target += trace_quad_form(y_matrix, z_matrix);
+        target += erfc(x_vector);
+        target += erfc(x_vector);
+        target += erf(x_vector);
+        target += erf(x_vector);
+        target += expm1(x_vector);
+        target += expm1(x_vector);
+        target += gamma_q(promote(34., real, var), promote(5., real, var));
+        target += gamma_q(promote(34., real, var), promote(5., real, var));
+        target += gamma_p(promote(34., real, var), promote(5., real, var));
+        target += gamma_p(promote(34., real, var), promote(5., real, var));
+        target += scale_matrix_exp_multiply(promote(34., real, var), x_matrix,
+                                            y_matrix);
+        target += scale_matrix_exp_multiply(promote(34., real, var), x_matrix,
+                                            y_matrix);
+        target += matrix_exp_multiply(x_matrix, y_matrix);
+        target += lmultiply(promote(5., real, var), promote(34., real, var));
+        target += lmultiply(promote(5., real, var), promote(34., real, var));
+        target += quad_form_diag(x_cov, x_vector);
+        target += quad_form_diag(x_cov, x_vector);
+        target += quad_form(x_cov, x_vector);
+        target += quad_form(x_cov, x_vector);
+        target += diag_pre_multiply(x_vector, x_cov);
+        target += diag_post_multiply(x_cov, x_vector);
+        target += y_vector;
+        target += x_vector;
       }
+    }
 
 
-      generate_quantities {
-        data matrix[3, 2] x_matrix;
-        data matrix[2, 4] y_matrix;
-        data matrix[4, 2] z_matrix;
-        data vector[2] x_vector;
-        data vector[3] y_vector;
-        data matrix[2, 2] x_cov;
-        data real theta_u;
-        data real phi_u;
-        if(!(emit_transformed_parameters__ || emit_generated_quantities__)) return;
-        if(!(emit_generated_quantities__)) return;
-      }
+    generate_quantities {
+      data matrix[3, 2] x_matrix;
+      data matrix[2, 4] y_matrix;
+      data matrix[4, 2] z_matrix;
+      data vector[2] x_vector;
+      data vector[3] y_vector;
+      data matrix[2, 2] x_cov;
+      data real theta_u;
+      data real phi_u;
+      if(!(emit_transformed_parameters__ || emit_generated_quantities__)) return;
+      if(!(emit_generated_quantities__)) return;
+    }
 
 
-      output_vars {
-        parameters matrix[3, 2] x_matrix; //matrix[3, 2]
-        parameters matrix[2, 4] y_matrix; //matrix[2, 4]
-        parameters matrix[4, 2] z_matrix; //matrix[4, 2]
-        parameters vector[2] x_vector; //vector[2]
-        parameters vector[3] y_vector; //vector[3]
-        parameters matrix[2, 2] x_cov; //vector[3]
-        parameters real theta_u; //real
-        parameters real phi_u; //real
-      } |}]
+    output_vars {
+      parameters matrix[3, 2] x_matrix; //matrix[3, 2]
+      parameters matrix[2, 4] y_matrix; //matrix[2, 4]
+      parameters matrix[4, 2] z_matrix; //matrix[4, 2]
+      parameters vector[2] x_vector; //vector[2]
+      parameters vector[3] y_vector; //vector[3]
+      parameters matrix[2, 2] x_cov; //vector[3]
+      parameters real theta_u; //real
+      parameters real phi_u; //real
+    }
+    |}]
 
 let%expect_test
     "partial evaluation: reassigned size keeps the required rhs slice" =
@@ -3200,11 +3258,11 @@ let%expect_test
   [%expect
     {|
     {
-      int M;
+      data int M;
       M = N;
       FnValidateSize__("y", "M", M);
       vector[M] y;
-      y = x;
+      y = promote(x, real, var);
       M = (N - 1);
       FnValidateSize__("z", "M", M);
       vector[M] z;
@@ -3349,10 +3407,10 @@ let%expect_test "lazy code motion, 4" =
     log_prob {
       data int lcm3__;
       {
-        int b;
-        int c;
-        int x;
-        int y;
+        data int b;
+        data int c;
+        data int x;
+        data int y;
         b = 1;
         if(1) {
           {
@@ -3413,10 +3471,10 @@ let%expect_test "lazy code motion, 5" =
     log_prob {
       data int lcm3__;
       {
-        int b;
-        int c;
-        int x;
-        int y;
+        data int b;
+        data int c;
+        data int x;
+        data int y;
         b = 1;
         if(1) {
           {
@@ -3473,8 +3531,8 @@ let%expect_test "lazy code motion, 6" =
       data int lcm4__;
       data int lcm3__;
       {
-        int x;
-        int y;
+        data int x;
+        data int y;
         if(2) x = (1 + 2);
         y = (4 + 3);
       }
@@ -3528,12 +3586,12 @@ let%expect_test "lazy code motion, 7" =
     log_prob {
       data int lcm3__;
       {
-        int a;
-        int b;
-        int c;
-        int x;
-        int y;
-        int z;
+        data int a;
+        data int b;
+        data int c;
+        data int x;
+        data int y;
+        data int z;
         if(1) {
           a = c;
           x = (a + b);
@@ -3640,7 +3698,7 @@ let%expect_test "lazy code motion, 9" =
     log_prob {
       data int lcm3__;
       {
-        int x;
+        data int x;
         while((x * 2)) FnPrint__("hello");
       }
     }
@@ -3675,7 +3733,7 @@ let%expect_test "lazy code motion, 10" =
     log_prob {
       data int lcm3__;
       {
-        int x;
+        data int x;
         x = 3;
         FnPrint__((x * 2));
         x = 2;
@@ -3717,11 +3775,11 @@ let%expect_test "lazy code motion, 11" =
       data int lcm3__;
       {
         {
-          int x;
+          data int x;
           FnPrint__((x * 2));
         }
         {
-          int x;
+          data int x;
           FnPrint__((x * 2));
         }
       }
@@ -3757,7 +3815,7 @@ let%expect_test "lazy code motion, 12" =
     log_prob {
       data int lcm3__;
       {
-        int x;
+        data int x;
         for(i in 1:6) {
           FnPrint__((x + 42));
           x = 3;
@@ -3875,7 +3933,7 @@ let%expect_test "lazy code motion name reuse" =
       int lcm3__;
       {
         {
-          array[array[int, 3], 2] vs;
+          data array[array[int, 3], 2] vs;
           for(idx1__ in 1:FnLength__(vs)) {
             {
               data array[] int v;
@@ -3940,7 +3998,7 @@ let%expect_test
       real lcm3__;
       {
         real x;
-        int y;
+        data int y;
         if((100000 >= 1)) {
           lcm3__ = bernoulli_logit_lpmf(y, x);
           lcm5__ = (1 + 1);

@@ -138,13 +138,15 @@ class function_in_function_inline_model final : public model_base_crtp<function_
     // suppress unused var warning
     (void) function__;
     try {
-      double lcm6__;
+      double lcm8__;
+      double lcm7__;
       {
         {
-          lcm6__ = stan::math::sum(phi);
+          lcm7__ = stan::math::sum(phi);
         }
+        lcm8__ = lcm7__;
         current_statement__ = 3;
-        lp_accum__.add(lcm6__);
+        lp_accum__.add(lcm8__);
       }
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
@@ -176,13 +178,15 @@ class function_in_function_inline_model final : public model_base_crtp<function_
     // suppress unused var warning
     (void) function__;
     try {
+      double lcm6__;
       double lcm5__;
       {
         {
           lcm5__ = stan::math::sum(phi);
         }
+        lcm6__ = lcm5__;
         current_statement__ = 3;
-        lp_accum__.add(lcm5__);
+        lp_accum__.add(lcm6__);
       }
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);

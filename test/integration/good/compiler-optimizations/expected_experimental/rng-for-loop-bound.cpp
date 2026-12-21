@@ -51,7 +51,7 @@ loops_rng(const T0__& a_arg__, RNG& base_rng__, std::ostream* pstream__) {
     int lcm1__;
     {
       local_scalar_t__ sum;
-      sum = static_cast<double>(0);
+      sum = 0;
       {
         current_statement__ = 2;
         int _i_lower = stan::math::poisson_rng(10, base_rng__);
@@ -90,7 +90,7 @@ loops2_rng(const T0__& a_arg__, RNG& base_rng__, std::ostream* pstream__) {
   (void) DUMMY_VAR__;
   try {
     local_scalar_t__ sum;
-    sum = static_cast<double>(0);
+    sum = 0;
     current_statement__ = 11;
     if (stan::math::logical_gte(stan::math::poisson_rng(10, base_rng__), 0)) {
       current_statement__ = 9;

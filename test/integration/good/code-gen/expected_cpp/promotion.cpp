@@ -207,7 +207,7 @@ class promotion_model final : public model_base_crtp<promotion_model> {
       }
       double z = std::numeric_limits<double>::quiet_NaN();
       current_statement__ = 1;
-      z = static_cast<double>(1);
+      z = 1;
       std::complex<double> zi =
         std::complex<double>(std::numeric_limits<double>::quiet_NaN(),
           std::numeric_limits<double>::quiet_NaN());

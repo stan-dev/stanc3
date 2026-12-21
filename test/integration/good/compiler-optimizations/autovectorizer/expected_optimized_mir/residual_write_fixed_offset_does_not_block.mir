@@ -23,11 +23,11 @@ log_prob {
     data int a_1dim__ = (N + 2);
     FnValidateSize__("a", "N + 2", a_1dim__);
     vector[a_1dim__] a;
-    a = rep_vector(promote(0, real, data), (N + 2));
+    a = promote(rep_vector(promote(0, real, data), (N + 2)), real, var);
     FnValidateSize__("b", "N", N);
     vector[N] b;
     for(n in 1:N) {
-      a[(k + 1)] = x[n];
+      a[(k + 1)] = promote(x[n], real, var);
       b[n] = (a[k] * x[n]);
     }
     target += (sum(a) + sum(b));
@@ -38,11 +38,11 @@ rev_log_prob {
     data int a_1dim__ = (N + 2);
     FnValidateSize__("a", "N + 2", a_1dim__);
     vector[a_1dim__] a;
-    a = rep_vector(promote(0, real, data), (N + 2));
+    a = promote(rep_vector(promote(0, real, data), (N + 2)), real, var);
     FnValidateSize__("b", "N", N);
     vector[N] b;
     for(n in 1:N) {
-      a[(k + 1)] = x[n];
+      a[(k + 1)] = promote(x[n], real, var);
       b[n] = (a[k] * x[n]);
     }
     target += (sum(a) + sum(b));

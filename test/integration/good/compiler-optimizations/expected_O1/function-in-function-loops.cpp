@@ -78,7 +78,7 @@ summer(const T0__& et_arg__, std::ostream* pstream__) {
     N = stan::math::size(et);
     local_scalar_t__ running_sum;
     current_statement__ = 5;
-    running_sum = stan::math::promote_scalar<local_scalar_t__>(0);
+    running_sum = 0;
     current_statement__ = 8;
     for (int n = 1; n <= N; ++n) {
       current_statement__ = 6;
@@ -171,8 +171,7 @@ class function_in_function_loops_model final : public model_base_crtp<function_i
         inline_summer_N10__ = stan::math::size(eta);
         local_scalar_t__ inline_summer_running_sum11__;
         current_statement__ = 5;
-        inline_summer_running_sum11__ = stan::math::promote_scalar<
-                                          local_scalar_t__>(0);
+        inline_summer_running_sum11__ = 0;
         current_statement__ = 8;
         for (int inline_summer_n12__ = 1; inline_summer_n12__ <=
              inline_summer_N10__; ++inline_summer_n12__) {
@@ -231,8 +230,7 @@ class function_in_function_loops_model final : public model_base_crtp<function_i
         inline_summer_N2__ = stan::math::size(eta);
         local_scalar_t__ inline_summer_running_sum3__;
         current_statement__ = 5;
-        inline_summer_running_sum3__ = stan::math::promote_scalar<
-                                         local_scalar_t__>(0);
+        inline_summer_running_sum3__ = 0;
         current_statement__ = 8;
         for (int inline_summer_n4__ = 1; inline_summer_n4__ <=
              inline_summer_N2__; ++inline_summer_n4__) {

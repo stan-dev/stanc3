@@ -280,7 +280,7 @@
          ((pattern (Var d))
           (meta
            ((type_ (UTuple ((UArray UInt) (UArray UInt)))) (loc <opaque>)
-            (adlevel (TupleAD (AutoDiffable AutoDiffable))))))
+            (adlevel (TupleAD (DataOnly DataOnly))))))
          (UTuple (UComplex UComplex)) (TupleAD (AutoDiffable AutoDiffable))))
        (meta
         ((type_ (UTuple ((UArray UComplex) (UArray UComplex)))) (loc <opaque>)
@@ -304,7 +304,7 @@
          ((pattern (Var V2))
           (meta
            ((type_ (UTuple (UVector UInt))) (loc <opaque>)
-            (adlevel (TupleAD (AutoDiffable AutoDiffable))))))
+            (adlevel (TupleAD (DataOnly DataOnly))))))
          (UTuple (UReal UReal)) (TupleAD (AutoDiffable AutoDiffable))))
        (meta
         ((type_ (UTuple (UVector UReal))) (loc <opaque>)
@@ -330,7 +330,7 @@
          ((pattern (Var arrs))
           (meta
            ((type_ (UArray (UTuple (UInt (UArray UInt))))) (loc <opaque>)
-            (adlevel (TupleAD (AutoDiffable AutoDiffable))))))
+            (adlevel (TupleAD (DataOnly DataOnly))))))
          (UTuple (UReal UComplex)) (TupleAD (AutoDiffable AutoDiffable))))
        (meta
         ((type_ (UArray (UTuple (UReal (UArray UComplex))))) (loc <opaque>)
@@ -370,8 +370,7 @@
             (loc <opaque>)
             (adlevel
              (TupleAD
-              ((TupleAD (AutoDiffable AutoDiffable)) AutoDiffable
-               (TupleAD (AutoDiffable AutoDiffable))))))))
+              ((TupleAD (DataOnly DataOnly)) DataOnly (TupleAD (DataOnly DataOnly))))))))
          (UTuple ((UTuple (UReal UComplex)) UReal (UTuple (UReal UReal))))
          (TupleAD
           ((TupleAD (AutoDiffable AutoDiffable)) AutoDiffable
@@ -419,8 +418,7 @@
             (loc <opaque>)
             (adlevel
              (TupleAD
-              ((TupleAD (AutoDiffable AutoDiffable)) AutoDiffable
-               (TupleAD (AutoDiffable AutoDiffable))))))))
+              ((TupleAD (DataOnly DataOnly)) DataOnly (TupleAD (DataOnly DataOnly))))))))
          (UTuple ((UTuple (UReal UComplex)) UReal (UTuple (UReal UReal))))
          (TupleAD
           ((TupleAD (AutoDiffable AutoDiffable)) AutoDiffable
@@ -455,7 +453,7 @@
          ((pattern (Var d))
           (meta
            ((type_ (UTuple ((UArray UInt) (UArray UInt)))) (loc <opaque>)
-            (adlevel (TupleAD (AutoDiffable AutoDiffable))))))
+            (adlevel (TupleAD (DataOnly DataOnly))))))
          (UTuple (UComplex UComplex)) (TupleAD (AutoDiffable AutoDiffable))))
        (meta
         ((type_ (UTuple ((UArray UComplex) (UArray UComplex)))) (loc <opaque>)
@@ -479,7 +477,7 @@
          ((pattern (Var V2))
           (meta
            ((type_ (UTuple (UVector UInt))) (loc <opaque>)
-            (adlevel (TupleAD (AutoDiffable AutoDiffable))))))
+            (adlevel (TupleAD (DataOnly DataOnly))))))
          (UTuple (UReal UReal)) (TupleAD (AutoDiffable AutoDiffable))))
        (meta
         ((type_ (UTuple (UVector UReal))) (loc <opaque>)
@@ -505,7 +503,7 @@
          ((pattern (Var arrs))
           (meta
            ((type_ (UArray (UTuple (UInt (UArray UInt))))) (loc <opaque>)
-            (adlevel (TupleAD (AutoDiffable AutoDiffable))))))
+            (adlevel (TupleAD (DataOnly DataOnly))))))
          (UTuple (UReal UComplex)) (TupleAD (AutoDiffable AutoDiffable))))
        (meta
         ((type_ (UArray (UTuple (UReal (UArray UComplex))))) (loc <opaque>)
@@ -545,8 +543,7 @@
             (loc <opaque>)
             (adlevel
              (TupleAD
-              ((TupleAD (AutoDiffable AutoDiffable)) AutoDiffable
-               (TupleAD (AutoDiffable AutoDiffable))))))))
+              ((TupleAD (DataOnly DataOnly)) DataOnly (TupleAD (DataOnly DataOnly))))))))
          (UTuple ((UTuple (UReal UComplex)) UReal (UTuple (UReal UReal))))
          (TupleAD
           ((TupleAD (AutoDiffable AutoDiffable)) AutoDiffable
@@ -594,8 +591,7 @@
             (loc <opaque>)
             (adlevel
              (TupleAD
-              ((TupleAD (AutoDiffable AutoDiffable)) AutoDiffable
-               (TupleAD (AutoDiffable AutoDiffable))))))))
+              ((TupleAD (DataOnly DataOnly)) DataOnly (TupleAD (DataOnly DataOnly))))))))
          (UTuple ((UTuple (UReal UComplex)) UReal (UTuple (UReal UReal))))
          (TupleAD
           ((TupleAD (AutoDiffable AutoDiffable)) AutoDiffable
@@ -710,7 +706,7 @@
          ((pattern (Var d))
           (meta
            ((type_ (UTuple ((UArray UInt) (UArray UInt)))) (loc <opaque>)
-            (adlevel (TupleAD (AutoDiffable AutoDiffable))))))
+            (adlevel (TupleAD (DataOnly DataOnly))))))
          (UTuple (UComplex UComplex)) (TupleAD (AutoDiffable AutoDiffable))))
        (meta
         ((type_ (UTuple ((UArray UComplex) (UArray UComplex)))) (loc <opaque>)
@@ -723,7 +719,7 @@
          ((pattern (Var V2))
           (meta
            ((type_ (UTuple (UVector UInt))) (loc <opaque>)
-            (adlevel (TupleAD (AutoDiffable AutoDiffable))))))
+            (adlevel (TupleAD (DataOnly DataOnly))))))
          (UTuple (UReal UReal)) (TupleAD (AutoDiffable AutoDiffable))))
        (meta
         ((type_ (UTuple (UVector UReal))) (loc <opaque>)
@@ -736,7 +732,7 @@
          ((pattern (Var arrs))
           (meta
            ((type_ (UArray (UTuple (UInt (UArray UInt))))) (loc <opaque>)
-            (adlevel (TupleAD (AutoDiffable AutoDiffable))))))
+            (adlevel (TupleAD (DataOnly DataOnly))))))
          (UTuple (UReal UComplex)) (TupleAD (AutoDiffable AutoDiffable))))
        (meta
         ((type_ (UArray (UTuple (UReal (UArray UComplex))))) (loc <opaque>)
@@ -753,8 +749,7 @@
             (loc <opaque>)
             (adlevel
              (TupleAD
-              ((TupleAD (AutoDiffable AutoDiffable)) AutoDiffable
-               (TupleAD (AutoDiffable AutoDiffable))))))))
+              ((TupleAD (DataOnly DataOnly)) DataOnly (TupleAD (DataOnly DataOnly))))))))
          (UTuple ((UTuple (UReal UComplex)) UReal (UTuple (UReal UReal))))
          (TupleAD
           ((TupleAD (AutoDiffable AutoDiffable)) AutoDiffable
@@ -779,8 +774,7 @@
             (loc <opaque>)
             (adlevel
              (TupleAD
-              ((TupleAD (AutoDiffable AutoDiffable)) AutoDiffable
-               (TupleAD (AutoDiffable AutoDiffable))))))))
+              ((TupleAD (DataOnly DataOnly)) DataOnly (TupleAD (DataOnly DataOnly))))))))
          (UTuple ((UTuple (UReal UComplex)) UReal (UTuple (UReal UReal))))
          (TupleAD
           ((TupleAD (AutoDiffable AutoDiffable)) AutoDiffable

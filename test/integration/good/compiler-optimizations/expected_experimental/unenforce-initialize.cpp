@@ -92,42 +92,42 @@ class unenforce_initialize_model final : public model_base_crtp<unenforce_initia
       }
       double for_loop_var = std::numeric_limits<double>::quiet_NaN();
       {
-        for_loop_var = static_cast<double>(1);
+        for_loop_var = 1;
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
       }
     } catch (const std::exception& e) {
@@ -179,42 +179,42 @@ class unenforce_initialize_model final : public model_base_crtp<unenforce_initia
       }
       double for_loop_var = std::numeric_limits<double>::quiet_NaN();
       {
-        for_loop_var = static_cast<double>(1);
+        for_loop_var = 1;
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
       }
     } catch (const std::exception& e) {
@@ -285,42 +285,42 @@ class unenforce_initialize_model final : public model_base_crtp<unenforce_initia
         no_init_if = 1.0;
       }
       {
-        for_loop_var = static_cast<double>(1);
+        for_loop_var = 1;
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
         {
           current_statement__ = 10;
-          for_loop_var = static_cast<double>(1);
+          for_loop_var = 1;
         }
       }
       if (emit_transformed_parameters__) {

@@ -12,7 +12,7 @@ log_prob {
     alpha = (FnReadParam(constrain Identity)(dims())(mem_pattern AoS))__(
     );
   {
-    int count5;
+    data int count5;
     count5 = 0;
     for(n in 1:N) {
       count5 = (count5 + 1);
@@ -25,7 +25,7 @@ rev_log_prob {
     alpha = (FnReadParam(constrain Identity)(dims())(mem_pattern AoS))__(
     );
   {
-    int count5;
+    data int count5;
     count5 = 0;
     for(n in 1:N) {
       count5 = (count5 + 1);

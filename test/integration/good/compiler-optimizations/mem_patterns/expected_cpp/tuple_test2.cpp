@@ -98,8 +98,10 @@ class tuple_test2_model final : public model_base_crtp<tuple_test2_model> {
               DUMMY_VAR__)};
         current_statement__ = 2;
         stan::model::assign(temp,
-          std::forward_as_tuple(x, stan::math::multiply(m1, m2)),
-          "assigning variable temp");
+          std::forward_as_tuple(
+            stan::math::promote_scalar<local_scalar_t__>(x),
+            stan::math::promote_scalar<local_scalar_t__>(
+              stan::math::multiply(m1, m2))), "assigning variable temp");
         current_statement__ = 3;
         if (pstream__) {
           stan::math::stan_print(pstream__, std::get<0>(temp));
@@ -157,8 +159,10 @@ class tuple_test2_model final : public model_base_crtp<tuple_test2_model> {
               DUMMY_VAR__)};
         current_statement__ = 2;
         stan::model::assign(temp,
-          std::forward_as_tuple(x, stan::math::multiply(m1, m2)),
-          "assigning variable temp");
+          std::forward_as_tuple(
+            stan::math::promote_scalar<local_scalar_t__>(x),
+            stan::math::promote_scalar<local_scalar_t__>(
+              stan::math::multiply(m1, m2))), "assigning variable temp");
         current_statement__ = 3;
         if (pstream__) {
           stan::math::stan_print(pstream__, std::get<0>(temp));

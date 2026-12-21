@@ -619,7 +619,7 @@ seq_cprob(const T0__& gamma_arg__, std::ostream* pstream__) {
       Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
     local_scalar_t__ log_residual_prob = DUMMY_VAR__;
     current_statement__ = 151;
-    log_residual_prob = stan::math::promote_scalar<local_scalar_t__>(0);
+    log_residual_prob = 0;
     current_statement__ = 155;
     for (int n = 1; n <= N; ++n) {
       current_statement__ = 152;

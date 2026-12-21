@@ -27,11 +27,11 @@ log_prob {
   {
     FnValidateSize__("a", "N", N);
     matrix[N, 2] a;
-    a = a0;
+    a = promote(a0, real, var);
     FnValidateSize__("b", "N", N);
     vector[N] b;
     for(n in 1:N) {
-      a[n, 1] = twice(x[n]);
+      a[n, 1] = promote(twice(x[n]), real, var);
       b[n] = a[n, 2];
     }
     target += (sum(a) + sum(b));
@@ -41,11 +41,11 @@ rev_log_prob {
   {
     FnValidateSize__("a", "N", N);
     matrix[N, 2] a;
-    a = a0;
+    a = promote(a0, real, var);
     FnValidateSize__("b", "N", N);
     vector[N] b;
     for(n in 1:N) {
-      a[n, 1] = twice(x[n]);
+      a[n, 1] = promote(twice(x[n]), real, var);
       b[n] = a[n, 2];
     }
     target += (sum(a) + sum(b));

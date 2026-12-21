@@ -801,7 +801,7 @@ class motherHOF_model final : public model_base_crtp<motherHOF_model> {
       auto x_r = in__.template read<local_scalar_t__>();
       local_scalar_t__ abc1_p = DUMMY_VAR__;
       current_statement__ = 8;
-      abc1_p = stan::math::promote_scalar<local_scalar_t__>(3);
+      abc1_p = 3;
       local_scalar_t__ abc2_p = DUMMY_VAR__;
       current_statement__ = 9;
       abc2_p = map_rectfake(abc1_p, pstream__);
@@ -1115,7 +1115,7 @@ class motherHOF_model final : public model_base_crtp<motherHOF_model> {
       auto x_r = in__.template read<local_scalar_t__>();
       local_scalar_t__ abc1_p = DUMMY_VAR__;
       current_statement__ = 8;
-      abc1_p = stan::math::promote_scalar<local_scalar_t__>(3);
+      abc1_p = 3;
       local_scalar_t__ abc2_p = DUMMY_VAR__;
       current_statement__ = 9;
       abc2_p = map_rectfake(abc1_p, pstream__);
@@ -1477,7 +1477,7 @@ class motherHOF_model final : public model_base_crtp<motherHOF_model> {
         return ;
       }
       current_statement__ = 8;
-      abc1_p = stan::math::promote_scalar<local_scalar_t__>(3);
+      abc1_p = 3;
       current_statement__ = 9;
       abc2_p = map_rectfake(abc1_p, pstream__);
       current_statement__ = 10;

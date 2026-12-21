@@ -20,7 +20,7 @@ log_prob {
     FnValidateSize__("b", "N", N);
     vector[N] b;
     for(n in 1:N) {
-      a[n] = log_mix(0.5, x[n], 1.0);
+      a[n] = promote(log_mix(0.5, x[n], 1.0), real, var);
       b[n] = (promote(2, real, data) * a[n]);
     }
     target += (sum(a) + sum(b));
@@ -33,7 +33,7 @@ rev_log_prob {
     FnValidateSize__("b", "N", N);
     vector[N] b;
     for(n in 1:N) {
-      a[n] = log_mix(0.5, x[n], 1.0);
+      a[n] = promote(log_mix(0.5, x[n], 1.0), real, var);
       b[n] = (promote(2, real, data) * a[n]);
     }
     target += (sum(a) + sum(b));

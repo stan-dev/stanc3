@@ -21,7 +21,7 @@ log_prob {
   {
     FnValidateSize__("a", "N", N);
     matrix[N, 2] a;
-    a = a0;
+    a = promote(a0, real, var);
     for(n in 1:N) {
       if((a[1, 1] > 0)) {
         target += x[n];
@@ -35,7 +35,7 @@ rev_log_prob {
   {
     FnValidateSize__("a", "N", N);
     matrix[N, 2] a;
-    a = a0;
+    a = promote(a0, real, var);
     for(n in 1:N) {
       if((a[1, 1] > 0)) {
         target += x[n];

@@ -110,29 +110,29 @@ class complex_vectors_model final : public model_base_crtp<complex_vectors_model
       current_statement__ = 2;
       stan::model::assign(zs,
         stan::math::to_matrix(
-          std::vector<Eigen::Matrix<std::complex<double>,1,-1>>{(Eigen::Matrix<std::complex<double>,1,-1>(2) <<
-                                                                   stan::math::to_complex(
-                                                                    static_cast<
-                                                                    double>(1),
-                                                                    0),
-                                                                  stan::math::to_complex(
-                                                                    static_cast<
-                                                                    double>(2),
-                                                                    0)).finished(),
-            (Eigen::Matrix<std::complex<double>,1,-1>(2) <<
-                                                           stan::math::to_complex(
-                                                             static_cast<
-                                                               double>(3), 0),
-                                                           stan::math::to_complex(
-                                                             static_cast<
-                                                               double>(4), 0)).finished()}),
+          std::vector<Eigen::Matrix<std::complex<local_scalar_t__>,1,-1>>{
+            (Eigen::Matrix<std::complex<local_scalar_t__>,1,-1>(2) <<
+               stan::math::promote_scalar<std::complex<local_scalar_t__>>(
+                 static_cast<double>(1)),
+              stan::math::promote_scalar<std::complex<local_scalar_t__>>(
+                static_cast<double>(2))).finished(),
+            (Eigen::Matrix<std::complex<local_scalar_t__>,1,-1>(2) <<
+               stan::math::promote_scalar<std::complex<local_scalar_t__>>(
+                 static_cast<double>(3)),
+              stan::math::promote_scalar<std::complex<local_scalar_t__>>(
+                static_cast<double>(4))).finished()}),
         "assigning variable zs");
       Eigen::Matrix<local_scalar_t__,1,-1> x =
         Eigen::Matrix<local_scalar_t__,1,-1>::Constant(2, DUMMY_VAR__);
       current_statement__ = 3;
       stan::model::assign(x,
-        (Eigen::Matrix<double,1,-1>(2) << static_cast<double>(1),
-                                         static_cast<double>(2)).finished(),
+        (Eigen::Matrix<local_scalar_t__,1,-1>(2) <<
+                                                   stan::math::promote_scalar<
+                                                     local_scalar_t__>(
+                                                     static_cast<double>(1)),
+                                                   stan::math::promote_scalar<
+                                                     local_scalar_t__>(
+                                                     static_cast<double>(2))).finished(),
         "assigning variable x");
       Eigen::Matrix<std::complex<local_scalar_t__>,1,-1> zx =
         Eigen::Matrix<std::complex<local_scalar_t__>,1,-1>::Constant(2,
@@ -146,20 +146,17 @@ class complex_vectors_model final : public model_base_crtp<complex_vectors_model
       current_statement__ = 5;
       stan::model::assign(cm,
         stan::math::to_matrix(
-          std::vector<Eigen::Matrix<std::complex<double>,1,-1>>{(Eigen::Matrix<std::complex<double>,1,-1>(2) <<
-                                                                   stan::math::to_complex(
-                                                                    static_cast<
-                                                                    double>(1),
-                                                                    0),
-                                                                  stan::math::to_complex(
-                                                                    static_cast<
-                                                                    double>(2),
-                                                                    0)).finished(),
-            (Eigen::Matrix<std::complex<double>,1,-1>(2) <<
-                                                           stan::math::to_complex(
-                                                             3, 0),
-                                                           stan::math::to_complex(
-                                                             0, 4)).finished()}),
+          std::vector<Eigen::Matrix<std::complex<local_scalar_t__>,1,-1>>{
+            (Eigen::Matrix<std::complex<local_scalar_t__>,1,-1>(2) <<
+               stan::math::promote_scalar<std::complex<local_scalar_t__>>(
+                 stan::math::to_complex(static_cast<double>(1), 0)),
+              stan::math::promote_scalar<std::complex<local_scalar_t__>>(
+                stan::math::to_complex(static_cast<double>(2), 0))).finished(),
+            (Eigen::Matrix<std::complex<local_scalar_t__>,1,-1>(2) <<
+               stan::math::promote_scalar<std::complex<local_scalar_t__>>(
+                 stan::math::to_complex(3, 0)),
+              stan::math::promote_scalar<std::complex<local_scalar_t__>>(
+                stan::math::to_complex(0, 4))).finished()}),
         "assigning variable cm");
       current_statement__ = 8;
       stan::model::assign(cm,
@@ -248,29 +245,29 @@ class complex_vectors_model final : public model_base_crtp<complex_vectors_model
       current_statement__ = 2;
       stan::model::assign(zs,
         stan::math::to_matrix(
-          std::vector<Eigen::Matrix<std::complex<double>,1,-1>>{(Eigen::Matrix<std::complex<double>,1,-1>(2) <<
-                                                                   stan::math::to_complex(
-                                                                    static_cast<
-                                                                    double>(1),
-                                                                    0),
-                                                                  stan::math::to_complex(
-                                                                    static_cast<
-                                                                    double>(2),
-                                                                    0)).finished(),
-            (Eigen::Matrix<std::complex<double>,1,-1>(2) <<
-                                                           stan::math::to_complex(
-                                                             static_cast<
-                                                               double>(3), 0),
-                                                           stan::math::to_complex(
-                                                             static_cast<
-                                                               double>(4), 0)).finished()}),
+          std::vector<Eigen::Matrix<std::complex<local_scalar_t__>,1,-1>>{
+            (Eigen::Matrix<std::complex<local_scalar_t__>,1,-1>(2) <<
+               stan::math::promote_scalar<std::complex<local_scalar_t__>>(
+                 static_cast<double>(1)),
+              stan::math::promote_scalar<std::complex<local_scalar_t__>>(
+                static_cast<double>(2))).finished(),
+            (Eigen::Matrix<std::complex<local_scalar_t__>,1,-1>(2) <<
+               stan::math::promote_scalar<std::complex<local_scalar_t__>>(
+                 static_cast<double>(3)),
+              stan::math::promote_scalar<std::complex<local_scalar_t__>>(
+                static_cast<double>(4))).finished()}),
         "assigning variable zs");
       Eigen::Matrix<local_scalar_t__,1,-1> x =
         Eigen::Matrix<local_scalar_t__,1,-1>::Constant(2, DUMMY_VAR__);
       current_statement__ = 3;
       stan::model::assign(x,
-        (Eigen::Matrix<double,1,-1>(2) << static_cast<double>(1),
-                                         static_cast<double>(2)).finished(),
+        (Eigen::Matrix<local_scalar_t__,1,-1>(2) <<
+                                                   stan::math::promote_scalar<
+                                                     local_scalar_t__>(
+                                                     static_cast<double>(1)),
+                                                   stan::math::promote_scalar<
+                                                     local_scalar_t__>(
+                                                     static_cast<double>(2))).finished(),
         "assigning variable x");
       Eigen::Matrix<std::complex<local_scalar_t__>,1,-1> zx =
         Eigen::Matrix<std::complex<local_scalar_t__>,1,-1>::Constant(2,
@@ -284,20 +281,17 @@ class complex_vectors_model final : public model_base_crtp<complex_vectors_model
       current_statement__ = 5;
       stan::model::assign(cm,
         stan::math::to_matrix(
-          std::vector<Eigen::Matrix<std::complex<double>,1,-1>>{(Eigen::Matrix<std::complex<double>,1,-1>(2) <<
-                                                                   stan::math::to_complex(
-                                                                    static_cast<
-                                                                    double>(1),
-                                                                    0),
-                                                                  stan::math::to_complex(
-                                                                    static_cast<
-                                                                    double>(2),
-                                                                    0)).finished(),
-            (Eigen::Matrix<std::complex<double>,1,-1>(2) <<
-                                                           stan::math::to_complex(
-                                                             3, 0),
-                                                           stan::math::to_complex(
-                                                             0, 4)).finished()}),
+          std::vector<Eigen::Matrix<std::complex<local_scalar_t__>,1,-1>>{
+            (Eigen::Matrix<std::complex<local_scalar_t__>,1,-1>(2) <<
+               stan::math::promote_scalar<std::complex<local_scalar_t__>>(
+                 stan::math::to_complex(static_cast<double>(1), 0)),
+              stan::math::promote_scalar<std::complex<local_scalar_t__>>(
+                stan::math::to_complex(static_cast<double>(2), 0))).finished(),
+            (Eigen::Matrix<std::complex<local_scalar_t__>,1,-1>(2) <<
+               stan::math::promote_scalar<std::complex<local_scalar_t__>>(
+                 stan::math::to_complex(3, 0)),
+              stan::math::promote_scalar<std::complex<local_scalar_t__>>(
+                stan::math::to_complex(0, 4))).finished()}),
         "assigning variable cm");
       current_statement__ = 8;
       stan::model::assign(cm,
@@ -426,47 +420,44 @@ class complex_vectors_model final : public model_base_crtp<complex_vectors_model
       current_statement__ = 2;
       stan::model::assign(zs,
         stan::math::to_matrix(
-          std::vector<Eigen::Matrix<std::complex<double>,1,-1>>{(Eigen::Matrix<std::complex<double>,1,-1>(2) <<
-                                                                   stan::math::to_complex(
-                                                                    static_cast<
-                                                                    double>(1),
-                                                                    0),
-                                                                  stan::math::to_complex(
-                                                                    static_cast<
-                                                                    double>(2),
-                                                                    0)).finished(),
-            (Eigen::Matrix<std::complex<double>,1,-1>(2) <<
-                                                           stan::math::to_complex(
-                                                             static_cast<
-                                                               double>(3), 0),
-                                                           stan::math::to_complex(
-                                                             static_cast<
-                                                               double>(4), 0)).finished()}),
+          std::vector<Eigen::Matrix<std::complex<local_scalar_t__>,1,-1>>{
+            (Eigen::Matrix<std::complex<local_scalar_t__>,1,-1>(2) <<
+               stan::math::promote_scalar<std::complex<local_scalar_t__>>(
+                 static_cast<double>(1)),
+              stan::math::promote_scalar<std::complex<local_scalar_t__>>(
+                static_cast<double>(2))).finished(),
+            (Eigen::Matrix<std::complex<local_scalar_t__>,1,-1>(2) <<
+               stan::math::promote_scalar<std::complex<local_scalar_t__>>(
+                 static_cast<double>(3)),
+              stan::math::promote_scalar<std::complex<local_scalar_t__>>(
+                static_cast<double>(4))).finished()}),
         "assigning variable zs");
       current_statement__ = 3;
       stan::model::assign(x,
-        (Eigen::Matrix<double,1,-1>(2) << static_cast<double>(1),
-                                         static_cast<double>(2)).finished(),
+        (Eigen::Matrix<local_scalar_t__,1,-1>(2) <<
+                                                   stan::math::promote_scalar<
+                                                     local_scalar_t__>(
+                                                     static_cast<double>(1)),
+                                                   stan::math::promote_scalar<
+                                                     local_scalar_t__>(
+                                                     static_cast<double>(2))).finished(),
         "assigning variable x");
       current_statement__ = 4;
       stan::model::assign(zx, x, "assigning variable zx");
       current_statement__ = 5;
       stan::model::assign(cm,
         stan::math::to_matrix(
-          std::vector<Eigen::Matrix<std::complex<double>,1,-1>>{(Eigen::Matrix<std::complex<double>,1,-1>(2) <<
-                                                                   stan::math::to_complex(
-                                                                    static_cast<
-                                                                    double>(1),
-                                                                    0),
-                                                                  stan::math::to_complex(
-                                                                    static_cast<
-                                                                    double>(2),
-                                                                    0)).finished(),
-            (Eigen::Matrix<std::complex<double>,1,-1>(2) <<
-                                                           stan::math::to_complex(
-                                                             3, 0),
-                                                           stan::math::to_complex(
-                                                             0, 4)).finished()}),
+          std::vector<Eigen::Matrix<std::complex<local_scalar_t__>,1,-1>>{
+            (Eigen::Matrix<std::complex<local_scalar_t__>,1,-1>(2) <<
+               stan::math::promote_scalar<std::complex<local_scalar_t__>>(
+                 stan::math::to_complex(static_cast<double>(1), 0)),
+              stan::math::promote_scalar<std::complex<local_scalar_t__>>(
+                stan::math::to_complex(static_cast<double>(2), 0))).finished(),
+            (Eigen::Matrix<std::complex<local_scalar_t__>,1,-1>(2) <<
+               stan::math::promote_scalar<std::complex<local_scalar_t__>>(
+                 stan::math::to_complex(3, 0)),
+              stan::math::promote_scalar<std::complex<local_scalar_t__>>(
+                stan::math::to_complex(0, 4))).finished()}),
         "assigning variable cm");
       current_statement__ = 8;
       stan::model::assign(cm,

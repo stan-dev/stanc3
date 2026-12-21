@@ -8,7 +8,7 @@ prepare_data {
 
 log_prob {
   {
-    array[int, 2] flags;
+    data array[int, 2] flags;
     flags = initial_flags;
     for(i in 1:2) {
       flags[i] = flags[2];
@@ -18,7 +18,7 @@ log_prob {
 
 rev_log_prob {
   {
-    array[int, 2] flags;
+    data array[int, 2] flags;
     flags = initial_flags;
     for(i in 1:2) {
       flags[i] = flags[2];

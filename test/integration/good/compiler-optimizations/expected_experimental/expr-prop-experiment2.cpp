@@ -49,7 +49,7 @@ class expr_prop_experiment2_model final : public model_base_crtp<expr_prop_exper
       stan::io::read_from_context(j, context__, "j");
       current_statement__ = 2;
       current_statement__ = 2;
-      z = static_cast<double>(1);
+      z = 1;
       current_statement__ = 3;
       y = std::numeric_limits<double>::quiet_NaN();
       {

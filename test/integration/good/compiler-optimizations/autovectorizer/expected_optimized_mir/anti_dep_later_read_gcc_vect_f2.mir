@@ -22,7 +22,7 @@ log_prob {
     FnValidateSize__("ib2", "N + 1", ib2_1dim__);
     vector[ib2_1dim__] ib2;
     for(n in 1:N) {
-      ia2[n] = x[n];
+      ia2[n] = promote(x[n], real, var);
       ib2[n] = ia2[(n + 1)];
     }
     target += (sum(ia2) + sum(ib2));
@@ -37,7 +37,7 @@ rev_log_prob {
     FnValidateSize__("ib2", "N + 1", ib2_1dim__);
     vector[ib2_1dim__] ib2;
     for(n in 1:N) {
-      ia2[n] = x[n];
+      ia2[n] = promote(x[n], real, var);
       ib2[n] = ia2[(n + 1)];
     }
     target += (sum(ia2) + sum(ib2));

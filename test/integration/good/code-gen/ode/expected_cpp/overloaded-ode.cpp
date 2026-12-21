@@ -367,11 +367,11 @@ class overloaded_ode_model final : public model_base_crtp<overloaded_ode_model> 
       current_statement__ = 35;
       t0 = std::numeric_limits<double>::quiet_NaN();
       current_statement__ = 35;
-      t0 = static_cast<double>(0);
+      t0 = 0;
       current_statement__ = 36;
       kappa = std::numeric_limits<double>::quiet_NaN();
       current_statement__ = 36;
-      kappa = static_cast<double>(1000000);
+      kappa = 1000000;
       current_statement__ = 37;
       unused = std::numeric_limits<int>::min();
       current_statement__ = 37;
