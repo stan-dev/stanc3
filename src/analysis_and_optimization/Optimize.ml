@@ -1219,6 +1219,10 @@ let dead_code_elimination (mir : Program.Typed.t) =
                  (Stmt.Helpers.lhs_indices lhs)
           then stmt
           else Skip
+      | Decl ({decl_id; initialize= Assign e; _} as decl_pat)
+        when not (Set.Poly.mem decl_id live_variables_s || cannot_remove_expr e)
+        ->
+          Decl {decl_pat with initialize= Uninit}
       | Decl ({decl_id; initialize= Default; _} as decl_pat)
         when not (Set.Poly.mem decl_id live_variables_s) ->
           Decl {decl_pat with initialize= Uninit}
