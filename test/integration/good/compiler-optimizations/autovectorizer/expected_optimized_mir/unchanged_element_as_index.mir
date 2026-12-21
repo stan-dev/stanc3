@@ -1,0 +1,49 @@
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../unchanged_element_as_index.stan : [exit 0] */
+input_vars {
+  int k;
+  vector[3] v0; }
+
+prepare_data {
+  data int pos__;
+  pos__ = 1;
+  data int k;
+  FnReadData__(k, context__, "k");
+  (FnCheck(trans(Lower 1))(var_name k)(var k))__(1);
+  (FnCheck(trans(Upper 2))(var_name k)(var k))__(2);
+  data vector[3] v0;
+  FnReadData__(v0, context__, "v0"); }
+
+log_prob {
+  {
+    data array[int, 2] keys;
+    keys = FnMakeArray__(0, k);
+    vector[3] v;
+    v = promote(v0, real, var);
+    for(i in 1:3) {
+      keys[1] = 1;
+      v[keys[2]] = v[(keys[2] + 1)];
+    }
+    target += (promote(keys[1], real, data) + sum(v));
+  } }
+
+rev_log_prob {
+  {
+    data array[int, 2] keys;
+    keys = FnMakeArray__(0, k);
+    vector[3] v;
+    v = promote(v0, real, var);
+    for(i in 1:3) {
+      keys[1] = 1;
+      v[keys[2]] = v[(keys[2] + 1)];
+    }
+    target += (promote(keys[1], real, data) + sum(v));
+  } }
+
+generate_quantities {
+  if(!(emit_transformed_parameters__ || emit_generated_quantities__)) {
+    return;
+  }
+  if(!(emit_generated_quantities__)) {
+    return;
+  } }
+

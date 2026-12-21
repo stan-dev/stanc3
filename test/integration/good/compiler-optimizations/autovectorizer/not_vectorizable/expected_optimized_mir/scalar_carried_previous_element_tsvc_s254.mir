@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../scalar_carried_previous_element_tsvc_s254.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../scalar_carried_previous_element_tsvc_s254.stan : [exit 0] */
 input_vars {
   int N;
   vector[N] a0;
@@ -21,12 +21,12 @@ log_prob {
   {
     FnValidateSize__("a3", "N", N);
     vector[N] a3;
-    a3 = a0;
+    a3 = promote(a0, real, var);
     real x3;
     x3 = promote(0, real, var);
     for(n in 1:N) {
       a3[n] = ((b[n] + x3) * 0.5);
-      x3 = b[n];
+      x3 = promote(b[n], real, var);
     }
     target += (sum(a3) + x3);
   } }
@@ -35,12 +35,12 @@ rev_log_prob {
   {
     FnValidateSize__("a3", "N", N);
     vector[N] a3;
-    a3 = a0;
+    a3 = promote(a0, real, var);
     real x3;
     x3 = promote(0, real, var);
     for(n in 1:N) {
       a3[n] = ((b[n] + x3) * 0.5);
-      x3 = b[n];
+      x3 = promote(b[n], real, var);
     }
     target += (sum(a3) + x3);
   } }

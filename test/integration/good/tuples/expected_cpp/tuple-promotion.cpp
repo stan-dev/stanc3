@@ -201,9 +201,7 @@ class tuple_promotion_model final : public model_base_crtp<tuple_promotion_model
       stan::model::assign(V2, std::forward_as_tuple(V, 2),
         "assigning variable V2");
       current_statement__ = 18;
-      stan::model::assign(CV,
-        stan::math::promote_scalar<std::tuple<std::complex<double>, double>>(
-          V2), "assigning variable CV");
+      stan::model::assign(CV, V2, "assigning variable CV");
       current_statement__ = 19;
       t = std::numeric_limits<double>::quiet_NaN();
       current_statement__ = 19;
@@ -255,19 +253,13 @@ class tuple_promotion_model final : public model_base_crtp<tuple_promotion_model
           std::vector<std::complex<local_scalar_t__>>(3,
             std::complex<local_scalar_t__>(DUMMY_VAR__, DUMMY_VAR__))};
       current_statement__ = 1;
-      stan::model::assign(d2,
-        stan::math::promote_scalar<
-          std::tuple<std::complex<local_scalar_t__>,
-            std::complex<local_scalar_t__>>>(d), "assigning variable d2");
+      stan::model::assign(d2, d, "assigning variable d2");
       std::tuple<Eigen::Matrix<local_scalar_t__,-1,1>, local_scalar_t__> V3 =
         std::tuple<Eigen::Matrix<local_scalar_t__,-1,1>, local_scalar_t__>{
           Eigen::Matrix<local_scalar_t__,-1,1>::Constant(3, DUMMY_VAR__),
           DUMMY_VAR__};
       current_statement__ = 2;
-      stan::model::assign(V3,
-        stan::math::promote_scalar<
-          std::tuple<local_scalar_t__, local_scalar_t__>>(V2),
-        "assigning variable V3");
+      stan::model::assign(V3, V2, "assigning variable V3");
       std::vector<
         std::tuple<local_scalar_t__,
           std::vector<std::complex<local_scalar_t__>>>> arrs2 =
@@ -279,10 +271,7 @@ class tuple_promotion_model final : public model_base_crtp<tuple_promotion_model
             std::vector<std::complex<local_scalar_t__>>(2,
               std::complex<local_scalar_t__>(DUMMY_VAR__, DUMMY_VAR__))});
       current_statement__ = 3;
-      stan::model::assign(arrs2,
-        stan::math::promote_scalar<
-          std::tuple<local_scalar_t__, std::complex<local_scalar_t__>>>(arrs),
-        "assigning variable arrs2");
+      stan::model::assign(arrs2, arrs, "assigning variable arrs2");
       std::tuple<
         std::tuple<local_scalar_t__,
           std::vector<std::complex<local_scalar_t__>>>,
@@ -303,12 +292,7 @@ class tuple_promotion_model final : public model_base_crtp<tuple_promotion_model
             Eigen::Matrix<local_scalar_t__,-1,1>::Constant(3, DUMMY_VAR__),
             DUMMY_VAR__}};
       current_statement__ = 4;
-      stan::model::assign(nested2,
-        stan::math::promote_scalar<
-          std::tuple<
-            std::tuple<local_scalar_t__, std::complex<local_scalar_t__>>,
-            local_scalar_t__, std::tuple<local_scalar_t__, local_scalar_t__>>>(
-          nested), "assigning variable nested2");
+      stan::model::assign(nested2, nested, "assigning variable nested2");
       std::tuple<
         std::tuple<local_scalar_t__,
           std::vector<std::complex<local_scalar_t__>>>,
@@ -329,12 +313,7 @@ class tuple_promotion_model final : public model_base_crtp<tuple_promotion_model
             Eigen::Matrix<local_scalar_t__,-1,1>::Constant(3, DUMMY_VAR__),
             DUMMY_VAR__}};
       current_statement__ = 10;
-      stan::model::assign(nested3,
-        stan::math::promote_scalar<
-          std::tuple<
-            std::tuple<local_scalar_t__, std::complex<local_scalar_t__>>,
-            local_scalar_t__, std::tuple<local_scalar_t__, local_scalar_t__>>>(
-          nested), "assigning variable nested3");
+      stan::model::assign(nested3, nested, "assigning variable nested3");
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
     }
@@ -375,19 +354,13 @@ class tuple_promotion_model final : public model_base_crtp<tuple_promotion_model
           std::vector<std::complex<local_scalar_t__>>(3,
             std::complex<local_scalar_t__>(DUMMY_VAR__, DUMMY_VAR__))};
       current_statement__ = 1;
-      stan::model::assign(d2,
-        stan::math::promote_scalar<
-          std::tuple<std::complex<local_scalar_t__>,
-            std::complex<local_scalar_t__>>>(d), "assigning variable d2");
+      stan::model::assign(d2, d, "assigning variable d2");
       std::tuple<Eigen::Matrix<local_scalar_t__,-1,1>, local_scalar_t__> V3 =
         std::tuple<Eigen::Matrix<local_scalar_t__,-1,1>, local_scalar_t__>{
           Eigen::Matrix<local_scalar_t__,-1,1>::Constant(3, DUMMY_VAR__),
           DUMMY_VAR__};
       current_statement__ = 2;
-      stan::model::assign(V3,
-        stan::math::promote_scalar<
-          std::tuple<local_scalar_t__, local_scalar_t__>>(V2),
-        "assigning variable V3");
+      stan::model::assign(V3, V2, "assigning variable V3");
       std::vector<
         std::tuple<local_scalar_t__,
           std::vector<std::complex<local_scalar_t__>>>> arrs2 =
@@ -399,10 +372,7 @@ class tuple_promotion_model final : public model_base_crtp<tuple_promotion_model
             std::vector<std::complex<local_scalar_t__>>(2,
               std::complex<local_scalar_t__>(DUMMY_VAR__, DUMMY_VAR__))});
       current_statement__ = 3;
-      stan::model::assign(arrs2,
-        stan::math::promote_scalar<
-          std::tuple<local_scalar_t__, std::complex<local_scalar_t__>>>(arrs),
-        "assigning variable arrs2");
+      stan::model::assign(arrs2, arrs, "assigning variable arrs2");
       std::tuple<
         std::tuple<local_scalar_t__,
           std::vector<std::complex<local_scalar_t__>>>,
@@ -423,12 +393,7 @@ class tuple_promotion_model final : public model_base_crtp<tuple_promotion_model
             Eigen::Matrix<local_scalar_t__,-1,1>::Constant(3, DUMMY_VAR__),
             DUMMY_VAR__}};
       current_statement__ = 4;
-      stan::model::assign(nested2,
-        stan::math::promote_scalar<
-          std::tuple<
-            std::tuple<local_scalar_t__, std::complex<local_scalar_t__>>,
-            local_scalar_t__, std::tuple<local_scalar_t__, local_scalar_t__>>>(
-          nested), "assigning variable nested2");
+      stan::model::assign(nested2, nested, "assigning variable nested2");
       std::tuple<
         std::tuple<local_scalar_t__,
           std::vector<std::complex<local_scalar_t__>>>,
@@ -449,12 +414,7 @@ class tuple_promotion_model final : public model_base_crtp<tuple_promotion_model
             Eigen::Matrix<local_scalar_t__,-1,1>::Constant(3, DUMMY_VAR__),
             DUMMY_VAR__}};
       current_statement__ = 10;
-      stan::model::assign(nested3,
-        stan::math::promote_scalar<
-          std::tuple<
-            std::tuple<local_scalar_t__, std::complex<local_scalar_t__>>,
-            local_scalar_t__, std::tuple<local_scalar_t__, local_scalar_t__>>>(
-          nested), "assigning variable nested3");
+      stan::model::assign(nested3, nested, "assigning variable nested3");
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
     }
@@ -569,34 +529,15 @@ class tuple_promotion_model final : public model_base_crtp<tuple_promotion_model
         return ;
       }
       current_statement__ = 1;
-      stan::model::assign(d2,
-        stan::math::promote_scalar<
-          std::tuple<std::complex<local_scalar_t__>,
-            std::complex<local_scalar_t__>>>(d), "assigning variable d2");
+      stan::model::assign(d2, d, "assigning variable d2");
       current_statement__ = 2;
-      stan::model::assign(V3,
-        stan::math::promote_scalar<
-          std::tuple<local_scalar_t__, local_scalar_t__>>(V2),
-        "assigning variable V3");
+      stan::model::assign(V3, V2, "assigning variable V3");
       current_statement__ = 3;
-      stan::model::assign(arrs2,
-        stan::math::promote_scalar<
-          std::tuple<local_scalar_t__, std::complex<local_scalar_t__>>>(arrs),
-        "assigning variable arrs2");
+      stan::model::assign(arrs2, arrs, "assigning variable arrs2");
       current_statement__ = 4;
-      stan::model::assign(nested2,
-        stan::math::promote_scalar<
-          std::tuple<
-            std::tuple<local_scalar_t__, std::complex<local_scalar_t__>>,
-            local_scalar_t__, std::tuple<local_scalar_t__, local_scalar_t__>>>(
-          nested), "assigning variable nested2");
+      stan::model::assign(nested2, nested, "assigning variable nested2");
       current_statement__ = 10;
-      stan::model::assign(nested3,
-        stan::math::promote_scalar<
-          std::tuple<
-            std::tuple<local_scalar_t__, std::complex<local_scalar_t__>>,
-            local_scalar_t__, std::tuple<local_scalar_t__, local_scalar_t__>>>(
-          nested), "assigning variable nested3");
+      stan::model::assign(nested3, nested, "assigning variable nested3");
       if (emit_transformed_parameters__) {
         current_statement__ = 1;
         for (int idx1__ = 1; idx1__ <= 3; ++idx1__) {
@@ -654,9 +595,7 @@ class tuple_promotion_model final : public model_base_crtp<tuple_promotion_model
                                                      )),
           std::numeric_limits<double>::quiet_NaN()};
       current_statement__ = 8;
-      stan::model::assign(z,
-        stan::math::promote_scalar<std::tuple<std::complex<double>, double>>(
-          x), "assigning variable z");
+      stan::model::assign(z, x, "assigning variable z");
       std::tuple<std::complex<double>, double> z2 =
         std::tuple<std::complex<double>, double>{std::complex<double>(
                                                    std::numeric_limits<double>::quiet_NaN(

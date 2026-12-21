@@ -104,14 +104,28 @@ class mixed_type_arrays_model final : public model_base_crtp<mixed_type_arrays_m
           std::vector<local_scalar_t__>(3, DUMMY_VAR__));
       current_statement__ = 4;
       stan::model::assign(td_arr33,
-        std::vector<std::vector<double>>{std::vector<double>{static_cast<
-                                                               double>(1),
-                                           static_cast<double>(2),
-                                           static_cast<double>(3)},
-          std::vector<double>{static_cast<double>(1), 2.,
-            static_cast<double>(3)},
-          std::vector<double>{1., 2., static_cast<double>(3)}},
-        "assigning variable td_arr33");
+        std::vector<std::vector<local_scalar_t__>>{std::vector<
+                                                     local_scalar_t__>{
+                                                     stan::math::promote_scalar<
+                                                       local_scalar_t__>(
+                                                       static_cast<double>(1)),
+                                                     stan::math::promote_scalar<
+                                                       local_scalar_t__>(
+                                                       static_cast<double>(2)),
+                                                     stan::math::promote_scalar<
+                                                       local_scalar_t__>(
+                                                       static_cast<double>(3))},
+          std::vector<local_scalar_t__>{stan::math::promote_scalar<
+                                          local_scalar_t__>(
+                                          static_cast<double>(1)),
+            stan::math::promote_scalar<local_scalar_t__>(2.),
+            stan::math::promote_scalar<local_scalar_t__>(
+              static_cast<double>(3))},
+          std::vector<local_scalar_t__>{stan::math::promote_scalar<
+                                          local_scalar_t__>(1.),
+            stan::math::promote_scalar<local_scalar_t__>(2.),
+            stan::math::promote_scalar<local_scalar_t__>(
+              static_cast<double>(3))}}, "assigning variable td_arr33");
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
     }
@@ -173,14 +187,28 @@ class mixed_type_arrays_model final : public model_base_crtp<mixed_type_arrays_m
           std::vector<local_scalar_t__>(3, DUMMY_VAR__));
       current_statement__ = 4;
       stan::model::assign(td_arr33,
-        std::vector<std::vector<double>>{std::vector<double>{static_cast<
-                                                               double>(1),
-                                           static_cast<double>(2),
-                                           static_cast<double>(3)},
-          std::vector<double>{static_cast<double>(1), 2.,
-            static_cast<double>(3)},
-          std::vector<double>{1., 2., static_cast<double>(3)}},
-        "assigning variable td_arr33");
+        std::vector<std::vector<local_scalar_t__>>{std::vector<
+                                                     local_scalar_t__>{
+                                                     stan::math::promote_scalar<
+                                                       local_scalar_t__>(
+                                                       static_cast<double>(1)),
+                                                     stan::math::promote_scalar<
+                                                       local_scalar_t__>(
+                                                       static_cast<double>(2)),
+                                                     stan::math::promote_scalar<
+                                                       local_scalar_t__>(
+                                                       static_cast<double>(3))},
+          std::vector<local_scalar_t__>{stan::math::promote_scalar<
+                                          local_scalar_t__>(
+                                          static_cast<double>(1)),
+            stan::math::promote_scalar<local_scalar_t__>(2.),
+            stan::math::promote_scalar<local_scalar_t__>(
+              static_cast<double>(3))},
+          std::vector<local_scalar_t__>{stan::math::promote_scalar<
+                                          local_scalar_t__>(1.),
+            stan::math::promote_scalar<local_scalar_t__>(2.),
+            stan::math::promote_scalar<local_scalar_t__>(
+              static_cast<double>(3))}}, "assigning variable td_arr33");
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
     }
@@ -259,14 +287,28 @@ class mixed_type_arrays_model final : public model_base_crtp<mixed_type_arrays_m
           xx, xx}, "assigning variable w");
       current_statement__ = 4;
       stan::model::assign(td_arr33,
-        std::vector<std::vector<double>>{std::vector<double>{static_cast<
-                                                               double>(1),
-                                           static_cast<double>(2),
-                                           static_cast<double>(3)},
-          std::vector<double>{static_cast<double>(1), 2.,
-            static_cast<double>(3)},
-          std::vector<double>{1., 2., static_cast<double>(3)}},
-        "assigning variable td_arr33");
+        std::vector<std::vector<local_scalar_t__>>{std::vector<
+                                                     local_scalar_t__>{
+                                                     stan::math::promote_scalar<
+                                                       local_scalar_t__>(
+                                                       static_cast<double>(1)),
+                                                     stan::math::promote_scalar<
+                                                       local_scalar_t__>(
+                                                       static_cast<double>(2)),
+                                                     stan::math::promote_scalar<
+                                                       local_scalar_t__>(
+                                                       static_cast<double>(3))},
+          std::vector<local_scalar_t__>{stan::math::promote_scalar<
+                                          local_scalar_t__>(
+                                          static_cast<double>(1)),
+            stan::math::promote_scalar<local_scalar_t__>(2.),
+            stan::math::promote_scalar<local_scalar_t__>(
+              static_cast<double>(3))},
+          std::vector<local_scalar_t__>{stan::math::promote_scalar<
+                                          local_scalar_t__>(1.),
+            stan::math::promote_scalar<local_scalar_t__>(2.),
+            stan::math::promote_scalar<local_scalar_t__>(
+              static_cast<double>(3))}}, "assigning variable td_arr33");
       if (emit_transformed_parameters__) {
         current_statement__ = 2;
         for (int idx1__ = 1; idx1__ <= 3; ++idx1__) {

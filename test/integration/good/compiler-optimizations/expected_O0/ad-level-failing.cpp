@@ -243,11 +243,11 @@ class ad_level_failing_model final : public model_base_crtp<ad_level_failing_mod
       current_statement__ = 25;
       t0 = std::numeric_limits<double>::quiet_NaN();
       current_statement__ = 25;
-      t0 = static_cast<double>(0);
+      t0 = 0;
       current_statement__ = 26;
       kappa = std::numeric_limits<double>::quiet_NaN();
       current_statement__ = 26;
-      kappa = static_cast<double>(1000000);
+      kappa = 1000000;
       current_statement__ = 27;
       x_r = std::vector<double>(0, std::numeric_limits<double>::quiet_NaN());
       current_statement__ = 28;

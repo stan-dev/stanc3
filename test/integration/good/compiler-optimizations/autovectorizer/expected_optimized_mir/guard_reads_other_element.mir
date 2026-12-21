@@ -1,0 +1,60 @@
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../guard_reads_other_element.stan : [exit 0] */
+input_vars {
+  int N;
+  vector[N] x;
+  int enabled; }
+
+prepare_data {
+  data int pos__;
+  pos__ = 1;
+  data int N;
+  FnReadData__(N, context__, "N");
+  (FnCheck(trans(Lower 0))(var_name N)(var N))__(0);
+  FnValidateSize__("x", "N", N);
+  data vector[N] x;
+  FnReadData__(x, context__, "x");
+  data int enabled;
+  FnReadData__(enabled, context__, "enabled");
+  (FnCheck(trans(Lower 0))(var_name enabled)(var enabled))__(0);
+  (FnCheck(trans(Upper 1))(var_name enabled)(var enabled))__(1); }
+
+log_prob {
+  {
+    data array[int, 2] flags;
+    flags = FnMakeArray__(0, enabled);
+    FnValidateSize__("y", "N", N);
+    vector[N] y;
+    y = promote(rep_vector(0.0, N), real, var);
+    for(n in 1:N) {
+      flags[1] = 1;
+      if(flags[2]) {
+        y[n] = promote(x[n], real, var);
+      }
+    }
+    target += (promote(flags[1], real, data) + sum(y));
+  } }
+
+rev_log_prob {
+  {
+    data array[int, 2] flags;
+    flags = FnMakeArray__(0, enabled);
+    FnValidateSize__("y", "N", N);
+    vector[N] y;
+    y = promote(rep_vector(0.0, N), real, var);
+    for(n in 1:N) {
+      flags[1] = 1;
+      if(flags[2]) {
+        y[n] = promote(x[n], real, var);
+      }
+    }
+    target += (promote(flags[1], real, data) + sum(y));
+  } }
+
+generate_quantities {
+  if(!(emit_transformed_parameters__ || emit_generated_quantities__)) {
+    return;
+  }
+  if(!(emit_generated_quantities__)) {
+    return;
+  } }
+

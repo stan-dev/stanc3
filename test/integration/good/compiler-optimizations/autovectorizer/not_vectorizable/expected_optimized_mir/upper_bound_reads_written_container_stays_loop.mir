@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../upper_bound_reads_written_container_stays_loop.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../upper_bound_reads_written_container_stays_loop.stan : [exit 0] */
 input_vars {
   int N;
   vector[N] a; }
@@ -18,7 +18,7 @@ log_prob {
     FnValidateSize__("w", "N", N);
     vector[N] w;
     for(i in 1:size(w)) {
-      w[i] = a[i];
+      w[i] = promote(a[i], real, var);
     }
     FnPrint__(w);
   } }
@@ -28,7 +28,7 @@ rev_log_prob {
     FnValidateSize__("w", "N", N);
     vector[N] w;
     for(i in 1:size(w)) {
-      w[i] = a[i];
+      w[i] = promote(a[i], real, var);
     }
     FnPrint__(w);
   } }

@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../scalar_induction_variable_tsvc_s453.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../scalar_induction_variable_tsvc_s453.stan : [exit 0] */
 input_vars {
   int N;
   vector[N] a0;
@@ -21,7 +21,7 @@ log_prob {
   {
     FnValidateSize__("a6", "N", N);
     vector[N] a6;
-    a6 = a0;
+    a6 = promote(a0, real, var);
     real s6;
     s6 = promote(0, real, var);
     for(n in 1:N) {
@@ -35,7 +35,7 @@ rev_log_prob {
   {
     FnValidateSize__("a6", "N", N);
     vector[N] a6;
-    a6 = a0;
+    a6 = promote(a0, real, var);
     real s6;
     s6 = promote(0, real, var);
     for(n in 1:N) {

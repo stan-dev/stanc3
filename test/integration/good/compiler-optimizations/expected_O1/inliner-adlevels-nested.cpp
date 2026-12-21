@@ -198,6 +198,9 @@ class inliner_adlevels_nested_model final : public model_base_crtp<inliner_adlev
         }
         current_statement__ = 2;
         lp_accum__.add((-0.5 * stan::math::square(inline_fr_return8__)));
+        std::tuple<local_scalar_t__, local_scalar_t__> t =
+          std::tuple<local_scalar_t__, local_scalar_t__>{DUMMY_VAR__,
+            DUMMY_VAR__};
         std::tuple<local_scalar_t__, local_scalar_t__> inline_f_return13__;
         {
           current_statement__ = 6;
@@ -205,9 +208,13 @@ class inliner_adlevels_nested_model final : public model_base_crtp<inliner_adlev
             std::forward_as_tuple(mu, mu),
             "assigning variable inline_f_return13__");
         }
+        current_statement__ = 5;
+        stan::model::assign(t,
+          stan::math::promote_scalar<
+            std::tuple<local_scalar_t__, local_scalar_t__>>(
+            inline_f_return13__), "assigning variable t");
         current_statement__ = 7;
-        lp_accum__.add((-0.5 *
-          stan::math::pow(std::get<1>(inline_f_return13__), 2)));
+        lp_accum__.add((-0.5 * stan::math::pow(std::get<1>(t), 2)));
       }
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
@@ -260,6 +267,9 @@ class inliner_adlevels_nested_model final : public model_base_crtp<inliner_adlev
         }
         current_statement__ = 2;
         lp_accum__.add((-0.5 * stan::math::square(inline_fr_return1__)));
+        std::tuple<local_scalar_t__, local_scalar_t__> t =
+          std::tuple<local_scalar_t__, local_scalar_t__>{DUMMY_VAR__,
+            DUMMY_VAR__};
         std::tuple<local_scalar_t__, local_scalar_t__> inline_f_return6__;
         {
           current_statement__ = 6;
@@ -267,9 +277,13 @@ class inliner_adlevels_nested_model final : public model_base_crtp<inliner_adlev
             std::forward_as_tuple(mu, mu),
             "assigning variable inline_f_return6__");
         }
+        current_statement__ = 5;
+        stan::model::assign(t,
+          stan::math::promote_scalar<
+            std::tuple<local_scalar_t__, local_scalar_t__>>(
+            inline_f_return6__), "assigning variable t");
         current_statement__ = 7;
-        lp_accum__.add((-0.5 *
-          stan::math::pow(std::get<1>(inline_f_return6__), 2)));
+        lp_accum__.add((-0.5 * stan::math::pow(std::get<1>(t), 2)));
       }
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);

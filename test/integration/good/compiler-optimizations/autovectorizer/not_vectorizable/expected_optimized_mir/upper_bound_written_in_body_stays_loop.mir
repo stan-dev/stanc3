@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../upper_bound_written_in_body_stays_loop.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../upper_bound_written_in_body_stays_loop.stan : [exit 0] */
 input_vars {
   int M; }
 
@@ -13,7 +13,7 @@ log_prob {
     g = (FnReadParam(constrain Identity)(dims(M))(mem_pattern AoS))__(
     );
   {
-    int m;
+    data int m;
     m = M;
     for(k in 1:m) {
       target += std_normal_lupdf(g[k]);
@@ -26,7 +26,7 @@ rev_log_prob {
     g = (FnReadParam(constrain Identity)(dims(M))(mem_pattern AoS))__(
     );
   {
-    int m;
+    data int m;
     m = M;
     for(k in 1:m) {
       target += std_normal_lupdf(g[k]);

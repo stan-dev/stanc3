@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../true_anti_cycle_sum_tsvc_s1244.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../true_anti_cycle_sum_tsvc_s1244.stan : [exit 0] */
 input_vars {
   int N;
   vector[(N + 1)] a0;
@@ -31,15 +31,15 @@ log_prob {
     data int a5_1dim__ = (N + 1);
     FnValidateSize__("a5", "N + 1", a5_1dim__);
     vector[a5_1dim__] a5;
-    a5 = a0;
+    a5 = promote(a0, real, var);
     FnValidateSize__("b5", "N", N);
     vector[N] b5;
-    b5 = b0;
+    b5 = promote(b0, real, var);
     FnValidateSize__("d5", "N", N);
     vector[N] d5;
-    d5 = d0;
+    d5 = promote(d0, real, var);
     for(n in 1:N) {
-      a5[n] = (b5[n] + (c[n] .* c[n]));
+      a5[n] = fma(c[n], c[n], b5[n]);
       d5[n] = (a5[n] + a5[(n + 1)]);
     }
     target += sum(a5);
@@ -51,15 +51,15 @@ rev_log_prob {
     data int a5_1dim__ = (N + 1);
     FnValidateSize__("a5", "N + 1", a5_1dim__);
     vector[a5_1dim__] a5;
-    a5 = a0;
+    a5 = promote(a0, real, var);
     FnValidateSize__("b5", "N", N);
     vector[N] b5;
-    b5 = b0;
+    b5 = promote(b0, real, var);
     FnValidateSize__("d5", "N", N);
     vector[N] d5;
-    d5 = d0;
+    d5 = promote(d0, real, var);
     for(n in 1:N) {
-      a5[n] = (b5[n] + (c[n] .* c[n]));
+      a5[n] = fma(c[n], c[n], b5[n]);
       d5[n] = (a5[n] + a5[(n + 1)]);
     }
     target += sum(a5);

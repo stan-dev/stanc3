@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../reorder_anti_dep_backward_tsvc_s212.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../reorder_anti_dep_backward_tsvc_s212.stan : [exit 0] */
 
 input_vars {
   int N;
@@ -33,14 +33,14 @@ log_prob {
     data int a2_1dim__ = (N + 1);
     FnValidateSize__("a2", "N + 1", a2_1dim__);
     vector[a2_1dim__] a2;
-    a2 = a0;
+    a2 = promote(a0, real, var);
     data int b2_1dim__ = (N + 1);
     FnValidateSize__("b2", "N + 1", b2_1dim__);
     vector[b2_1dim__] b2;
-    b2 = b0;
+    b2 = promote(b0, real, var);
     for(n in 1:N) {
       a2[n] = (a2[n] .* c[n]);
-      b2[n] = (b2[n] + (a2[(n + 1)] .* d[n]));
+      b2[n] = fma(a2[(n + 1)], d[n], b2[n]);
     }
     target += sum(a2);
     target += sum(b2);
@@ -51,14 +51,14 @@ rev_log_prob {
     data int a2_1dim__ = (N + 1);
     FnValidateSize__("a2", "N + 1", a2_1dim__);
     vector[a2_1dim__] a2;
-    a2 = a0;
+    a2 = promote(a0, real, var);
     data int b2_1dim__ = (N + 1);
     FnValidateSize__("b2", "N + 1", b2_1dim__);
     vector[b2_1dim__] b2;
-    b2 = b0;
+    b2 = promote(b0, real, var);
     for(n in 1:N) {
       a2[n] = (a2[n] .* c[n]);
-      b2[n] = (b2[n] + (a2[(n + 1)] .* d[n]));
+      b2[n] = fma(a2[(n + 1)], d[n], b2[n]);
     }
     target += sum(a2);
     target += sum(b2);

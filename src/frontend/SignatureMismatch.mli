@@ -35,8 +35,10 @@ type match_result =
   , signature_error list * bool )
   generic_match_result
 
-val check_of_same_type_mod_conv :
-  UnsizedType.t -> UnsizedType.t -> (Promotion.t, type_mismatch) result
+val check_convertable_types :
+     UnsizedType.autodifftype * UnsizedType.t
+  -> UnsizedType.autodifftype * UnsizedType.t
+  -> (Promotion.t, type_mismatch) result
 
 val check_compatible_arguments_mod_conv :
      UnsizedType.argumentlist

@@ -49,7 +49,7 @@ loops_rng(const T0__& a_arg__, RNG& base_rng__, std::ostream* pstream__) {
   try {
     local_scalar_t__ sum;
     current_statement__ = 1;
-    sum = stan::math::promote_scalar<local_scalar_t__>(0);
+    sum = 0;
     current_statement__ = 4;
     for (int i = stan::math::poisson_rng(10, base_rng__); i <= 40; ++i) {
       current_statement__ = 2;
@@ -81,7 +81,7 @@ loops2_rng(const T0__& a_arg__, RNG& base_rng__, std::ostream* pstream__) {
   try {
     local_scalar_t__ sum;
     current_statement__ = 7;
-    sum = stan::math::promote_scalar<local_scalar_t__>(0);
+    sum = 0;
     current_statement__ = 10;
     for (int i = 0; i <= stan::math::poisson_rng(10, base_rng__); ++i) {
       current_statement__ = 8;

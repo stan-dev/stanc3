@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../distinct_literal_positions_independent.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../distinct_literal_positions_independent.stan : [exit 0] */
 input_vars {
   int N;
   vector[N] x; }
@@ -17,11 +17,11 @@ log_prob {
   {
     FnValidateSize__("v10", "N", N);
     matrix[N, 2] v10;
-    v10 = rep_matrix(promote(0, real, data), N, 2);
+    v10 = promote(rep_matrix(promote(0, real, data), N, 2), real, var);
     FnValidateSize__("w10", "N", N);
     vector[N] w10;
     for(n in 1:N) {
-      v10[n, 1] = x[n];
+      v10[n, 1] = promote(x[n], real, var);
       w10[n] = v10[n, 2];
     }
     target += (sum(v10) + sum(w10));
@@ -31,11 +31,11 @@ rev_log_prob {
   {
     FnValidateSize__("v10", "N", N);
     matrix[N, 2] v10;
-    v10 = rep_matrix(promote(0, real, data), N, 2);
+    v10 = promote(rep_matrix(promote(0, real, data), N, 2), real, var);
     FnValidateSize__("w10", "N", N);
     vector[N] w10;
     for(n in 1:N) {
-      v10[n, 1] = x[n];
+      v10[n, 1] = promote(x[n], real, var);
       w10[n] = v10[n, 2];
     }
     target += (sum(v10) + sum(w10));

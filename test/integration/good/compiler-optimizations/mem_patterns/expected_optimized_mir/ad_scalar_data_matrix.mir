@@ -290,26 +290,30 @@ matrix[2, 2] aos_mat_from_vecs: AoS
        ((pattern
          (Assignment ((LVariable soa_data_rep) ()) UVector
           ((pattern
-            (FunApp (Operator Plus)
-             (((pattern
-                (FunApp (StanLib rep_vector FnPlain)
-                 (((pattern (Lit Real 0.0))
-                   (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
-                  ((pattern (Var N))
-                   (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
-               (meta ((type_ UVector) (loc <opaque>) (adlevel DataOnly))))
-              ((pattern
-                (FunApp (StanLib rep_vector FnPlain)
-                 (((pattern
-                    (Promotion
+            (Promotion
+             ((pattern
+               (FunApp (Operator Plus)
+                (((pattern
+                   (FunApp (StanLib rep_vector FnPlain)
+                    (((pattern (Lit Real 0.0))
+                      (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
                      ((pattern (Var N))
-                      (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
-                     UReal DataOnly))
-                   (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
-                  ((pattern (Var N))
-                   (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
-               (meta ((type_ UVector) (loc <opaque>) (adlevel DataOnly)))))))
-           (meta ((type_ UVector) (loc <opaque>) (adlevel DataOnly))))))
+                      (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+                  (meta ((type_ UVector) (loc <opaque>) (adlevel DataOnly))))
+                 ((pattern
+                   (FunApp (StanLib rep_vector FnPlain)
+                    (((pattern
+                       (Promotion
+                        ((pattern (Var N))
+                         (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
+                        UReal DataOnly))
+                      (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
+                     ((pattern (Var N))
+                      (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+                  (meta ((type_ UVector) (loc <opaque>) (adlevel DataOnly)))))))
+              (meta ((type_ UVector) (loc <opaque>) (adlevel DataOnly))))
+             UReal AutoDiffable))
+           (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable))))))
         (meta <opaque>))
        ((pattern
          (NRFunApp (CompilerInternal FnValidateSize)
@@ -867,26 +871,30 @@ matrix[2, 2] aos_mat_from_vecs: AoS
        ((pattern
          (Assignment ((LVariable soa_data_rep) ()) UVector
           ((pattern
-            (FunApp (Operator Plus)
-             (((pattern
-                (FunApp (CompilerInternal (FnReturnSoA rep_vector))
-                 (((pattern (Lit Real 0.0))
-                   (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
-                  ((pattern (Var N))
-                   (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
-               (meta ((type_ UVector) (loc <opaque>) (adlevel DataOnly))))
-              ((pattern
-                (FunApp (CompilerInternal (FnReturnSoA rep_vector))
-                 (((pattern
-                    (Promotion
+            (Promotion
+             ((pattern
+               (FunApp (Operator Plus)
+                (((pattern
+                   (FunApp (CompilerInternal (FnReturnSoA rep_vector))
+                    (((pattern (Lit Real 0.0))
+                      (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
                      ((pattern (Var N))
-                      (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
-                     UReal DataOnly))
-                   (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
-                  ((pattern (Var N))
-                   (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
-               (meta ((type_ UVector) (loc <opaque>) (adlevel DataOnly)))))))
-           (meta ((type_ UVector) (loc <opaque>) (adlevel DataOnly))))))
+                      (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+                  (meta ((type_ UVector) (loc <opaque>) (adlevel DataOnly))))
+                 ((pattern
+                   (FunApp (CompilerInternal (FnReturnSoA rep_vector))
+                    (((pattern
+                       (Promotion
+                        ((pattern (Var N))
+                         (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
+                        UReal DataOnly))
+                      (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
+                     ((pattern (Var N))
+                      (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+                  (meta ((type_ UVector) (loc <opaque>) (adlevel DataOnly)))))))
+              (meta ((type_ UVector) (loc <opaque>) (adlevel DataOnly))))
+             UReal AutoDiffable))
+           (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable))))))
         (meta <opaque>))
        ((pattern
          (NRFunApp (CompilerInternal FnValidateSize)

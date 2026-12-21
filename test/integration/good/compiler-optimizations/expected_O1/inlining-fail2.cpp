@@ -616,7 +616,7 @@ seq_cprob(const T0__& gamma_arg__, std::ostream* pstream__) {
       Eigen::Matrix<local_scalar_t__,-1,1>::Constant(N, DUMMY_VAR__);
     local_scalar_t__ log_residual_prob;
     current_statement__ = 50;
-    log_residual_prob = stan::math::promote_scalar<local_scalar_t__>(0);
+    log_residual_prob = 0;
     current_statement__ = 54;
     for (int n = 1; n <= N; ++n) {
       current_statement__ = 51;
@@ -1834,7 +1834,7 @@ class inlining_fail2_model final : public model_base_crtp<inlining_fail2_model> 
               std::numeric_limits<double>::quiet_NaN());
           double inline_seq_cprob_log_residual_prob13__;
           current_statement__ = 50;
-          inline_seq_cprob_log_residual_prob13__ = static_cast<double>(0);
+          inline_seq_cprob_log_residual_prob13__ = 0;
           current_statement__ = 54;
           for (int inline_seq_cprob_n14__ = 1; inline_seq_cprob_n14__ <=
                inline_seq_cprob_N11__; ++inline_seq_cprob_n14__) {

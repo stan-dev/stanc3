@@ -1400,7 +1400,11 @@ vector[N] means_ordered: SoA
        ((Single
          ((pattern (Lit Int 1)) (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
       UVector
-      ((pattern (Lit Real 0.0))
+      ((pattern
+        (Promotion
+         ((pattern (Lit Real 0.0))
+          (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
+         UReal AutoDiffable))
        (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))))
     (meta <opaque>))
    ((pattern
@@ -1440,16 +1444,20 @@ vector[N] means_ordered: SoA
          ((pattern (Var Nr)) (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
       UVector
       ((pattern
-        (FunApp (StanLib rep_vector FnPlain)
-         (((pattern (Lit Real 1.0))
-           (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
-          ((pattern
-            (FunApp (Operator Minus)
-             (((pattern (Var Nr))
-               (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
-              ((pattern (Lit Int 1))
-               (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
-           (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+        (Promotion
+         ((pattern
+           (FunApp (StanLib rep_vector FnPlain)
+            (((pattern (Lit Real 1.0))
+              (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
+             ((pattern
+               (FunApp (Operator Minus)
+                (((pattern (Var Nr))
+                  (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
+                 ((pattern (Lit Int 1))
+                  (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+              (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+          (meta ((type_ UVector) (loc <opaque>) (adlevel DataOnly))))
+         UReal AutoDiffable))
        (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable))))))
     (meta <opaque>))
    ((pattern
@@ -2633,7 +2641,11 @@ vector[N] means_ordered: SoA
        ((Single
          ((pattern (Lit Int 1)) (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
       UVector
-      ((pattern (Lit Real 0.0))
+      ((pattern
+        (Promotion
+         ((pattern (Lit Real 0.0))
+          (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
+         UReal AutoDiffable))
        (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))))
     (meta <opaque>))
    ((pattern
@@ -2673,16 +2685,20 @@ vector[N] means_ordered: SoA
          ((pattern (Var Nr)) (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
       UVector
       ((pattern
-        (FunApp (CompilerInternal (FnReturnSoA rep_vector))
-         (((pattern (Lit Real 1.0))
-           (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
-          ((pattern
-            (FunApp (Operator Minus)
-             (((pattern (Var Nr))
-               (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
-              ((pattern (Lit Int 1))
-               (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
-           (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+        (Promotion
+         ((pattern
+           (FunApp (CompilerInternal (FnReturnSoA rep_vector))
+            (((pattern (Lit Real 1.0))
+              (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
+             ((pattern
+               (FunApp (Operator Minus)
+                (((pattern (Var Nr))
+                  (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
+                 ((pattern (Lit Int 1))
+                  (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+              (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+          (meta ((type_ UVector) (loc <opaque>) (adlevel DataOnly))))
+         UReal AutoDiffable))
        (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable))))))
     (meta <opaque>))
    ((pattern
@@ -4089,7 +4105,11 @@ vector[N] means_ordered: SoA
        ((Single
          ((pattern (Lit Int 1)) (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
       UVector
-      ((pattern (Lit Real 0.0))
+      ((pattern
+        (Promotion
+         ((pattern (Lit Real 0.0))
+          (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
+         UReal AutoDiffable))
        (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))))
     (meta <opaque>))
    ((pattern
@@ -4129,16 +4149,20 @@ vector[N] means_ordered: SoA
          ((pattern (Var Nr)) (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
       UVector
       ((pattern
-        (FunApp (StanLib rep_vector FnPlain)
-         (((pattern (Lit Real 1.0))
-           (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
-          ((pattern
-            (FunApp (Operator Minus)
-             (((pattern (Var Nr))
-               (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
-              ((pattern (Lit Int 1))
-               (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
-           (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+        (Promotion
+         ((pattern
+           (FunApp (StanLib rep_vector FnPlain)
+            (((pattern (Lit Real 1.0))
+              (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
+             ((pattern
+               (FunApp (Operator Minus)
+                (((pattern (Var Nr))
+                  (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
+                 ((pattern (Lit Int 1))
+                  (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+              (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+          (meta ((type_ UVector) (loc <opaque>) (adlevel DataOnly))))
+         UReal AutoDiffable))
        (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable))))))
     (meta <opaque>))
    ((pattern

@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../reduction_over_recurrence_output.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../reduction_over_recurrence_output.stan : [exit 0] */
 input_vars {
   int N;
   vector[N] w; }
@@ -18,7 +18,7 @@ log_prob {
   {
     FnValidateSize__("v8", "N", N);
     vector[N] v8;
-    v8 = w;
+    v8 = promote(w, real, var);
     real s8;
     s8 = promote(0, real, var);
     for(n in 2:N) {
@@ -32,7 +32,7 @@ rev_log_prob {
   {
     FnValidateSize__("v8", "N", N);
     vector[N] v8;
-    v8 = w;
+    v8 = promote(w, real, var);
     real s8;
     s8 = promote(0, real, var);
     for(n in 2:N) {

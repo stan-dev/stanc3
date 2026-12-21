@@ -84,18 +84,18 @@ class ad_levels_deep_model final : public model_base_crtp<ad_levels_deep_model> 
     // suppress unused var warning
     (void) function__;
     try {
-      Eigen::Matrix<double,-1,-1> lcm7__;
+      Eigen::Matrix<double,-1,-1> lcm8__;
       current_statement__ = 1;
       auto X_p =
         in__.template read<Eigen::Matrix<local_scalar_t__,-1,-1>>(10, 10);
       Eigen::Matrix<local_scalar_t__,-1,-1> X_tp1 =
         Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(10, 10, DUMMY_VAR__);
-      stan::model::assign(lcm7__, stan::math::exp(X_data),
-        "assigning variable lcm7__");
-      stan::model::assign(X_tp1, lcm7__, "assigning variable X_tp1");
+      stan::model::assign(lcm8__, stan::math::exp(X_data),
+        "assigning variable lcm8__");
+      stan::model::assign(X_tp1, lcm8__, "assigning variable X_tp1");
       Eigen::Matrix<double,-1,-1> X_tp2;
       current_statement__ = 3;
-      stan::model::assign(X_tp2, stan::math::exp(lcm7__),
+      stan::model::assign(X_tp2, stan::math::exp(lcm8__),
         "assigning variable X_tp2");
       current_statement__ = 5;
       stan::model::assign(X_tp1, X_p, "assigning variable X_tp1");
@@ -132,7 +132,7 @@ class ad_levels_deep_model final : public model_base_crtp<ad_levels_deep_model> 
     // suppress unused var warning
     (void) function__;
     try {
-      Eigen::Matrix<double,-1,-1> lcm5__;
+      Eigen::Matrix<double,-1,-1> lcm6__;
       current_statement__ = 1;
       auto X_p =
         in__.template read<
@@ -142,12 +142,12 @@ class ad_levels_deep_model final : public model_base_crtp<ad_levels_deep_model> 
                                                              10,
                                                              std::numeric_limits<double>::quiet_NaN(
                                                                )));
-      stan::model::assign(lcm5__, stan::math::exp(X_data),
-        "assigning variable lcm5__");
-      stan::model::assign(X_tp1, lcm5__, "assigning variable X_tp1");
+      stan::model::assign(lcm6__, stan::math::exp(X_data),
+        "assigning variable lcm6__");
+      stan::model::assign(X_tp1, lcm6__, "assigning variable X_tp1");
       Eigen::Matrix<double,-1,-1> X_tp2;
       current_statement__ = 3;
-      stan::model::assign(X_tp2, stan::math::exp(lcm5__),
+      stan::model::assign(X_tp2, stan::math::exp(lcm6__),
         "assigning variable X_tp2");
       current_statement__ = 5;
       stan::model::assign(X_tp1, X_p, "assigning variable X_tp1");
@@ -195,7 +195,7 @@ class ad_levels_deep_model final : public model_base_crtp<ad_levels_deep_model> 
     // suppress unused var warning
     (void) function__;
     try {
-      Eigen::Matrix<double,-1,-1> lcm2__;
+      Eigen::Matrix<double,-1,-1> lcm4__;
       Eigen::Matrix<double,-1,-1> lcm1__;
       current_statement__ = 1;
       auto X_p =
@@ -213,19 +213,19 @@ class ad_levels_deep_model final : public model_base_crtp<ad_levels_deep_model> 
             stan::math::primitive_value(emit_generated_quantities__)))) {
         return ;
       }
-      stan::model::assign(lcm1__, stan::math::exp(X_data),
+      stan::model::assign(lcm4__, stan::math::exp(X_data),
+        "assigning variable lcm4__");
+      stan::model::assign(X_tp1, lcm4__, "assigning variable X_tp1");
+      stan::model::assign(lcm1__, stan::math::exp(lcm4__),
         "assigning variable lcm1__");
-      stan::model::assign(X_tp1, lcm1__, "assigning variable X_tp1");
-      stan::model::assign(lcm2__, stan::math::exp(lcm1__),
-        "assigning variable lcm2__");
-      stan::model::assign(X_tp2, lcm2__, "assigning variable X_tp2");
+      stan::model::assign(X_tp2, lcm1__, "assigning variable X_tp2");
       current_statement__ = 5;
       stan::model::assign(X_tp1, X_p, "assigning variable X_tp1");
       current_statement__ = 4;
       z = stan::math::get_lp(lp__, lp_accum__);
       if (emit_transformed_parameters__) {
         out__.write(X_p);
-        out__.write(lcm2__);
+        out__.write(lcm1__);
         out__.write(z);
       }
       if (stan::math::logical_negation(emit_generated_quantities__)) {

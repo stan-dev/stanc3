@@ -241,11 +241,11 @@ class ad_level_failing_model final : public model_base_crtp<ad_level_failing_mod
       stan::io::read_from_context(B_hat, context__, "B_hat");
       current_statement__ = 23;
       current_statement__ = 23;
-      t0 = static_cast<double>(0);
+      t0 = 0;
       current_statement__ = 24;
       kappa = std::numeric_limits<double>::quiet_NaN();
-      lcm37__ = static_cast<double>(1000000);
-      kappa = static_cast<double>(1000000);
+      lcm37__ = 1000000;
+      kappa = 1000000;
       current_statement__ = 25;
       x_r = std::vector<double>(0, std::numeric_limits<double>::quiet_NaN());
       current_statement__ = 26;

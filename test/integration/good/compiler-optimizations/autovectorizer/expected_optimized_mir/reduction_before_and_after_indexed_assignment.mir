@@ -1,0 +1,61 @@
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../reduction_before_and_after_indexed_assignment.stan : [exit 0] */
+input_vars {
+  int N;
+  vector[N] x0;
+  vector[N] y; }
+
+prepare_data {
+  data int pos__;
+  pos__ = 1;
+  data int N;
+  FnReadData__(N, context__, "N");
+  (FnCheck(trans(Lower 0))(var_name N)(var N))__(0);
+  FnValidateSize__("x0", "N", N);
+  data vector[N] x0;
+  FnReadData__(x0, context__, "x0");
+  FnValidateSize__("y", "N", N);
+  data vector[N] y;
+  FnReadData__(y, context__, "y"); }
+
+log_prob {
+  {
+    FnValidateSize__("x", "N", N);
+    vector[N] x;
+    x = promote(x0, real, var);
+    real sum_before;
+    sum_before = promote(0, real, var);
+    real sum_after;
+    sum_after = promote(0, real, var);
+    for(n in 1:N) {
+      sum_before = (sum_before + x[n]);
+      x[n] = promote(y[n], real, var);
+      sum_after = (sum_after + x[n]);
+    }
+    target += (sum_after - sum_before);
+  } }
+
+rev_log_prob {
+  {
+    FnValidateSize__("x", "N", N);
+    vector[N] x;
+    x = promote(x0, real, var);
+    real sum_before;
+    sum_before = promote(0, real, var);
+    real sum_after;
+    sum_after = promote(0, real, var);
+    for(n in 1:N) {
+      sum_before = (sum_before + x[n]);
+      x[n] = promote(y[n], real, var);
+      sum_after = (sum_after + x[n]);
+    }
+    target += (sum_after - sum_before);
+  } }
+
+generate_quantities {
+  if(!(emit_transformed_parameters__ || emit_generated_quantities__)) {
+    return;
+  }
+  if(!(emit_generated_quantities__)) {
+    return;
+  } }
+

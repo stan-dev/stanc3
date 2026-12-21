@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../self_recurrence_distance_1.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../self_recurrence_distance_1.stan : [exit 0] */
 input_vars {
   int N;
   vector[N] u;
@@ -21,7 +21,7 @@ log_prob {
   {
     FnValidateSize__("v6", "N", N);
     vector[N] v6;
-    v6 = v0;
+    v6 = promote(v0, real, var);
     for(n in 2:N) {
       v6[n] = (v6[(n - 1)] + u[n]);
     }
@@ -32,7 +32,7 @@ rev_log_prob {
   {
     FnValidateSize__("v6", "N", N);
     vector[N] v6;
-    v6 = v0;
+    v6 = promote(v0, real, var);
     for(n in 2:N) {
       v6[n] = (v6[(n - 1)] + u[n]);
     }

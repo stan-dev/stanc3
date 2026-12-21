@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../assignment_scalar_broadcast_arithmetic.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../assignment_scalar_broadcast_arithmetic.stan : [exit 0] */
 input_vars {
   int N;
   vector[N] x; }
@@ -21,7 +21,7 @@ log_prob {
   {
     FnValidateSize__("mu", "N", N);
     vector[N] mu;
-    mu[1:N] = (alpha + (beta * x[1:N]));
+    mu[:] = fma(beta, x, alpha);
     target += normal_lpdf(mu, promote(0, real, data), promote(1, real, data));
   } }
 
@@ -33,7 +33,7 @@ rev_log_prob {
   {
     FnValidateSize__("mu", "N", N);
     vector[N] mu;
-    mu[1:N] = (alpha + (beta * x[1:N]));
+    mu[:] = fma(beta, x, alpha);
     target += normal_lpdf(mu, promote(0, real, data), promote(1, real, data));
   } }
 

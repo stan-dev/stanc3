@@ -970,7 +970,7 @@ class complex_scalar_model final : public model_base_crtp<complex_scalar_model> 
         "assigning variable td_complex_array_2d", stan::model::index_uni(1),
         stan::model::index_uni(1));
       current_statement__ = 376;
-      stan::model::assign(td_complex_array_2d, 1,
+      stan::model::assign(td_complex_array_2d, stan::math::to_complex(1, 0),
         "assigning variable td_complex_array_2d", stan::model::index_uni(1),
         stan::model::index_uni(1));
       current_statement__ = 377;
@@ -1213,7 +1213,8 @@ class complex_scalar_model final : public model_base_crtp<complex_scalar_model> 
         "assigning variable tp_complex_array_2d", stan::model::index_uni(1),
         stan::model::index_uni(1));
       current_statement__ = 46;
-      stan::model::assign(tp_complex_array_2d, 1,
+      stan::model::assign(tp_complex_array_2d,
+        stan::math::promote_scalar<std::complex<local_scalar_t__>>(1),
         "assigning variable tp_complex_array_2d", stan::model::index_uni(1),
         stan::model::index_uni(1));
       current_statement__ = 47;
@@ -1468,7 +1469,8 @@ class complex_scalar_model final : public model_base_crtp<complex_scalar_model> 
         "assigning variable tp_complex_array_2d", stan::model::index_uni(1),
         stan::model::index_uni(1));
       current_statement__ = 46;
-      stan::model::assign(tp_complex_array_2d, 1,
+      stan::model::assign(tp_complex_array_2d,
+        stan::math::promote_scalar<std::complex<local_scalar_t__>>(1),
         "assigning variable tp_complex_array_2d", stan::model::index_uni(1),
         stan::model::index_uni(1));
       current_statement__ = 47;
@@ -1753,7 +1755,8 @@ class complex_scalar_model final : public model_base_crtp<complex_scalar_model> 
         "assigning variable tp_complex_array_2d", stan::model::index_uni(1),
         stan::model::index_uni(1));
       current_statement__ = 46;
-      stan::model::assign(tp_complex_array_2d, 1,
+      stan::model::assign(tp_complex_array_2d,
+        stan::math::promote_scalar<std::complex<local_scalar_t__>>(1),
         "assigning variable tp_complex_array_2d", stan::model::index_uni(1),
         stan::model::index_uni(1));
       current_statement__ = 47;
@@ -1959,7 +1962,7 @@ class complex_scalar_model final : public model_base_crtp<complex_scalar_model> 
         "assigning variable gq_complex_array_2d", stan::model::index_uni(1),
         stan::model::index_uni(1));
       current_statement__ = 100;
-      stan::model::assign(gq_complex_array_2d, 1,
+      stan::model::assign(gq_complex_array_2d, stan::math::to_complex(1, 0),
         "assigning variable gq_complex_array_2d", stan::model::index_uni(1),
         stan::model::index_uni(1));
       current_statement__ = 101;

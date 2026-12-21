@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../container_declared_in_body.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../container_declared_in_body.stan : [exit 0] */
 input_vars {
   int N;
   vector[N] x; }
@@ -19,7 +19,7 @@ log_prob {
     vector[N] y9c;
     for(n in 1:N) {
       vector[2] t9c;
-      t9c[1] = x[n];
+      t9c[1] = promote(x[n], real, var);
       y9c[n] = t9c[1];
     }
     target += sum(y9c);
@@ -31,7 +31,7 @@ rev_log_prob {
     vector[N] y9c;
     for(n in 1:N) {
       vector[2] t9c;
-      t9c[1] = x[n];
+      t9c[1] = promote(x[n], real, var);
       y9c[n] = t9c[1];
     }
     target += sum(y9c);

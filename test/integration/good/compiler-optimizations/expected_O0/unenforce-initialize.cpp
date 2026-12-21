@@ -97,7 +97,7 @@ class unenforce_initialize_model final : public model_base_crtp<unenforce_initia
       current_statement__ = 13;
       for (int i = 1; i <= 10; ++i) {
         current_statement__ = 11;
-        for_loop_var = stan::math::promote_scalar<local_scalar_t__>(1);
+        for_loop_var = 1;
       }
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
@@ -151,7 +151,7 @@ class unenforce_initialize_model final : public model_base_crtp<unenforce_initia
       current_statement__ = 13;
       for (int i = 1; i <= 10; ++i) {
         current_statement__ = 11;
-        for_loop_var = stan::math::promote_scalar<local_scalar_t__>(1);
+        for_loop_var = 1;
       }
     } catch (const std::exception& e) {
       stan::lang::rethrow_located(e, locations_array__[current_statement__]);
@@ -222,7 +222,7 @@ class unenforce_initialize_model final : public model_base_crtp<unenforce_initia
       current_statement__ = 13;
       for (int i = 1; i <= 10; ++i) {
         current_statement__ = 11;
-        for_loop_var = stan::math::promote_scalar<local_scalar_t__>(1);
+        for_loop_var = 1;
       }
       if (emit_transformed_parameters__) {
         out__.write(no_init);

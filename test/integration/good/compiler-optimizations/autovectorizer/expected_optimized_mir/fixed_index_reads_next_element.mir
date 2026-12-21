@@ -1,0 +1,41 @@
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../fixed_index_reads_next_element.stan : [exit 0] */
+input_vars {
+  int k;
+  array[int, 3] initial_flags; }
+
+prepare_data {
+  data int k;
+  FnReadData__(k, context__, "k");
+  (FnCheck(trans(Lower 1))(var_name k)(var k))__(1);
+  (FnCheck(trans(Upper 2))(var_name k)(var k))__(2);
+  data array[int, 3] initial_flags;
+  FnReadData__(initial_flags, context__, "initial_flags"); }
+
+log_prob {
+  {
+    data array[int, 3] flags;
+    flags = initial_flags;
+    for(i in 1:2) {
+      flags[k] = flags[(k + 1)];
+    }
+    target += flags[k];
+  } }
+
+rev_log_prob {
+  {
+    data array[int, 3] flags;
+    flags = initial_flags;
+    for(i in 1:2) {
+      flags[k] = flags[(k + 1)];
+    }
+    target += flags[k];
+  } }
+
+generate_quantities {
+  if(!(emit_transformed_parameters__ || emit_generated_quantities__)) {
+    return;
+  }
+  if(!(emit_generated_quantities__)) {
+    return;
+  } }
+

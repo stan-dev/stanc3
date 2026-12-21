@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../two_stmt_recurrence_cycle_tsvc_s323.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../two_stmt_recurrence_cycle_tsvc_s323.stan : [exit 0] */
 
 input_vars {
   int N;
@@ -34,13 +34,13 @@ log_prob {
   {
     FnValidateSize__("a3", "N", N);
     vector[N] a3;
-    a3 = a0;
+    a3 = promote(a0, real, var);
     FnValidateSize__("b3", "N", N);
     vector[N] b3;
-    b3 = b;
+    b3 = promote(b, real, var);
     for(n in 2:N) {
-      a3[n] = (b3[(n - 1)] + (c[n] * d[n]));
-      b3[n] = (a3[n] + (c[n] * e[n]));
+      a3[n] = fma(c[n], d[n], b3[(n - 1)]);
+      b3[n] = fma(c[n], e[n], a3[n]);
     }
     target += (sum(a3) + sum(b3));
   } }
@@ -49,13 +49,13 @@ rev_log_prob {
   {
     FnValidateSize__("a3", "N", N);
     vector[N] a3;
-    a3 = a0;
+    a3 = promote(a0, real, var);
     FnValidateSize__("b3", "N", N);
     vector[N] b3;
-    b3 = b;
+    b3 = promote(b, real, var);
     for(n in 2:N) {
-      a3[n] = (b3[(n - 1)] + (c[n] * d[n]));
-      b3[n] = (a3[n] + (c[n] * e[n]));
+      a3[n] = fma(c[n], d[n], b3[(n - 1)]);
+      b3[n] = fma(c[n], e[n], a3[n]);
     }
     target += (sum(a3) + sum(b3));
   } }

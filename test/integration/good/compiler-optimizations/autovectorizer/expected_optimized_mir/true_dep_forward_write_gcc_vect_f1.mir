@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../true_dep_forward_write_gcc_vect_f1.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../true_dep_forward_write_gcc_vect_f1.stan : [exit 0] */
 input_vars {
   int N;
   vector[N] x; }
@@ -22,7 +22,7 @@ log_prob {
     FnValidateSize__("ib1", "N + 1", ib1_1dim__);
     vector[ib1_1dim__] ib1;
     for(n in 1:N) {
-      ia1[(n + 1)] = x[n];
+      ia1[(n + 1)] = promote(x[n], real, var);
       ib1[n] = ia1[n];
     }
     target += (sum(ia1) + sum(ib1));
@@ -37,7 +37,7 @@ rev_log_prob {
     FnValidateSize__("ib1", "N + 1", ib1_1dim__);
     vector[ib1_1dim__] ib1;
     for(n in 1:N) {
-      ia1[(n + 1)] = x[n];
+      ia1[(n + 1)] = promote(x[n], real, var);
       ib1[n] = ia1[n];
     }
     target += (sum(ia1) + sum(ib1));

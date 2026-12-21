@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../eq_deps_only_gcc_ldist_1.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../eq_deps_only_gcc_ldist_1.stan : [exit 0] */
 input_vars {
   int N;
   vector[N] ia;
@@ -36,8 +36,8 @@ log_prob {
     FnValidateSize__("oyb1", "N", N);
     vector[N] oyb1;
     for(n in 1:N) {
-      mya1[n] = ((ia[n] .* oxa[n]) + (ib[n] .* oxb[n]));
-      myb1[n] = ((-(ia[n]) .* oxb[n]) + (ib[n] .* oxa[n]));
+      mya1[n] = promote(fma(ia[n], oxa[n], (ib[n] .* oxb[n])), real, var);
+      myb1[n] = promote(fma(-(ia[n]), oxb[n], (ib[n] .* oxa[n])), real, var);
       oya1[n] = (mya1[n] / promote(1024, real, data));
       oyb1[n] = (myb1[n] / promote(1024, real, data));
     }
@@ -55,8 +55,8 @@ rev_log_prob {
     FnValidateSize__("oyb1", "N", N);
     vector[N] oyb1;
     for(n in 1:N) {
-      mya1[n] = ((ia[n] .* oxa[n]) + (ib[n] .* oxb[n]));
-      myb1[n] = ((-(ia[n]) .* oxb[n]) + (ib[n] .* oxa[n]));
+      mya1[n] = promote(fma(ia[n], oxa[n], (ib[n] .* oxb[n])), real, var);
+      myb1[n] = promote(fma(-(ia[n]), oxb[n], (ib[n] .* oxa[n])), real, var);
       oya1[n] = (mya1[n] / promote(1024, real, data));
       oyb1[n] = (myb1[n] / promote(1024, real, data));
     }

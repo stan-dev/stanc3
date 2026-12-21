@@ -1,0 +1,44 @@
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../invariant_writes_to_distinct_elements.stan : [exit 0] */
+input_vars {
+  int N;
+  vector[2] v0; }
+
+prepare_data {
+  data int pos__;
+  pos__ = 1;
+  data int N;
+  FnReadData__(N, context__, "N");
+  (FnCheck(trans(Lower 0))(var_name N)(var N))__(0);
+  data vector[2] v0;
+  FnReadData__(v0, context__, "v0"); }
+
+log_prob {
+  {
+    vector[2] v;
+    v = promote(v0, real, var);
+    for(n in 1:N) {
+      v[1] = promote(0, real, var);
+      v[2] = promote(1, real, var);
+    }
+    target += (v[2] - v[1]);
+  } }
+
+rev_log_prob {
+  {
+    vector[2] v;
+    v = promote(v0, real, var);
+    for(n in 1:N) {
+      v[1] = promote(0, real, var);
+      v[2] = promote(1, real, var);
+    }
+    target += (v[2] - v[1]);
+  } }
+
+generate_quantities {
+  if(!(emit_transformed_parameters__ || emit_generated_quantities__)) {
+    return;
+  }
+  if(!(emit_generated_quantities__)) {
+    return;
+  } }
+

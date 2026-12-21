@@ -1,9 +1,7 @@
-// A density loop that starts at 3 instead of 1. The vectorizer slices the
-// outcome to the iterated range.
-// Desired outcome: fully vectorized.
-//   `target += normal_lpdf(y[3:N], mu, sigma)`
+// The range 3:N is empty for N = 2.
+// Desired outcome: if (3 <= N) guards the vectorized density on y[3:N].
 data {
-  int<lower=0> N;
+  int<lower=2> N;
   vector[N] y;
 }
 parameters {

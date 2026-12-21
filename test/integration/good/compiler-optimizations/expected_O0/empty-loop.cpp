@@ -72,7 +72,7 @@ class empty_loop_model final : public model_base_crtp<empty_loop_model> {
       {
         local_scalar_t__ x = DUMMY_VAR__;
         current_statement__ = 2;
-        x = stan::math::promote_scalar<local_scalar_t__>(0);
+        x = 0;
         current_statement__ = 4;
         for (int i = 1; i <= 0; ++i) {
           current_statement__ = 3;
@@ -116,7 +116,7 @@ class empty_loop_model final : public model_base_crtp<empty_loop_model> {
       {
         local_scalar_t__ x = DUMMY_VAR__;
         current_statement__ = 2;
-        x = stan::math::promote_scalar<local_scalar_t__>(0);
+        x = 0;
         current_statement__ = 4;
         for (int i = 1; i <= 0; ++i) {
           current_statement__ = 3;

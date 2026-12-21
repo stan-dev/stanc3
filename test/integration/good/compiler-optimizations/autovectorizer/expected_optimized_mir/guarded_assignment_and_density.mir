@@ -1,0 +1,69 @@
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../guarded_assignment_and_density.stan : [exit 0] */
+input_vars {
+  int N;
+  int first;
+  vector[N] x;
+  real sigma; }
+
+prepare_data {
+  data int pos__;
+  pos__ = 1;
+  data int N;
+  FnReadData__(N, context__, "N");
+  (FnCheck(trans(Lower 0))(var_name N)(var N))__(0);
+  data int first;
+  FnReadData__(first, context__, "first");
+  (FnCheck(trans(Lower 1))(var_name first)(var first))__(1);
+  FnValidateSize__("x", "N", N);
+  data vector[N] x;
+  FnReadData__(x, context__, "x");
+  data real sigma;
+  FnReadData__(sigma, context__, "sigma"); }
+
+log_prob {
+  real
+    alpha = (FnReadParam(constrain Identity)(dims())(mem_pattern AoS))__(
+    );
+  {
+    FnValidateSize__("mu", "N", N);
+    vector[N] mu;
+    mu = promote(rep_vector(promote(0, real, data), N), real, var);
+    for(n in first:N) {
+      mu[n] = (alpha + x[n]);
+      target += normal_lpdf(x[n], mu[n], sigma);
+    }
+  } }
+
+rev_log_prob {
+  real
+    alpha = (FnReadParam(constrain Identity)(dims())(mem_pattern AoS))__(
+    );
+  {
+    FnValidateSize__("mu", "N", N);
+    vector[N] mu;
+    mu = promote(rep_vector(promote(0, real, data), N), real, var);
+    for(n in first:N) {
+      mu[n] = (alpha + x[n]);
+      target += normal_lpdf(x[n], mu[n], sigma);
+    }
+  } }
+
+generate_quantities {
+  data real
+    alpha = (FnReadParam(constrain Identity)(dims())(mem_pattern AoS))__(
+    );
+  (FnWriteParam(unconstrain_opt())(var alpha))__();
+  if(!(emit_transformed_parameters__ || emit_generated_quantities__)) {
+    return;
+  }
+  if(!(emit_generated_quantities__)) {
+    return;
+  } }
+
+transform_inits {
+  real alpha;
+  FnReadData__(alpha, context__, "alpha");
+  (FnWriteParam(unconstrain_opt(Identity))(var alpha))__(); }
+output_vars {
+  parameters real alpha; //real
+}

@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../reduction_operand_mentions_accumulator.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../reduction_operand_mentions_accumulator.stan : [exit 0] */
 input_vars {
   int N;
   vector[N] a; }
@@ -18,7 +18,7 @@ log_prob {
     real s10;
     s10 = promote(1, real, var);
     for(n in 1:N) {
-      s10 = (s10 + (s10 * a[n]));
+      s10 = fma(s10, a[n], s10);
     }
     target += s10;
   } }
@@ -28,7 +28,7 @@ rev_log_prob {
     real s10;
     s10 = promote(1, real, var);
     for(n in 1:N) {
-      s10 = (s10 + (s10 * a[n]));
+      s10 = fma(s10, a[n], s10);
     }
     target += s10;
   } }

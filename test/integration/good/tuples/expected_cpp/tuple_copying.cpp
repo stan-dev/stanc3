@@ -348,8 +348,10 @@ class tuple_copying_model final : public model_base_crtp<tuple_copying_model> {
               DUMMY_VAR__)};
         current_statement__ = 2;
         stan::model::assign(temp,
-          std::forward_as_tuple(x, stan::math::multiply(m1, m2)),
-          "assigning variable temp");
+          std::forward_as_tuple(
+            stan::math::promote_scalar<local_scalar_t__>(x),
+            stan::math::promote_scalar<local_scalar_t__>(
+              stan::math::multiply(m1, m2))), "assigning variable temp");
         current_statement__ = 3;
         f(temp, pstream__);
         current_statement__ = 4;
@@ -363,7 +365,10 @@ class tuple_copying_model final : public model_base_crtp<tuple_copying_model> {
             std::vector<local_scalar_t__>(10, DUMMY_VAR__)};
         current_statement__ = 5;
         stan::model::assign(temp2,
-          std::forward_as_tuple(stan::math::add(m1, m2), 1, y),
+          std::forward_as_tuple(
+            stan::math::promote_scalar<local_scalar_t__>(
+              stan::math::add(m1, m2)), 1,
+            stan::math::promote_scalar<local_scalar_t__>(y)),
           "assigning variable temp2");
         current_statement__ = 6;
         g(temp2, pstream__);
@@ -381,7 +386,10 @@ class tuple_copying_model final : public model_base_crtp<tuple_copying_model> {
               std::vector<local_scalar_t__>(10, DUMMY_VAR__)}};
         current_statement__ = 8;
         stan::model::assign(temp3,
-          std::forward_as_tuple(static_cast<double>(1), data_tuple),
+          std::forward_as_tuple(
+            stan::math::promote_scalar<local_scalar_t__>(1),
+            stan::math::promote_scalar<
+              std::tuple<local_scalar_t__, local_scalar_t__>>(data_tuple)),
           "assigning variable temp3");
         current_statement__ = 9;
         h(temp3, pstream__);
@@ -439,8 +447,10 @@ class tuple_copying_model final : public model_base_crtp<tuple_copying_model> {
               DUMMY_VAR__)};
         current_statement__ = 2;
         stan::model::assign(temp,
-          std::forward_as_tuple(x, stan::math::multiply(m1, m2)),
-          "assigning variable temp");
+          std::forward_as_tuple(
+            stan::math::promote_scalar<local_scalar_t__>(x),
+            stan::math::promote_scalar<local_scalar_t__>(
+              stan::math::multiply(m1, m2))), "assigning variable temp");
         current_statement__ = 3;
         f(temp, pstream__);
         current_statement__ = 4;
@@ -454,7 +464,10 @@ class tuple_copying_model final : public model_base_crtp<tuple_copying_model> {
             std::vector<local_scalar_t__>(10, DUMMY_VAR__)};
         current_statement__ = 5;
         stan::model::assign(temp2,
-          std::forward_as_tuple(stan::math::add(m1, m2), 1, y),
+          std::forward_as_tuple(
+            stan::math::promote_scalar<local_scalar_t__>(
+              stan::math::add(m1, m2)), 1,
+            stan::math::promote_scalar<local_scalar_t__>(y)),
           "assigning variable temp2");
         current_statement__ = 6;
         g(temp2, pstream__);
@@ -472,7 +485,10 @@ class tuple_copying_model final : public model_base_crtp<tuple_copying_model> {
               std::vector<local_scalar_t__>(10, DUMMY_VAR__)}};
         current_statement__ = 8;
         stan::model::assign(temp3,
-          std::forward_as_tuple(static_cast<double>(1), data_tuple),
+          std::forward_as_tuple(
+            stan::math::promote_scalar<local_scalar_t__>(1),
+            stan::math::promote_scalar<
+              std::tuple<local_scalar_t__, local_scalar_t__>>(data_tuple)),
           "assigning variable temp3");
         current_statement__ = 9;
         h(temp3, pstream__);

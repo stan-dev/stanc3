@@ -1,4 +1,4 @@
-/* $ stanc -fvectorize-loops --debug-optimized-mir-pretty ../indirect_read_write_llvm_indirect_reads_writes.stan : [exit 0] */
+/* $ stanc -fvectorize-loops -fpartial-evaluation --debug-optimized-mir-pretty ../indirect_read_write_llvm_indirect_reads_writes.stan : [exit 0] */
 input_vars {
   int N;
   vector[N] b;
@@ -26,7 +26,7 @@ log_prob {
     FnValidateSize__("c3", "N", N);
     vector[N] c3;
     for(n in 1:N) {
-      a3[idx[n]] = b[n];
+      a3[idx[n]] = promote(b[n], real, var);
       c3[n] = a3[idx[n]];
     }
     target += (sum(a3) + sum(c3));
@@ -39,7 +39,7 @@ rev_log_prob {
     FnValidateSize__("c3", "N", N);
     vector[N] c3;
     for(n in 1:N) {
-      a3[idx[n]] = b[n];
+      a3[idx[n]] = promote(b[n], real, var);
       c3[n] = a3[idx[n]];
     }
     target += (sum(a3) + sum(c3));

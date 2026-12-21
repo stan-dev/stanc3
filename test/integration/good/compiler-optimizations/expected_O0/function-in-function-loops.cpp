@@ -85,7 +85,7 @@ summer(const T0__& et_arg__, std::ostream* pstream__) {
     N = stan::math::size(et);
     local_scalar_t__ running_sum = DUMMY_VAR__;
     current_statement__ = 11;
-    running_sum = stan::math::promote_scalar<local_scalar_t__>(0);
+    running_sum = 0;
     current_statement__ = 14;
     for (int n = 1; n <= N; ++n) {
       current_statement__ = 12;
