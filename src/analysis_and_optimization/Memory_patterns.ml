@@ -206,16 +206,16 @@ let rec query_initial_demotable_expr (in_loop : bool) (loc : Location_span.t)
   | TupleProjection (expr, _) -> query_expr acc expr
   | TernaryIf (predicate, texpr, fexpr) ->
       let predicate_demotes = query_expr acc predicate in
+      let branch_demotes =
+        Set.Poly.union (query_expr acc texpr) (query_expr acc fexpr) in
       let full_set =
         Set.Poly.union
           (Set.Poly.union predicate_demotes (query_var_eigen_names texpr))
           (query_var_eigen_names fexpr) in
-      if Set.Poly.is_empty full_set then full_set
-      else
-        let failure_set = Set.Poly.diff full_set acc in
-        if not (Set.Poly.is_empty failure_set) then
-          user_warning_op loc (UsedTernary (Set.Poly.to_list failure_set));
-        full_set
+      let failure_set = Set.Poly.diff full_set acc in
+      if not (Set.Poly.is_empty failure_set) then
+        user_warning_op loc (UsedTernary (Set.Poly.to_list failure_set));
+      Set.Poly.union full_set branch_demotes
   | EAnd (lhs, rhs) | EOr (lhs, rhs) ->
       (* We need to get the demotes from both sides *)
       let full_lhs_rhs =
@@ -282,75 +282,59 @@ and query_initial_demotable_funs (in_loop : bool) (loc : Location_span.t)
         user_warning_op loc (UserDefinedFunction (Set.Poly.to_list fail_names));
       Set.Poly.union acc demoted_and_top_level_names
 
-(** Recurse through subexpressions and return a list of Unsized types. Recursion
-    continues until
-    + A non-autodiffable type is found
-    + An autodiffable scalar is found
-    + A `Var` type is found that is an autodiffable matrix *)
-let rec extract_nonderived_admatrix_types
-    Expr.{pattern; meta= Expr.Typed.Meta.{adlevel; type_; _}} =
-  if
-    UnsizedType.is_autodifftype adlevel && UnsizedType.contains_eigen_type type_
-  then
-    match pattern with
-    | FunApp (kind, (exprs : Expr.Typed.t list)) ->
-        extract_nonderived_admatrix_types_fun kind exprs
-    | Indexed (expr, _) | Promotion (expr, _, _) | TupleProjection (expr, _) ->
-        extract_nonderived_admatrix_types expr
-    | Var (_ : string) | Lit ((_ : Expr.Pattern.litType), (_ : string)) ->
-        [(adlevel, type_)]
-    | TernaryIf (_, texpr, fexpr) ->
-        List.concat
-          [ extract_nonderived_admatrix_types texpr
-          ; extract_nonderived_admatrix_types fexpr ]
-    | EAnd (lhs, rhs) | EOr (lhs, rhs) ->
-        List.concat
-          [ extract_nonderived_admatrix_types lhs
-          ; extract_nonderived_admatrix_types rhs ]
-  else [(adlevel, type_)]
-
-(** Recurse through functions to find nonderived ad matrix types. Special cases
-    for StanLib functions are for
-    - `check_matching_dims`: compiler function that has no effect on
-      optimization
-    - `rep_*vector` These are templated in the C++ to cast up to `Var<Matrix>`
-      types
-    - `rep_matrix`. When it's only a scalar being propagated an math library
-      overload can upcast to `Var<Matrix>` *)
-and extract_nonderived_admatrix_types_fun (kind : 'a Fun_kind.t)
-    (exprs : Expr.Typed.t list) =
-  match kind with
-  | Fun_kind.StanLib (name, _) | CompilerInternal (FnReturnSoA name) -> (
-      match name with
-      | "check_matching_dims" -> []
-      | "rep_vector" -> [(UnsizedType.AutoDiffable, UnsizedType.UVector)]
-      | "rep_row_vector" -> [(UnsizedType.AutoDiffable, UnsizedType.URowVector)]
-      | "rep_matrix"
-        when match List.map ~f:Expr.Typed.fun_arg exprs with
-             | [(_, UnsizedType.UReal); _; _] -> true
-             | _ -> false ->
-          [(UnsizedType.AutoDiffable, UnsizedType.UMatrix)]
-      | _ -> List.concat_map ~f:extract_nonderived_admatrix_types exprs)
-  | Operator _ -> List.concat_map ~f:extract_nonderived_admatrix_types exprs
-  (* While not "true", we need to tell the optimizer these are danger
-     functions *)
-  | CompilerInternal Internal_fun.FnMakeArray ->
-      [(AutoDiffable, UReal); (DataOnly, UArray UReal)]
-  | CompilerInternal Internal_fun.FnMakeRowVec ->
-      [(AutoDiffable, UReal); (DataOnly, URowVector)]
-  | CompilerInternal _ | UserDefined _ -> []
-
-(** Checks if a list of types contains at least on ad matrix or if everything is
-    derived from data *)
-let contains_at_least_one_ad_matrix_or_all_data
-    (fun_args : UnsizedType.argumentlist) =
-  List.is_empty fun_args
-  || List.exists
-       ~f:(fun x ->
-         UnsizedType.is_autodifftype (fst x)
-         && UnsizedType.is_eigen_type (snd x))
-       fun_args
-  || List.for_all ~f:(fun x -> UnsizedType.is_dataonlytype (fst x)) fun_args
+let is_rhs_promotable rhs =
+  (* We consider a RHS promotable in general if it is entirely data or contains
+     at least one AD matrix. Some expressions, like ternaries, are never
+     promoted if they are by themselves. *)
+  let rec check Expr.{pattern; meta= Expr.Typed.Meta.{adlevel; type_; _}} =
+    let data = (~ad_matrix:false, ~all_data:true) in
+    let ad_matrix = (~ad_matrix:true, ~all_data:false) in
+    (* insufficient means that on its own, this will not be promotable. This is
+       for non-matrix autodiff types and some 'dangerous' operations like
+       ternaries and the container creation functions *)
+    let insufficient = (~ad_matrix:false, ~all_data:false) in
+    let ( |& ) (~ad_matrix:m1, ~all_data:d1) (~ad_matrix:m2, ~all_data:d2) =
+      (~ad_matrix:(m1 || m2), ~all_data:(d1 && d2)) in
+    let base adlevel type_ =
+      if not (UnsizedType.is_autodifftype adlevel) then data
+      else if UnsizedType.is_eigen_type type_ then ad_matrix
+      else insufficient in
+    if
+      UnsizedType.is_autodifftype adlevel
+      && UnsizedType.contains_eigen_type type_
+    then
+      match pattern with
+      | FunApp (kind, exprs) -> (
+          let check_all exprs =
+            List.fold_left ~init:data ~f:(fun acc e -> acc |& check e) exprs
+          in
+          match kind with
+          | Fun_kind.StanLib (name, _) | CompilerInternal (FnReturnSoA name)
+            -> (
+              match name with
+              | "check_matching_dims" -> (* no effect *) data
+              | "rep_vector" | "rep_row_vector" ->
+                  (* specialized for Var<Mat> in C++ *) ad_matrix
+              | "rep_matrix"
+              (* Specialized when it's a scalar being cast up *)
+                when match List.map ~f:Expr.Typed.fun_arg exprs with
+                     | [(_, UnsizedType.UReal); _; _] -> true
+                     | _ -> false ->
+                  ad_matrix
+              | _ -> check_all exprs)
+          | Operator _ -> check_all exprs
+          | CompilerInternal (Internal_fun.FnMakeArray | FnMakeRowVec) ->
+              insufficient
+          | CompilerInternal _ | UserDefined _ -> data)
+      | Indexed (expr, _) | Promotion (expr, _, _) | TupleProjection (expr, _)
+        ->
+          check expr
+      | Var _ | Lit _ -> base adlevel type_
+      | TernaryIf _ -> insufficient
+      | EAnd (lhs, rhs) | EOr (lhs, rhs) -> check lhs |& check rhs
+    else base adlevel type_ in
+  let ~ad_matrix, ~all_data = check rhs in
+  ad_matrix || all_data
 
 (** Query to find the initial set of objects in statements that cannot be SoA.
     This is mostly recursive over expressions and statements, with the exception
@@ -412,15 +396,11 @@ let rec query_initial_demotable_stmt (in_loop : bool) (acc : string Set.Poly.t)
             Set.Poly.add name (Set.Poly.union rhs_and_idx_demotions tuple_set)
         | _ -> rhs_and_idx_demotions in
       let assign_demotions =
-        let is_eigen_stmt = UnsizedType.contains_eigen_type rhs.meta.type_ in
-        if is_eigen_stmt then
+        if UnsizedType.contains_eigen_type type_ then
           (* LHS (2)*)
           let is_rhs_not_promoteable_to_soa =
-            match (UnsizedType.contains_eigen_type type_, adlevel) with
-            | true, UnsizedType.AutoDiffable ->
-                not
-                  (contains_at_least_one_ad_matrix_or_all_data
-                     (extract_nonderived_admatrix_types rhs))
+            match adlevel with
+            | UnsizedType.AutoDiffable -> not (is_rhs_promotable rhs)
             | _ -> false in
           (* LHS (3) rhs unsupported function *)
           let non_supported_func_name =
@@ -604,6 +584,8 @@ let rec modify_kind ?force_demotion:(force = false)
         ( kind
         , List.map ~f:(modify_expr ~force_demotion:false modifiable_set) exprs
         )
+  | CompilerInternal (FnMakeArray | FnMakeRowVec | FnMakeTuple) ->
+      (kind, List.map ~f:(modify_expr ~force_demotion:true modifiable_set) exprs)
   | CompilerInternal (FnReturnSoA name)
     when is_all_in_list || (not (is_fun_soa_supported name exprs)) || force ->
       let exprs' =
@@ -619,9 +601,7 @@ let rec modify_kind ?force_demotion:(force = false)
         ( Operator op
         , List.map ~f:(modify_expr ~force_demotion:false modifiable_set) exprs
         )
-  | UserDefined _ as udf ->
-      (udf, List.map ~f:(modify_expr ~force_demotion:force modifiable_set) exprs)
-  | (_ : 'a Fun_kind.t) ->
+  | _ ->
       ( kind
       , List.map ~f:(modify_expr ~force_demotion:force modifiable_set) exprs )
 
@@ -638,7 +618,7 @@ let rec modify_kind ?force_demotion:(force = false)
 and modify_expr_pattern ?force_demotion:(force = false)
     (modifiable_set : string Set.Poly.t) (pattern : Expr.Typed.t Expr.Pattern.t)
     =
-  let mod_expr ?force_demotion:(forced = false) =
+  let mod_expr ~force_demotion:forced =
     modify_expr ~force_demotion:forced modifiable_set in
   match pattern with
   | Expr.Pattern.FunApp (kind, (exprs : Expr.Typed.t list)) ->
@@ -661,13 +641,18 @@ and modify_expr_pattern ?force_demotion:(force = false)
           , mod_expr ~force_demotion:force fexpr )
   | Indexed (idx_expr, indexed) ->
       Indexed
-        ( mod_expr idx_expr
+        ( mod_expr ~force_demotion:force idx_expr
         , List.map ~f:(Index.map (mod_expr ~force_demotion:force)) indexed )
-  | TupleProjection (idx_expr, idx) -> TupleProjection (mod_expr idx_expr, idx)
-  | EAnd (lhs, rhs) -> EAnd (mod_expr lhs, mod_expr rhs)
-  | EOr (lhs, rhs) -> EOr (mod_expr lhs, mod_expr rhs)
+  | TupleProjection (idx_expr, idx) ->
+      TupleProjection (mod_expr ~force_demotion:force idx_expr, idx)
+  | EAnd (lhs, rhs) ->
+      EAnd
+        (mod_expr ~force_demotion:force lhs, mod_expr ~force_demotion:force rhs)
+  | EOr (lhs, rhs) ->
+      EOr
+        (mod_expr ~force_demotion:force lhs, mod_expr ~force_demotion:force rhs)
   | Promotion (expr, type_, ad_level) ->
-      Promotion (mod_expr expr, type_, ad_level)
+      Promotion (mod_expr ~force_demotion:force expr, type_, ad_level)
   | Var (_ : string) | Lit ((_ : Expr.Pattern.litType), (_ : string)) -> pattern
 
 (** Given a Set of strings containing the names of objects that can be modified
@@ -747,7 +732,7 @@ let rec modify_stmt_pattern
         if was_unsized then Stmt.Pattern.Uninit
         else if Set.Poly.mem decl_id modifiable_set then
           match initialize with
-          | Stmt.Pattern.Assign e -> Assign (mod_expr false e)
+          | Stmt.Pattern.Assign e -> Assign (mod_expr true e)
           | Default -> Default
           | Uninit -> Uninit
         else initialize in
