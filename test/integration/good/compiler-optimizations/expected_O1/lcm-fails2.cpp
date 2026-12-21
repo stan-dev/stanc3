@@ -388,9 +388,7 @@ class lcm_fails2_model final : public model_base_crtp<lcm_fails2_model> {
       Eigen::Matrix<local_scalar_t__,-1,-1> p =
         Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occ_minus_1,
           DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> chi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occasions,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> chi;
       current_statement__ = 15;
       for (int i = 1; i <= nind; ++i) {
         current_statement__ = 9;
@@ -570,9 +568,7 @@ class lcm_fails2_model final : public model_base_crtp<lcm_fails2_model> {
       Eigen::Matrix<local_scalar_t__,-1,-1> p =
         Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occ_minus_1,
           DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> chi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occasions,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> chi;
       current_statement__ = 15;
       for (int i = 1; i <= nind; ++i) {
         current_statement__ = 9;
@@ -762,9 +758,7 @@ class lcm_fails2_model final : public model_base_crtp<lcm_fails2_model> {
       Eigen::Matrix<double,-1,-1> p =
         Eigen::Matrix<double,-1,-1>::Constant(nind, n_occ_minus_1,
           std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> chi =
-        Eigen::Matrix<double,-1,-1>::Constant(nind, n_occasions,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,-1> chi;
       out__.write(mean_phi);
       out__.write(mean_p);
       if (stan::math::logical_negation(

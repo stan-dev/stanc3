@@ -115,8 +115,7 @@ class copy_prop_promotions_model final : public model_base_crtp<copy_prop_promot
         lp_accum__.add(stan::math::normal_lpdf<false>(
                          (c ? stan::math::eval(x9) : stan::math::eval(v9)),
                          static_cast<double>(0), static_cast<double>(1)));
-        Eigen::Matrix<local_scalar_t__,-1,1> x10 =
-          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(2, DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,1> x10;
         current_statement__ = 5;
         lp_accum__.add(dv9);
         current_statement__ = 6;
@@ -166,8 +165,7 @@ class copy_prop_promotions_model final : public model_base_crtp<copy_prop_promot
         lp_accum__.add(stan::math::normal_lpdf<false>(
                          (c ? stan::math::eval(x9) : stan::math::eval(v9)),
                          static_cast<double>(0), static_cast<double>(1)));
-        Eigen::Matrix<local_scalar_t__,-1,1> x10 =
-          Eigen::Matrix<local_scalar_t__,-1,1>::Constant(2, DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,-1,1> x10;
         current_statement__ = 5;
         lp_accum__.add(dv9);
         current_statement__ = 6;

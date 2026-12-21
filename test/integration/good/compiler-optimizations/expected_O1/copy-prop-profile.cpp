@@ -102,8 +102,7 @@ class copy_prop_profile_model final : public model_base_crtp<copy_prop_profile_m
       {
         current_statement__ = 2;
         stan::math::validate_non_negative_index("vec", "N", N);
-        Eigen::Matrix<local_scalar_t__,1,-1> vec =
-          Eigen::Matrix<local_scalar_t__,1,-1>::Constant(N, DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,1,-1> vec;
         current_statement__ = 7;
         {
           stan::math::profile<local_scalar_t__> profile__("test",
@@ -121,8 +120,7 @@ class copy_prop_profile_model final : public model_base_crtp<copy_prop_profile_m
         lp_accum__.add(stan::math::sum(vec));
         current_statement__ = 9;
         stan::math::validate_non_negative_index("vec3", "N", N);
-        Eigen::Matrix<local_scalar_t__,1,-1> vec3 =
-          Eigen::Matrix<local_scalar_t__,1,-1>::Constant(N, DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,1,-1> vec3;
         {
           current_statement__ = 11;
           stan::math::validate_non_negative_index("vec4", "N", N);
@@ -172,8 +170,7 @@ class copy_prop_profile_model final : public model_base_crtp<copy_prop_profile_m
       {
         current_statement__ = 2;
         stan::math::validate_non_negative_index("vec", "N", N);
-        Eigen::Matrix<local_scalar_t__,1,-1> vec =
-          Eigen::Matrix<local_scalar_t__,1,-1>::Constant(N, DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,1,-1> vec;
         current_statement__ = 7;
         {
           stan::math::profile<local_scalar_t__> profile__("test",
@@ -191,8 +188,7 @@ class copy_prop_profile_model final : public model_base_crtp<copy_prop_profile_m
         lp_accum__.add(stan::math::sum(vec));
         current_statement__ = 9;
         stan::math::validate_non_negative_index("vec3", "N", N);
-        Eigen::Matrix<local_scalar_t__,1,-1> vec3 =
-          Eigen::Matrix<local_scalar_t__,1,-1>::Constant(N, DUMMY_VAR__);
+        Eigen::Matrix<local_scalar_t__,1,-1> vec3;
         {
           current_statement__ = 11;
           stan::math::validate_non_negative_index("vec4", "N", N);

@@ -169,7 +169,7 @@ class lupdf_inlining_model final : public model_base_crtp<lupdf_inlining_model> 
       local_scalar_t__ lcm12__;
       current_statement__ = 1;
       auto mu = in__.template read<local_scalar_t__>();
-      local_scalar_t__ tp = DUMMY_VAR__;
+      local_scalar_t__ tp;
       {
         lcm12__ = stan::math::normal_lpdf<false>(mu, 1.0,
                     static_cast<double>(1));
@@ -224,7 +224,7 @@ class lupdf_inlining_model final : public model_base_crtp<lupdf_inlining_model> 
       local_scalar_t__ lcm9__;
       current_statement__ = 1;
       auto mu = in__.template read<local_scalar_t__>();
-      local_scalar_t__ tp = DUMMY_VAR__;
+      local_scalar_t__ tp;
       {
         lcm9__ = stan::math::normal_lpdf<false>(mu, 1.0,
                    static_cast<double>(1));
@@ -290,7 +290,7 @@ class lupdf_inlining_model final : public model_base_crtp<lupdf_inlining_model> 
       double lcm4__;
       current_statement__ = 1;
       auto mu = in__.template read<local_scalar_t__>();
-      double tp = std::numeric_limits<double>::quiet_NaN();
+      double tp;
       out__.write(mu);
       if (stan::math::logical_negation(
             (stan::math::primitive_value(emit_transformed_parameters__) ||
@@ -309,14 +309,14 @@ class lupdf_inlining_model final : public model_base_crtp<lupdf_inlining_model> 
       if (stan::math::logical_negation(emit_generated_quantities__)) {
         return ;
       }
-      double lbaz = std::numeric_limits<double>::quiet_NaN();
+      double lbaz;
       {
         lcm4__ = stan::math::normal_lpdf<false>(mu, 0.5,
                    static_cast<double>(1));
       }
       current_statement__ = 3;
       lbaz = lcm4__;
-      double lbar = std::numeric_limits<double>::quiet_NaN();
+      double lbar;
       {
         lcm6__ = stan::math::poisson_lpmf<false>(n, mu);
       }

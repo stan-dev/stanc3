@@ -152,8 +152,7 @@ class inline_functions_varmat_model final : public model_base_crtp<inline_functi
       current_statement__ = 3;
       stan::model::assign(tp_single_ret_vec, p_single_ret_vec,
         "assigning variable tp_single_ret_vec");
-      Eigen::Matrix<local_scalar_t__,-1,1> tp_multi_ret_vec =
-        Eigen::Matrix<local_scalar_t__,-1,1>::Constant(5, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,1> tp_multi_ret_vec;
       Eigen::Matrix<local_scalar_t__,-1,1> inline_multi_ret_fun_return13__;
       {
         Eigen::Matrix<local_scalar_t__,-1,1> inline_multi_ret_fun_B14__ =
@@ -218,10 +217,7 @@ class inline_functions_varmat_model final : public model_base_crtp<inline_functi
       current_statement__ = 3;
       stan::model::assign(tp_single_ret_vec, p_single_ret_vec,
         "assigning variable tp_single_ret_vec");
-      stan::math::var_value<Eigen::Matrix<double,-1,1>> tp_multi_ret_vec =
-        stan::math::var_value<Eigen::Matrix<double,-1,1>>(Eigen::Matrix<double,-1,1>::Constant(5,
-                                                            std::numeric_limits<double>::quiet_NaN(
-                                                              )));
+      stan::math::var_value<Eigen::Matrix<double,-1,1>> tp_multi_ret_vec;
       stan::math::var_value<Eigen::Matrix<double,-1,1>>
         inline_multi_ret_fun_return8__;
       {
@@ -295,12 +291,8 @@ class inline_functions_varmat_model final : public model_base_crtp<inline_functi
       current_statement__ = 2;
       auto p_multi_ret_vec =
         in__.template read<Eigen::Matrix<local_scalar_t__,-1,1>>(5);
-      Eigen::Matrix<double,-1,1> tp_single_ret_vec =
-        Eigen::Matrix<double,-1,1>::Constant(5,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,1> tp_multi_ret_vec =
-        Eigen::Matrix<double,-1,1>::Constant(5,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,1> tp_single_ret_vec;
+      Eigen::Matrix<double,-1,1> tp_multi_ret_vec;
       out__.write(p_single_ret_vec);
       out__.write(p_multi_ret_vec);
       if (stan::math::logical_negation(

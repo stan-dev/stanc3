@@ -170,8 +170,7 @@ class ad_level_disconnected_function_model final : public model_base_crtp<ad_lev
         in__.template read<Eigen::Matrix<local_scalar_t__,-1,-1>>(10, 10);
       current_statement__ = 2;
       auto theta = in__.template read<local_scalar_t__>();
-      Eigen::Matrix<local_scalar_t__,-1,-1> empty_user_func_aos =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(10, 10, DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> empty_user_func_aos;
       Eigen::Matrix<double,-1,-1> inline_empty_user_func_return7__;
       {
         Eigen::Matrix<double,-1,-1> inline_empty_user_func_some_mat8__ =
@@ -236,12 +235,7 @@ class ad_level_disconnected_function_model final : public model_base_crtp<ad_lev
           stan::math::var_value<Eigen::Matrix<double,-1,-1>>>(10, 10);
       current_statement__ = 2;
       auto theta = in__.template read<local_scalar_t__>();
-      stan::math::var_value<Eigen::Matrix<double,-1,-1>>
-        empty_user_func_aos =
-        stan::math::var_value<Eigen::Matrix<double,-1,-1>>(Eigen::Matrix<double,-1,-1>::Constant(10,
-                                                             10,
-                                                             std::numeric_limits<double>::quiet_NaN(
-                                                               )));
+      stan::math::var_value<Eigen::Matrix<double,-1,-1>> empty_user_func_aos;
       Eigen::Matrix<double,-1,-1> inline_empty_user_func_return4__;
       {
         Eigen::Matrix<double,-1,-1> inline_empty_user_func_some_mat5__ =
@@ -316,12 +310,8 @@ class ad_level_disconnected_function_model final : public model_base_crtp<ad_lev
         in__.template read<Eigen::Matrix<local_scalar_t__,-1,-1>>(10, 10);
       current_statement__ = 2;
       auto theta = in__.template read<local_scalar_t__>();
-      Eigen::Matrix<double,-1,-1> empty_user_func_aos =
-        Eigen::Matrix<double,-1,-1>::Constant(10, 10,
-          std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> int_aos_mul_aos =
-        Eigen::Matrix<double,-1,-1>::Constant(10, 10,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,-1> empty_user_func_aos;
+      Eigen::Matrix<double,-1,-1> int_aos_mul_aos;
       out__.write(row_soa);
       out__.write(theta);
       if (stan::math::logical_negation(

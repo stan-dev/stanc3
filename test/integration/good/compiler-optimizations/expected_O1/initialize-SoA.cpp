@@ -189,9 +189,7 @@ class initialize_SoA_model final : public model_base_crtp<initialize_SoA_model> 
       auto arr_vec =
         in__.template read<
           std::vector<Eigen::Matrix<local_scalar_t__,-1,1>>>(3, 4);
-      Eigen::Matrix<double,-1,1> x =
-        Eigen::Matrix<double,-1,1>::Constant(3,
-          std::numeric_limits<double>::quiet_NaN());
+      Eigen::Matrix<double,-1,1> x;
       out__.write(y);
       current_statement__ = 2;
       for (int idx1__ = 1; idx1__ <= 4; ++idx1__) {

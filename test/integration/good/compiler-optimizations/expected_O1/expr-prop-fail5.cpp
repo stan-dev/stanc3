@@ -209,8 +209,8 @@ prob_uncaptured(const T0__& nind, const T1__& n_occasions, const T2__&
         stan::model::index_uni(i), stan::model::index_uni(n_occasions));
       current_statement__ = 32;
       for (int t = 1; t <= (n_occasions - 1); ++t) {
-        int t_curr = std::numeric_limits<int>::min();
-        int t_next = std::numeric_limits<int>::min();
+        int t_curr;
+        int t_next;
         current_statement__ = 28;
         t_curr = (n_occasions - t);
         current_statement__ = 29;
@@ -407,9 +407,7 @@ class expr_prop_fail5_model final : public model_base_crtp<expr_prop_fail5_model
       Eigen::Matrix<local_scalar_t__,-1,-1> p =
         Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occ_minus_1,
           DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> chi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occasions,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> chi;
       local_scalar_t__ mu;
       current_statement__ = 10;
       mu = stan::math::logit(mean_phi);
@@ -463,10 +461,8 @@ class expr_prop_fail5_model final : public model_base_crtp<expr_prop_fail5_model
           current_statement__ = 32;
           for (int inline_prob_uncaptured_t19__ = 1; inline_prob_uncaptured_t19__
                <= (n_occasions - 1); ++inline_prob_uncaptured_t19__) {
-            int inline_prob_uncaptured_t_curr17__ =
-              std::numeric_limits<int>::min();
-            int inline_prob_uncaptured_t_next18__ =
-              std::numeric_limits<int>::min();
+            int inline_prob_uncaptured_t_curr17__;
+            int inline_prob_uncaptured_t_next18__;
             current_statement__ = 28;
             inline_prob_uncaptured_t_curr17__ = (n_occasions -
               inline_prob_uncaptured_t19__);
@@ -607,9 +603,7 @@ class expr_prop_fail5_model final : public model_base_crtp<expr_prop_fail5_model
       Eigen::Matrix<local_scalar_t__,-1,-1> p =
         Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occ_minus_1,
           DUMMY_VAR__);
-      Eigen::Matrix<local_scalar_t__,-1,-1> chi =
-        Eigen::Matrix<local_scalar_t__,-1,-1>::Constant(nind, n_occasions,
-          DUMMY_VAR__);
+      Eigen::Matrix<local_scalar_t__,-1,-1> chi;
       local_scalar_t__ mu;
       current_statement__ = 10;
       mu = stan::math::logit(mean_phi);
@@ -662,10 +656,8 @@ class expr_prop_fail5_model final : public model_base_crtp<expr_prop_fail5_model
           current_statement__ = 32;
           for (int inline_prob_uncaptured_t12__ = 1; inline_prob_uncaptured_t12__
                <= (n_occasions - 1); ++inline_prob_uncaptured_t12__) {
-            int inline_prob_uncaptured_t_curr10__ =
-              std::numeric_limits<int>::min();
-            int inline_prob_uncaptured_t_next11__ =
-              std::numeric_limits<int>::min();
+            int inline_prob_uncaptured_t_curr10__;
+            int inline_prob_uncaptured_t_next11__;
             current_statement__ = 28;
             inline_prob_uncaptured_t_curr10__ = (n_occasions -
               inline_prob_uncaptured_t12__);
@@ -817,10 +809,8 @@ class expr_prop_fail5_model final : public model_base_crtp<expr_prop_fail5_model
       Eigen::Matrix<double,-1,-1> p =
         Eigen::Matrix<double,-1,-1>::Constant(nind, n_occ_minus_1,
           std::numeric_limits<double>::quiet_NaN());
-      Eigen::Matrix<double,-1,-1> chi =
-        Eigen::Matrix<double,-1,-1>::Constant(nind, n_occasions,
-          std::numeric_limits<double>::quiet_NaN());
-      double mu = std::numeric_limits<double>::quiet_NaN();
+      Eigen::Matrix<double,-1,-1> chi;
+      double mu;
       out__.write(mean_phi);
       out__.write(mean_p);
       out__.write(epsilon);
@@ -881,10 +871,8 @@ class expr_prop_fail5_model final : public model_base_crtp<expr_prop_fail5_model
           current_statement__ = 32;
           for (int inline_prob_uncaptured_t5__ = 1; inline_prob_uncaptured_t5__
                <= (n_occasions - 1); ++inline_prob_uncaptured_t5__) {
-            int inline_prob_uncaptured_t_curr3__ =
-              std::numeric_limits<int>::min();
-            int inline_prob_uncaptured_t_next4__ =
-              std::numeric_limits<int>::min();
+            int inline_prob_uncaptured_t_curr3__;
+            int inline_prob_uncaptured_t_next4__;
             current_statement__ = 28;
             inline_prob_uncaptured_t_curr3__ = (n_occasions -
               inline_prob_uncaptured_t5__);

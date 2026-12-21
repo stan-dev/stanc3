@@ -519,7 +519,7 @@ let initialized_vars_transfer
      and type properties = string Set.Poly.t)
 
 (** The transfer function for a live variables analysis *)
-let live_variables_transfer (never_kill : string Set.Poly.t)
+let live_variables_transfer
     (flowgraph_to_mir : Stmt.Located.Non_recursive.t LabelMap.t) =
   (module struct
     type labels = int
@@ -530,10 +530,10 @@ let live_variables_transfer (never_kill : string Set.Poly.t)
       let gen = top_free_vars_stmt flowgraph_to_mir mir_node in
       let kill =
         match mir_node with
-        | Assignment ((LVariable x, []), _, _)
-         |Decl {decl_id= x; _}
-         |For {loopvar= x; _} ->
+        | Assignment ((LVariable x, idxs), _, _)
+          when Index.every_index_is_all idxs ->
             Set.Poly.singleton x
+        | Decl {decl_id= x; _} | For {loopvar= x; _} -> Set.Poly.singleton x
         | TargetPE _ | JacobianPE _
          |NRFunApp (_, _)
          |Break | Continue | Return _ | Skip
@@ -542,7 +542,7 @@ let live_variables_transfer (never_kill : string Set.Poly.t)
          |Profile _ | Block _ | SList _
          |Assignment (_, _, _) ->
             Set.Poly.empty in
-      transfer_gen_kill p gen (Set.Poly.diff kill never_kill)
+      transfer_gen_kill p gen kill
   end : TRANSFER_FUNCTION
     with type labels = int
      and type properties = string Set.Poly.t)
@@ -980,22 +980,19 @@ let globals (prog : Program.Typed.t) =
 
 (** Monotone framework instance for live_variables analysis. Expects reverse
     flowgraph. *)
-let live_variables_mfp (prog : Program.Typed.t)
+let live_variables_mfp initial
     (module Rev_Flowgraph : Monotone_framework_sigs.FLOWGRAPH
       with type labels = int)
     (flowgraph_to_mir : Stmt.Located.Non_recursive.t LabelMap.t) =
-  let never_kill = globals prog in
   let variables =
     (module struct
       type vals = string
 
-      (* NOTE: global generated quantities, (transformed) parameters and target
-         are always observable so should be live. *)
-      let initial = never_kill
+      let initial = initial
     end : INITIALTYPE
       with type vals = string) in
   let (module Lattice) = powerset_lattice variables in
-  let (module Transfer) = live_variables_transfer never_kill flowgraph_to_mir in
+  let (module Transfer) = live_variables_transfer flowgraph_to_mir in
   let (module Mf) =
     monotone_framework (module Rev_Flowgraph) (module Lattice) (module Transfer)
   in
