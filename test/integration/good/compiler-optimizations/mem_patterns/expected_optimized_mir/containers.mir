@@ -100,14 +100,22 @@ tuple(real, matrix[2, 2]) y: AoS
          (Assignment ((LVariable x) ()) (UTuple (UReal UVector))
           ((pattern
             (FunApp (CompilerInternal FnMakeTuple)
-             (((pattern (Var d))
-               (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
+             (((pattern
+                (Promotion
+                 ((pattern (Var d))
+                  (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
+                 UReal AutoDiffable))
+               (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))
               ((pattern
-                (FunApp (StanLib rep_vector FnPlain)
-                 (((pattern (Var mu))
-                   (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))
-                  ((pattern (Lit Int 2))
-                   (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+                (Promotion
+                 ((pattern
+                   (FunApp (StanLib rep_vector FnPlain)
+                    (((pattern (Var mu))
+                      (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))
+                     ((pattern (Lit Int 2))
+                      (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+                  (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable))))
+                 UReal AutoDiffable))
                (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable)))))))
            (meta
             ((type_ (UTuple (UReal UVector))) (loc <opaque>)
@@ -130,21 +138,29 @@ tuple(real, matrix[2, 2]) y: AoS
          (Assignment ((LVariable y) ()) (UTuple (UReal UMatrix))
           ((pattern
             (FunApp (CompilerInternal FnMakeTuple)
-             (((pattern (Var d))
-               (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
+             (((pattern
+                (Promotion
+                 ((pattern (Var d))
+                  (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
+                 UReal AutoDiffable))
+               (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))
               ((pattern
-                (FunApp (Operator Times)
-                 (((pattern
-                    (FunApp (StanLib rep_matrix FnPlain)
-                     (((pattern (Var mu))
-                       (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))
-                      ((pattern (Lit Int 2))
-                       (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
-                      ((pattern (Lit Int 2))
-                       (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
-                   (meta ((type_ UMatrix) (loc <opaque>) (adlevel AutoDiffable))))
-                  ((pattern (Var dm))
-                   (meta ((type_ UMatrix) (loc <opaque>) (adlevel DataOnly)))))))
+                (Promotion
+                 ((pattern
+                   (FunApp (Operator Times)
+                    (((pattern
+                       (FunApp (StanLib rep_matrix FnPlain)
+                        (((pattern (Var mu))
+                          (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))
+                         ((pattern (Lit Int 2))
+                          (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
+                         ((pattern (Lit Int 2))
+                          (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+                      (meta ((type_ UMatrix) (loc <opaque>) (adlevel AutoDiffable))))
+                     ((pattern (Var dm))
+                      (meta ((type_ UMatrix) (loc <opaque>) (adlevel DataOnly)))))))
+                  (meta ((type_ UMatrix) (loc <opaque>) (adlevel AutoDiffable))))
+                 UReal AutoDiffable))
                (meta ((type_ UMatrix) (loc <opaque>) (adlevel AutoDiffable)))))))
            (meta
             ((type_ (UTuple (UReal UMatrix))) (loc <opaque>)
@@ -292,14 +308,22 @@ tuple(real, matrix[2, 2]) y: AoS
          (Assignment ((LVariable x) ()) (UTuple (UReal UVector))
           ((pattern
             (FunApp (CompilerInternal FnMakeTuple)
-             (((pattern (Var d))
-               (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
+             (((pattern
+                (Promotion
+                 ((pattern (Var d))
+                  (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
+                 UReal AutoDiffable))
+               (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))
               ((pattern
-                (FunApp (StanLib rep_vector FnPlain)
-                 (((pattern (Var mu))
-                   (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))
-                  ((pattern (Lit Int 2))
-                   (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+                (Promotion
+                 ((pattern
+                   (FunApp (CompilerInternal (FnReturnSoA rep_vector))
+                    (((pattern (Var mu))
+                      (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))
+                     ((pattern (Lit Int 2))
+                      (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+                  (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable))))
+                 UReal AutoDiffable))
                (meta ((type_ UVector) (loc <opaque>) (adlevel AutoDiffable)))))))
            (meta
             ((type_ (UTuple (UReal UVector))) (loc <opaque>)
@@ -322,21 +346,29 @@ tuple(real, matrix[2, 2]) y: AoS
          (Assignment ((LVariable y) ()) (UTuple (UReal UMatrix))
           ((pattern
             (FunApp (CompilerInternal FnMakeTuple)
-             (((pattern (Var d))
-               (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
+             (((pattern
+                (Promotion
+                 ((pattern (Var d))
+                  (meta ((type_ UReal) (loc <opaque>) (adlevel DataOnly))))
+                 UReal AutoDiffable))
+               (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))
               ((pattern
-                (FunApp (Operator Times)
-                 (((pattern
-                    (FunApp (StanLib rep_matrix FnPlain)
-                     (((pattern (Var mu))
-                       (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))
-                      ((pattern (Lit Int 2))
-                       (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
-                      ((pattern (Lit Int 2))
-                       (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
-                   (meta ((type_ UMatrix) (loc <opaque>) (adlevel AutoDiffable))))
-                  ((pattern (Var dm))
-                   (meta ((type_ UMatrix) (loc <opaque>) (adlevel DataOnly)))))))
+                (Promotion
+                 ((pattern
+                   (FunApp (Operator Times)
+                    (((pattern
+                       (FunApp (CompilerInternal (FnReturnSoA rep_matrix))
+                        (((pattern (Var mu))
+                          (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))
+                         ((pattern (Lit Int 2))
+                          (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly))))
+                         ((pattern (Lit Int 2))
+                          (meta ((type_ UInt) (loc <opaque>) (adlevel DataOnly)))))))
+                      (meta ((type_ UMatrix) (loc <opaque>) (adlevel AutoDiffable))))
+                     ((pattern (Var dm))
+                      (meta ((type_ UMatrix) (loc <opaque>) (adlevel DataOnly)))))))
+                  (meta ((type_ UMatrix) (loc <opaque>) (adlevel AutoDiffable))))
+                 UReal AutoDiffable))
                (meta ((type_ UMatrix) (loc <opaque>) (adlevel AutoDiffable)))))))
            (meta
             ((type_ (UTuple (UReal UMatrix))) (loc <opaque>)

@@ -73,7 +73,7 @@ sum_sq(const T0__& x_arg__, std::ostream* pstream__) {
   try {
     local_scalar_t__ s;
     current_statement__ = 6;
-    s = stan::math::promote_scalar<local_scalar_t__>(0);
+    s = 0;
     current_statement__ = 9;
     for (int i = 1; i <= 2; ++i) {
       current_statement__ = 7;
@@ -168,8 +168,7 @@ class inline_expression_soa_model final : public model_base_crtp<inline_expressi
         {
           local_scalar_t__ inline_sum_sq_s14__;
           current_statement__ = 6;
-          inline_sum_sq_s14__ = stan::math::promote_scalar<local_scalar_t__>(
-                                  0);
+          inline_sum_sq_s14__ = 0;
           current_statement__ = 9;
           for (int inline_sum_sq_i15__ = 1; inline_sum_sq_i15__ <=
                2; ++inline_sum_sq_i15__) {
@@ -242,7 +241,7 @@ class inline_expression_soa_model final : public model_base_crtp<inline_expressi
         {
           local_scalar_t__ inline_sum_sq_s6__;
           current_statement__ = 6;
-          inline_sum_sq_s6__ = stan::math::promote_scalar<local_scalar_t__>(0);
+          inline_sum_sq_s6__ = 0;
           current_statement__ = 9;
           for (int inline_sum_sq_i7__ = 1; inline_sum_sq_i7__ <=
                2; ++inline_sum_sq_i7__) {

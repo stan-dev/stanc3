@@ -71,7 +71,7 @@ sum_sq(const T0__& x_arg__, std::ostream* pstream__) {
   (void) DUMMY_VAR__;
   try {
     local_scalar_t__ s;
-    s = static_cast<double>(0);
+    s = 0;
     {
       current_statement__ = 6;
       s = (0 +

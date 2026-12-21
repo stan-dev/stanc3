@@ -73,7 +73,7 @@ sum_sq(const T0__& x_arg__, std::ostream* pstream__) {
   try {
     local_scalar_t__ s = DUMMY_VAR__;
     current_statement__ = 7;
-    s = stan::math::promote_scalar<local_scalar_t__>(0);
+    s = 0;
     current_statement__ = 10;
     for (int i = 1; i <= 2; ++i) {
       current_statement__ = 8;

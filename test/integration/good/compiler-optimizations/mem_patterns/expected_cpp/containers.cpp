@@ -105,8 +105,10 @@ class containers_model final : public model_base_crtp<containers_model> {
             Eigen::Matrix<local_scalar_t__,-1,1>::Constant(2, DUMMY_VAR__)};
         current_statement__ = 3;
         stan::model::assign(x,
-          std::forward_as_tuple(d, stan::math::rep_vector(mu, 2)),
-          "assigning variable x");
+          std::forward_as_tuple(
+            stan::math::promote_scalar<local_scalar_t__>(d),
+            stan::math::promote_scalar<local_scalar_t__>(
+              stan::math::rep_vector(mu, 2))), "assigning variable x");
         std::tuple<local_scalar_t__, Eigen::Matrix<local_scalar_t__,-1,-1>>
           y =
           std::tuple<local_scalar_t__, Eigen::Matrix<local_scalar_t__,-1,-1>>{DUMMY_VAR__,
@@ -114,8 +116,10 @@ class containers_model final : public model_base_crtp<containers_model> {
               DUMMY_VAR__)};
         current_statement__ = 4;
         stan::model::assign(y,
-          std::forward_as_tuple(d,
-            stan::math::multiply(stan::math::rep_matrix(mu, 2, 2), dm)),
+          std::forward_as_tuple(
+            stan::math::promote_scalar<local_scalar_t__>(d),
+            stan::math::promote_scalar<local_scalar_t__>(
+              stan::math::multiply(stan::math::rep_matrix(mu, 2, 2), dm))),
           "assigning variable y");
         current_statement__ = 5;
         lp_accum__.add(((-(0.5) * stan::math::dot_self(std::get<1>(x))) -
@@ -175,7 +179,11 @@ class containers_model final : public model_base_crtp<containers_model> {
             Eigen::Matrix<local_scalar_t__,-1,1>::Constant(2, DUMMY_VAR__)};
         current_statement__ = 3;
         stan::model::assign(x,
-          std::forward_as_tuple(d, stan::math::rep_vector(mu, 2)),
+          std::forward_as_tuple(
+            stan::math::promote_scalar<local_scalar_t__>(d),
+            stan::math::promote_scalar<local_scalar_t__>(
+              stan::math::rep_vector<
+                stan::math::var_value<Eigen::Matrix<double,-1,1>>>(mu, 2))),
           "assigning variable x");
         std::tuple<local_scalar_t__, Eigen::Matrix<local_scalar_t__,-1,-1>>
           y =
@@ -184,9 +192,13 @@ class containers_model final : public model_base_crtp<containers_model> {
               DUMMY_VAR__)};
         current_statement__ = 4;
         stan::model::assign(y,
-          std::forward_as_tuple(d,
-            stan::math::multiply(stan::math::rep_matrix(mu, 2, 2), dm)),
-          "assigning variable y");
+          std::forward_as_tuple(
+            stan::math::promote_scalar<local_scalar_t__>(d),
+            stan::math::promote_scalar<local_scalar_t__>(
+              stan::math::multiply(
+                stan::math::rep_matrix<
+                  stan::math::var_value<Eigen::Matrix<double,-1,-1>>>(mu, 2,
+                  2), dm))), "assigning variable y");
         current_statement__ = 5;
         lp_accum__.add(((-(0.5) * stan::math::dot_self(std::get<1>(x))) -
           stan::math::sum(std::get<1>(y))));
