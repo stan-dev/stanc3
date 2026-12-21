@@ -618,7 +618,7 @@ let rec modify_kind ?force_demotion:(force = false)
 and modify_expr_pattern ?force_demotion:(force = false)
     (modifiable_set : string Set.Poly.t) (pattern : Expr.Typed.t Expr.Pattern.t)
     =
-  let mod_expr ?force_demotion:(forced = false) =
+  let mod_expr ~force_demotion:forced =
     modify_expr ~force_demotion:forced modifiable_set in
   match pattern with
   | Expr.Pattern.FunApp (kind, (exprs : Expr.Typed.t list)) ->
@@ -641,13 +641,18 @@ and modify_expr_pattern ?force_demotion:(force = false)
           , mod_expr ~force_demotion:force fexpr )
   | Indexed (idx_expr, indexed) ->
       Indexed
-        ( mod_expr idx_expr
+        ( mod_expr ~force_demotion:force idx_expr
         , List.map ~f:(Index.map (mod_expr ~force_demotion:force)) indexed )
-  | TupleProjection (idx_expr, idx) -> TupleProjection (mod_expr idx_expr, idx)
-  | EAnd (lhs, rhs) -> EAnd (mod_expr lhs, mod_expr rhs)
-  | EOr (lhs, rhs) -> EOr (mod_expr lhs, mod_expr rhs)
+  | TupleProjection (idx_expr, idx) ->
+      TupleProjection (mod_expr ~force_demotion:force idx_expr, idx)
+  | EAnd (lhs, rhs) ->
+      EAnd
+        (mod_expr ~force_demotion:force lhs, mod_expr ~force_demotion:force rhs)
+  | EOr (lhs, rhs) ->
+      EOr
+        (mod_expr ~force_demotion:force lhs, mod_expr ~force_demotion:force rhs)
   | Promotion (expr, type_, ad_level) ->
-      Promotion (mod_expr expr, type_, ad_level)
+      Promotion (mod_expr ~force_demotion:force expr, type_, ad_level)
   | Var (_ : string) | Lit ((_ : Expr.Pattern.litType), (_ : string)) -> pattern
 
 (** Given a Set of strings containing the names of objects that can be modified

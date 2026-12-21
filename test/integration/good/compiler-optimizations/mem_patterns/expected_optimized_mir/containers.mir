@@ -317,7 +317,7 @@ tuple(real, matrix[2, 2]) y: AoS
               ((pattern
                 (Promotion
                  ((pattern
-                   (FunApp (CompilerInternal (FnReturnSoA rep_vector))
+                   (FunApp (StanLib rep_vector FnPlain)
                     (((pattern (Var mu))
                       (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))
                      ((pattern (Lit Int 2))
@@ -357,7 +357,7 @@ tuple(real, matrix[2, 2]) y: AoS
                  ((pattern
                    (FunApp (Operator Times)
                     (((pattern
-                       (FunApp (CompilerInternal (FnReturnSoA rep_matrix))
+                       (FunApp (StanLib rep_matrix FnPlain)
                         (((pattern (Var mu))
                           (meta ((type_ UReal) (loc <opaque>) (adlevel AutoDiffable))))
                          ((pattern (Lit Int 2))
